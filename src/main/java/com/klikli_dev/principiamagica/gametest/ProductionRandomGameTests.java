@@ -339,12 +339,13 @@ public final class ProductionRandomGameTests {
                 return;
             }
             this.note(tick, "kill golem " + index);
-            // A death drops the pouch on the ground, as the game does: kill itself drops nothing, so the stacks are dropped here first
+            // The death releases the golem from its production while its pouch still holds the items, as the game does: the work the pouch belongs
+            // to ends with them in it. Then the pouch drops on the ground, where a death leaves it.
+            golem.kill(this.level);
             for (ItemStack stack : golem.getPouch().stacks()) {
                 this.level.addFreshEntity(new ItemEntity(this.level, golem.getX(), golem.getY(), golem.getZ(), stack.copy()));
             }
             golem.getPouch().clear();
-            golem.kill(this.level);
             this.helper.runAfterDelay(tick + 40, () -> {
                 if (this.golems.get(index).isRemoved() && !this.parked.containsKey(index)) {
                     this.note(tick + 40, "place golem " + index + " again");
@@ -526,38 +527,10 @@ public final class ProductionRandomGameTests {
                 this.fail("The ledger balances at tick " + tick + ": " + now + " logs now (" + this.parts + "), " + expected + " expected from " + this.startLogs
                         + " at the start");
             }
+            // The record's ledger, in every stage: see ProductionLedger.checkRecord. The crafts and the deliveries of the run are in its balance
             for (Production production : this.productions()) {
-                for (Amount raw : production.plan().raw()) {
-                    int collected = production.collectedOf(raw.item());
-                    int carried = production.carriedOf(raw.item());
-                    if (collected + carried > raw.count()) {
-                        this.fail("Collected and carried are within the plan at tick " + tick + ": " + collected + " + " + carried + " of " + raw.count());
-                    }
-                    int inSilos = 0;
-                    for (BlockPos pos : production.silos()) {
-                        inSilos += this.siloCount(pos, raw.item());
-                    }
-                    // With crafting, the silos also hold what the made crafts put back and miss what they took: while a golem holds the item, it is not in the silos
-                    int siloExpected = collected;
-                    if (this.crafting && !this.busy(production, raw.item())) {
-                        siloExpected += madeOutputs(production, raw.item().getItem());
-                    }
-                    // A target that waits for a place: every craft is done, and the made items the crafts consumed are not in the made count any more
-                    if (this.crafting && (this.busy(production, raw.item()) || production.stage() == Production.Stage.DELIVERING)) {
-                        siloExpected = inSilos;
-                    }
-                    if (inSilos != siloExpected) {
-                        StringBuilder layout = new StringBuilder();
-                        for (Production other : this.productions()) {
-                            layout.append(" [").append(other.stage()).append(" silos ").append(other.silos()).append(" logs collected ")
-                                    .append(other.collectedOf(new ItemStack(Items.OAK_LOG))).append(" finished ").append(other.finished()).append(" working ")
-                                    .append(other.working()).append("]");
-                        }
-                        this.fail("The silos hold what the record collected at tick " + tick + ": " + inSilos + " against " + collected + " of "
-                                + raw.item() + " (target " + production.plan().target() + ", silo expected " + siloExpected + ") in " + production.stage()
-                                + layout);
-                    }
-                }
+                ProductionLedger.checkRecord(this.level, this.workshop, production, this.golems,
+                        (ok, what) -> this.require(ok, what + " at tick " + tick));
             }
             this.owners(tick);
             for (GolemEntity golem : this.golems) {
@@ -730,38 +703,6 @@ public final class ProductionRandomGameTests {
             this.parts = "containers " + containers + ", silos " + silos + ", golems " + golems + ", parked " + parked + ", ground " + ground
                     + ", player " + inventory;
             return containers + silos + golems + parked + ground + inventory;
-        }
-
-        /**
-         * The outputs the finished crafts of the production made of the item. Taking an input out of a silo uncollects it in the same step, so the
-         * consumed items are already out of the collected count; the made outputs are what the silos gain on top of it.
-         */
-        private static int madeOutputs(Production production, Item item) {
-            int total = 0;
-            for (var span : production.finished()) {
-                var step = production.plan().steps().get(span.step());
-                for (var made : step.produces()) {
-                    if (made.item().is(item)) {
-                        total += made.count() * span.count() / step.crafts();
-                    }
-                }
-            }
-            return total;
-        }
-
-        /**
-         * @return whether a golem holds the item out of the silos: a work of the production is in progress, or a golem's pouch holds the item
-         */
-        private boolean busy(Production production, ItemStack item) {
-            if (!production.working().isEmpty()) {
-                return true;
-            }
-            for (GolemEntity golem : this.golems) {
-                if (!golem.isRemoved() && golem.getPouch().stacks().stream().anyMatch(stack -> ItemStack.isSameItem(stack, item))) {
-                    return true;
-                }
-            }
-            return false;
         }
 
         private int siloCount(BlockPos pos, ItemStack kind) {

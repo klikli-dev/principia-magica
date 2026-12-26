@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
@@ -23,26 +24,39 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * The ledger of a production, checked on every tick: each raw item of the plan is counted everywhere it can be, and the count never changes. Everywhere
- * is the containers of the test area, the golems' pouches, the items on the ground, the players' inventories, the delivery records of the workshop, and
- * the silos of the production. On top of the count, the record must agree with the silos and the golems: the silos hold what the record collected, the
- * golems carry what the record says they carry, and collected and carried never pass the plan's raw count.
- * <p>
+ * The ledger of a production, checked on every tick. Two ledgers hold at once:
+ * <ul>
+ *     <li>The world: each raw item of the plan is counted everywhere it can be, the containers of the test area, the golems' pouches, the items on the
+ *     ground, the players' inventories, the delivery records of the workshop, and the silos of the production. Its count never changes, except by the
+ *     crafts, see {@link #craftedChange}.</li>
+ *     <li>The record: while the production collects, the silos hold what the record collected, and the golems carry what it says. From crafting on, the
+ *     silos are the truth, and the record keeps only the finished crafts and the work. Then, for every kind of the plan, the items in the silos and in
+ *     the pouches of the golems with work are the raw items, plus the outputs of the crafts done, minus their inputs, minus what was delivered, see
+ *     {@link #balance}. A returning production holds no more than it held: what leaves it goes back to the storage, see {@link #checkRecord}.</li>
+ * </ul>
  * Each check is one pass over the test area, so a scene asks for the ledger on every tick only while it runs.
  */
 final class ProductionLedger {
 
     private ProductionLedger() {
+    }
+
+    /** What a check says when it fails: a scene fails its test, a random run fails with its seed. */
+    @FunctionalInterface
+    interface Fail {
+        void require(boolean ok, String what);
     }
 
     /**
@@ -109,9 +123,6 @@ final class ProductionLedger {
         return List.copyOf(silos);
     }
 
-    /**
-     * @return where the items of the kind are, for a failed check: the silos, the pouches, and the ground near the golems, by place
-     */
     /** The crafted change of the finished productions of each order: a production that ends keeps its crafts in the counts. */
     private static final Map<UUID, Map<Item, Integer>> CARRIED = new HashMap<>();
 
@@ -120,6 +131,12 @@ final class ProductionLedger {
 
     /** The orders whose current production has made progress, see {@link #fresh}. */
     private static final Set<UUID> PROGRESSED = new HashSet<>();
+
+    /** The delivered count of each order when its production started, see {@link #balance}: the deliveries of the production are counted from it. */
+    private static final Map<UUID, Integer> DELIVERED_AT_START = new HashMap<>();
+
+    /** The held items of each order's production at the last check, all kinds together, while it is not collecting: see {@link #checkRecord}. */
+    private static final Map<UUID, Integer> LAST_HELD = new HashMap<>();
 
     /**
      * @return whether the production has made no progress: it only collects, and has no finished crafts or work
@@ -145,7 +162,7 @@ final class ProductionLedger {
             return;
         }
         for (Item item : items) {
-            current.put(item, craftedChange(production, item));
+            current.put(item, craftedChange(production, new ItemStack(item)));
         }
         if (!fresh(production)) {
             PROGRESSED.add(order);
@@ -157,36 +174,217 @@ final class ProductionLedger {
     }
 
     /**
-     * @return how much the crafts made so far changed the count of the item: each made craft takes its planned inputs out of the world and puts its
+     * @return how much the crafts made so far changed the count of the kind: each made craft takes its planned inputs out of the world and puts its
      * planned results into it, whether it is finished or still in a golem's pouch. A step's amounts divide evenly per craft, as the plan builds them.
      */
-    static int craftedChange(Production production, Item item) {
+    static int craftedChange(Production production, ItemStack kind) {
         int change = 0;
         for (Span span : production.finished()) {
-            change += craftChange(production, span.step(), span.count(), item);
+            change += craftChange(production, span.step(), span.count(), kind);
         }
         for (Work work : production.working()) {
-            change += craftChange(production, work.step(), work.made(), item);
+            change += craftChange(production, work.step(), work.made(), kind);
         }
         return change;
     }
 
-    private static int craftChange(Production production, int stepIndex, int done, Item item) {
+    private static int craftChange(Production production, int stepIndex, int done, ItemStack kind) {
         Step step = production.plan().steps().get(stepIndex);
         int change = 0;
         for (Amount made : step.produces()) {
-            if (made.item().is(item)) {
+            if (ItemStack.isSameItemSameComponents(made.item(), kind)) {
                 change += made.count() * done / step.crafts();
             }
         }
         for (Amount used : step.consumes()) {
-            if (used.item().is(item)) {
+            if (ItemStack.isSameItemSameComponents(used.item(), kind)) {
                 change -= used.count() * done / step.crafts();
             }
         }
         return change;
     }
 
+    /**
+     * @return every kind the production's plan names: its raw items, the items of its steps, and its target, each once
+     */
+    static List<ItemStack> kindsOf(Production production) {
+        List<ItemStack> kinds = new ArrayList<>();
+        for (Amount raw : production.plan().raw()) {
+            addKind(kinds, raw.item());
+        }
+        for (Step step : production.plan().steps()) {
+            for (Amount used : step.consumes()) {
+                addKind(kinds, used.item());
+            }
+            for (Amount made : step.produces()) {
+                addKind(kinds, made.item());
+            }
+        }
+        addKind(kinds, production.plan().target());
+        return kinds;
+    }
+
+    private static void addKind(List<ItemStack> kinds, ItemStack kind) {
+        for (ItemStack known : kinds) {
+            if (ItemStack.isSameItemSameComponents(known, kind)) {
+                return;
+            }
+        }
+        kinds.add(kind.copyWithCount(1));
+    }
+
+    /**
+     * @return how many of the kind the production holds: in its silos, and in the pouches of the golems that hold its work. The items a golem has
+     * taken out of the silos, and the outputs it has not put back yet, are in its pouch, so they count
+     */
+    static int heldOf(ServerLevel level, Production production, List<GolemEntity> golems, ItemStack kind) {
+        int held = 0;
+        for (BlockPos pos : production.silos()) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SiloBlockEntity silo) {
+                held += silo.count(kind);
+            }
+        }
+        for (GolemEntity golem : golems) {
+            if (production.workOf(golem.getUUID()).isPresent()) {
+                held += golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, kind));
+            }
+        }
+        return held;
+    }
+
+    /**
+     * @return what the record says the production holds of the kind: its raw items, plus the crafts' changes, minus what was delivered when the kind is
+     * the target. Nothing is counted for a golem that does not hold the work, see {@link #heldOf}
+     */
+    static int expectedOf(Production production, ItemStack kind, int delivered) {
+        int expected = production.rawOf(kind) + craftedChange(production, kind);
+        if (ItemStack.isSameItemSameComponents(kind, production.plan().target())) {
+            expected -= delivered;
+        }
+        return expected;
+    }
+
+    /**
+     * The strict balance of a production that crafts: for every kind, what the silos and the working golems hold is what the record says. The deliveries
+     * of the order since the production started count against the target. Nothing is checked for an order that is gone: its production ends.
+     */
+    static void balance(ServerLevel level, UUID workshop, Production production, List<GolemEntity> golems, Fail fail) {
+        Optional<Order> order = Workshops.of(level).get(workshop).flatMap(found -> found.order(production.order()));
+        if (order.isEmpty()) {
+            return;
+        }
+        int delivered = order.get().delivered() - DELIVERED_AT_START.getOrDefault(production.order(), 0);
+        for (ItemStack kind : kindsOf(production)) {
+            int held = heldOf(level, production, golems, kind);
+            int expected = expectedOf(production, kind, delivered);
+            fail.require(held == expected, "The record balances for " + kind + ": " + held + " held in silos and pouches of the working golems, "
+                    + expected + " expected: raw " + production.rawOf(kind) + ", crafted " + craftedChange(production, kind) + ", delivered "
+                    + (ItemStack.isSameItemSameComponents(kind, production.plan().target()) ? delivered : 0) + " (stage " + production.stage()
+                    + ", finished " + production.finished() + ", working " + production.working() + ")");
+        }
+    }
+
+    /**
+     * The record of a production, checked on a tick. While it collects, the silos hold what it collected, and the golems carry what the record says.
+     * Collected and carried never pass the plan's raw count, and the collected count is empty from crafting on. Crafting and delivering hold the
+     * {@link #balance}. A returning production holds no more than on the tick before: its items only go back to the storage, and nothing is added.
+     *
+     * @param level      the level of the workshop
+     * @param workshop   the workshop of the order
+     * @param production the production, as it is on the tick
+     * @param golems     the golems of the scene, whose pouches and loads are counted
+     * @param fail       what a failed check says
+     */
+    static void checkRecord(ServerLevel level, UUID workshop, Production production, List<GolemEntity> golems, Fail fail) {
+        UUID order = production.order();
+        fail.require(production.stage() == Production.Stage.COLLECTING || production.collected().isEmpty(),
+                "The collected count is empty outside collecting, got " + production.collected() + " in " + production.stage());
+        for (Amount raw : production.plan().raw()) {
+            ItemStack kind = raw.item();
+            int collected = production.collectedOf(kind);
+            int carried = production.carriedOf(kind);
+            fail.require(collected + carried <= raw.count(), "Collected and carried are within the plan: " + collected + " + " + carried + " of "
+                    + raw.count());
+            if (production.stage() == Production.Stage.COLLECTING) {
+                int inSilos = 0;
+                for (BlockPos pos : production.silos()) {
+                    if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SiloBlockEntity silo) {
+                        inSilos += silo.count(kind);
+                    }
+                }
+                fail.require(inSilos == collected, "The silos hold what the record collected: " + inSilos + " against " + collected);
+            }
+        }
+
+        if (fresh(production)) {
+            DELIVERED_AT_START.put(order, Workshops.of(level).get(workshop).flatMap(found -> found.order(order)).map(Order::delivered).orElse(0));
+        }
+        int loads = 0;
+        for (GolemEntity golem : golems) {
+            var load = golem.getLoad();
+            if (load != null && load.order().equals(order)) {
+                boolean recorded = production.carried().stream().anyMatch(carry -> carry.golem().equals(golem.getUUID())
+                        && carry.count() == load.count() && ItemStack.isSameItemSameComponents(carry.item(), load.item()));
+                fail.require(recorded, "A golem's load is the record's entry of it: " + load);
+                loads++;
+            }
+        }
+        fail.require(loads == production.carried().size(), "The golems with a load are the record's carries: " + loads + " against "
+                + production.carried().size());
+
+        if (production.stage() == Production.Stage.COLLECTING) {
+            LAST_HELD.remove(order);
+            return;
+        }
+        if (production.stage() == Production.Stage.CRAFTING || production.stage() == Production.Stage.DELIVERING) {
+            balance(level, workshop, production, golems, fail);
+        }
+        int held = 0;
+        for (ItemStack kind : kindsOf(production)) {
+            held += heldOf(level, production, golems, kind);
+        }
+        if (production.stage() == Production.Stage.RETURNING && LAST_HELD.containsKey(order)) {
+            fail.require(held <= LAST_HELD.get(order), "A returning production gives items back and takes none: " + held + " held, "
+                    + LAST_HELD.get(order) + " on the tick before");
+        }
+        LAST_HELD.put(order, held);
+    }
+
+    /**
+     * Checks the ledger of the production of the order, at the current tick: the counts of the items are the start's, and the record holds, see
+     * {@link #checkRecord}. Without a production the counts are checked alone, which is what the end of a production must keep.
+     *
+     * @param helper    the helper of the scene
+     * @param workshop  the workshop of the order
+     * @param order     the order whose production is checked
+     * @param golems    the golems of the workshop
+     * @param players   the players of the scene
+     * @param start     the counts taken at the start, see {@link #start}
+     */
+    static void check(GameTestHelper helper, UUID workshop, UUID order, List<GolemEntity> golems, List<ServerPlayer> players, Map<Item, Integer> start) {
+        ServerLevel level = helper.getLevel();
+        Production production = Productions.of(level, order).orElse(null);
+        // The silos of the workshop, not only the production's: a scene cleans its production up on the last tick, in no fixed order with this check
+        List<BlockPos> silos = silosOf(level, workshop, production);
+        observe(order, production, start.keySet());
+        for (Map.Entry<Item, Integer> entry : start.entrySet()) {
+            int now = worldCount(helper, golems, players, workshop, entry.getKey(), silos);
+            int expected = entry.getValue() + carriedChange(order, entry.getKey());
+            helper.assertTrue(now == expected, "The ledger balances: " + now + " of " + entry.getKey() + " now, " + expected
+                    + " expected from " + entry.getValue() + " at the start; " + breakdown(helper, golems, players, workshop, entry.getKey(), silos)
+                    + "; production " + (production == null ? "gone" : production.stage() + " finished " + production.finished() + " working "
+                    + production.working()));
+        }
+        if (production == null) {
+            LAST_HELD.remove(order);
+            return;
+        }
+        checkRecord(level, workshop, production, golems, helper::assertTrue);
+    }
+
+    /**
+     * @return where the items of the kind are, for a failed check: the silos, the pouches, and the ground near the golems, by place
+     */
     private static String breakdown(GameTestHelper helper, List<GolemEntity> golems, List<ServerPlayer> players, UUID workshop, Item item,
                                     List<BlockPos> silos) {
         ServerLevel level = helper.getLevel();
@@ -214,64 +412,5 @@ final class ProductionLedger {
         }
         return "silos " + inSilos + ", pouches " + inPouches + ", ground " + ground + ", everywhere " + WorkshopLedgerGameTests.everywhere(helper,
                 golems, players, workshop, item) + ", golems" + loads;
-    }
-
-    /**
-     * Checks the ledger of the production of the order, at the current tick: the counts of the items are the start's, the silos hold what the record
-     * collected, the golems carry what the record says, and collected and carried never pass the plan. Without a production the counts are checked
-     * alone, which is what the end of a production must keep.
-     *
-     * @param helper    the helper of the scene
-     * @param workshop  the workshop of the order
-     * @param order     the order whose production is checked
-     * @param golems    the golems of the workshop
-     * @param players   the players of the scene
-     * @param start     the counts taken at the start, see {@link #start}
-     */
-    static void check(GameTestHelper helper, UUID workshop, UUID order, List<GolemEntity> golems, List<ServerPlayer> players, Map<Item, Integer> start) {
-        ServerLevel level = helper.getLevel();
-        Production production = Productions.of(level, order).orElse(null);
-        // The silos of the workshop, not only the production's: a scene cleans its production up on the last tick, in no fixed order with this check
-        List<BlockPos> silos = silosOf(level, workshop, production);
-        observe(order, production, start.keySet());
-        for (Map.Entry<Item, Integer> entry : start.entrySet()) {
-            int now = worldCount(helper, golems, players, workshop, entry.getKey(), silos);
-            int expected = entry.getValue() + carriedChange(order, entry.getKey());
-            helper.assertTrue(now == expected, "The ledger balances: " + now + " of " + entry.getKey() + " now, " + expected
-                    + " expected from " + entry.getValue() + " at the start; " + breakdown(helper, golems, players, workshop, entry.getKey(), silos)
-                    + "; production " + (production == null ? "gone" : production.stage() + " finished " + production.finished() + " working "
-                    + production.working()));
-        }
-        if (production == null) {
-            return;
-        }
-
-        for (Amount raw : production.plan().raw()) {
-            ItemStack kind = raw.item();
-            int collected = production.collectedOf(kind);
-            int carried = production.carriedOf(kind);
-            helper.assertTrue(collected + carried <= raw.count(), "Collected and carried are within the plan: " + collected + " + " + carried
-                    + " of " + raw.count());
-            int inSilos = 0;
-            for (BlockPos pos : production.silos()) {
-                if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SiloBlockEntity silo) {
-                    inSilos += silo.count(kind);
-                }
-            }
-            helper.assertTrue(inSilos == collected, "The silos hold what the record collected: " + inSilos + " against " + collected);
-        }
-
-        int loads = 0;
-        for (GolemEntity golem : golems) {
-            var load = golem.getLoad();
-            if (load != null && load.order().equals(order)) {
-                boolean recorded = production.carried().stream().anyMatch(carry -> carry.golem().equals(golem.getUUID())
-                        && carry.count() == load.count() && ItemStack.isSameItemSameComponents(carry.item(), load.item()));
-                helper.assertTrue(recorded, "A golem's load is the record's entry of it: " + load);
-                loads++;
-            }
-        }
-        helper.assertTrue(loads == production.carried().size(), "The golems with a load are the record's carries: " + loads
-                + " against " + production.carried().size());
     }
 }

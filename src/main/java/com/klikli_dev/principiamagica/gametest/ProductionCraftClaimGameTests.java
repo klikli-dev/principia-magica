@@ -12,10 +12,12 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Producti
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -40,6 +42,9 @@ public final class ProductionCraftClaimGameTests {
     /** Ticks the claim may take after the logs are collected, before it is looked for. */
     private static final int CLAIM_SLACK_TICKS = 20;
 
+    /** The last tick the ledger is checked on: the scene looks at its claim on the tick after it, see {@link #golemClaimsReadyCraftsAtAMat}. */
+    private static final int CHECKED_UNTIL = COLLECT_TICKS + CLAIM_TICKS + CLAIM_SLACK_TICKS - 1;
+
     /**
      * Looks at the production of the order on every tick of the window, and hands each snapshot that exists to the callback.
      */
@@ -61,7 +66,9 @@ public final class ProductionCraftClaimGameTests {
         ServerLevel level = scene.level();
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
+        Map<Item, Integer> start = ProductionLedger.start(helper, List.of(scene.golem()), List.of(), scene.id(), List.of(Items.OAK_LOG));
         helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "The chest starts");
+        ProductionLedger.everyTick(helper, CHECKED_UNTIL, scene.id(), order.id(), List.of(scene.golem()), List.of(), start);
 
         // The first tick the production holds a claim: a production that finishes its chest is gone later on
         Production[] claimed = {null};
@@ -102,7 +109,9 @@ public final class ProductionCraftClaimGameTests {
         ServerLevel level = scene.level();
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
+        Map<Item, Integer> start = ProductionLedger.start(helper, List.of(scene.golem()), List.of(), scene.id(), List.of(Items.OAK_LOG));
         helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "The chest starts");
+        ProductionLedger.everyTick(helper, CRAFT_TICKS - 1, scene.id(), order.id(), List.of(scene.golem()), List.of(), start);
 
         // The last snapshot the production has: a production whose chest is delivered is gone after that
         Production[] last = {null};
