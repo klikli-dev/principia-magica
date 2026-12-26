@@ -67,8 +67,8 @@ public class WorkshopRecordsOnBoardGameTests {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        ServerPlayer stranger = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.spawn(helper);
+        ServerPlayer stranger = MockPlayers.spawn(helper);
         for (ServerPlayer near : List.of(player, stranger)) {
             near.teleportTo(level, scene.board().getX() + 0.5, scene.board().getY(), scene.board().getZ() + 1.5, Set.of(), 0F, 0F, false);
         }

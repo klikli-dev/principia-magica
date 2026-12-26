@@ -147,7 +147,7 @@ public class WorkshopPickupGameTests {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
-        ServerPlayer stranger = helper.makeMockServerPlayerInLevel();
+        ServerPlayer stranger = MockPlayers.spawn(helper);
         stranger.teleportTo(level, scene.board().getX() + 0.5, scene.board().getY(), scene.board().getZ() + 1.5, Set.of(), 0F, 0F, false);
         BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
         BlockPos unlinked = helper.absolutePos(new BlockPos(7, 2, 0));
