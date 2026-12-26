@@ -3862,6 +3862,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_random_plans_hold_their_rules", () -> ProductionPropertyGameTests::randomPlansHoldTheirRules);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS =
             TEST_FUNCTIONS.register("production_workshop_single_step_matches_ingredients", () -> WorkshopProductionGameTests::workshopSingleStepMatchesIngredients);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFTING_MATCHES_CRAFT_PLANNER =
+            TEST_FUNCTIONS.register("production_crafting_matches_craft_planner", () -> ProductionCraftingGameTests::craftingMatchesCraftPlanner);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_REMAINDERS_FOLLOW_THE_PICK =
+            TEST_FUNCTIONS.register("production_remainders_follow_the_pick", () -> ProductionCraftingGameTests::productionRemaindersFollowThePick);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MISSING_NAMES_THE_LOWEST_ITEMS =
+            TEST_FUNCTIONS.register("production_missing_names_the_lowest_items", () -> ProductionPlannerGameTests::productionMissingNamesTheLowestItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORK_UNITS_OF_TYPICAL_PLANS =
+            TEST_FUNCTIONS.register("production_work_units_of_typical_plans", () -> ProductionPlannerGameTests::productionWorkUnitsOfTypicalPlans);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_TWO_STEPS_FROM_LOGS_TO_CHEST =
+            TEST_FUNCTIONS.register("production_workshop_two_steps_from_logs_to_chest", () -> WorkshopProductionGameTests::workshopTwoStepsFromLogsToChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_TAG_CELL_TAKES_ANY_PLANKS =
+            TEST_FUNCTIONS.register("production_workshop_tag_cell_takes_any_planks", () -> WorkshopProductionGameTests::workshopTagCellTakesAnyPlanks);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED =
             TEST_FUNCTIONS.register("production_workshop_missing_item_is_named", () -> WorkshopProductionGameTests::workshopMissingItemIsNamed);
 
@@ -3908,6 +3920,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_DAMAGED_PLANS_ARE_REFUSED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_SUMMARY_MATCHES_PLAN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_RANDOM_PLANS_HOLD_THEIR_RULES, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_CRAFTING_MATCHES_CRAFT_PLANNER, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_REMAINDERS_FOLLOW_THE_PICK, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_MISSING_NAMES_THE_LOWEST_ITEMS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_WORKSHOP_TWO_STEPS_FROM_LOGS_TO_CHEST, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_WORK_UNITS_OF_TYPICAL_PLANS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_WORKSHOP_TAG_CELL_TAKES_ANY_PLANKS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }

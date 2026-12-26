@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Producti
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlanner;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -20,6 +21,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -372,6 +374,48 @@ public final class ProductionPlannerGameTests {
         helper.assertTrue(isMissing(plan) && missing(plan, Items.COAL) == 1 && missing(plan, Items.OAK_LOG) == 1,
                 "Coal and a log are missing, got " + plan.missing());
         helper.assertTrue(plan.steps().isEmpty() && plan.raw().isEmpty(), "A missing plan holds no steps and takes nothing");
+        helper.succeed();
+    }
+
+    /**
+     * The work of typical plans, logged for the report: a torch from coal and sticks, a chest from logs, and an iron pickaxe from raw iron. Each must
+     * stay within the default bound, and the logs give the work each plan takes.
+     */
+    public static void productionWorkUnitsOfTypicalPlans(GameTestHelper helper) {
+        Logger log = LogUtils.getLogger();
+        List<Method> torch = List.of(craft("stick", Items.STICK, 4, cell(2, Items.OAK_PLANKS)), craft("planks", Items.OAK_PLANKS, 4, cell(1, Items.OAK_LOG)),
+                craft("torch", Items.TORCH, 4, cell(1, Items.COAL), cell(1, Items.STICK)));
+        ProductionPlanner.Result torchWork = plan(List.of(stack(Items.COAL, 8), stack(Items.OAK_PLANKS, 2)), torch, Items.TORCH, 4, 3);
+        helper.assertTrue(isComplete(torchWork.plan()), "A torch craft from coal and planks is complete, got " + torchWork.plan().outcome());
+
+        List<Method> chest = List.of(craft("planks", Items.OAK_PLANKS, 4, cell(1, Items.OAK_LOG)), craft("chest", Items.CHEST, 1, cell(8, Items.OAK_PLANKS)));
+        ProductionPlanner.Result chestWork = plan(List.of(stack(Items.OAK_LOG, 2)), chest, Items.CHEST, 1, 2);
+        helper.assertTrue(isComplete(chestWork.plan()), "A chest from two logs is complete, got " + chestWork.plan().outcome());
+
+        List<Method> pickaxe = List.of(craft("ingot", Items.IRON_INGOT, 1, cell(1, Items.RAW_IRON)),
+                craft("stick", Items.STICK, 4, cell(2, Items.OAK_PLANKS)), craft("planks", Items.OAK_PLANKS, 4, cell(1, Items.OAK_LOG)),
+                craft("pickaxe", Items.IRON_PICKAXE, 1, cell(3, Items.IRON_INGOT), cell(2, Items.STICK)));
+        ProductionPlanner.Result pickaxeWork = plan(List.of(stack(Items.RAW_IRON, 3), stack(Items.OAK_LOG, 2)), pickaxe, Items.IRON_PICKAXE, 1, 4);
+        helper.assertTrue(isComplete(pickaxeWork.plan()), "An iron pickaxe from raw iron and logs is complete, got " + pickaxeWork.plan().outcome());
+
+        log.info("Production work units: torch {}, chest from logs {}, iron pickaxe from raw iron {}; bound {}", torchWork.work(), chestWork.work(),
+                pickaxeWork.work(), ProductionLimits.DEFAULT_WORK);
+        helper.succeed();
+    }
+
+    /**
+     * A chest of planks from logs with no stock. Within the depth the planks can be made from logs, so the missing items are the logs the player should
+     * bring, not the planks. At depth one the planks cannot be made, so the planks themselves are named.
+     */
+    public static void productionMissingNamesTheLowestItems(GameTestHelper helper) {
+        List<Method> methods = List.of(
+                craft("planks", Items.OAK_PLANKS, 4, cell(1, Items.OAK_LOG)),
+                craft("chest", Items.CHEST, 1, cell(8, Items.OAK_PLANKS)));
+        ProductionPlan deep = plan(List.of(), methods, Items.CHEST, 1, 2).plan();
+        helper.assertTrue(isMissing(deep) && missing(deep, Items.OAK_LOG) == 2, "Two logs are missing for the chest, got " + deep.missing());
+        helper.assertTrue(missing(deep, Items.OAK_PLANKS) == 0, "The planks are not named when logs can bring them, got " + deep.missing());
+        ProductionPlan shallow = plan(List.of(), methods, Items.CHEST, 1, 1).plan();
+        helper.assertTrue(isMissing(shallow) && missing(shallow, Items.OAK_PLANKS) == 8, "At depth one the planks are named, got " + shallow.missing());
         helper.succeed();
     }
 

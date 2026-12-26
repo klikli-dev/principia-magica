@@ -19,6 +19,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -87,6 +88,60 @@ public final class WorkshopProductionGameTests {
         ProductionPlan plan = WorkshopProductions.plan(level, golem, workplace, new ItemStack(Items.DIAMOND), 2, 1).plan();
         helper.assertTrue(plan.outcome() == ProductionPlan.Outcome.MISSING, "Diamonds are missing, got " + plan.outcome());
         helper.assertTrue(count(plan.missing(), Items.DIAMOND) == 2, "Two diamonds are missing, got " + plan.missing());
+        helper.succeed();
+    }
+
+    /**
+     * A chest of planks from logs, in a real workshop: the planks tablet is on the shelf, the chest tablet is on the golem, and two logs are in the
+     * chest. The plan is two steps, logs to planks and planks to the chest, and it takes the two logs. The chest keeps its logs and the shelf keeps its
+     * tablet: planning changes nothing.
+     */
+    public static void workshopTwoStepsFromLogsToChest(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.OAK_LOG, 2));
+        ItemStack chestTablet = CraftingGameTests.tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, null,
+                Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS);
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), chestTablet);
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopRecipeGameTests.workshopWithShelf(helper, golem, player);
+        WorkshopRecipeGameTests.shelf(helper).addTablet(CraftingGameTests.tablet(helper, Items.OAK_LOG, null, null, null, null, null, null, null, null));
+        Workplace workplace = golem.getWorkplace(level).orElseThrow();
+
+        ProductionPlan plan = WorkshopProductions.plan(level, golem, workplace, new ItemStack(Items.CHEST), 1, 2).plan();
+        helper.assertTrue(plan.outcome() == ProductionPlan.Outcome.COMPLETE, "Two logs make a chest in two steps, got " + plan.outcome() + " missing "
+                + plan.missing());
+        // The eight cells each take one plank, so the planks come from two crafts, which the plan keeps as two steps: the depth is two.
+        int planksCrafts = plan.steps().stream().filter(step -> step.recipe().contains("oak_planks")).mapToInt(step -> step.crafts()).sum();
+        helper.assertTrue(plan.depth() == 2 && planksCrafts == 2 && plan.steps().size() == 3,
+                "The chest is made from two planks crafts made from logs, got " + plan.steps());
+        helper.assertTrue(count(plan.raw(), Items.OAK_LOG) == 2, "The plan takes the two logs, got " + plan.raw());
+        helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.OAK_LOG) == 2, "The chest keeps its two logs");
+        helper.assertTrue(WorkshopRecipeGameTests.shelf(helper).tabletCount() == 1, "The shelf keeps its planks tablet");
+        helper.succeed();
+    }
+
+    /**
+     * A chest of any planks: the chest's tablet names oak planks, and the chest holds eight birch planks. The plan takes the birch planks, and makes
+     * no step from logs, since the cells take any planks in stock.
+     */
+    public static void workshopTagCellTakesAnyPlanks(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        ServerLevel level = helper.getLevel();
+        StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.BIRCH_PLANKS, 8));
+        ItemStack chestTablet = CraftingGameTests.tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, null,
+                Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS);
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), chestTablet);
+        Workplace workplace = golem.getWorkplace(level).orElseThrow();
+
+        ProductionPlan plan = WorkshopProductions.plan(level, golem, workplace, new ItemStack(Items.CHEST), 1, 1).plan();
+        helper.assertTrue(plan.outcome() == ProductionPlan.Outcome.COMPLETE, "Birch planks make the chest, got " + plan.outcome() + " missing "
+                + plan.missing());
+        helper.assertTrue(plan.steps().size() == 1, "The chest is one step, got " + plan.steps());
+        helper.assertTrue(count(plan.raw(), Items.BIRCH_PLANKS) == 8, "The plan takes eight birch planks, got " + plan.raw());
+        helper.assertTrue(CraftingGameTests.countIn(helper, CHEST_POS, Items.BIRCH_PLANKS) == 8, "The chest keeps its planks");
         helper.succeed();
     }
 

@@ -42,7 +42,7 @@ public class WorkshopRecipeGameTests {
     /**
      * A golem connected to a board, with the shelf linked as a part of its workshop. The player owns both.
      */
-    private static Workshop workshopWithShelf(GameTestHelper helper, GolemEntity golem, ServerPlayer player) {
+    static Workshop workshopWithShelf(GameTestHelper helper, GolemEntity golem, ServerPlayer player) {
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
         WorkshopLinkGameTests.placeShelf(helper, SHELF_POS);
         ServerLevel level = helper.getLevel();
@@ -52,7 +52,7 @@ public class WorkshopRecipeGameTests {
         return WorkshopBoards.at(level, board).orElseThrow();
     }
 
-    private static TabletShelfBlockEntity shelf(GameTestHelper helper) {
+    static TabletShelfBlockEntity shelf(GameTestHelper helper) {
         return (TabletShelfBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(SHELF_POS));
     }
 

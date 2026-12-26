@@ -5,8 +5,11 @@
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanner;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.WorkshopRecipe;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Cell;
@@ -16,19 +19,21 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Producti
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
- * The adapter from a workshop to the production planner: the stock is the pool a golem's orders see, and the methods are the recipes a golem can
- * craft from, in the order of {@link WorkshopRecipes#sourcesFor}. A crafting recipe is a method that the golems craft; a machine recipe is a method
- * only where a machine of the workshop is marked for it, see {@link MachineBatches#markedFor}.
+ * The adapter from a workshop to the production planner: the stock is the pool a golem's orders see, and the methods are the recipes a workshop can
+ * make from, in the order of {@link WorkshopRecipes#sourcesFor}. A tablet is a crafting method: its cells are the filled slots of its pattern, and
+ * a craft passes the picks through the tablet's real recipe, see {@link #craftingCheck}. A machine recipe is a method only where a machine of the
+ * workshop is marked for it, see {@link MachineBatches#markedFor}; a machine leaves no remainders.
  * <p>
- * Each cell of a recipe offers its example item as its only option, so the multi-step search crafts the example and nothing else. A tag cell with
- * several craftable items is therefore planned from its example only, see the notes of the production package.
+ * A cell offers the stock it accepts, then every item a usable recipe makes that the cell accepts, in recipe order, see {@link #optionsOf}. The
+ * options come from the recipes, never from the tag, so the planner's work is bounded by the recipes of the workshop.
  */
 public final class WorkshopProductions {
 
@@ -36,33 +41,50 @@ public final class WorkshopProductions {
     }
 
     /**
+     * A recipe source that the workshop can use now: its recipe, whether a machine makes it, and its ingredient cells.
+     */
+    private record Usable(WorkshopRecipe recipe, boolean machine, List<WorkshopRecipe.Cell> ingredients, String name) {
+    }
+
+    /**
      * Plans the amount of the target for a golem from its workshop, with the default work bound, see {@link ProductionLimits#DEFAULT_WORK}.
      *
-     * @param level  the level of the golem
-     * @param golem  the golem whose pouch, tablet and workshop are used
-     * @param target the item to make, its count is ignored
-     * @param amount how many of the target to deliver
-     * @param depth  the deepest step, see {@link ProductionPlanner#plan}
+     * @param level     the level of the golem
+     * @param golem     the golem whose pouch, tablet and workshop are used
+     * @param workplace the workplace the golem works at
+     * @param target    the item to make, its count is ignored
+     * @param amount    how many of the target to deliver
+     * @param depth     the deepest step, see {@link ProductionPlanner#plan}
      * @return the plan and the work it took
      */
     public static ProductionPlanner.Result plan(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack target, int amount, int depth) {
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
-        List<Method> methods = new ArrayList<>();
+        List<Usable> usable = new ArrayList<>();
         List<WorkshopRecipes.Source> sources = WorkshopRecipes.sourcesFor(level, golem);
         for (int index = 0; index < sources.size(); index++) {
-            methodOf(level, workshop, sources.get(index).recipe(), index).ifPresent(methods::add);
+            usableOf(level, workshop, sources.get(index).recipe(), index).ifPresent(usable::add);
+        }
+
+        List<ItemStack> makes = new ArrayList<>();
+        for (Usable recipe : usable) {
+            makes.add(recipe.recipe().result());
+        }
+
+        List<Method> methods = new ArrayList<>();
+        for (Usable recipe : usable) {
+            methodOf(level, recipe, makes).ifPresent(methods::add);
         }
         List<ItemStack> stock = CraftPlanning.poolOf(level, golem, workplace, target);
         return ProductionPlanner.plan(stock, methods, target, amount, depth, ProductionLimits.DEFAULT_WORK);
     }
 
     /**
-     * The method of one recipe source, or empty if the source is not usable now: a machine recipe without a marked machine, or a recipe whose
+     * The usable form of one recipe source: empty if the source is not usable now, a machine recipe without a marked machine, or a recipe whose
      * ingredients no longer resolve.
      *
      * @param index the position of the source, which keeps the method's name unique
      */
-    static Optional<Method> methodOf(ServerLevel level, Optional<Workshop> workshop, WorkshopRecipe recipe, int index) {
+    private static Optional<Usable> usableOf(ServerLevel level, Optional<Workshop> workshop, WorkshopRecipe recipe, int index) {
         boolean machine = recipe instanceof MachineRecipe;
         if (machine && (workshop.isEmpty() || MachineBatches.markedFor(level, workshop.get(), (MachineRecipe) recipe).isEmpty())) {
             return Optional.empty();
@@ -73,22 +95,77 @@ public final class WorkshopProductions {
             return Optional.empty();
         }
 
-        List<Cell> cells = new ArrayList<>();
-        for (WorkshopRecipe.Cell ingredient : ingredients.get()) {
-            cells.add(new Cell(ingredient.wanted(), List.of(ingredient.example()), ingredient.perCraft(),
-                    machine ? null : WorkshopProductions::remainderOf));
-        }
-
         String name = BuiltInRegistries.ITEM.getKey(recipe.result().getItem()) + "#" + index;
-        return Optional.of(new Method(name, machine, cells, List.of(recipe.result())));
+        return Optional.of(new Usable(recipe, machine, ingredients.get(), name));
     }
 
     /**
-     * What one item taken from a crafting cell leaves behind: the crafting remainder of its item, as the item defines it. A recipe that leaves a
-     * remainder only for some of its ingredients is approximated by this per-item rule.
+     * The method of a usable recipe. Each cell's options are its example first, then every item the recipes make that the cell accepts.
+     *
+     * @param makes the results of every usable recipe, in recipe order
      */
-    static ItemStack remainderOf(ItemStack taken) {
-        ItemStackTemplate remainder = taken.getItem().getCraftingRemainder();
-        return remainder == null ? ItemStack.EMPTY : remainder.create();
+    private static Optional<Method> methodOf(ServerLevel level, Usable usable, List<ItemStack> makes) {
+        List<Cell> cells = new ArrayList<>();
+        for (WorkshopRecipe.Cell ingredient : usable.ingredients()) {
+            cells.add(new Cell(ingredient.wanted(), optionsOf(ingredient, makes), ingredient.perCraft(), null));
+        }
+
+        Function<List<ItemStack>, Optional<List<ItemStack>>> crafting = null;
+        if (!usable.machine()) {
+            if (!(usable.recipe() instanceof TabletRecipe tablet)) {
+                return Optional.empty();
+            }
+            Optional<TabletRecipes.Resolved> resolved = TabletRecipes.stillResolves(level, tablet);
+            if (resolved.isEmpty()) {
+                return Optional.empty();
+            }
+            crafting = craftingCheck(level, tablet, resolved.get().recipe(), resolved.get().result());
+        }
+        return Optional.of(new Method(usable.name(), usable.machine(), cells, List.of(usable.recipe().result()), crafting));
+    }
+
+    /**
+     * The options of one cell: its example first, then each made item the cell accepts, in recipe order, without repeats and within the option
+     * bound. The example is kept even when no recipe makes it, so the plan names it when it is missing.
+     */
+    static List<ItemStack> optionsOf(WorkshopRecipe.Cell ingredient, List<ItemStack> makes) {
+        List<ItemStack> options = new ArrayList<>();
+        options.add(ingredient.example().copyWithCount(1));
+        for (ItemStack made : makes) {
+            if (options.size() >= ProductionLimits.MAX_OPTIONS) {
+                break;
+            }
+            ItemStack item = made.copyWithCount(1);
+            boolean repeated = options.stream().anyMatch(option -> ItemStack.isSameItemSameComponents(option, item));
+            if (!repeated && ingredient.wanted().test(item)) {
+                options.add(item);
+            }
+        }
+        return options;
+    }
+
+    /**
+     * The crafting check of a tablet: the picks, one per filled slot of the pattern in slot order, are put back into the pattern's slots, and the
+     * recipe's own check decides. The outputs are the result, then the remainders of the recipe.
+     */
+    static Function<List<ItemStack>, Optional<List<ItemStack>>> craftingCheck(ServerLevel level, TabletRecipe tablet, CraftingRecipe recipe,
+                                                                             ItemStack result) {
+        CraftPlanner.Crafting check = CraftPlanning.crafting(level, recipe, result);
+        List<Integer> filled = new ArrayList<>();
+        for (int slot = 0; slot < tablet.pattern().size(); slot++) {
+            if (!tablet.pattern().get(slot).isEmpty()) {
+                filled.add(slot);
+            }
+        }
+        return picks -> {
+            List<ItemStack> grid = new ArrayList<>(tablet.pattern().size());
+            for (int slot = 0; slot < tablet.pattern().size(); slot++) {
+                grid.add(ItemStack.EMPTY);
+            }
+            for (int index = 0; index < filled.size(); index++) {
+                grid.set(filled.get(index), picks.get(index));
+            }
+            return check.outputs(grid);
+        };
     }
 }

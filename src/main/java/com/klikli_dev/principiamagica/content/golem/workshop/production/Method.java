@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * One way to make an item: a recipe, as the planner sees it. A crafting recipe is a method whose ingredients are its cells; a machine recipe is one
@@ -22,7 +23,15 @@ import java.util.Optional;
  * @param cells   the ingredient cells of one craft, in order
  * @param outputs the result first, then the other outputs of one craft
  */
-public record Method(String id, boolean machine, List<Cell> cells, List<ItemStack> outputs) {
+public record Method(String id, boolean machine, List<Cell> cells, List<ItemStack> outputs,
+                     Function<List<ItemStack>, Optional<List<ItemStack>>> crafting) {
+
+    /**
+     * A method without a crafting check: any item each cell accepts fills it, and the cells' remainders are what they leave behind.
+     */
+    public Method(String id, boolean machine, List<Cell> cells, List<ItemStack> outputs) {
+        this(id, machine, cells, outputs, null);
+    }
 
     public Method {
         id = id == null ? "" : id;
