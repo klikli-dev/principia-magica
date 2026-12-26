@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStora
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Carry;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -192,9 +194,18 @@ public final class Productions {
      * @return the reserved count in this container; zero when no collecting production holds the container's storage
      */
     public static int reservedAt(ServerLevel level, StorageContainer container, ItemStack kind) {
+        return reservedAt(level, container, kind, Optional.empty());
+    }
+
+    /**
+     * @return how many of the kind the collecting productions reserve in the container, except the production of the order, see
+     * {@link #reservedAt(ServerLevel, StorageContainer, ItemStack)}
+     */
+    private static int reservedAt(ServerLevel level, StorageContainer container, ItemStack kind, Optional<UUID> except) {
         // Only the productions of this level's workshops, in a storage of this level's dimension: the same position in another dimension is another chest
         List<Production> collecting = Workshops.of(level).productions().stream()
                 .filter(production -> production.stage() == Production.Stage.COLLECTING)
+                .filter(production -> except.map(order -> !production.order().equals(order)).orElse(true))
                 .filter(production -> ownedBy(level, Workshops.of(level).get(production.workshop())))
                 .filter(production -> SharedStorages.of(level).dimension(production.storage()).equals(Optional.of(level.dimension())))
                 .toList();
@@ -502,6 +513,171 @@ public final class Productions {
     }
 
     /**
+     * @return how many of the kind a golem of the order may take from the container: the count, minus the stock target, minus what the other collecting
+     * productions reserve in it. The order's own reservation is not counted: its golems take its own raw items.
+     */
+    public static int takeableBy(ServerLevel level, StorageContainer container, ItemStack kind, UUID order) {
+        return Math.max(0, CraftPlanning.countKind(container.handler(), kind) - CraftPlanning.targetOf(level, container, kind)
+                - reservedAt(level, container, kind, Optional.of(order)));
+    }
+
+    /**
+     * @return the linked containers of the production's storage, in the order of its links: the containers a golem takes its raw items from
+     */
+    public static List<StorageContainer> containersOf(ServerLevel level, Production production) {
+        return linkedContainers(level, production.storage());
+    }
+
+    /**
+     * @return the productions of the workshop that are collecting, in the order of the workshop's orders: the order's place is its priority
+     */
+    public static List<Production> collectingFor(ServerLevel level, Workshop workshop) {
+        List<Production> found = new ArrayList<>();
+        if (!ownedBy(level, Optional.of(workshop))) {
+            return found;
+        }
+        for (Order order : workshop.orders()) {
+            Optional<Production> production = of(level, order.id());
+            if (production.isPresent() && production.get().stage() == Production.Stage.COLLECTING) {
+                found.add(production.get());
+            }
+        }
+        return found;
+    }
+
+    /**
+     * @return the loaded silo of the production that is owned by the order and has room, the nearest to the position; empty if none has room
+     */
+    public static Optional<BlockPos> siloWithRoom(ServerLevel level, Production production, BlockPos from) {
+        return production.silos().stream()
+                .filter(pos -> siloHasRoom(level, production.order(), pos))
+                .min(Comparator.comparingDouble(pos -> pos.distSqr(from)));
+    }
+
+    /**
+     * @return whether the level's workshops hold any production: without one, the collecting behaviour does nothing but this check
+     */
+    public static boolean hasAnyProduction(ServerLevel level) {
+        return !Workshops.of(level).productions().isEmpty();
+    }
+
+    /**
+     * @return whether the silo at the position is loaded, owned by the order and has room for an item
+     */
+    public static boolean siloHasRoom(ServerLevel level, UUID order, BlockPos pos) {
+        return siloAt(level, pos).map(silo -> silo.owner().equals(Optional.of(order)) && silo.freeSpace() > 0).orElse(false);
+    }
+
+    /**
+     * @return whether a silo of the production is in an unloaded chunk: the production may have room there, and cannot be asked yet
+     */
+    public static boolean hasUnloadedSilo(ServerLevel level, Production production) {
+        return production.silos().stream().anyMatch(pos -> !level.isLoaded(pos));
+    }
+
+    /**
+     * Takes the golem's claim out of the container into its pouch. The golem's load becomes what it took, and the record carries the same count, in the
+     * same step. The claim is dropped: the golem arrived. Takes the claim's count at most, and no more than the pouch has room for, the production still
+     * needs in storage, and the container holds beyond the stock target and the other productions' reservations.
+     *
+     * @return how many items were taken; zero if the claim is not for this container, the golem holds items or a load already, or nothing can be taken
+     */
+    public static int take(ServerLevel level, GolemEntity golem, StorageContainer container) {
+        UUID id = golem.getUUID();
+        Optional<Claim> claim = claimOf(id);
+        if (claim.isEmpty() || golem.getLoad() != null || !golem.getPouch().isEmpty() || !claim.get().container().equals(container.pos())) {
+            return 0;
+        }
+
+        dropClaim(id);
+        Optional<Production> found = of(level, claim.get().order());
+        if (found.isEmpty() || found.get().stage() != Production.Stage.COLLECTING) {
+            return 0;
+        }
+
+        Production production = found.get();
+        ItemStack kind = claim.get().item();
+        int wanted = Math.min(claim.get().count(), golem.getPouch().room(kind));
+        for (Amount left : inStorage(production)) {
+            if (ItemStack.isSameItemSameComponents(left.item(), kind)) {
+                wanted = Math.min(wanted, left.count());
+            }
+        }
+        wanted = Math.min(wanted, takeableBy(level, container, kind, production.order()));
+        if (wanted <= 0) {
+            return 0;
+        }
+
+        int moved = 0;
+        try (Transaction transaction = Transaction.openRoot()) {
+            ResourceHandler<ItemResource> handler = container.handler();
+            for (int slot = 0; slot < handler.size() && moved < wanted; slot++) {
+                ItemResource resource = handler.getResource(slot);
+                if (!resource.isEmpty() && ItemStack.isSameItemSameComponents(resource.toStack(), kind)) {
+                    moved += handler.extract(slot, resource, Math.min(wanted - moved, handler.getAmountAsInt(slot)), transaction);
+                }
+            }
+            transaction.commit();
+        }
+        if (moved <= 0) {
+            return 0;
+        }
+
+        golem.getPouch().insert(kind.copyWithCount(moved));
+        golem.setLoad(new ProductionLoad(production.order(), kind, moved));
+        setCarry(level, production.order(), id, kind, moved);
+        return moved;
+    }
+
+    /**
+     * Puts the golem's load into the silo, as far as the silo has room, and collects it: the silo, the production's collected count and the record's
+     * carried count change in one step. What the silo does not take stays on the golem, for the next silo.
+     *
+     * @return how many items went into the silo; zero if the silo is not the production's, is not owned by the order, or has no room
+     */
+    public static int deliver(ServerLevel level, GolemEntity golem, BlockPos silo) {
+        ProductionLoad load = golem.getLoad();
+        if (load == null) {
+            return 0;
+        }
+
+        Optional<Production> found = of(level, load.order());
+        if (found.isEmpty() || found.get().stage() != Production.Stage.COLLECTING || !found.get().silos().contains(silo)) {
+            return 0;
+        }
+
+        Optional<SiloBlockEntity> target = siloAt(level, silo);
+        if (target.isEmpty() || !target.get().owner().equals(Optional.of(load.order()))) {
+            return 0;
+        }
+
+        int taken = target.get().insert(load.item(), load.count());
+        if (taken <= 0) {
+            return 0;
+        }
+
+        collect(level, load.order(), load.item(), taken);
+        int left = load.count() - taken;
+        setCarry(level, load.order(), golem.getUUID(), load.item(), left);
+        golem.setLoad(left > 0 ? new ProductionLoad(load.order(), load.item(), left) : null);
+        return taken;
+    }
+
+    /**
+     * The golem's load becomes leftovers: its items stay in the pouch, and the record stops counting them, so the storage reserves them again. The pouch
+     * goes back to the storage with the other leftovers, see ReturnLeftovers.
+     */
+    public static void returnAsLeftovers(ServerLevel level, GolemEntity golem) {
+        ProductionLoad load = golem.getLoad();
+        if (load == null) {
+            return;
+        }
+
+        setCarry(level, load.order(), golem.getUUID(), load.item(), 0);
+        golem.setLoad(null);
+    }
+
+    /**
      * Collects items of a kind into the production, as many as the plan still takes of the kind, up to the count. Counts only what the plan takes:
      * nothing above {@link Production#rawOf} is collected.
      *
@@ -533,7 +709,10 @@ public final class Productions {
         if (!merged) {
             collected.add(new Amount(kind.copyWithCount(1), taken));
         }
-        data.putProduction(production.withCollected(collected));
+        Production updated = production.withCollected(collected);
+        // Everything collected: the silos hold the raw items, and the production crafts from them. Nothing crafts yet, see the crafting slice.
+        boolean complete = outstanding(updated).stream().noneMatch(amount -> amount.count() > 0);
+        data.putProduction(complete ? updated.withStage(Production.Stage.CRAFTING) : updated);
         return taken;
     }
 

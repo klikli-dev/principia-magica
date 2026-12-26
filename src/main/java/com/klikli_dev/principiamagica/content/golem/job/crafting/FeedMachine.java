@@ -58,6 +58,10 @@ public class FeedMachine extends MoveToAndInteract {
      */
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
+        if (golem.getLoad() != null) {
+            // A golem carrying a production's raw items only delivers them, see CollectForProduction
+            return Optional.empty();
+        }
         Optional<MachineRecipe> machine = feedable(level, golem);
         if (machine.isEmpty()) {
             MachineBatches.release(golem.getUUID());

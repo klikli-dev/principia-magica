@@ -52,6 +52,10 @@ public class FetchForOrder extends MoveToAndInteract {
 
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
+        if (golem.getLoad() != null) {
+            // A golem carrying a production's raw items only delivers them, see CollectForProduction
+            return Optional.empty();
+        }
         return pick(level, golem).map(pick -> pick.container().pos());
     }
 

@@ -75,6 +75,10 @@ public class FuelMachine extends MoveToAndInteract {
      */
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
+        if (golem.getLoad() != null) {
+            // A golem carrying a production's raw items only delivers them, see CollectForProduction
+            return Optional.empty();
+        }
         Optional<GlobalPos> carried = MachineFuel.claimOf(golem.getUUID());
         if (carried.isPresent()) {
             Optional<BlockPos> next = this.next(level, golem, carried.get());

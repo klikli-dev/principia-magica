@@ -3911,6 +3911,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_claim_expires_without_progress", () -> ProductionClaimGameTests::claimExpiresWithoutProgress);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_DROPPED =
             TEST_FUNCTIONS.register("production_claim_dropped_releases", () -> ProductionClaimGameTests::droppedClaimReleasesItsLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_INTO_SILO =
+            TEST_FUNCTIONS.register("production_collect_into_silo", () -> ProductionCollectGameTests::golemCollectsTheReservedLogsIntoTheSilo);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_SERVER_STOP =
             TEST_FUNCTIONS.register("production_claim_server_stop_forgets", () -> ProductionClaimGameTests::serverStopForgetsEveryClaim);
 
@@ -4201,6 +4203,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_CLAIM_NEVER_EXCEEDS, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_CLAIM_EXPIRES, environment, structure, 700, 0);
         registerTest(event, PRODUCTION_CLAIM_DROPPED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_COLLECT_INTO_SILO, environment, structure, 400, 0);
         var claimForgetEnvironment = event.registerEnvironment(PrincipiaMagica.loc("production_claim_forget"));
         registerTest(event, PRODUCTION_CLAIM_SERVER_STOP, claimForgetEnvironment, structure, 40, 0);
         registerTest(event, PRODUCTION_START_OFF_WITHOUT_FEATURE, environment, structure, 100, 0);

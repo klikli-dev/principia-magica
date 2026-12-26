@@ -92,7 +92,8 @@ public class GolemAi {
                         MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value(),
                         MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value(),
-                        MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value()
+                        MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value(),
+                        MemoryModuleTypeRegistry.CRAFT_COLLECT_COOLDOWN.value()
                 ),
                 List.of(
                         SensorType.NEAREST_LIVING_ENTITIES,
@@ -191,7 +192,8 @@ public class GolemAi {
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value()),
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value()),
                 new CountDownCooldownTicks(MemoryModuleTypeRegistry.CRAFT_DELIVER_COOLDOWN.value()),
-                new CountDownCooldownTicks(MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value())
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value()),
+                new CountDownCooldownTicks(MemoryModuleTypeRegistry.CRAFT_COLLECT_COOLDOWN.value())
         )));
 
         activities.add(activity(Activity.IDLE, Set.of(), List.of(

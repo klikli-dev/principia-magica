@@ -64,4 +64,8 @@ public class MemoryModuleTypeRegistry {
      * Set when the crafting golem found nothing to return its pouch to, so it rescans only now and then.
      */
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_RETURN_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_return_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
+    /**
+     * Set when the crafting golem found nothing to take for a production, or could not take it. It rescans only now and then.
+     */
+    public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_COLLECT_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_collect_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
 }

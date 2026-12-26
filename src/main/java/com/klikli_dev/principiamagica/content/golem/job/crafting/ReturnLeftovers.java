@@ -73,7 +73,8 @@ public class ReturnLeftovers extends MoveToAndInteract {
      * is not a leftover while the claim lasts, see {@link FuelMachine}.
      */
     private boolean hasLeftovers(GolemEntity golem) {
-        return golem.getCraftRun() == null && !golem.getPouch().isEmpty() && !MachineFuel.carries(golem.getUUID());
+        // The raw items a golem carries for a production are not leftovers: see CollectForProduction
+        return golem.getCraftRun() == null && golem.getLoad() == null && !golem.getPouch().isEmpty() && !MachineFuel.carries(golem.getUUID());
     }
 
     @Override

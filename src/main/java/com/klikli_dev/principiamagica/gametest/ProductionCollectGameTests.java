@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Start;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -45,6 +46,36 @@ public final class ProductionCollectGameTests {
             helper.assertTrue(Productions.of(scene.level(), order.id()).map(Production::stage).isPresent(),
                     "The golems' scan starts the production of the chest");
             cleanUp(scene.level(), scene.id(), order.id());
+            helper.succeed();
+        });
+    }
+
+    /**
+     * How long the golem gets to walk to the chest and the silo and back, see the test.
+     */
+    private static final int COLLECT_TICKS = 300;
+
+    /**
+     * B2: a golem collects the reserved logs of a started production from the chest into the silo, and once all of them are in, the production is
+     * crafting: nothing is carried any more, and the silo holds both logs.
+     */
+    public static void golemCollectsTheReservedLogsIntoTheSilo(GameTestHelper helper) {
+        ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkMat(helper, scene);
+        ServerLevel level = scene.level();
+        Order order = scene.order(new ItemStack(Items.CHEST), 1);
+        Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
+        helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
+
+        helper.runAfterDelay(COLLECT_TICKS, () -> {
+            ItemStack log = new ItemStack(Items.OAK_LOG);
+            int inSilo = ProductionStartGameTests.silo(helper).count(log);
+            helper.assertTrue(inSilo == 2, "Both logs are collected into the silo, got " + inSilo);
+            Production production = Productions.of(level, order.id()).orElseThrow();
+            helper.assertTrue(production.stage() == Production.Stage.CRAFTING, "All collected: the production is crafting, got " + production.stage());
+            helper.assertTrue(production.carried().isEmpty(), "Nothing is carried once the silo holds the logs, got " + production.carried());
+            cleanUp(level, scene.id(), order.id());
             helper.succeed();
         });
     }
