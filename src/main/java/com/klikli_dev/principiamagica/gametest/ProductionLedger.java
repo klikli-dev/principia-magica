@@ -79,6 +79,19 @@ final class ProductionLedger {
     }
 
     /**
+     * Checks the ledger on every tick from the first to the last. A scene succeeds one tick after its last check, never on it: succeeding discards the
+     * structure's entities, so a check after the success would find the items gone, see {@link WorkshopLedgerGameTests#FINISH}.
+     *
+     * @param last the last tick that is checked; the scene finishes on the tick after it
+     */
+    static void everyTick(GameTestHelper helper, int last, UUID workshop, UUID order, List<GolemEntity> golems, List<ServerPlayer> players,
+                          Map<Item, Integer> start) {
+        for (int tick = 1; tick <= last; tick++) {
+            helper.runAfterDelay(tick, () -> check(helper, workshop, order, golems, players, start));
+        }
+    }
+
+    /**
      * @return the silos the ledger counts: the workshop's silo parts and the production's silos, each once
      */
     private static List<BlockPos> silosOf(ServerLevel level, UUID workshop, Production production) {

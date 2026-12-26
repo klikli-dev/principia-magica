@@ -72,7 +72,7 @@ public final class ProductionCollectGameTests {
         List<GolemEntity> golems = List.of(scene.golem());
         Map<Item, Integer> start = ProductionLedger.start(helper, golems, List.of(scene.player()), scene.id(), List.of(Items.OAK_LOG));
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
-        helper.onEachTick(() -> ProductionLedger.check(helper, scene.id(), order.id(), golems, List.of(scene.player()), start));
+        ProductionLedger.everyTick(helper, COLLECT_TICKS - 1, scene.id(), order.id(), golems, List.of(scene.player()), start);
 
         helper.runAfterDelay(COLLECT_TICKS, () -> {
             ItemStack log = new ItemStack(Items.OAK_LOG);

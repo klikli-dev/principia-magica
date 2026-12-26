@@ -34,6 +34,8 @@ public final class ProductionScenesGameTests {
 
     private static final BlockPos SECOND_GOLEM_POS = new BlockPos(0, 2, 2);
     private static final BlockPos THIRD_GOLEM_POS = new BlockPos(0, 2, 4);
+    /** The tick the scene finishes on: after every check, which run before it, see {@link ProductionLedger#everyTick}. */
+    private static final int FINISH = 1201;
 
     private ProductionScenesGameTests() {
     }
@@ -114,12 +116,14 @@ public final class ProductionScenesGameTests {
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
         Map<Item, Integer> start = ProductionLedger.start(helper, golems, List.of(scene.player()), scene.id(), List.of(Items.OAK_LOG));
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "Three chests start");
-        helper.onEachTick(() -> {
-            consistent(helper, level, order.id(), golems);
-            ProductionLedger.check(helper, scene.id(), order.id(), golems, List.of(scene.player()), start);
-        });
+        for (int tick = 1; tick < FINISH; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                consistent(helper, level, order.id(), golems);
+                ProductionLedger.check(helper, scene.id(), order.id(), golems, List.of(scene.player()), start);
+            });
+        }
 
-        helper.runAfterDelay(1200, () -> {
+        helper.runAfterDelay(FINISH, () -> {
             ItemStack log = new ItemStack(Items.OAK_LOG);
             int inSilo = ProductionStartGameTests.silo(helper).count(log);
             helper.assertTrue(inSilo == 6, "All six logs are in the silo, got " + inSilo);
