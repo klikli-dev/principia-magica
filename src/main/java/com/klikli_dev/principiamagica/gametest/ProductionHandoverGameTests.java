@@ -28,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.slf4j.Logger;
 
@@ -111,6 +112,13 @@ public final class ProductionHandoverGameTests {
      */
     static Scene build(GameTestHelper helper, int golemCount, List<Chest> chests, List<ItemStack> tablets) {
         StorageGameTests.buildFloor(helper);
+        // The silo and the mats stand past the edge of that floor. Without floor under and around them, a golem that stands beside one of them picks a
+        // cell two blocks down, drops off the floor and can no longer reach the chests
+        for (int x = SILO.getX(); x <= SILO.getX() + 1; x++) {
+            for (int z = 0; z <= 7; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
         List<ContainerLink> links = new ArrayList<>();
         List<BlockPos> absolute = new ArrayList<>();
         for (Chest chest : chests) {
