@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_attribute",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_attribute",
+    "recipe_id_1": "principiamagica:clay_attribute_seal_from_item_seal"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.golems.clay_seal.tab.recipe_attribute.title"
+  }
+}
