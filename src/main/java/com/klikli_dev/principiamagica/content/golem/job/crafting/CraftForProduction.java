@@ -24,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
@@ -119,6 +120,19 @@ public class CraftForProduction extends MoveToAndInteract {
             return Optional.empty();
         }
         return ProductionFlow.destinationOf(level, golem, production);
+    }
+
+    /**
+     * The destination is worked out again when the production changes, and else only now and then.
+     */
+    @Override
+    protected int checkTicks() {
+        return LOOK_TICKS;
+    }
+
+    @Override
+    protected @Nullable Object checkKey(ServerLevel level, GolemEntity golem) {
+        return ProductionFlow.productionOf(level, golem.getUUID()).orElse(null);
     }
 
     /**

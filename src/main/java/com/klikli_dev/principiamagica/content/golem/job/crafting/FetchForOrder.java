@@ -90,7 +90,8 @@ public class FetchForOrder extends MoveToAndInteract {
 
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         Optional<Workplace> place = golem.getWorkplace(level);
-        if (workshop.isEmpty() || place.isEmpty()) {
+        if (workshop.isEmpty() || place.isEmpty()
+                || workshop.get().orders().stream().noneMatch(order -> order.toPlayer() && !order.finished() && order.placedBy().isPresent())) {
             return Optional.empty();
         }
 

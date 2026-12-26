@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.WorkshopRecipe;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopProductions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.ContainerHelper;
@@ -174,6 +175,7 @@ public class TabletShelfBlockEntity extends BlockEntity implements Container {
     @Override
     public void setChanged() {
         super.setChanged();
+        WorkshopProductions.tabletsChanged();
         if (this.level instanceof ServerLevel server) {
             WorkshopRecipes.invalidateShelf(server, this.worldPosition);
         }

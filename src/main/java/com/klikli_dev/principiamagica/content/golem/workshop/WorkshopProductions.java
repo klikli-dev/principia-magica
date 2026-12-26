@@ -77,6 +77,26 @@ public final class WorkshopProductions {
     }
 
     /**
+     * When the inputs of a workshop were last looked at: the game tick, the workshop as it was, and the count of changed tablets.
+     */
+    private record Looked(long tick, Workshop workshop, int changes) {
+    }
+
+    private static final Map<UUID, Looked> LOOKED = new HashMap<>();
+
+    /**
+     * How often a golem's tablet or a shelf changed, see {@link #tabletsChanged}.
+     */
+    private static int changes;
+
+    /**
+     * A golem or a shelf holds other tablets than before: the recipes of the workshops are looked at anew.
+     */
+    public static void tabletsChanged() {
+        changes++;
+    }
+
+    /**
      * The methods of each workshop. A working golem asks for them on every tick, so they are built anew only when their {@link Inputs} change.
      */
     private static final Map<UUID, Known> KNOWN = new HashMap<>();
@@ -137,9 +157,19 @@ public final class WorkshopProductions {
      */
     static void forgetAll() {
         KNOWN.clear();
+        LOOKED.clear();
     }
 
     private static Known known(ServerLevel level, Workshop workshop) {
+        // The golems ask on every tick they work: what the methods depend on is gathered once in a tick
+        Looked looked = new Looked(level.getGameTime(), workshop, changes);
+        Looked last = LOOKED.get(workshop.id());
+        if (last != null && last.tick() == looked.tick() && last.workshop() == looked.workshop() && last.changes() == looked.changes()) {
+            return KNOWN.get(workshop.id());
+        }
+        LOOKED.put(workshop.id(), looked);
+        TickCost.count(TickCost.Work.RECIPE_KEY, workshop.id());
+
         List<GolemTablet> golems = new ArrayList<>();
         for (GolemEntity golem : OrderAccounting.craftingGolems(level, workshop)) {
             WorkshopRecipes.writtenOn(golem).ifPresent(recipe -> golems.add(new GolemTablet(golem.getUUID(), recipe)));

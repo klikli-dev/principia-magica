@@ -79,6 +79,11 @@ public class ReturnProduction extends MoveToAndInteract {
     }
 
     @Override
+    protected int checkTicks() {
+        return LOOK_TICKS;
+    }
+
+    @Override
     protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos pos) {
         return level.isLoaded(pos) && this.idle(golem) && this.roomFor(level, golem, pos, containersOf(level, golem));
     }
@@ -124,7 +129,7 @@ public class ReturnProduction extends MoveToAndInteract {
     }
 
     private static List<StorageContainer> containersOf(ServerLevel level, GolemEntity golem) {
-        return golem.getWorkplace(level).map(workplace -> CraftPlanning.linked(level, workplace)).orElse(List.of());
+        return Productions.linkedContainers(level, golem);
     }
 
     /**

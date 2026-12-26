@@ -259,6 +259,14 @@ public final class Productions {
     /**
      * @return the linked containers of the storage in the order of its links, see {@link Resolved}: built with a {@link StorageIndex} once per tick
      */
+    public static List<StorageContainer> linkedContainers(ServerLevel level, GolemEntity golem) {
+        Optional<UUID> storage = golem.sharedStorage();
+        if (storage.isPresent()) {
+            return linkedContainers(level, storage.get());
+        }
+        return golem.getWorkplace(level).map(workplace -> CraftPlanning.linked(level, workplace)).orElse(List.of());
+    }
+
     static List<StorageContainer> linkedContainers(ServerLevel level, UUID storage) {
         long tick = level.getGameTime();
         long revision = SharedStorages.of(level).revision(storage);
@@ -319,29 +327,59 @@ public final class Productions {
             if (ordered.stream().noneMatch(found -> found.key().equals(container.key()))) {
                 continue;
             }
-
-            int remaining = 0;
-            for (Production production : collecting) {
-                if (production.storage().equals(storage)) {
-                    for (Amount amount : inStorage(production)) {
-                        if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
-                            remaining += amount.count();
-                        }
-                    }
-                }
-            }
-
-            for (StorageContainer found : ordered) {
-                int charge = Math.min(remaining, countExact(found.handler(), kind));
-                if (found.key().equals(container.key())) {
-                    return charge;
-                }
-                remaining -= charge;
-            }
+            return chargesOf(level, storage, ordered, collecting, kind, except).getOrDefault(container.key(), 0);
         }
         return 0;
     }
 
+    /**
+     * What the reservations of one kind charge to each container of a storage, and the state of the productions and the tick it was summed in.
+     */
+    private record Charges(long tick, int revision, Map<BlockPos, Integer> byContainer) {
+    }
+
+    private record ChargesKey(UUID storage, ItemResource kind, Optional<UUID> except) {
+    }
+
+    private static final Map<ChargesKey, Charges> CHARGES = new HashMap<>();
+
+    /**
+     * The charges of {@link #reservedAt} for every container of the storage, summed once in a tick and again after a production changed.
+     */
+    private static Map<BlockPos, Integer> chargesOf(ServerLevel level, UUID storage, List<StorageContainer> ordered, List<Production> collecting,
+                                                    ItemStack kind, Optional<UUID> except) {
+        ChargesKey key = new ChargesKey(storage, ItemResource.of(kind), except);
+        long tick = level.getGameTime();
+        int revision = Workshops.of(level).productionRevision();
+        Charges kept = CHARGES.get(key);
+        if (kept != null && kept.tick() == tick && kept.revision() == revision) {
+            return kept.byContainer();
+        }
+
+        TickCost.count(TickCost.Work.RESERVATION_SUM, storage);
+        int remaining = 0;
+        for (Production production : collecting) {
+            if (production.storage().equals(storage)) {
+                for (Amount amount : inStorage(production)) {
+                    if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
+                        remaining += amount.count();
+                    }
+                }
+            }
+        }
+
+        Map<BlockPos, Integer> charges = new HashMap<>();
+        for (StorageContainer found : ordered) {
+            if (remaining <= 0) {
+                break;
+            }
+            int charge = Math.min(remaining, countExact(found.handler(), kind));
+            charges.put(found.key(), charge);
+            remaining -= charge;
+        }
+        CHARGES.put(key, new Charges(tick, revision, charges));
+        return charges;
+    }
     /**
      * @return how many items of exactly the kind the handler holds: the plan's rule, see {@link ItemStack#isSameItemSameComponents}. A damaged or named
      * stack of the same item is another kind.
@@ -1122,6 +1160,7 @@ public final class Productions {
         CLAIMS.clear();
         ProductionStall.forgetAll();
         MACHINE_CHECKS.clear();
+        CHARGES.clear();
         UNMADE.clear();
     }
 

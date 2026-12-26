@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workshop.TickCost;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -39,6 +40,9 @@ public final class StorageIndex {
     public StorageIndex(ServerLevel level, Workplace workplace) {
         this.level = level;
         this.workplace = workplace;
+        if (!workplace.links().isEmpty()) {
+            TickCost.count(TickCost.Work.STORAGE_INDEX, workplace.links().getFirst().pos());
+        }
     }
 
     public ServerLevel level() {

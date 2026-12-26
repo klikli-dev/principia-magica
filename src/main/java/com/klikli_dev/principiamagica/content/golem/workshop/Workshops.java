@@ -613,12 +613,22 @@ public class Workshops extends SavedData {
         return this.productions.size() < MAX_PRODUCTIONS;
     }
 
+    private int productionRevision;
+
+    /**
+     * @return a number that rises with every change of a production, for those that keep what they read from the productions
+     */
+    int productionRevision() {
+        return this.productionRevision;
+    }
+
     /**
      * Stores the production under its order, replacing the one the order had, and saves it. Only marks the data dirty when the production changed.
      */
     public void putProduction(Production production) {
         if (!production.equals(this.productions.get(production.order()))) {
             this.productions.put(production.order(), production);
+            this.productionRevision++;
             this.setDirty();
         }
     }
@@ -628,6 +638,7 @@ public class Workshops extends SavedData {
      */
     public void removeProduction(UUID order) {
         if (this.productions.remove(order) != null) {
+            this.productionRevision++;
             this.setDirty();
         }
     }

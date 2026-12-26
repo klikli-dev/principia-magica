@@ -28,6 +28,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionFlow;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionStall;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopProductions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
@@ -640,6 +641,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      */
     public void setTablet(ItemStack stack) {
         this.tablet = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+        WorkshopProductions.tabletsChanged();
         this.refreshTabletResult();
     }
 

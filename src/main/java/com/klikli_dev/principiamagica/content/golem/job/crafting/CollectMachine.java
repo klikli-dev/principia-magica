@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionMachines;
+import com.klikli_dev.principiamagica.content.golem.workshop.TickCost;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
@@ -89,11 +90,15 @@ public class CollectMachine extends MoveToAndInteract {
             return Optional.empty();
         }
 
+        if (!looks(level, golem)) {
+            return Optional.empty();
+        }
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         if (workshop.isEmpty()) {
             return Optional.empty();
         }
 
+        TickCost.count(TickCost.Work.OUTPUT_CHECK, golem.getUUID());
         Optional<BlockPos> target = workshop.get().parts().stream()
                 .filter(part -> part.machine().isPresent() && level.isLoaded(part.pos()) && !isUnreachable(golem, part.pos()))
                 .filter(part -> !MachineBatches.reservedByOther(level, GlobalPos.of(level.dimension(), part.pos()), golem.getUUID()))

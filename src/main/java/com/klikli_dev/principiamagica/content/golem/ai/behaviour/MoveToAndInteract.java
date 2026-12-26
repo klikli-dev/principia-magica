@@ -54,6 +54,10 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     private static final int TRAVEL_BASE_TICKS = 200;
     private static final int TRAVEL_TICKS_PER_BLOCK = 24;
     private static final int PATH_GRACE_TICKS = 20;
+    /**
+     * How often a golem looks for work that is costly to find, see {@link #looks}, and checks a costly target.
+     */
+    public static final int LOOK_TICKS = 10;
     private static final double HORIZONTAL_REACH = 1.5;
     private static final double VERTICAL_REACH = 2.5;
     private static final int BASE_WORK_TICKS = 20;
@@ -65,6 +69,8 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     protected final float speed;
     private @Nullable BlockPos target;
     private @Nullable BlockPos approach;
+    private @Nullable Object checkedKey;
+    private long checkedAt;
     private @Nullable BlockPos reservedPos;
     private @Nullable BlockPos interactionPos;
     private @Nullable BlockPos breakPos;
@@ -243,6 +249,8 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     protected void start(ServerLevel level, GolemEntity golem, long timestamp) {
         this.travelTicks = 0;
         this.stillTicks = 0;
+        this.checkedAt = timestamp;
+        this.checkedKey = this.checkKey(level, golem);
         this.progressPos = golem.position();
         this.workTicks = 0;
         this.interactionPos = null;
@@ -270,7 +278,42 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
 
     @Override
     protected boolean canStillUse(ServerLevel level, GolemEntity golem, long timestamp) {
-        return this.target != null && this.isTargetValid(level, golem, this.target);
+        if (this.target == null) {
+            return false;
+        }
+        if (this.checkTicks() <= 1) {
+            return this.isTargetValid(level, golem, this.target);
+        }
+
+        Object key = this.checkKey(level, golem);
+        if (key == this.checkedKey && timestamp - this.checkedAt < this.checkTicks()) {
+            return true;
+        }
+        this.checkedKey = key;
+        this.checkedAt = timestamp;
+        return this.isTargetValid(level, golem, this.target);
+    }
+
+    /**
+     * @return how often a walking or working golem asks whether its target is still valid, see {@link #isTargetValid}; one for every tick. A
+     * behaviour whose answer is costly asks less often, and is asked once more before it interacts
+     */
+    protected int checkTicks() {
+        return 1;
+    }
+
+    /**
+     * @return what the target depends on and is cheap to ask: a new object has the target checked at once
+     */
+    protected @Nullable Object checkKey(ServerLevel level, GolemEntity golem) {
+        return null;
+    }
+
+    /**
+     * @return whether the golem may look for a target in this tick: every {@link #LOOK_TICKS}, and golems take turns
+     */
+    protected static boolean looks(ServerLevel level, GolemEntity golem) {
+        return Math.floorMod(level.getGameTime() + golem.getId(), LOOK_TICKS) == 0;
     }
 
     @Override
@@ -316,6 +359,11 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
 
     private void completeInteraction(ServerLevel level, GolemEntity golem, BlockPos pos) {
         this.clearBreakProgress(level, golem);
+        // What was last checked may be old: the target is asked once more before anything is done to it
+        if (this.checkTicks() > 1 && !this.isTargetValid(level, golem, pos)) {
+            this.target = null;
+            return;
+        }
         golem.swingWorkArm();
         ProductionStall.reached(golem, pos);
         this.interact(level, golem, pos);

@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
@@ -89,7 +90,15 @@ public class FuelMachine extends MoveToAndInteract {
             return next;
         }
 
+        if (!looks(level, golem)) {
+            return Optional.empty();
+        }
         return WorkshopBoards.boardWorkshopOf(level, golem).flatMap(workshop -> this.claim(level, golem, workshop));
+    }
+
+    @Override
+    protected int checkTicks() {
+        return LOOK_TICKS;
     }
 
     /**
@@ -98,6 +107,10 @@ public class FuelMachine extends MoveToAndInteract {
     private Optional<BlockPos> claim(ServerLevel level, GolemEntity golem, Workshop workshop) {
         // A golem with a run or with leftovers brings no fuel: the items in its pouch are the run's ingredients, and the leftovers go back first
         boolean free = golem.getCraftRun() == null && golem.getPouch().isEmpty() && !ProductionCrafts.working(golem);
+        // A golem that is busy claims nothing: only for a batch that waits for fuel does it end its run, see below
+        if (!free && !this.waitingOnly) {
+            return Optional.empty();
+        }
         for (WorkshopPart part : workshop.parts()) {
             if (part.kind() != PartKind.MACHINE || part.machine().isEmpty() || part.machine().get().fuel().isEmpty()) {
                 continue;
@@ -187,12 +200,7 @@ public class FuelMachine extends MoveToAndInteract {
      * @return the nearest linked container that holds fuel beyond its own stock target
      */
     private static Optional<StorageContainer> nearestWithFuel(ServerLevel level, GolemEntity golem, Machine.Fuel fuel) {
-        Optional<Workplace> workplace = golem.getWorkplace(level);
-        if (workplace.isEmpty()) {
-            return Optional.empty();
-        }
-
-        return CraftPlanning.linked(level, workplace.get()).stream()
+        return Productions.linkedContainers(level, golem).stream()
                 .filter(container -> canGiveFuel(level, container, fuel))
                 .min(Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition())));
     }
@@ -244,13 +252,8 @@ public class FuelMachine extends MoveToAndInteract {
      * @return the fuel the golem's linked storage can give for the fuel: what can be taken from its containers, see {@link CraftPlanning#takeable}
      */
     private static int availableFuel(ServerLevel level, GolemEntity golem, Machine.Fuel fuel) {
-        Optional<Workplace> workplace = golem.getWorkplace(level);
-        if (workplace.isEmpty()) {
-            return 0;
-        }
-
         int total = 0;
-        for (StorageContainer container : CraftPlanning.linked(level, workplace.get())) {
+        for (StorageContainer container : Productions.linkedContainers(level, golem)) {
             for (int slot = 0; slot < container.handler().size(); slot++) {
                 ItemStack stack = container.handler().getResource(slot).toStack();
                 if (fuel.matches(stack)) {

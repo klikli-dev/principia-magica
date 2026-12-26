@@ -159,6 +159,7 @@ public final class ProductionFlow {
      * it still has crafts to make. Empty if it waits: nothing is to be done yet, or the items it needs are in no silo.
      */
     public static Optional<BlockPos> destinationOf(ServerLevel level, GolemEntity golem, Production production) {
+        TickCost.count(TickCost.Work.DESTINATION, golem.getUUID());
         Optional<Work> found = production.workOf(golem.getUUID());
         if (found.isEmpty()) {
             return Optional.empty();
