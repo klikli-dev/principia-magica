@@ -12,6 +12,7 @@ import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
 import com.klikli_dev.codedefinedgui.api.widget.TooltipAreaWidget;
+import com.klikli_dev.principiamagica.client.gui.AmountInput;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
@@ -26,6 +27,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -191,8 +193,8 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
             return (T) existing;
         }
 
-        if (existing instanceof StandingField field) {
-            field.commitPending();
+        if (existing instanceof AmountInput input) {
+            input.commitPending();
         }
         T created = create.get();
         this.kept.put(key, created);
@@ -200,25 +202,25 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     }
 
     /**
-     * Drops the kept widgets that this build did not show, so a field of a row that is gone does not stay around. A standing field that is dropped
+     * Drops the kept widgets that this build did not show, so a field of a row that is gone does not stay around. An amount field that is dropped
      * commits its typed amount first: the player typed it, and leaving the row is leaving the field.
      */
     private void dropUnshown() {
         for (Map.Entry<String, AbstractWidget> entry : this.kept.entrySet()) {
-            if (!this.shown.contains(entry.getKey()) && entry.getValue() instanceof StandingField field) {
-                field.commitPending();
+            if (!this.shown.contains(entry.getKey()) && entry.getValue() instanceof AmountInput input) {
+                input.commitPending();
             }
         }
         this.kept.keySet().retainAll(this.shown);
     }
 
     /**
-     * Commits the typed amounts of every standing field: called when the screen closes or the tab changes, so nothing typed is lost.
+     * Commits the typed amounts of every amount field: called when the screen closes or the tab changes, so nothing typed is lost.
      */
     void commitAll() {
         for (AbstractWidget widget : this.kept.values()) {
-            if (widget instanceof StandingField field) {
-                field.commitPending();
+            if (widget instanceof AmountInput input) {
+                input.commitPending();
             }
         }
     }
@@ -248,8 +250,8 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
         super.containerTick();
         this.ticks++;
         for (AbstractWidget widget : this.kept.values()) {
-            if (widget instanceof StandingField field) {
-                field.tick(this.ticks);
+            if (widget instanceof AmountInput input) {
+                input.tick(this.ticks);
             }
         }
 
@@ -421,6 +423,20 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
     @Override
     public void removeGuiWidget(AbstractWidget widget) {
         this.removeWidget(widget);
+    }
+
+    /**
+     * A click commits the typed amounts of the other fields first. A button takes the click before the focus moves away from a field, so the button
+     * would otherwise read the amount the field held before the typing: the order would not be the amount the field shows.
+     */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        for (AbstractWidget widget : this.kept.values()) {
+            if (widget instanceof AmountInput input && !widget.isMouseOver(event.x(), event.y())) {
+                input.commitPending();
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     /**

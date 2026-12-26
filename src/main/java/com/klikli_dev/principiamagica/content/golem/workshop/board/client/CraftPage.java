@@ -266,14 +266,15 @@ final class CraftPage extends BoardPage {
     }
 
     /**
-     * The amount field of the order panel. It is kept across rebuilds; a typed amount is set when the field is left or Enter is pressed.
+     * The amount field of the order panel. It is kept across rebuilds. A typed amount is committed when the typing pauses, on Enter, when the field
+     * is left, and before a click elsewhere, so the order and the preview always take the amount the field shows.
      */
     private AmountField amountField(int amount) {
         OrderBoardLayout.Box panel = OrderBoardLayout.ORDER_PANEL;
         AmountField field = new AmountField(this.x(panel.x()), this.y(panel.y() + 40), 40, OrderBoardLayout.BUTTON_HEIGHT,
-                OrderBoardUi.MAX_AMOUNT, amount, Component.translatable("gui.principiamagica.workshop.board.craft.amount"),
-                value -> {
-                    this.screen.ui().amount = Math.max(1, value);
+                OrderBoardUi.MIN_AMOUNT, OrderBoardUi.MAX_AMOUNT, amount, Component.translatable("gui.principiamagica.workshop.board.craft.amount"),
+                this.screen::isRebuilding, value -> {
+                    this.screen.ui().amount = value;
                     this.screen.requestRebuild();
                 });
         field.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.workshop.board.craft.amount.tooltip")));

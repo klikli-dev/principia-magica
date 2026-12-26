@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
 
+import com.klikli_dev.principiamagica.client.gui.AmountInput;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -23,9 +24,10 @@ import java.util.function.IntConsumer;
  *     <li>The field shows the amount the server holds, see {@link #show}, unless the player has typed something not committed yet, which stays.</li>
  *     <li>The mouse wheel steps the amount by one, or by sixteen with Shift, and commits {@link #WHEEL_PAUSE_TICKS} ticks after the last step.</li>
  * </ul>
- * A rebuild of the board clears the focus, but that is not a leaving of the field: the focus loss commits nothing while the board rebuilds.
+ * A rebuild of the board clears the focus, but that is not a leaving of the field: the focus loss commits nothing while the board rebuilds. A screen
+ * commits the typed amount of the field before a click elsewhere and before it closes, see {@link AmountInput}.
  */
-final class StandingField extends EditBox {
+final class StandingField extends EditBox implements AmountInput {
 
     /**
      * The ticks the field waits after the last wheel step before it commits.
@@ -100,7 +102,8 @@ final class StandingField extends EditBox {
     /**
      * Commits the typed amount, if there is one: an empty text shows the amount shown before and sends nothing, a number is clamped and passed on.
      */
-    void commitPending() {
+    @Override
+    public void commitPending() {
         this.wheelCommitAt = -1;
         if (!this.pending()) {
             return;
@@ -121,7 +124,8 @@ final class StandingField extends EditBox {
      *
      * @param ticks the client's tick count
      */
-    void tick(long ticks) {
+    @Override
+    public void tick(long ticks) {
         this.clock = ticks;
         if (this.wheelCommitAt >= 0 && ticks >= this.wheelCommitAt) {
             this.commitPending();

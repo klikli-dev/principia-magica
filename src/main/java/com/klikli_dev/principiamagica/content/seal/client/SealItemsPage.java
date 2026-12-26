@@ -131,8 +131,8 @@ final class SealItemsPage extends SealPage {
         this.addText(SealLayout.STOCK_LABEL, label, label);
 
         AmountField field = this.add(new AmountField(this.x(SealLayout.STOCK_FIELD.x()), this.y(SealLayout.STOCK_FIELD.y()),
-                SealLayout.STOCK_FIELD.width(), SealLayout.STOCK_FIELD.height(), SealConfig.MAX_STOCK, amount,
-                Component.translatable("gui.principiamagica.seal.stock.field"),
+                SealLayout.STOCK_FIELD.width(), SealLayout.STOCK_FIELD.height(), 0, SealConfig.MAX_STOCK, amount,
+                Component.translatable("gui.principiamagica.seal.stock.field"), () -> false,
                 value -> this.send(new SealAction(SealAction.Kind.SET_STOCK, index, value, ItemStack.EMPTY))));
         field.setTooltip(Tooltip.create(Component.translatable("gui.principiamagica.seal.stock.tooltip")));
 

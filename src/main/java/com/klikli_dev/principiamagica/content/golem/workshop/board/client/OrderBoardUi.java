@@ -28,6 +28,10 @@ final class OrderBoardUi {
      * The largest amount an order may ask for, the server's own maximum, so the screen and the server agree.
      */
     static final int MAX_AMOUNT = Order.MAX_AMOUNT;
+    /**
+     * The smallest amount of an order: an empty or zero amount field takes it.
+     */
+    static final int MIN_AMOUNT = 1;
 
     int tab = CRAFT;
     String search = "";
