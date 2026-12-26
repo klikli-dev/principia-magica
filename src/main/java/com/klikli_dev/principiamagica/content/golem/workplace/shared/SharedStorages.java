@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -95,6 +96,24 @@ public class SharedStorages extends SavedData {
     }
 
     /**
+     * @return the kind of golems that share the storage; empty if no storage has this id, or no golem has given it its kind yet
+     */
+    public Optional<GroupKind> kind(UUID storage) {
+        return Optional.ofNullable(this.storages.get(storage)).map(found -> found.kind);
+    }
+
+    /**
+     * Gives the storage its kind. A kind is set once: a storage that has one keeps it.
+     */
+    public void setKind(UUID storage, GroupKind kind) {
+        Storage found = this.storages.get(storage);
+        if (found != null && found.kind == null) {
+            found.kind = kind;
+            this.setDirty();
+        }
+    }
+
+    /**
      * @return the crafting claims of the storage per member golem, a copy. Empty if no storage has this id.
      */
     public Map<UUID, CraftClaim> claims(UUID storage) {
@@ -162,7 +181,8 @@ public class SharedStorages extends SavedData {
      * Creates a storage with the given links, dimension and first member. Replaces a storage with the same id.
      */
     public void create(UUID storage, ResourceKey<Level> dimension, List<ContainerLink> links, UUID firstMember) {
-        Storage created = new Storage(List.copyOf(links), new LinkedHashSet<>(Set.of(firstMember)), dimension, 0, new HashMap<>(), new HashMap<>());
+        Storage created = new Storage(List.copyOf(links), new LinkedHashSet<>(Set.of(firstMember)), dimension, 0, new HashMap<>(), new HashMap<>(),
+                null);
         this.storages.put(storage, created);
         this.setDirty();
     }
@@ -270,7 +290,7 @@ public class SharedStorages extends SavedData {
                 }
             }
             data.storages.put(entry.id(), new Storage(List.copyOf(entry.links()), new LinkedHashSet<>(entry.members()), entry.dimension(), 0, claims,
-                    spots));
+                    spots, entry.kind().orElse(null)));
         }
         return data;
     }
@@ -279,7 +299,8 @@ public class SharedStorages extends SavedData {
         return data.storages.entrySet().stream()
                 .map(entry -> new Entry(entry.getKey(), entry.getValue().links, List.copyOf(entry.getValue().members), entry.getValue().dimension,
                         entry.getValue().claims.entrySet().stream().map(claim -> new ClaimEntry(claim.getKey(), claim.getValue())).toList(),
-                        entry.getValue().spots.entrySet().stream().map(spot -> new SpotEntry(spot.getKey(), spot.getValue())).toList()))
+                        entry.getValue().spots.entrySet().stream().map(spot -> new SpotEntry(spot.getKey(), spot.getValue())).toList(),
+                        Optional.ofNullable(entry.getValue().kind)))
                 .toList();
     }
 
@@ -294,9 +315,13 @@ public class SharedStorages extends SavedData {
         /** The block each member was last seen loaded at, see {@link SharedStorages#seen}. */
         private final Map<UUID, BlockPos> spots;
         private long revision;
+        /** Null until a golem of a sharing job attaches, as for a storage saved before kinds existed. */
+        @Nullable
+        private GroupKind kind;
 
         private Storage(List<ContainerLink> links, Set<UUID> members, ResourceKey<Level> dimension, long revision, Map<UUID, CraftClaim> claims,
-                        Map<UUID, BlockPos> spots) {
+                        Map<UUID, BlockPos> spots, @Nullable GroupKind kind) {
+            this.kind = kind;
             this.links = links;
             this.members = members;
             this.dimension = dimension;
@@ -335,14 +360,15 @@ public class SharedStorages extends SavedData {
     }
 
     private record Entry(UUID id, List<ContainerLink> links, List<UUID> members, ResourceKey<Level> dimension, List<ClaimEntry> claims,
-                         List<SpotEntry> spots) {
+                         List<SpotEntry> spots, Optional<GroupKind> kind) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("id").forGetter(Entry::id),
                 LenientLists.of(ContainerLink.CODEC, "container link").fieldOf("links").forGetter(Entry::links),
                 UUIDUtil.CODEC.listOf().optionalFieldOf("members", List.of()).forGetter(Entry::members),
                 Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(Entry::dimension),
                 LenientLists.of(ClaimEntry.CODEC, "claim").optionalFieldOf("claims", List.of()).forGetter(Entry::claims),
-                LenientLists.of(SpotEntry.CODEC, "member spot").optionalFieldOf("spots", List.of()).forGetter(Entry::spots)
+                LenientLists.of(SpotEntry.CODEC, "member spot").optionalFieldOf("spots", List.of()).forGetter(Entry::spots),
+                GroupKind.CODEC.optionalFieldOf("kind").forGetter(Entry::kind)
         ).apply(instance, Entry::new));
     }
 }

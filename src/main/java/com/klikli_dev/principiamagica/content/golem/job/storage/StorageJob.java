@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.golem.job.WorkTargetFinder;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.GroupKind;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
@@ -72,8 +73,8 @@ public final class StorageJob implements GolemJob {
     }
 
     @Override
-    public boolean sharesStorage() {
-        return true;
+    public Optional<GroupKind> groupKind() {
+        return Optional.of(GroupKind.STORAGE);
     }
 
     @Override

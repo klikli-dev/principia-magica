@@ -1374,6 +1374,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.stylus.shared_joined", "Golem joined the shared storage");
         this.add("message.principiamagica.stylus.shared_left", "Golem left the shared storage");
         this.add("message.principiamagica.stylus.shared_not_storage", "Only golems with a storage or crafting axiom can share storage");
+        this.add("message.principiamagica.stylus.shared_other_kind", "Storage golems and crafting golems cannot share containers");
         this.add("message.principiamagica.stylus.shared_other_dimension", "That golem is in another dimension");
         this.add("message.principiamagica.stylus.links_other_dimension", "Its container links belong to another dimension");
         this.add("gui.principiamagica.golem.shared.count", "Shared by %d");
@@ -1397,7 +1398,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("gui.principiamagica.machine_side.face.south", "South");
         this.add("gui.principiamagica.machine_side.face.east", "East");
         this.add("gui.principiamagica.machine_side.face.west", "West");
-        this.add("message.principiamagica.workshop.not_storage", "This golem's job does not share storage");
+        this.add("message.principiamagica.workshop.not_crafter", "Only crafting golems can join a workshop");
         this.add("message.principiamagica.workshop.two_boards", "Two workshops with boards cannot be merged");
         this.add("message.principiamagica.workshop.unloaded_group", "Some golems of that group are not loaded, load them first");
         this.add("message.principiamagica.workshop.order.finished", "Delivered");

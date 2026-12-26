@@ -123,14 +123,16 @@ public class GolemItem extends Item implements GeoItem {
         Workplace stored = stack.get(DataComponentRegistry.GOLEM_WORKPLACE.get());
         if (stored != null) {
             golem.updateWorkplace(current -> StylusActions.forDimension(stored, serverLevel.dimension()));
+            golem.upgradeOwnLinks();
         }
 
         // A golem picked up while a member is a member again, under its new id. A storage that was deleted meanwhile is not joined, and the
         // golem keeps its own copy of the links.
         SharedMembership membership = stack.get(DataComponentRegistry.GOLEM_SHARED_STORAGE.get());
         if (membership != null && SharedStorages.of(serverLevel).contains(membership.storage())) {
-            golem.attachSharedStorage(membership.storage(), golem.resolvedWorkplace(serverLevel).orElse(Workplace.EMPTY).links());
+            // The new id first: attaching may move the golem on, to the group of its own kind
             SharedStorages.of(serverLevel).replaceMember(membership.storage(), membership.member(), golem.getUUID());
+            golem.attachSharedStorage(membership.storage(), golem.resolvedWorkplace(serverLevel).orElse(Workplace.EMPTY).links());
         }
 
         GolemStorage storage = stack.get(DataComponentRegistry.GOLEM_STORAGE.get());

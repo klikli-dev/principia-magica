@@ -63,6 +63,10 @@ public final class SharedStorageActions {
             return refuse(player, target, "message.principiamagica.stylus.shared_not_storage");
         }
 
+        if (!selected.groupKind().equals(target.groupKind())) {
+            return refuse(player, target, "message.principiamagica.stylus.shared_other_kind");
+        }
+
         // A board's workshop keeps its board: two groups that each have one never merge, and a group without one joins the board's
         if (selected.level() instanceof ServerLevel level) {
             boolean selectedHasBoard = WorkshopBoards.boardWorkshopOf(level, selected).isPresent();

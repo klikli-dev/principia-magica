@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.job.WorkTargetFinder;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.GroupKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -59,8 +60,8 @@ public final class CraftingJob implements GolemJob {
     }
 
     @Override
-    public boolean sharesStorage() {
-        return true;
+    public Optional<GroupKind> groupKind() {
+        return Optional.of(GroupKind.CRAFTING);
     }
 
     /**

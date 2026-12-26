@@ -30,6 +30,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.ProductionFlow;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionStall;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopProductions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
@@ -37,10 +38,12 @@ import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkplaceDefaults;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkplaceSource;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.GroupKind;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
@@ -326,6 +329,49 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         if (!listed.equals(this.getUUID()) && this.sharedStorage().isPresent() && this.level() instanceof ServerLevel level) {
             SharedStorages.of(level).replaceMember(this.sharedStorage().get(), listed, this.getUUID());
         }
+        this.settleGroupKind();
+    }
+
+    /**
+     * @return the kind of link group of the golem's job, see {@link GolemJob#groupKind()}
+     */
+    public Optional<GroupKind> groupKind() {
+        return this.getJob().flatMap(GolemJob::groupKind);
+    }
+
+    /**
+     * Keeps a group to one kind of golem. A group without a kind, as one saved before kinds existed, takes the golem's, or crafting if a workshop
+     * uses it, and its links are read as that kind reads them. A golem of the other kind then leaves it for a group of its own kind, with its own
+     * copy of the links: so a mixed group is split, and the workshop stays with its crafting golems.
+     */
+    private void settleGroupKind() {
+        Optional<GroupKind> kind = this.groupKind();
+        Optional<UUID> storage = this.sharedStorage();
+        if (kind.isEmpty() || storage.isEmpty() || !(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        SharedStorages data = SharedStorages.of(level);
+        if (!data.contains(storage.get())) {
+            return;
+        }
+        if (data.kind(storage.get()).isEmpty()) {
+            GroupKind adopted = Workshops.of(level).byStorage(storage.get()).isPresent() ? GroupKind.CRAFTING : kind.get();
+            data.setKind(storage.get(), adopted);
+            data.links(storage.get()).ifPresent(links -> data.setLinks(storage.get(), adopted.upgrade(links)));
+        }
+        if (data.kind(storage.get()).equals(kind)) {
+            return;
+        }
+
+        this.leaveSharedStorage();
+        UUID split = kind.get().splitOf(storage.get());
+        List<ContainerLink> own = this.workplaceSource.own().links();
+        if (!data.contains(split)) {
+            data.create(split, this.linkDimension != null ? this.linkDimension : level.dimension(), own, this.getUUID());
+        }
+        data.setKind(split, kind.get());
+        this.attachSharedStorage(split, data.links(split).orElse(own));
     }
 
     /**
@@ -515,10 +561,18 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
-     * @return whether the golem's job reads and writes the container links of its shared storage, see {@link GolemJob#sharesStorage()}
+     * Reads the golem's own copy of the links as its job reads them, for a golem saved or picked up with older roles, see {@link GroupKind#upgrade}.
+     */
+    public void upgradeOwnLinks() {
+        this.groupKind().ifPresent(kind -> this.workplaceSource = this.workplaceSource.update(
+                current -> current.withLinks(kind.upgrade(current.links()))));
+    }
+
+    /**
+     * @return whether the golem's job reads and writes the container links of its shared storage, see {@link GolemJob#groupKind()}
      */
     public boolean usesSharedLinks() {
-        return this.getJob().map(GolemJob::sharesStorage).orElse(false);
+        return this.groupKind().isPresent();
     }
 
     /**
@@ -538,6 +592,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             SharedStorages data = SharedStorages.of(level);
             data.dimension(storage).ifPresent(dimension -> this.linkDimension = dimension);
             data.addMember(storage, this.getUUID());
+            this.settleGroupKind();
         }
     }
 
@@ -775,10 +830,12 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
     /**
      * Copies the storage's links into the golem's own copy while it is a member that shares storage. The copy is what the golem falls back to
-     * when the storage is unknown, so it is refreshed before the golem saves, changes job or leaves.
+     * when the storage is unknown, so it is refreshed before the golem saves, changes job or leaves. The links of a group of another kind are never
+     * copied.
      */
     public void refreshSharedCopy() {
-        if (this.workplaceSource instanceof WorkplaceSource.Shared shared && this.usesSharedLinks() && this.level() instanceof ServerLevel level) {
+        if (this.workplaceSource instanceof WorkplaceSource.Shared shared && this.usesSharedLinks() && this.level() instanceof ServerLevel level
+                && SharedStorages.of(level).kind(shared.storage()).map(kind -> this.groupKind().equals(Optional.of(kind))).orElse(true)) {
             this.workplaceSource = new WorkplaceSource.Shared(shared.storage(), shared.resolve(level).orElse(shared.workplace()));
         }
     }
@@ -1275,6 +1332,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         if (!(job.value() instanceof CraftingJob)) {
             this.releaseCraftStock();
         }
+        this.fitLinksToJob(job.value());
 
         if (wasPurposeless && this.level() instanceof ServerLevel level) {
             WorkplaceDefaults.applyIfEmpty(this, level);
@@ -1288,6 +1346,22 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
         if (player != null) {
             GolemProgression.onAxiomGiven(player);
+        }
+    }
+
+    /**
+     * A golem whose new job shares links of another kind than its group's leaves the group, and keeps no link of a role the new job does not know.
+     */
+    private void fitLinksToJob(GolemJob job) {
+        if (this.level() instanceof ServerLevel level && job.groupKind().isPresent()
+                && this.sharedStorage().flatMap(storage -> SharedStorages.of(level).kind(storage))
+                .map(kind -> !job.groupKind().equals(Optional.of(kind))).orElse(false)) {
+            this.leaveSharedStorage();
+        }
+
+        List<ContainerRole> roles = job.linkRoles();
+        if (this.workplaceSource.own().links().stream().anyMatch(link -> !roles.contains(link.role()))) {
+            this.updateWorkplace(current -> current.withLinks(current.links().stream().filter(link -> roles.contains(link.role())).toList()));
         }
     }
 
@@ -1484,6 +1558,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         input.read("Anchor", GlobalPos.CODEC).ifPresent(this::setAnchor);
         this.entityData.set(DATA_MODE, GolemMode.valueOf(input.getStringOr("Mode", GolemMode.WORK.name())).ordinal());
         input.read("Workplace", WorkplaceSource.CODEC).ifPresent(source -> this.workplaceSource = source);
+        this.upgradeOwnLinks();
         input.read("LinkDimension", Level.RESOURCE_KEY_CODEC).ifPresent(dimension -> this.linkDimension = dimension);
         input.read("SharedStorage", UUIDUtil.CODEC).ifPresent(storage -> {
             this.workplaceSource = new WorkplaceSource.Shared(storage, this.workplaceSource.own());

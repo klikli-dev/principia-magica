@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.GroupKind;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -50,8 +51,8 @@ public final class WorkshopBoards {
         OTHER_DIMENSION,
         /** The golem's container links belong to another dimension, so they cannot be used here. Nothing changed. */
         LINKS_OTHER_DIMENSION,
-        /** The golem's job does not share storage, so it cannot join a workshop. Nothing changed. */
-        NOT_STORAGE,
+        /** The golem is no crafting golem, so it cannot join a workshop. Nothing changed. */
+        NOT_CRAFTER,
         /** The golem's group already belongs to another board's workshop. Nothing changed. */
         TWO_BOARDS,
         /** The golem's group has golems that are not loaded, so their membership cannot be moved. Nothing changed. */
@@ -184,8 +185,8 @@ public final class WorkshopBoards {
             return ConnectResult.LINKS_OTHER_DIMENSION;
         }
 
-        if (!golem.usesSharedLinks()) {
-            return ConnectResult.NOT_STORAGE;
+        if (!golem.groupKind().equals(Optional.of(GroupKind.CRAFTING))) {
+            return ConnectResult.NOT_CRAFTER;
         }
 
         Workshop workshop = open(level, board);

@@ -156,7 +156,7 @@ final class StylusWorkshopInteraction {
             case NOT_OWNER -> fail(level, board, player, "message.principiamagica.workshop.not_owner");
             case OTHER_DIMENSION -> fail(level, board, player, "message.principiamagica.workshop.other_dimension");
             case LINKS_OTHER_DIMENSION -> fail(level, board, player, "message.principiamagica.stylus.links_other_dimension");
-            case NOT_STORAGE -> fail(level, board, player, "message.principiamagica.workshop.not_storage");
+            case NOT_CRAFTER -> fail(level, board, player, "message.principiamagica.workshop.not_crafter");
             case TWO_BOARDS -> fail(level, board, player, "message.principiamagica.workshop.two_boards");
             case UNLOADED_GROUP -> fail(level, board, player, "message.principiamagica.workshop.unloaded_group");
         }
