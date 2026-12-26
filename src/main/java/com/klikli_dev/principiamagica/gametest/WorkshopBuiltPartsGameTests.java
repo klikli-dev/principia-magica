@@ -1,0 +1,123 @@
+// SPDX-FileCopyrightText: 2026 klikli-dev
+//
+// SPDX-License-Identifier: MIT
+
+package com.klikli_dev.principiamagica.gametest;
+
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards.PartResult;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
+import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+
+/**
+ * Gametests of the silo, the work mat and the planning desk as workshop parts: they link and unlink with the stylus and the board like a shelf,
+ * a silo by either of its halves, and the part kinds keep the saved names.
+ */
+public final class WorkshopBuiltPartsGameTests {
+
+    private static final BlockPos BOARD_POS = new BlockPos(4, 2, 0);
+    private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
+    private static final BlockPos SILO_POS = new BlockPos(6, 2, 0);
+    private static final BlockPos MAT_POS = new BlockPos(6, 2, 2);
+    private static final BlockPos DESK_POS = new BlockPos(6, 2, 4);
+
+    private WorkshopBuiltPartsGameTests() {
+    }
+
+    /**
+     * A silo of two blocks: the lower half holds the contents, the upper half is only its other half.
+     */
+    static void placeSilo(GameTestHelper helper, BlockPos lower) {
+        helper.setBlock(lower, BlockRegistry.CLAY_SILO.get().defaultBlockState()
+                .setValue(SiloBlock.HALF, DoubleBlockHalf.LOWER)
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        helper.setBlock(lower.above(), BlockRegistry.CLAY_SILO.get().defaultBlockState()
+                .setValue(SiloBlock.HALF, DoubleBlockHalf.UPPER)
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+    }
+
+    /**
+     * A connected workshop with the golem and its owner, the board placed and the golem connected to it.
+     */
+    private static ServerPlayer connected(GameTestHelper helper, GolemEntity golem) {
+        ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
+        WorkshopBoards.connect(player, helper.getLevel(), helper.absolutePos(BOARD_POS), golem);
+        return player;
+    }
+
+    /**
+     * A silo links by its lower half, and the upper half of the same silo links and unlinks the same part: a click on either half is one part.
+     */
+    public static void siloLinksAndUnlinksByEitherHalf(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        placeSilo(helper, SILO_POS);
+        GolemEntity golem = WorkshopLinkGameTests.golem(helper, GOLEM_POS);
+        ServerPlayer player = connected(helper, golem);
+        ServerLevel level = helper.getLevel();
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        BlockPos lower = helper.absolutePos(SILO_POS);
+        BlockPos upper = lower.above();
+
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, upper, golem) == PartResult.LINKED, "The upper half of a silo links the silo");
+        Workshop workshop = WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow();
+        helper.assertTrue(workshop.partAt(lower).isPresent(), "The silo is linked by its lower half");
+        helper.assertTrue(workshop.partAt(lower).orElseThrow().kind() == PartKind.SILO, "The part is a silo");
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, lower, golem) == PartResult.UNLINKED, "The lower half unlinks the silo");
+        helper.assertTrue(WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow().partAt(lower).isEmpty(), "The silo is gone from the parts");
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, lower, golem) == PartResult.LINKED, "The lower half links it again");
+        helper.succeed();
+    }
+
+    /**
+     * A work mat and a planning desk link as parts of their own kinds, and unlink again.
+     */
+    public static void matAndDeskLinkAsTheirOwnKinds(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        helper.setBlock(MAT_POS, BlockRegistry.WORK_MAT.get());
+        helper.setBlock(DESK_POS, BlockRegistry.PLANNING_DESK.get());
+        GolemEntity golem = WorkshopLinkGameTests.golem(helper, GOLEM_POS);
+        ServerPlayer player = connected(helper, golem);
+        ServerLevel level = helper.getLevel();
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        BlockPos mat = helper.absolutePos(MAT_POS);
+        BlockPos desk = helper.absolutePos(DESK_POS);
+
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, mat, golem) == PartResult.LINKED, "A work mat links");
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, desk, golem) == PartResult.LINKED, "A planning desk links");
+        Workshop workshop = WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow();
+        helper.assertTrue(workshop.partAt(mat).orElseThrow().kind() == PartKind.MAT, "The mat is a mat part");
+        helper.assertTrue(workshop.partAt(desk).orElseThrow().kind() == PartKind.DESK, "The desk is a desk part");
+        helper.assertTrue(WorkshopBoards.togglePart(player, level, board, mat, golem) == PartResult.UNLINKED, "The mat unlinks again");
+        helper.succeed();
+    }
+
+    /**
+     * The saved names of the part kinds: the shelf and the machine keep their names, the new kinds are appended after them.
+     */
+    public static void partKindsKeepTheirSavedNames(GameTestHelper helper) {
+        helper.assertTrue(PartKind.SHELF.ordinal() == 0 && PartKind.MACHINE.ordinal() == 1, "The shelf and the machine keep their places");
+        helper.assertTrue(PartKind.CODEC.parse(NbtOps.INSTANCE, StringTag.valueOf("shelf")).result().orElseThrow() == PartKind.SHELF,
+                "A saved shelf still loads");
+        helper.assertTrue(PartKind.CODEC.encodeStart(NbtOps.INSTANCE, PartKind.SILO).result().orElseThrow().equals(StringTag.valueOf("silo")),
+                "A silo saves as silo");
+        helper.assertTrue(PartKind.CODEC.encodeStart(NbtOps.INSTANCE, PartKind.MAT).result().orElseThrow().equals(StringTag.valueOf("mat")),
+                "A mat saves as mat");
+        helper.assertTrue(PartKind.CODEC.encodeStart(NbtOps.INSTANCE, PartKind.DESK).result().orElseThrow().equals(StringTag.valueOf("desk")),
+                "A desk saves as desk");
+        helper.succeed();
+    }
+}

@@ -4,6 +4,9 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -26,7 +29,19 @@ public enum PartKind implements StringRepresentable {
      * A machine: a block that takes items in and gives items out, for the crafts of a machine tablet, see {@link Machine}. Any block of the
      * machine tag that exposes an item capability can be marked, see {@link WorkshopParts#canMark}.
      */
-    MACHINE;
+    MACHINE,
+    /**
+     * A silo: the stock of the workshop, linked by its lower half. Clicking either half links or unlinks the silo, see {@link SiloBlock}.
+     */
+    SILO,
+    /**
+     * A work mat: the seat of one golem at the workshop, see {@link WorkMatBlock}.
+     */
+    MAT,
+    /**
+     * A planning desk: a low desk of the workshop, see {@link PlanningDeskBlock}.
+     */
+    DESK;
 
     public static final Codec<PartKind> CODEC = StringRepresentable.fromEnum(PartKind::values);
 

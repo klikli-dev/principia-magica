@@ -16,7 +16,6 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
-import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
@@ -56,7 +55,9 @@ final class StylusWorkshopInteraction {
      * @param sneaking whether the player is sneaking
      * @return whether the click is a board or a part click, and so handled here and not as a work area corner or container link
      */
-    static boolean interact(ServerLevel level, ServerPlayer player, GolemEntity golem, BlockPos pos, Direction face, boolean sneaking) {
+    static boolean interact(ServerLevel level, ServerPlayer player, GolemEntity golem, BlockPos clicked, Direction face, boolean sneaking) {
+        // A silo's upper half is its lower half's part, see WorkshopParts.linkPosition
+        BlockPos pos = WorkshopParts.linkPosition(level, clicked);
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof OrderBoardBlock) {
             connect(level, player, golem, pos);
@@ -66,7 +67,7 @@ final class StylusWorkshopInteraction {
 
         // With a golem selected only the allowed machine blocks are marked: any other block stays a container link, so modded chests keep working
         boolean machineOfWorkshop = WorkshopParts.isAllowed(state) && WorkshopBoards.boardWorkshopOf(level, golem).isPresent();
-        if (state.getBlock() instanceof TabletShelfBlock || ContainerAccess.isWorkshopPart(level, pos) || machineOfWorkshop) {
+        if (WorkshopParts.isBuiltPart(state) || ContainerAccess.isWorkshopPart(level, pos) || machineOfWorkshop) {
             Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
             if (sneaking && workshop.isPresent() && workshop.get().partAt(pos).flatMap(WorkshopPart::machine).isPresent()) {
                 cycleSide(level, player, workshop.get(), pos, face);
@@ -92,18 +93,19 @@ final class StylusWorkshopInteraction {
      * @param sneaking whether the player is sneaking
      * @return whether the click was a part click, and so was handled here
      */
-    static boolean partWithoutGolem(ServerLevel level, ServerPlayer player, ItemStack stylus, BlockPos part, Direction face, boolean sneaking) {
+    static boolean partWithoutGolem(ServerLevel level, ServerPlayer player, ItemStack stylus, BlockPos clicked, Direction face, boolean sneaking) {
+        BlockPos part = WorkshopParts.linkPosition(level, clicked);
         BlockState state = level.getBlockState(part);
         boolean linked = Workshops.of(level).isLinkedPart(level.dimension(), part);
-        boolean shelf = state.getBlock() instanceof TabletShelfBlock;
+        boolean built = WorkshopParts.isBuiltPart(state);
         // An unlinked block is a part only if the selected workshop may mark it: a machine, with an item capability. Any other block is an ordinary one.
-        if (!linked && !shelf && !WorkshopParts.canMark(level, part, true)) {
+        if (!linked && !built && !WorkshopParts.canMark(level, part, true)) {
             return false;
         }
 
         Optional<UUID> selected = Optional.ofNullable(stylus.get(DataComponentRegistry.STYLUS_WORKSHOP.get()));
         if (selected.isEmpty()) {
-            if (!linked && !shelf) {
+            if (!linked && !built) {
                 return false;
             }
 

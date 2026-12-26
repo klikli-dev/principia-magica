@@ -278,7 +278,9 @@ public final class WorkshopBoards {
      *
      * @param selected the golem selected on the stylus, or null if the board is selected
      */
-    public static PartResult togglePart(ServerPlayer player, ServerLevel level, BlockPos board, BlockPos part, @Nullable GolemEntity selected) {
+    public static PartResult togglePart(ServerPlayer player, ServerLevel level, BlockPos board, BlockPos clicked, @Nullable GolemEntity selected) {
+        // A silo's upper half is linked through its lower half, so both halves link and unlink the same part
+        BlockPos part = WorkshopParts.linkPosition(level, clicked);
         Optional<Workshop> found = at(level, board);
         if (found.isEmpty()) {
             return PartResult.NOT_IN_WORKSHOP;

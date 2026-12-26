@@ -11,7 +11,6 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
-import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
@@ -301,7 +300,7 @@ public class StylusItem extends Item {
             return true;
         }
 
-        if (level.getBlockState(pos).getBlock() instanceof TabletShelfBlock) {
+        if (WorkshopParts.isBuiltPart(level.getBlockState(pos))) {
             return true;
         }
 

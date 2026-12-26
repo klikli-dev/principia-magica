@@ -3942,6 +3942,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("planning_desk_is_low", () -> PlanningDeskGameTests::planningDeskIsLow);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_TURNS =
             TEST_FUNCTIONS.register("planning_desk_turns_with_its_facing", () -> PlanningDeskGameTests::planningDeskTurnsWithItsFacing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_SILO_LINKS =
+            TEST_FUNCTIONS.register("silo_links_and_unlinks_by_either_half", () -> WorkshopBuiltPartsGameTests::siloLinksAndUnlinksByEitherHalf);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_MAT_DESK_LINK =
+            TEST_FUNCTIONS.register("mat_and_desk_link_as_their_own_kinds", () -> WorkshopBuiltPartsGameTests::matAndDeskLinkAsTheirOwnKinds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_KIND_NAMES =
+            TEST_FUNCTIONS.register("part_kinds_keep_their_saved_names", () -> WorkshopBuiltPartsGameTests::partKindsKeepTheirSavedNames);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAVING_FULL_CUBE =
             TEST_FUNCTIONS.register("courtyard_paving_is_a_full_cube", () -> CourtyardPavingGameTests::courtyardPavingIsAFullCube);
 
@@ -4004,6 +4010,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DESK_TURNS, deskEnvironment, structure, 40, 0);
         var pavingEnvironment = event.registerEnvironment(PrincipiaMagica.loc("courtyard_paving"));
         registerTest(event, PAVING_FULL_CUBE, pavingEnvironment, structure, 40, 0);
+        var builtPartsEnvironment = event.registerEnvironment(PrincipiaMagica.loc("built_parts"));
+        registerTest(event, BUILT_SILO_LINKS, builtPartsEnvironment, structure, 60, 0);
+        registerTest(event, BUILT_MAT_DESK_LINK, builtPartsEnvironment, structure, 60, 0);
+        registerTest(event, BUILT_KIND_NAMES, builtPartsEnvironment, structure, 40, 0);
     }
 
     private static void registerProductionTests(RegisterGameTestsEvent event) {
