@@ -32,6 +32,14 @@ final class OrdersPage extends BoardPage {
     static final String COLLECTING_OF = "message.principiamagica.workshop.order.collecting_of";
     /** The sentence of a production that waits for items, in the row's tooltip, counted by {@link Plurals}. */
     static final String WAITING_ITEMS = "message.principiamagica.workshop.order.waiting_items";
+    /** The short label of a returning production: "Returning n", its items still to return. */
+    static final String RETURNING_SHORT = "gui.principiamagica.workshop.board.orders.short.returning";
+    /** The short label of a returning production whose storage has no room for some of its items. */
+    static final String RETURNING_FULL_SHORT = "gui.principiamagica.workshop.board.orders.short.returning_full";
+    /** The sentence of a returning production, in the row's tooltip. */
+    static final String RETURNING = "message.principiamagica.workshop.order.returning";
+    /** The sentence of a returning production whose storage is full, in the row's tooltip. */
+    static final String RETURNING_FULL = "message.principiamagica.workshop.order.returning_full";
 
 
     private final List<WorkshopSnapshot.OrderRow> rows = new ArrayList<>();
@@ -148,6 +156,12 @@ final class OrdersPage extends BoardPage {
         if (order.progress().isPresent() && order.state() == OrderAccounting.State.WAITING_INGREDIENTS) {
             return Component.translatable(WAITING_ITEMS_SHORT, missingCount(order));
         }
+        if (order.progress().isPresent() && order.state() == OrderAccounting.State.RETURNING) {
+            int returning = order.progress().get().collected();
+            return order.progress().get().needed() > 0
+                    ? Component.translatable(RETURNING_FULL_SHORT, returning)
+                    : Component.translatable(RETURNING_SHORT, returning);
+        }
         return Component.translatable(shortKey(order.state()));
     }
 
@@ -160,6 +174,12 @@ final class OrdersPage extends BoardPage {
         }
         if (order.progress().isPresent() && order.state() == OrderAccounting.State.WAITING_INGREDIENTS) {
             return Plurals.of(WAITING_ITEMS, missingCount(order));
+        }
+        if (order.progress().isPresent() && order.state() == OrderAccounting.State.RETURNING) {
+            int returning = order.progress().get().collected();
+            return order.progress().get().needed() > 0
+                    ? Component.translatable(RETURNING_FULL, returning, order.progress().get().needed())
+                    : Component.translatable(RETURNING, returning);
         }
         return Component.translatable(OrderAccounting.reasonKey(order.state()));
     }

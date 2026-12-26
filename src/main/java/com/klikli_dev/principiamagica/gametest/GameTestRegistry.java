@@ -4082,6 +4082,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_DISSOLVE_RETURNING =
             TEST_FUNCTIONS.register("production_dissolve_returning", () -> ProductionDissolveGameTests::dissolvedWhileReturningEndsAndKeepsItsItems);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ROW_RETURNING =
+            TEST_FUNCTIONS.register("production_row_returning", () -> ProductionOrderRowGameTests::returningRowKeepsItsCountAndReorderAddsARow);
+
     /** The random runs of the production, one test for each seed, see {@link ProductionRandomGameTests}. */
     public static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> PRODUCTION_RANDOM = randomProductionRuns();
 
@@ -4360,6 +4363,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_REHOME_ITEMS, environment, structure, 200, 0);
         registerTest(event, PRODUCTION_DISSOLVE_COLLECTING, environment, structure, 200, 0);
         registerTest(event, PRODUCTION_DISSOLVE_RETURNING, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_ROW_RETURNING, environment, structure, 200, 0);
         for (var handover : List.of(PRODUCTION_HANDOVER_KILLED_TAKING, PRODUCTION_HANDOVER_KILLED_HANDING_OVER, PRODUCTION_HANDOVER_KILLED_FROM_SILO,
                 PRODUCTION_HANDOVER_KILLED_RETURNING, PRODUCTION_HANDOVER_DOUBLE_CHEST, PRODUCTION_HANDOVER_SORTED_TARGET,
                 PRODUCTION_HANDOVER_SAVE_RETURNING, PRODUCTION_HANDOVER_THREE_RETURN)) {

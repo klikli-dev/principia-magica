@@ -95,7 +95,9 @@ public final class OrderAccounting {
         /** A delivery record is carried to the player by a courier. Appended with the record stages, see {@link DeliveryRecord.Stage#ON_THE_WAY}. */
         ON_THE_WAY,
         /** A delivery record is complete and waits for the player to take it, at an order board or in the pickup chest. Not an error. */
-        WAITING_PICKUP;
+        WAITING_PICKUP,
+        /** A cancelled order's production gives its items back to the storage. Its row stays until they are back; storage full is said on the row. */
+        RETURNING;
 
         /**
          * The state on the wire, by its ordinal. An ordinal that is no state is rejected with a {@link DecoderException}, so a bad packet fails to decode
@@ -266,6 +268,9 @@ public final class OrderAccounting {
         // A production collects the order's raw materials from its storage, see Productions: it is collecting, or waiting when the storage lacks them
         Optional<Production> production = Productions.of(level, order.id());
         if (production.isPresent()) {
+            if (production.get().stage() == Production.Stage.RETURNING) {
+                return State.RETURNING;
+            }
             return Productions.missingOf(level, production.get()).isEmpty() ? State.COLLECTING : State.WAITING_INGREDIENTS;
         }
 

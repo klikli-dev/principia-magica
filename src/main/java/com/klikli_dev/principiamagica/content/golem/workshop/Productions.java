@@ -1241,6 +1241,26 @@ public final class Productions {
     }
 
     /**
+     * @return how many items of a returning production its silos hold that no linked container of its storage has room for
+     */
+    public static int heldUnstoredOf(ServerLevel level, Production production) {
+        List<StorageContainer> containers = containersOf(level, production);
+        int held = 0;
+        for (BlockPos pos : production.silos()) {
+            Optional<SiloBlockEntity> silo = siloAt(level, pos);
+            if (silo.isEmpty()) {
+                continue;
+            }
+            for (SiloContents.Entry entry : silo.get().entries()) {
+                if (CraftPlanning.bestReturnTier(level, containers, entry.item().copyWithCount(1)) == CraftPlanning.NO_TIER) {
+                    held += entry.count();
+                }
+            }
+        }
+        return held;
+    }
+
+    /**
      * Takes the count of the kind off the production's collected items: the items left a silo of the production.
      */
     public static void uncollect(ServerLevel level, UUID order, ItemStack kind, int count) {
