@@ -170,7 +170,7 @@ public final class ProductionFlow {
             // A target the order still needs goes to the order's place when one takes it. Without a place the target goes back into a silo, so the
             // golem and its mat are free; the production waits for a place in DELIVERING, see ProductionCrafts.claimDelivery
             if (holdsTarget(production, work) && orderNeeds(level, golem, production)) {
-                Optional<BlockPos> place = targetPlaceOf(level, golem, production).map(StorageContainer::pos);
+                Optional<BlockPos> place = deliverablePlaceOf(level, golem, production).map(StorageContainer::pos);
                 if (place.isPresent()) {
                     return place;
                 }
@@ -189,6 +189,35 @@ public final class ProductionFlow {
             return siloHolding(level, production, missing.get(0).item(), golem.blockPosition());
         }
         return work.crafts() > 0 ? Optional.of(work.mat()) : Optional.empty();
+    }
+
+    /**
+     * Whether the golem holds results that have nowhere to go: no place takes them and no loaded silo of the production has room, while every silo
+     * is loaded. The planner's silo space holds every result (see {@link ProductionPlanner}), so this does not happen in a sound production. A golem
+     * left holding its results would pin its mat for good, so the production ends instead, and the results return as leftovers.
+     */
+    public static boolean stranded(ServerLevel level, GolemEntity golem, Production production) {
+        Optional<Work> work = production.workOf(golem.getUUID());
+        return work.isPresent() && !work.get().outputs().isEmpty() && !Productions.hasUnloadedSilo(level, production)
+                && destinationOf(level, golem, production).isEmpty();
+    }
+
+    /**
+     * The place the target goes to now: the place of {@link #targetPlaceOf} when it takes the target. A delivery record takes what the player's order
+     * needs; a container takes the target only with room in it, so the order's own container may be full, and then the target waits in a silo.
+     *
+     * @return the place, if it takes the target now; empty otherwise
+     */
+    public static Optional<StorageContainer> deliverablePlaceOf(ServerLevel level, GolemEntity golem, Production production) {
+        return targetPlaceOf(level, golem, production).filter(place -> toPlayer(level, golem, production)
+                || CraftPlanning.hasRoom(place, production.plan().target()));
+    }
+
+    /**
+     * @return whether the order of the production is a player's order, whose target goes to a delivery record, see {@link Order#toPlayer}
+     */
+    private static boolean toPlayer(ServerLevel level, GolemEntity golem, Production production) {
+        return WorkshopBoards.boardWorkshopOf(level, golem).flatMap(workshop -> workshop.order(production.order())).map(Order::toPlayer).orElse(false);
     }
 
     /**

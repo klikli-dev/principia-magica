@@ -328,7 +328,7 @@ public final class ProductionCrafts {
         for (Order order : workshop.orders()) {
             Optional<Production> found = Productions.of(level, order.id()).filter(production -> production.stage() == Production.Stage.DELIVERING
                     && production.workshop().equals(workshop.id()) && production.working().isEmpty());
-            if (found.isEmpty() || ProductionFlow.targetPlaceOf(level, golem, found.get()).isEmpty()) {
+            if (found.isEmpty() || ProductionFlow.deliverablePlaceOf(level, golem, found.get()).isEmpty()) {
                 continue;
             }
 

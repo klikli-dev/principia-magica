@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
@@ -262,27 +263,26 @@ public final class ProductionCraftFlowGameTests {
         startCrafting(helper, scene, order);
         ServerLevel level = scene.level();
         int[] together = {0};
-        int[] idle = {0};
-        String[] seen = {""};
-        for (int tick = SAMPLE_FROM_TICK; tick < END - 1; tick++) {
+        boolean[] woken = {false};
+        for (int tick = 1; tick < END - 1; tick++) {
             helper.runAfterDelay(tick, () -> Productions.of(level, order.id()).ifPresent(production -> {
+                // The golems scan for crafts again once their rescan cooldown runs out, at a phase the collecting left them in: the scene wakes them
+                // when the crafts start, so that both golems claim a step within a few ticks, whatever the phase was. Without it, the first golem may
+                // finish its step before the second one scans, and the two never work together.
+                if (!woken[0] && production.stage() == Production.Stage.CRAFTING) {
+                    for (GolemEntity golem : scene.golems()) {
+                        golem.getBrain().eraseMemory(MemoryModuleTypeRegistry.CRAFT_PRODUCTION_WORK_COOLDOWN.value());
+                    }
+                    woken[0] = true;
+                }
                 if (production.working().size() >= 2) {
                     together[0]++;
-                }
-                if (production.stage() == Production.Stage.CRAFTING && production.working().size() == 1 && production.finishedTotal() == 0
-                        && idle[0]++ == 0) {
-                    StringBuilder golems = new StringBuilder();
-                    for (GolemEntity golem : scene.golems()) {
-                        golems.append(" [").append(golem.getUUID().toString(), 0, 4).append(" work ").append(ProductionCrafts.working(golem)).append(" load ")
-                                .append(golem.getLoad()).append(" pouch ").append(golem.getPouch().stacks()).append(" run ").append(golem.getCraftRun() != null)
-                                .append(" removed ").append(golem.isRemoved()).append(']');
-                    }
-                    seen[0] = "first ready and idle at tick " + helper.getTick() + " " + production.finished() + " " + production.working() + golems;
                 }
             }));
         }
         helper.runAfterDelay(END - 1, () -> {
-            helper.assertTrue(together[0] > 0, "Two golems craft at two mats at once, " + seen[0]);
+            helper.assertTrue(together[0] > 0, "Two golems craft at two mats at once, got " + Productions.of(level, order.id()).map(Production::working)
+                    .orElse(List.of()) + " on the last tick");
             helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order got its chest, got " + chestCount(helper, TARGET, Items.CHEST));
             helper.succeed();
         });
@@ -360,6 +360,51 @@ public final class ProductionCraftFlowGameTests {
             helper.assertTrue(Productions.of(level, id).isEmpty(), "The production is done and gone, got " + Productions.of(level, id));
             helper.succeed();
         });
+    }
+
+    /**
+     * The target is made while its place is full and its silo is full: nothing takes it, neither a place nor a silo with room. The planner leaves room for
+     * every result, so this is a fault, and the production must not pin its golem and mat: it ends, no golem holds work, and the mat is free again. The
+     * filler is dirt, which nothing returns, so the production's silo keeps it: the scene checks the golem and the mat, not the return.
+     */
+    public static void fullPlaceAndSiloEndTheProduction(GameTestHelper helper) {
+        ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 2,
+                List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 4)),
+                        new ProductionHandoverGameTests.Chest(TARGET, null)));
+        Order order = scene.order(1);
+        startCrafting(helper, scene, order);
+        ServerLevel level = scene.level();
+        UUID id = order.id();
+        boolean[] filled = {false};
+        for (int tick = 1; tick < END - 1; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                if (!filled[0] && Productions.of(level, id).map(ProductionCraftFlowGameTests::holdsTarget).orElse(false)) {
+                    fillWith(helper, TARGET);
+                    filled[0] = scene.level().getBlockEntity(scene.silo()) instanceof SiloBlockEntity silo
+                            && silo.insert(new ItemStack(Items.DIRT), silo.freeSpace()) > 0;
+                }
+            });
+        }
+        helper.runAfterDelay(END - 1, () -> {
+            helper.assertTrue(filled[0], "A golem held the target while the place and the silo were full");
+            helper.assertTrue(scene.golems().stream().noneMatch(ProductionCrafts::working), "No golem holds the target with its mat: it is stranded no more");
+            helper.assertTrue(Productions.of(level, id).map(production -> production.stage() != Production.Stage.CRAFTING).orElse(true),
+                    "The production that could not deliver is not crafting any more, got " + Productions.of(level, id));
+            helper.assertTrue(ProductionCrafts.anyFreeMat(level, Workshops.of(level).get(scene.workshop()).orElseThrow()),
+                    "The mat is free once the production ends");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Fills every slot of the container at the position with dirt: a full place takes nothing.
+     */
+    private static void fillWith(GameTestHelper helper, BlockPos rel) {
+        if (helper.getLevel().getBlockEntity(helper.absolutePos(rel)) instanceof Container container) {
+            for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                container.setItem(slot, new ItemStack(Items.DIRT, 64));
+            }
+        }
     }
 
     /**

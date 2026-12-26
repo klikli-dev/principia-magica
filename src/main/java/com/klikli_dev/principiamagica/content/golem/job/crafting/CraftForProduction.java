@@ -92,6 +92,11 @@ public class CraftForProduction extends MoveToAndInteract {
             Productions.end(level, production.order());
             return Optional.empty();
         }
+        // Results with no place and no silo room: the production ends, so the golem and its mat are free, see ProductionFlow#stranded
+        if (ProductionFlow.stranded(level, golem, production)) {
+            Productions.end(level, production.order());
+            return Optional.empty();
+        }
         return ProductionFlow.destinationOf(level, golem, production);
     }
 
