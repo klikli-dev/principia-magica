@@ -87,8 +87,6 @@ public final class GuiStyles {
         sprite("icon_catch_all", 16, 16);
         sprite("icon_unlink", 16, 16);
         sprite("icon_contents", 16, 16);
-        sprite("icon_items", 16, 16);
-        sprite("icon_attributes", 16, 16);
         sprite("divider", 32, 3);
     }
 

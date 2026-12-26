@@ -52,7 +52,7 @@ import java.util.function.Function;
  * inventory panel below it. Every edit is sent to the server as a {@link SealAction}, and the screen is rebuilt when the server
  * sends the new config. The screen is also rebuilt when the seal's display changes, so the display chooser stays live.
  * <p>
- * The screen keeps its own state, the {@link Ui}: the selected tab, the open display chooser, the pages and the scroll positions. The state
+ * The screen keeps its own state, the {@link Ui}: the open display chooser, the page and the scroll positions. The state
  * survives every rebuild.
  */
 public class SealScreen extends AbstractContainerScreen<SealMenu> implements GuiHost {

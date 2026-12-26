@@ -43,8 +43,8 @@ public class SealLayoutGameTests {
     /**
      * The sprite names the seal screen and its pages draw, all of them through {@link GuiStyles#sprite(String)}.
      */
-    private static final List<String> SPRITES = List.of("button", "button_hover", "button_disabled", "icon_attributes",
-            "icon_contents", "icon_items", "inset", "inventory_panel", "panel", "slot", "toggle_on", "toggle_off", "toggle_on_hover", "toggle_off_hover");
+    private static final List<String> SPRITES = List.of("button", "button_hover", "button_disabled",
+            "icon_contents", "inset", "inventory_panel", "panel", "slot", "toggle_on", "toggle_off", "toggle_on_hover", "toggle_off_hover");
 
     /**
      * The parts of each page, in content coordinates. Every one must sit in the content area and must not overlap its siblings.
@@ -74,7 +74,7 @@ public class SealLayoutGameTests {
     }
 
     /**
-     * The whole screen, with the tab rail, fits Minecraft's smallest GUI size. The panel and the player's inventory panel sit inside the screen,
+     * The whole screen, the panel with the player's inventory below it, fits Minecraft's smallest GUI size. The panel and the player's inventory panel sit inside the screen,
      * and the inventory panel is centred under the main panel.
      */
     public static void sealScreenFitsTheSmallestGui(GameTestHelper helper) {
@@ -272,34 +272,6 @@ public class SealLayoutGameTests {
             helper.assertTrue(button.width() >= 40, "A button should be at least 40 pixels wide: " + button);
         }
         helper.assertTrue(SealLayout.RULE_CLEAR.width() >= 100, "The Remove all button should span the rule column, it is " + SealLayout.RULE_CLEAR.width() + " wide");
-        helper.succeed();
-    }
-
-    /**
-     * The tab icon is centred on the visible part of its tab in both states. The library draws the icon 6 pixels into the tab and clips an
-     * unselected tab at the panel's edge, 28 pixels in; the selected tab is not clipped. The mod shifts the icon by {@link GuiStyles#TAB_ICON_SHIFT}.
-     * The icon's centre must be within half a pixel of the visible centre, horizontally and vertically, and the icon art itself is measured too.
-     */
-    public static void sealTabIconsAreCentred(GameTestHelper helper) {
-        int[] selected = opaqueBounds(helper, "tab_selected", Integer.MAX_VALUE);
-        int[] unselected = opaqueBounds(helper, "tab", TAB_CLIP_X);
-        double iconCentreX = LIBRARY_TAB_ICON_X + GuiStyles.TAB_ICON_SHIFT + (ICON_SIZE - 1) / 2.0;
-        double iconCentreY = LIBRARY_TAB_ICON_Y + (ICON_SIZE - 1) / 2.0;
-
-        for (int[] bounds : List.of(selected, unselected)) {
-            double visibleX = (bounds[0] + bounds[1]) / 2.0;
-            double visibleY = (bounds[2] + bounds[3]) / 2.0;
-            helper.assertTrue(Math.abs(visibleX - iconCentreX) <= 0.5,
-                    "The tab icon's centre should be within half a pixel of the tab's visible centre: icon " + iconCentreX + ", tab " + visibleX);
-            helper.assertTrue(Math.abs(visibleY - iconCentreY) <= 0.5,
-                    "The tab icon should be vertically centred on the tab: icon " + iconCentreY + ", tab " + visibleY);
-        }
-
-        for (String icon : List.of("icon_contents", "icon_items", "icon_attributes")) {
-            int[] art = opaqueBounds(helper, icon, Integer.MAX_VALUE);
-            double artCentreX = (art[0] + art[1]) / 2.0;
-            helper.assertTrue(Math.abs(artCentreX - (ICON_SIZE - 1) / 2.0) <= 0.5, "The icon art " + icon + " should be centred on its 16 pixels");
-        }
         helper.succeed();
     }
 
