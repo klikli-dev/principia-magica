@@ -17,7 +17,7 @@ import snownee.jade.api.config.IPluginConfig;
 import java.util.List;
 
 /**
- * Shows a seal's mode and a short summary in Jade, with the same text as the item tooltip. The values come from the server, see
+ * Shows a seal's short summary in Jade, with the same text as the item tooltip. The values come from the server, see
  * {@link SealJadeDataProvider}.
  */
 public class SealJadeProvider implements IBlockComponentProvider {

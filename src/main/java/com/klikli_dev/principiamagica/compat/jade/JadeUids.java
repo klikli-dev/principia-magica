@@ -29,7 +29,7 @@ public final class JadeUids {
     public static final Identifier HIDDEN_ITEM_STORAGE = PrincipiaMagica.loc("hidden_item_storage");
 
     /**
-     * The seal's mode and summary, shown in Jade. Listed in {@link #ALL}, so Jade's config screen has a title for it.
+     * The seal's summary, shown in Jade. Listed in {@link #ALL}, so Jade's config screen has a title for it.
      */
     public static final Identifier SEAL = PrincipiaMagica.loc("seal");
 

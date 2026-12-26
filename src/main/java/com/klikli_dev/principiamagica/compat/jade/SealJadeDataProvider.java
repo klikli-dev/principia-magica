@@ -14,7 +14,7 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IServerDataProvider;
 
 /**
- * The server half of a seal's Jade lines. The config is not synced to clients, so the mode, the count and the Items options are sent
+ * The server half of a seal's Jade lines. The config is not synced to clients, so the kind, the count and the Items options are sent
  * with the Jade data. {@link SealJadeProvider} draws them. Jade refuses a data provider that is also a component provider, so the two
  * halves are separate classes.
  */

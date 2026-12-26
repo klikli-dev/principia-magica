@@ -119,7 +119,7 @@ public class SealFontGameTests {
     }
 
     /**
-     * Every label of both tabs fits its box in English: a button's label fits its button less its inset, a switch's name fits the row left of its
+     * Every label of both pages fits its box in English: a button's label fits its button less its inset, a switch's name fits the row left of its
      * switch, a title fits its band, and a hint or a grid message fits in the lines it has. The measured widths are logged.
      */
     public static void sealLabelsFitTheirBoxesInEnglish(GameTestHelper helper) {
@@ -131,12 +131,12 @@ public class SealFontGameTests {
         int displayText = SealLayout.DISPLAY_CHOICE.width() - CHOICE_INSET - (CHOICE_INSET + ICON + CHOICE_INSET);
 
         List<Check> checks = List.of(
-                // Items tab
-                new Check("gui.principiamagica.seal.items.title", List.of(), SealLayout.TITLE_WIDTH, 1, "items title"),
+                // The item seal's page: its title is the seal's name
+                new Check("block.principiamagica.clay_seal", List.of(), SealLayout.TITLE_WIDTH, 1, "item seal title"),
                 new Check("gui.principiamagica.seal.items.exclude", List.of(), switchName, 1, "items switch"),
                 new Check("gui.principiamagica.seal.items.match_data", List.of(), switchName, 1, "items switch"),
-                // Attributes tab
-                new Check("gui.principiamagica.seal.attributes.title", List.of(), SealLayout.TITLE_WIDTH, 1, "attributes title"),
+                // The attribute seal's page: its title is the seal's name
+                new Check("block.principiamagica.clay_attribute_seal", List.of(), SealLayout.TITLE_WIDTH, 1, "attribute seal title"),
                 new Check("gui.principiamagica.seal.attributes.match_any", List.of(), SealLayout.ATTRIBUTE_MODE.width() - BUTTON_INSET, 1, "mode button"),
                 new Check("gui.principiamagica.seal.attributes.match_all", List.of(), SealLayout.ATTRIBUTE_MODE.width() - BUTTON_INSET, 1, "mode button"),
                 new Check("gui.principiamagica.seal.attributes.deny", List.of(), SealLayout.ATTRIBUTE_MODE.width() - BUTTON_INSET, 1, "mode button"),
