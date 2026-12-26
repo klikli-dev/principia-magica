@@ -82,7 +82,7 @@ public final class Productions {
         DISABLED,
         /** The workshop has no loaded silo, no loaded work mat, no live storage, or no loaded golem to plan with. */
         NO_PARTS,
-        /** Every place of the workshop is taken by a collecting production, see {@link #placesOf}. */
+        /** Every place of the workshop is taken by a collecting or crafting production, see {@link #placesOf} and {@link #collectingIn}. */
         NO_PLACE,
         /** Crafting in one step covers the whole free amount: the golems craft the order as they do without a production. */
         NOT_NEEDED,
@@ -370,11 +370,13 @@ public final class Productions {
     }
 
     /**
-     * @return how many collecting productions the workshop holds: each takes one of its places
+     * @return how many productions of the workshop hold a place: the collecting and the crafting ones, each takes one of its places. A returning
+     * production holds none: its items only wait to go back to the storage
      */
     static int collectingIn(ServerLevel level, UUID workshop) {
         return (int) Workshops.of(level).productions().stream()
-                .filter(production -> production.workshop().equals(workshop) && production.stage() == Production.Stage.COLLECTING)
+                .filter(production -> production.workshop().equals(workshop)
+                        && (production.stage() == Production.Stage.COLLECTING || production.stage() == Production.Stage.CRAFTING))
                 .count();
     }
 

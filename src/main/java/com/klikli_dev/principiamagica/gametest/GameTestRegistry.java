@@ -3975,6 +3975,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_fault_ask_busy", () -> ProductionFaultGameTests::busyIsAskedAgainAfterTheClaimEnds);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_CAP =
             TEST_FUNCTIONS.register("production_fault_ask_cap", () -> ProductionFaultGameTests::changesAreSeenAtMostOncePerSecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_CRAFTING_PLACE =
+            TEST_FUNCTIONS.register("production_fault_crafting_place", () -> ProductionFaultGameTests::craftingProductionTakesThePlace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_RETURNING_PLACE =
+            TEST_FUNCTIONS.register("production_fault_returning_place", () -> ProductionFaultGameTests::returningProductionTakesNoPlace);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
             TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
@@ -4195,6 +4199,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_FAULT_ASK_NO_SILO_SPACE, environment, structure, 200, 0);
         registerTest(event, PRODUCTION_FAULT_ASK_BUSY, environment, structure, 200, 0);
         registerTest(event, PRODUCTION_FAULT_ASK_CAP, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_CRAFTING_PLACE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_RETURNING_PLACE, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }
