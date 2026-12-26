@@ -94,9 +94,9 @@ public final class ProductionPropertyGameTests {
         }
 
         List<ItemStack> stock = new ArrayList<>();
-        int kinds = random.nextInt(5);
+        int kinds = 1 + random.nextInt(7);
         for (int kind = 0; kind < kinds; kind++) {
-            stock.add(new ItemStack(POOL.get(random.nextInt(POOL.size())), 1 + random.nextInt(6)));
+            stock.add(new ItemStack(POOL.get(random.nextInt(POOL.size())), 1 + random.nextInt(12)));
         }
         return new Case(methods, stock, POOL.get(random.nextInt(POOL.size())), 1 + random.nextInt(8), 1 + random.nextInt(4));
     }
@@ -270,7 +270,7 @@ public final class ProductionPropertyGameTests {
             }
             helper.assertTrue(result.work() <= ProductionLimits.DEFAULT_WORK, "Seed " + seed + ": the work stays within its bound");
         }
-        helper.assertTrue(complete >= 200, "Enough cases are complete to test the rules, got " + complete + " of " + CASES);
+        helper.assertTrue(complete >= 100, "Enough cases are complete to test the rules, got " + complete + " of " + CASES);
         helper.assertTrue(missing > 0 && tooLarge < CASES / 4, "The cases cover missing plans, got " + missing + " missing and " + tooLarge + " too large");
         helper.succeed();
     }

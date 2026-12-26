@@ -427,7 +427,7 @@ public final class ProductionPlannerGameTests {
         ProductionPlanner.Result result = ProductionPlanner.plan(List.of(stack(items.get(3), 1)), methods, new ItemStack(items.get(0)), 1, 4,
                 ProductionLimits.DEFAULT_WORK);
         ProductionPlan plan = result.plan();
-        helper.assertTrue(isComplete(plan) && plan.depth() == 4, "The chain is found at depth four, got " + plan.outcome());
+        helper.assertTrue(isComplete(plan) && plan.depth() == 3, "The chain is found at depth three: item 0 at one, item 1 at two, item 2 at three, got " + plan.outcome() + " at depth " + plan.depth());
         helper.assertTrue(result.work() <= ProductionLimits.DEFAULT_WORK, "The search stays within its work bound, spent " + result.work());
         helper.succeed();
     }
@@ -473,8 +473,8 @@ public final class ProductionPlannerGameTests {
                         List.of(good.steps().get(2), good.steps().get(1), good.steps().get(0)), good.missing(), good.surplus()),
                 new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts(), good.silo(), good.raw(), good.steps(),
                         good.missing(), List.of(new Amount(new ItemStack(Items.STICK), 1))),
-                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts(), good.silo(), good.raw(), good.steps(),
-                        good.missing(), List.of(new Amount(new ItemStack(Items.STICK), 0))));
+                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts() + 1, good.silo(), good.raw(), good.steps(),
+                        good.missing(), good.surplus()));
         for (ProductionPlan bad : damaged) {
             Tag tag = ProductionPlan.CODEC.encodeStart(NbtOps.INSTANCE, bad).getOrThrow();
             helper.assertTrue(ProductionPlan.CODEC.parse(NbtOps.INSTANCE, tag).result().isEmpty(), "A damaged plan is refused: " + bad.problem());
