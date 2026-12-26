@@ -183,7 +183,21 @@ public final class Productions {
         List<ContainerLink> links = SharedStorages.of(level).links(storage).orElse(List.of());
         List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
         RESOLVED.put(storage, new Resolved(tick, revision, containers));
+        INDEXES.merge(storage, 1, Integer::sum);
         return containers;
+    }
+
+    /**
+     * How many times each storage was indexed for the reservations, see {@link #linkedContainers}. Counted per storage, so a scene counts its own
+     * storage only, whatever the other scenes do at the same time. Kept for the gametests.
+     */
+    private static final Map<UUID, Integer> INDEXES = new HashMap<>();
+
+    /**
+     * @return how many times the storage was indexed for the reservations, see {@link #INDEXES}
+     */
+    public static int indexesOf(UUID storage) {
+        return INDEXES.getOrDefault(storage, 0);
     }
 
     /**

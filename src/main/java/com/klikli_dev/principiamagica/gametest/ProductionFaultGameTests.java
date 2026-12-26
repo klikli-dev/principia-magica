@@ -367,7 +367,8 @@ public final class ProductionFaultGameTests {
 
         List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
         helper.assertTrue(containers.size() == 20, "Twenty containers, got " + containers.size());
-        long before = StorageIndex.builds();
+        // Per storage: the other scenes index their own storages, which do not count here
+        int before = Productions.indexesOf(storage);
         for (Item item : kinds) {
             int reserved = 0;
             for (StorageContainer container : containers) {
@@ -375,7 +376,7 @@ public final class ProductionFaultGameTests {
             }
             helper.assertTrue(reserved == 3, "Each kind reserves its three items, got " + reserved + " for " + item);
         }
-        long builds = StorageIndex.builds() - before;
+        int builds = Productions.indexesOf(storage) - before;
         helper.assertTrue(builds <= 1, "The storage is indexed once for 600 reservations, got " + builds + " index builds");
         helper.succeed();
     }
