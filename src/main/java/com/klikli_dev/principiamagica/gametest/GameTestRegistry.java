@@ -4002,6 +4002,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_end_cancel_mid", () -> ProductionEndingGameTests::cancelMidReturnsAll);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_LATE =
             TEST_FUNCTIONS.register("production_end_cancel_late", () -> ProductionEndingGameTests::cancelLateReturnsAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_AT_60 =
+            TEST_FUNCTIONS.register("production_end_cancel_at_60", () -> (GameTestHelper helper) -> ProductionEndingGameTests.cancelAt(helper, 60));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_AT_100 =
+            TEST_FUNCTIONS.register("production_end_cancel_at_100", () -> (GameTestHelper helper) -> ProductionEndingGameTests.cancelAt(helper, 100));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_AT_200 =
+            TEST_FUNCTIONS.register("production_end_cancel_at_200", () -> (GameTestHelper helper) -> ProductionEndingGameTests.cancelAt(helper, 200));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_AT_250 =
+            TEST_FUNCTIONS.register("production_end_cancel_at_250", () -> (GameTestHelper helper) -> ProductionEndingGameTests.cancelAt(helper, 250));
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_SILO_BROKEN =
             TEST_FUNCTIONS.register("production_end_silo_broken", () -> ProductionEndingGameTests::siloBrokenWhileCollectingEndsTheProduction);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_STORAGE_FULL =
@@ -4278,6 +4286,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_END_CANCEL_EARLY, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_END_CANCEL_MID, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_END_CANCEL_LATE, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_AT_60, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_AT_100, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_AT_200, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_AT_250, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_END_SILO_BROKEN, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_END_STORAGE_FULL, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_END_ORDER_AGAIN, environment, structure, 1400, 0);
