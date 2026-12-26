@@ -543,6 +543,112 @@ public final class Productions {
     public static final int TICKS_PER_SECOND = 20;
 
     /**
+     * A golem's claim on the raw items of a production: what it sets out to take from a container of the storage for a silo. It is in memory only: a
+     * claim is dropped when the golem arrives, or dies, or is picked up, or changes its job, or unloads, when it expires, and when the server stops.
+     *
+     * @param order     the order of the production
+     * @param item      the item with its components, a stack of one
+     * @param count     how many the golem takes
+     * @param container the container the golem takes them from
+     * @param silo      the silo the golem brings them to
+     * @param tick      the last game tick the golem made progress on the claim, see {@link #CLAIM_TICKS}
+     */
+    public record Claim(UUID order, ItemStack item, int count, BlockPos container, BlockPos silo, long tick) {
+    }
+
+    /**
+     * How long a claim lasts without progress: thirty seconds. A golem that walks and works on its claim makes progress; one that does not gives it up.
+     */
+    public static final long CLAIM_TICKS = 30L * TICKS_PER_SECOND;
+
+    /**
+     * The claims of the golems, by golem. Cleared with the server, see {@link #forgetAll}.
+     */
+    private static final Map<UUID, Claim> CLAIMS = new HashMap<>();
+
+    /**
+     * @return whether the claim still holds at the tick: it made progress within {@link #CLAIM_TICKS}
+     */
+    private static boolean holds(Claim claim, long now) {
+        return now - claim.tick() < CLAIM_TICKS;
+    }
+
+    /**
+     * @return how many of the kind the production's storage still holds for it, beyond the claims of the other golems. A golem's own claim does not
+     * count against it: the golem may replace its claim. Zero for an order without a production.
+     */
+    public static int claimable(ServerLevel level, UUID order, ItemStack kind, UUID golem) {
+        Optional<Production> production = of(level, order);
+        if (production.isEmpty()) {
+            return 0;
+        }
+
+        int inStorage = 0;
+        for (Amount amount : inStorage(production.get())) {
+            if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
+                inStorage += amount.count();
+            }
+        }
+
+        long now = level.getGameTime();
+        int claimed = 0;
+        for (Map.Entry<UUID, Claim> entry : CLAIMS.entrySet()) {
+            Claim claim = entry.getValue();
+            if (!entry.getKey().equals(golem) && claim.order().equals(order) && holds(claim, now)
+                    && ItemStack.isSameItemSameComponents(claim.item(), kind)) {
+                claimed += claim.count();
+            }
+        }
+        return Math.max(0, inStorage - claimed);
+    }
+
+    /**
+     * Claims count items for the golem: it replaces the golem's claim, and is refused when the storage has not that many beyond the other claims.
+     *
+     * @return whether the claim was made
+     */
+    public static boolean claim(ServerLevel level, UUID golem, UUID order, ItemStack kind, int count, BlockPos container, BlockPos silo) {
+        if (count <= 0 || kind.isEmpty() || count > claimable(level, order, kind, golem)) {
+            return false;
+        }
+
+        CLAIMS.put(golem, new Claim(order, kind.copyWithCount(1), count, container.immutable(), silo.immutable(), level.getGameTime()));
+        return true;
+    }
+
+    /**
+     * @return the golem's claim, if it holds one that has not expired in the level's time
+     */
+    public static Optional<Claim> claimOf(UUID golem) {
+        return Optional.ofNullable(CLAIMS.get(golem));
+    }
+
+    /**
+     * Drops the golem's claim: it arrived, or it is gone.
+     */
+    public static void dropClaim(UUID golem) {
+        CLAIMS.remove(golem);
+    }
+
+    /**
+     * Counts progress on the golem's claim: its claim holds for {@link #CLAIM_TICKS} more ticks.
+     */
+    public static void progressClaim(ServerLevel level, UUID golem) {
+        Claim claim = CLAIMS.get(golem);
+        if (claim != null) {
+            CLAIMS.put(golem, new Claim(claim.order(), claim.item(), claim.count(), claim.container(), claim.silo(), level.getGameTime()));
+        }
+    }
+
+    /**
+     * Drops the claims that expired without progress, see {@link #CLAIM_TICKS}.
+     */
+    public static void expireClaims(ServerLevel level) {
+        long now = level.getGameTime();
+        CLAIMS.values().removeIf(claim -> !holds(claim, now));
+    }
+
+    /**
      * The longest a refused answer is kept when nothing it depends on has changed. The contents of a storage do not bump its revision, so an answer that
      * depends on them (MISSING) expires by time: a few seconds.
      */
@@ -609,6 +715,7 @@ public final class Productions {
     public static void forgetAll() {
         ASKED.clear();
         RESOLVED.clear();
+        CLAIMS.clear();
     }
 
     /**
@@ -645,6 +752,7 @@ public final class Productions {
             }
             if (gameTime % TICKS_PER_SECOND == 0) {
                 releaseOwnersWithoutProduction(level);
+                expireClaims(level);
             }
         }
     }
@@ -702,6 +810,8 @@ public final class Productions {
         }
 
         Production production = found.get();
+        // A production that ends takes its claims with it: nothing is to be taken for it any more
+        CLAIMS.values().removeIf(claim -> claim.order().equals(order));
         if (!production.collected().isEmpty() || holdsItems(level, production)) {
             data.putProduction(production.withStage(Production.Stage.RETURNING));
             return;

@@ -3903,6 +3903,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_CARRY_CODEC =
             TEST_FUNCTIONS.register("production_load_carry_codec", () -> ProductionLoadGameTests::carriedItemsSaveAndOldSaveLoads);
 
+    // --- Productions: the golems' claims on the raw items, in memory ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_NEVER_EXCEEDS =
+            TEST_FUNCTIONS.register("production_claim_never_exceeds", () -> ProductionClaimGameTests::claimNeverExceedsOutstanding);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_EXPIRES =
+            TEST_FUNCTIONS.register("production_claim_expires_without_progress", () -> ProductionClaimGameTests::claimExpiresWithoutProgress);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_DROPPED =
+            TEST_FUNCTIONS.register("production_claim_dropped_releases", () -> ProductionClaimGameTests::droppedClaimReleasesItsLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_SERVER_STOP =
+            TEST_FUNCTIONS.register("production_claim_server_stop_forgets", () -> ProductionClaimGameTests::serverStopForgetsEveryClaim);
+
     // --- Productions: the start, its checks in order, the silos and the places ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_OFF_WITHOUT_FEATURE =
@@ -4187,6 +4198,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_LOAD_CARRY_WITHIN_PLAN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_SAVES_WITH_GOLEM, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_CARRY_CODEC, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CLAIM_NEVER_EXCEEDS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CLAIM_EXPIRES, environment, structure, 700, 0);
+        registerTest(event, PRODUCTION_CLAIM_DROPPED, environment, structure, 40, 0);
+        var claimForgetEnvironment = event.registerEnvironment(PrincipiaMagica.loc("production_claim_forget"));
+        registerTest(event, PRODUCTION_CLAIM_SERVER_STOP, claimForgetEnvironment, structure, 40, 0);
         registerTest(event, PRODUCTION_START_OFF_WITHOUT_FEATURE, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_NEEDS_SILO_AND_MAT, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_SINGLE_STEP_NOT_NEEDED, environment, structure, 100, 0);
