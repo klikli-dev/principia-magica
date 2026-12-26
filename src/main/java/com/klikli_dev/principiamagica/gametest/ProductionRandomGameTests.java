@@ -670,14 +670,8 @@ public final class ProductionRandomGameTests {
         /** The logs everywhere: containers, silos, pouches (parked ones too), the ground, and the player's inventory. */
         private int logs() {
             int containers = 0;
-            for (int x = -4; x <= 12; x++) {
-                for (int y = 0; y <= 8; y++) {
-                    for (int z = -4; z <= 12; z++) {
-                        if (this.level.getBlockEntity(this.helper.absolutePos(new BlockPos(x, y, z))) instanceof Container container) {
-                            containers += countLogs(container);
-                        }
-                    }
-                }
+            for (Container container : WorkshopLedgerGameTests.containersIn(this.helper, new BlockPos(-4, 0, -4), new BlockPos(12, 8, 12))) {
+                containers += countLogs(container);
             }
             int silos = 0;
             for (BlockPos pos : this.silos) {

@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
@@ -143,14 +145,8 @@ public class WorkshopLedgerGameTests {
     static int everywhere(GameTestHelper helper, List<GolemEntity> golems, List<ServerPlayer> players, UUID workshop, Item item) {
         ServerLevel level = helper.getLevel();
         int total = 0;
-        for (int x = -1; x <= 6; x++) {
-            for (int y = 0; y <= 6; y++) {
-                for (int z = -1; z <= 6; z++) {
-                    if (level.getBlockEntity(helper.absolutePos(new BlockPos(x, y, z))) instanceof Container container) {
-                        total += count(container, item);
-                    }
-                }
-            }
+        for (Container container : containersIn(helper, new BlockPos(-1, 0, -1), new BlockPos(6, 6, 6))) {
+            total += count(container, item);
         }
         // The items on the ground of the test area, and near the golems, which may stand outside it. An item is counted once, whichever search found it.
         Set<ItemEntity> ground = new HashSet<>(level.getEntitiesOfClass(ItemEntity.class, area(helper)));
@@ -180,6 +176,26 @@ public class WorkshopLedgerGameTests {
             }
         }
         return total;
+    }
+
+    /**
+     * The containers in the box between the two positions of the test, from the block entities of its chunks. The ledgers ask this on every tick: a
+     * look at each position of the box costs too much there, as {@link GameTestHelper#absolutePos} looks the test up in the registries.
+     */
+    static List<Container> containersIn(GameTestHelper helper, BlockPos from, BlockPos to) {
+        ServerLevel level = helper.getLevel();
+        BoundingBox box = BoundingBox.fromCorners(helper.absolutePos(from), helper.absolutePos(to));
+        List<Container> containers = new ArrayList<>();
+        for (int x = SectionPos.blockToSectionCoord(box.minX()); x <= SectionPos.blockToSectionCoord(box.maxX()); x++) {
+            for (int z = SectionPos.blockToSectionCoord(box.minZ()); z <= SectionPos.blockToSectionCoord(box.maxZ()); z++) {
+                level.getChunk(x, z).getBlockEntities().forEach((pos, entity) -> {
+                    if (box.isInside(pos) && entity instanceof Container container) {
+                        containers.add(container);
+                    }
+                });
+            }
+        }
+        return containers;
     }
 
     /**
