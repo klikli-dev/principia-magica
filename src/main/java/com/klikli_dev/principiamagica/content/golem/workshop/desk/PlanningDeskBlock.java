@@ -4,10 +4,18 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop.desk;
 
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPartHints;
 import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -27,8 +35,9 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * A planning desk: a low desk of the workshop, where the plans are laid out. It is one block, with no block entity and no logic: it only stands
- * in the workshop, and the golems do not use it. The front faces the player who places it.
+ * A planning desk: a low desk of the workshop, where the plans are laid out. It is one block with no block entity: a workshop with a linked desk
+ * plans orders with more steps, see {@link Productions#depthOf}, and each further desk gives it another large order at a time, see
+ * {@link Productions#placesOf}. Golems do not use it. Using it tells both numbers. The front faces the player who places it.
  */
 public class PlanningDeskBlock extends Block {
 
@@ -87,6 +96,15 @@ public class PlanningDeskBlock extends Block {
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        return WorkshopPartHints.use(level, pos, player, workshop -> {
+            ServerLevel server = (ServerLevel) level;
+            return Component.translatable("message.principiamagica.workshop.part.desk", Productions.depthOf(server, workshop),
+                    Productions.placesOf(server, workshop));
+        });
     }
 
     @Override

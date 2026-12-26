@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.lamp.LampType;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloTier;
 import com.klikli_dev.principiamagica.compat.jade.JadeUids;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,6 +21,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -229,16 +231,18 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "A coffer lined with pitch with 54 slots. Golems can sort items into it.");
         this.addTooltip(ItemRegistry.GLAZED_COFFER,
                 "A glazed coffer with 78 slots. Golems can sort items into it.");
-        this.addTooltip(ItemRegistry.CLAY_SILO,
-                "A silo of fired clay for 256 items. It is two blocks high, and it is for the workshop's stock.");
-        this.addTooltip(ItemRegistry.PITCH_SILO,
-                "A silo lined with pitch for 1,024 items. It is two blocks high, and it is for the workshop's stock.");
-        this.addTooltip(ItemRegistry.GLAZED_SILO,
-                "A glazed silo for 4,096 items. It is two blocks high, and it is for the workshop's stock.");
+        this.addSiloTooltip(ItemRegistry.CLAY_SILO, SiloTier.CLAY);
+        this.addSiloTooltip(ItemRegistry.PITCH_SILO, SiloTier.PITCH_LINED);
+        this.addSiloTooltip(ItemRegistry.GLAZED_SILO, SiloTier.GLAZED);
         this.addTooltip(ItemRegistry.WORK_MAT,
-                "A woven mat for one golem to work from. Link it to a workshop to give the golem its place.");
+                "A golem crafts here. Without a mat it crafts beside a chest, and cannot make orders of several steps.");
         this.addTooltip(ItemRegistry.PLANNING_DESK,
-                "A low desk where the workshop's plans are laid out. It is one block, and it does nothing on its own.");
+                "Lets a workshop plan orders with more steps. Each further desk allows one more large order at a time.");
+    }
+
+    private void addSiloTooltip(Supplier<? extends Item> silo, SiloTier tier) {
+        this.addTooltip(silo, String.format(Locale.US,
+                "Holds the items of an order of several steps while golems craft it. Holds %,d items.", tier.capacity()));
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -1399,6 +1403,9 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("gui.principiamagica.machine_side.face.east", "East");
         this.add("gui.principiamagica.machine_side.face.west", "West");
         this.add("message.principiamagica.workshop.not_crafter", "Only crafting golems can join a workshop");
+        this.add("message.principiamagica.workshop.part.not_linked", "Not linked to a workshop. Link it with a stylus.");
+        this.add("message.principiamagica.workshop.part.mat", "A golem of this workshop crafts here");
+        this.add("message.principiamagica.workshop.part.desk", "Plans up to %s steps. Large orders at once: %s");
         this.add("message.principiamagica.workshop.two_boards", "Two workshops with boards cannot be merged");
         this.add("message.principiamagica.workshop.unloaded_group", "Some golems of that group are not loaded, load them first");
         this.add("message.principiamagica.workshop.order.finished", "Delivered");

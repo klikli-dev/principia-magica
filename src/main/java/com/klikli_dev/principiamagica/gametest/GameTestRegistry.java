@@ -4406,6 +4406,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_PRODUCTION =
             TEST_FUNCTIONS.register("craft_mat_production", () -> SingleCraftMatGameTests::productionAndSingleCraftShareTheMat);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PART_HINTS =
+            TEST_FUNCTIONS.register("craft_part_hints", () -> WorkshopPartHintGameTests::deskAndMatSayWhatTheyDo);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
@@ -6250,6 +6253,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_MAT_TWO_GOLEMS, environment, structure, 600, 0);
         registerTest(event, CRAFT_MAT_BROKEN, environment, structure, 600, 0);
         registerTest(event, CRAFT_MAT_PRODUCTION, environment, structure, 600, 0);
+        registerTest(event, CRAFT_PART_HINTS, environment, structure, 100, 0);
     }
 
     private static void registerTest(
