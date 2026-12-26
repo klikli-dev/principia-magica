@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.Sto
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Carry;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
@@ -141,7 +142,7 @@ public final class Productions {
         List<ContainerLink> links = SharedStorages.of(level).links(production.storage()).orElse(List.of());
         List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
         List<Amount> missing = new ArrayList<>();
-        for (Amount amount : outstanding(production)) {
+        for (Amount amount : inStorage(production)) {
             int held = 0;
             for (StorageContainer container : containers) {
                 held += countExact(container.handler(), amount.item());
@@ -210,7 +211,7 @@ public final class Productions {
             int remaining = 0;
             for (Production production : collecting) {
                 if (production.storage().equals(storage)) {
-                    for (Amount amount : outstanding(production)) {
+                    for (Amount amount : inStorage(production)) {
                         if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
                             remaining += amount.count();
                         }
@@ -441,6 +442,7 @@ public final class Productions {
 
     /**
      * @return what the production still has to collect, per kind: its plan's raw items minus what it collected. Kinds with nothing left are not listed.
+     * Carried items count as outstanding: they are still to go into a silo, see {@link #inStorage} for what is still in the storage.
      */
     public static List<Amount> outstanding(Production production) {
         List<Amount> outstanding = new ArrayList<>();
@@ -451,6 +453,52 @@ public final class Productions {
             }
         }
         return outstanding;
+    }
+
+    /**
+     * @return what the storage still holds for the production, per kind: the outstanding amount minus what the golems carry. Only these items are
+     * reserved in the storage, and only these are missing from it. Kinds with nothing left are not listed.
+     */
+    public static List<Amount> inStorage(Production production) {
+        List<Amount> inStorage = new ArrayList<>();
+        for (Amount raw : production.plan().raw()) {
+            int left = raw.count() - production.collectedOf(raw.item()) - production.carriedOf(raw.item());
+            if (left > 0) {
+                inStorage.add(new Amount(raw.item(), left));
+            }
+        }
+        return inStorage;
+    }
+
+    /**
+     * Sets what one golem carries for the production: the count of the kind, replacing what the golem carried before, or none for a count of zero.
+     * One golem carries one kind at a time. The record keeps its rules, see {@link Production#problem()}; a change that breaks them is refused.
+     *
+     * @return whether the record changed
+     */
+    public static boolean setCarry(ServerLevel level, UUID order, UUID golem, ItemStack kind, int count) {
+        Workshops data = Workshops.of(level);
+        Optional<Production> found = data.production(order);
+        if (found.isEmpty() || kind.isEmpty() || count < 0) {
+            return false;
+        }
+
+        List<Carry> carried = new ArrayList<>();
+        for (Carry carry : found.get().carried()) {
+            if (!carry.golem().equals(golem)) {
+                carried.add(carry);
+            }
+        }
+        if (count > 0) {
+            carried.add(new Carry(golem, kind, count));
+        }
+
+        Production changed = found.get().withCarried(carried);
+        if (changed.problem().isPresent()) {
+            return false;
+        }
+        data.putProduction(changed);
+        return true;
     }
 
     /**

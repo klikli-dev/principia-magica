@@ -3892,6 +3892,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN =
             TEST_FUNCTIONS.register("production_record_collect_stops_at_plan", () -> ProductionRecordGameTests::collectStopsAtThePlanAndEndKeepsItems);
 
+    // --- Productions: the loads of the golems and the items they carry for a production ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_CARRIED_NOT_RESERVED =
+            TEST_FUNCTIONS.register("production_load_carried_not_reserved", () -> ProductionLoadGameTests::carriedItemsAreNotReserved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_CARRY_WITHIN_PLAN =
+            TEST_FUNCTIONS.register("production_load_carry_within_plan", () -> ProductionLoadGameTests::carryStaysWithinThePlan);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_SAVES_WITH_GOLEM =
+            TEST_FUNCTIONS.register("production_load_saves_with_golem", () -> ProductionLoadGameTests::loadSavesWithTheGolem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_CARRY_CODEC =
+            TEST_FUNCTIONS.register("production_load_carry_codec", () -> ProductionLoadGameTests::carriedItemsSaveAndOldSaveLoads);
+
     // --- Productions: the start, its checks in order, the silos and the places ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_OFF_WITHOUT_FEATURE =
@@ -4172,6 +4183,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_RECORD_OLD_SAVE_LOADS, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_RECORD_DAMAGED_IS_DROPPED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LOAD_CARRIED_NOT_RESERVED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LOAD_CARRY_WITHIN_PLAN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LOAD_SAVES_WITH_GOLEM, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LOAD_CARRY_CODEC, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_START_OFF_WITHOUT_FEATURE, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_NEEDS_SILO_AND_MAT, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_SINGLE_STEP_NOT_NEEDED, environment, structure, 100, 0);

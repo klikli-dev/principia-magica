@@ -26,7 +26,9 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
@@ -150,6 +152,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      * The crafting run the golem is in, or null. Server state, saved with the golem.
      */
     private @Nullable CraftRun craftRun;
+    /**
+     * The part of the pouch that a production takes: the items collected for its silos. Server state, saved with the golem next to the pouch.
+     */
+    private @Nullable ProductionLoad load;
 
     public GolemEntity(EntityType<? extends GolemEntity> type, Level level) {
         super(type, level);
@@ -648,6 +654,21 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      */
     public @Nullable CraftRun getCraftRun() {
         return this.craftRun;
+    }
+
+    /**
+     * @return the production load the golem carries, or null: the items of the pouch that a production takes, see {@link ProductionLoad}
+     */
+    public @Nullable ProductionLoad getLoad() {
+        return this.load;
+    }
+
+    /**
+     * Sets the production load, or clears it with null. The record of the production is changed by the caller, in the same step, see
+     * {@link Productions#setCarry}.
+     */
+    public void setLoad(@Nullable ProductionLoad load) {
+        this.load = load;
     }
 
     /**
@@ -1401,6 +1422,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         if (this.craftRun != null) {
             output.store("CraftRun", CraftRun.CODEC, this.craftRun);
         }
+        if (this.load != null) {
+            output.store("ProductionLoad", ProductionLoad.CODEC, this.load);
+        }
     }
 
     @Override
@@ -1423,5 +1447,6 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         input.read("Tablet", ItemStack.CODEC).ifPresent(this::setTablet);
         input.read("CraftPouch", CraftPouch.CODEC).ifPresent(this.pouch::replaceWith);
         input.read("CraftRun", CraftRun.CODEC).ifPresent(run -> this.craftRun = run);
+        input.read("ProductionLoad", ProductionLoad.CODEC).ifPresent(found -> this.load = found);
     }
 }

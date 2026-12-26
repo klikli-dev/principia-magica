@@ -35,13 +35,21 @@ import java.util.UUID;
  * @param stage     where the production is, see {@link Stage}
  * @param silos     the silos the production owns, at their lower positions
  * @param collected how many of each raw item of the plan the production has collected into its silos, never above the plan's raw count
+ * @param carried   what each golem carries for the production, by golem: the items are out of the storage and not yet in a silo. Collected and carried
+ *                  together never pass the plan's raw count of an item, see {@link #problem()}
  */
-public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected) {
+public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected,
+                         List<Carry> carried) {
 
     /**
      * The most silos one production owns. Bounds the saved form.
      */
     public static final int MAX_SILOS = 64;
+
+    /**
+     * The most golems that carry items for one production at once. Bounds the saved form.
+     */
+    public static final int MAX_CARRIES = 64;
 
     /**
      * Where a production is. Appended only: the names are saved.
@@ -69,7 +77,8 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
             ProductionPlan.CODEC.fieldOf("plan").forGetter(Production::plan),
             Stage.CODEC.fieldOf("stage").forGetter(Production::stage),
             ProductionCodecs.bounded(BlockPos.CODEC, MAX_SILOS).fieldOf("silos").forGetter(Production::silos),
-            ProductionCodecs.bounded(Amount.CODEC, ProductionLimits.MAX_KINDS).fieldOf("collected").forGetter(Production::collected)
+            ProductionCodecs.bounded(Amount.CODEC, ProductionLimits.MAX_KINDS).fieldOf("collected").forGetter(Production::collected),
+            ProductionCodecs.bounded(Carry.CODEC, MAX_CARRIES).optionalFieldOf("carried", List.of()).forGetter(Production::carried)
     ).apply(instance, Production::new)).comapFlatMap(
             production -> {
                 Optional<String> problem = production.problem();
@@ -77,10 +86,18 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
             },
             production -> production);
 
+    /**
+     * A production saved before the carried items: none is carried.
+     */
+    public Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected) {
+        this(order, workshop, storage, plan, stage, silos, collected, List.of());
+    }
+
     public Production {
         stage = stage == null ? Stage.COLLECTING : stage;
         silos = List.copyOf(silos == null ? List.of() : silos);
         collected = List.copyOf(collected == null ? List.of() : collected);
+        carried = List.copyOf(carried == null ? List.of() : carried);
     }
 
     /**
@@ -113,7 +130,32 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
                 return Optional.of("a production collected more than its plan takes");
             }
         }
+        Set<UUID> golems = new HashSet<>();
+        for (Carry carry : this.carried) {
+            if (carry.count() < 1) {
+                return Optional.of("a production carries no items of a kind");
+            }
+            if (!golems.add(carry.golem())) {
+                return Optional.of("a production carries for one golem twice");
+            }
+            if (this.collectedOf(carry.item()) + this.carriedOf(carry.item()) > this.rawOf(carry.item())) {
+                return Optional.of("a production carries and collects more than its plan takes");
+            }
+        }
         return Optional.empty();
+    }
+
+    /**
+     * @return how many of the kind the golems carry for the production, over all golems
+     */
+    public int carriedOf(ItemStack kind) {
+        int total = 0;
+        for (Carry carry : this.carried) {
+            if (ItemStack.isSameItemSameComponents(carry.item(), kind)) {
+                total += carry.count();
+            }
+        }
+        return total;
     }
 
     /**
@@ -157,20 +199,27 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
      * @return the production with the collected items replaced
      */
     public Production withCollected(List<Amount> newCollected) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, newCollected);
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, newCollected, this.carried);
     }
 
     /**
      * @return the production in another stage
      */
     public Production withStage(Stage newStage) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, newStage, this.silos, this.collected);
+        return new Production(this.order, this.workshop, this.storage, this.plan, newStage, this.silos, this.collected, this.carried);
     }
 
     /**
      * @return the production with its silos replaced
      */
     public Production withSilos(List<BlockPos> newSilos) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, newSilos, this.collected);
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, newSilos, this.collected, this.carried);
+    }
+
+    /**
+     * @return the production with what the golems carry replaced
+     */
+    public Production withCarried(List<Carry> newCarried) {
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, newCarried);
     }
 }
