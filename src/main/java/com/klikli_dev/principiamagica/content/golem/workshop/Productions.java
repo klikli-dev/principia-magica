@@ -101,9 +101,13 @@ public final class Productions {
     }
 
     /**
-     * The plan depth of a production. A constant for now: the steps beyond it are not planned, see {@link ProductionPlanner}.
+     * The plan depth of a workshop without a planning desk: the steps beyond it are not planned, see {@link ProductionPlanner}.
      */
     public static final int DEPTH = 2;
+    /**
+     * The plan depth with a planning desk, by the research the workshop's owner has, see {@link WorkshopResearch}.
+     */
+    private static final int[] DESK_DEPTHS = {3, 5, ProductionLimits.MAX_DEPTH};
 
     /**
      * The plan depth of each workshop that a test gave another one, see {@link #depthOf}.
@@ -118,10 +122,30 @@ public final class Productions {
     }
 
     /**
-     * @return the plan depth of the workshop's productions
+     * @return the plan depth of the workshop's productions: {@link #DEPTH} without a loaded planning desk, deeper with one, and deeper again with
+     * the owner's research
      */
-    static int depthOf(ServerLevel level, Workshop workshop) {
-        return DEPTHS_FOR_TESTS.getOrDefault(workshop.id(), DEPTH);
+    public static int depthOf(ServerLevel level, Workshop workshop) {
+        Integer test = DEPTHS_FOR_TESTS.get(workshop.id());
+        if (test != null) {
+            return test;
+        }
+        if (loadedDesks(level, workshop) == 0) {
+            return DEPTH;
+        }
+        int research = WorkshopResearch.levelOf(level, workshop);
+        return DESK_DEPTHS[Math.clamp(research, 0, DESK_DEPTHS.length - 1)];
+    }
+
+    private static int loadedDesks(ServerLevel level, Workshop workshop) {
+        ServerLevel own = ownLevelOf(level, workshop);
+        int desks = 0;
+        for (WorkshopPart part : workshop.parts()) {
+            if (part.kind() == PartKind.DESK && own.isLoaded(part.pos())) {
+                desks++;
+            }
+        }
+        return desks;
     }
 
     /**
@@ -399,14 +423,7 @@ public final class Productions {
      * How many places the workshop has: one without a planning desk, and one for each loaded desk beyond that. A collecting production takes a place.
      */
     public static int placesOf(ServerLevel level, Workshop workshop) {
-        ServerLevel own = ownLevelOf(level, workshop);
-        int desks = 0;
-        for (WorkshopPart part : workshop.parts()) {
-            if (part.kind() == PartKind.DESK && own.isLoaded(part.pos())) {
-                desks++;
-            }
-        }
-        return Math.max(1, desks);
+        return Math.max(1, loadedDesks(level, workshop));
     }
 
     /**
@@ -432,7 +449,7 @@ public final class Productions {
      * Asks whether the order can be made as a production now, and starts it when it can. The checks run in this order, and the first that fails is the
      * result: the feature is on for the workshop; the order has no production yet; the workshop has a loaded silo, a live storage and a loaded golem to
      * plan with; a place is free; no golem covers the whole free amount in one step; the order has no claims or batches running; the plan from the
-     * tablets of all golems and shelves (see {@link WorkshopProductions#methodsOf(ServerLevel, Workshop)}), {@link #DEPTH} steps deep, is complete; a
+     * tablets of all golems and shelves (see {@link WorkshopProductions#methodsOf(ServerLevel, Workshop)}), {@link #depthOf} steps deep, is complete; a
      * plan with a craft step has a loaded work mat, which machine steps do not need; and the silos have the plan's space, chosen by
      * {@link #chooseSilos}.
      * <p>
@@ -1117,10 +1134,10 @@ public final class Productions {
     }
 
     /**
-     * What a refused answer depends on: the storage's revision (its links and members), the workshop's parts and settings, and its productions (the
-     * places, the silos and their owners). Changes of the storage's contents, the claims and the recipes are not in it: they expire by time.
+     * What a refused answer depends on: the storage's revision (its links and members), the workshop's parts, settings and research, and its productions
+     * (the places, the silos and their owners). Changes of the storage's contents, the claims and the recipes are not in it: they expire by time.
      */
-    private record AskState(long revision, List<WorkshopPart> parts, WorkshopSettings settings, List<Production> productions) {
+    private record AskState(long revision, List<WorkshopPart> parts, WorkshopSettings settings, int research, List<Production> productions) {
     }
 
     /**
@@ -1133,7 +1150,7 @@ public final class Productions {
      */
     private static AskState askState(ServerLevel level, Workshop workshop) {
         long revision = workshop.storage().map(storage -> SharedStorages.of(level).revision(storage)).orElse(-1L);
-        return new AskState(revision, workshop.parts(), workshop.settings(), Workshops.of(level).productions());
+        return new AskState(revision, workshop.parts(), workshop.settings(), workshop.research(), Workshops.of(level).productions());
     }
 
     /**

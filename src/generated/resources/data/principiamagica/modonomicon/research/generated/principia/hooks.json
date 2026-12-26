@@ -248,6 +248,18 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_planning",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_planning_hook",
+    "trigger_target": "principiamagica:golems/planning",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_long_planning",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_long_planning_hook",
+    "trigger_target": "principiamagica:golems/long_planning",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principia",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principia_hook",
     "trigger_target": "principiamagica:first_principles/principia",

@@ -37,7 +37,8 @@ y=0         quickened_clay    axiom_tablet    axioms       axiom_of_gathering(pl
 y=2         the_body          purpose                      axiom_of_felling
 y=4         imprint_tablet    kudurru           coffer     axiom_of_storage                   order_board
 y=6                                           clay_seal    axiom_of_crafting  recipe_tablet   tablet_shelves
-y=8                                                        machines
+y=8                                                        machines                             planning
+y=10                                                                                            long_planning
      */
     @Override
     protected void generateEntries() {
@@ -110,6 +111,14 @@ y=8                                                        machines
         var orderBoard = this.add(new OrderBoardEntry(this).generate());
         this.layout().entry(orderBoard).at(10, 4);
         orderBoard.withParent(tabletShelves);
+
+        var planning = this.add(new PlanningEntry(this).generate());
+        this.layout().entry(planning).at(10, 8);
+        planning.withParent(tabletShelves);
+
+        var longPlanning = this.add(new LongPlanningEntry(this).generate());
+        this.layout().entry(longPlanning).at(10, 10);
+        longPlanning.withParent(planning);
     }
 
     @Override

@@ -5,11 +5,13 @@
 package com.klikli_dev.principiamagica.datagen.research;
 
 import com.klikli_dev.modonomicon.api.datagen.research.ResearchActionModel;
+import com.klikli_dev.modonomicon.api.datagen.research.ResearchCostModel;
 import com.klikli_dev.modonomicon.api.datagen.research.ResearchDisplayModel;
 import com.klikli_dev.modonomicon.api.datagen.research.ResearchFactRef;
 import com.klikli_dev.modonomicon.api.datagen.research.SingleResearchSubProvider;
 import com.klikli_dev.modonomicon.research.data.ResearchGroups;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopResearch;
 import com.klikli_dev.principiamagica.datagen.seshta.SeshtaPapyrus;
 import com.klikli_dev.principiamagica.datagen.seshta.PrincipiaSeshta;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -29,6 +31,12 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
      */
     public static final ResearchFactRef SESHTA_NATRON = factRef("seshta_natron");
 
+    /**
+     * Bought in the book: golems of the owner's workshops with a planning desk follow longer plans, see {@link WorkshopResearch}.
+     */
+    public static final ResearchFactRef GOLEM_PLANNING = ResearchFactRef.of(WorkshopResearch.PLANNING);
+    public static final ResearchFactRef GOLEM_LONG_PLANNING = ResearchFactRef.of(WorkshopResearch.LONG_PLANNING);
+
     public PrincipiaResearch() {
         super("principia", PrincipiaMagica.MODID);
     }
@@ -46,6 +54,17 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
                 .declareFact(GOLEM_GIVEN_AXIOM.id().getPath());
         this.factDisplay(golemGivenAxiomFact, ItemRegistry.AXIOM_OF_HARVEST.get(), "Give a golem an axiom",
                 "Hold a fired axiom and right-click the golem with it.");
+
+        this.research().fact(GOLEM_PLANNING);
+        this.factDisplay(GOLEM_PLANNING, ItemRegistry.PLANNING_DESK.get(), "Learn to plan in steps",
+                "Golems of your workshops that have a planning desk follow plans of up to five steps.",
+                ResearchActionModel.learn(ResearchCostModel.create().item(ItemRegistry.RECIPE_TABLET.get(), 4).levels(5)));
+
+        this.research().fact(GOLEM_LONG_PLANNING);
+        this.factDisplay(GOLEM_LONG_PLANNING, ItemRegistry.RECIPE_TABLET.get(), "Learn long plans",
+                "Golems of your workshops that have a planning desk follow plans of up to eight steps.",
+                ResearchActionModel.learn(ResearchCostModel.create().item(ItemRegistry.RECIPE_TABLET.get(), 8)
+                        .item(ItemRegistry.QUICKENED_CLAY.get(), 8).levels(15)));
 
         this.research().fact(SESHTA_NATRON);
         this.factDisplay(SESHTA_NATRON, ItemRegistry.NATRON.get(), "Reveal the Seshta of Natron",

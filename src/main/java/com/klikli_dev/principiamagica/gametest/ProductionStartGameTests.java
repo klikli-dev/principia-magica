@@ -4,6 +4,8 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.modonomicon.research.ResearchServices;
+import com.klikli_dev.modonomicon.research.state.ResearchStateManager;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
@@ -13,12 +15,15 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Space;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Start;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopResearch;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -224,6 +229,40 @@ public final class ProductionStartGameTests {
         linkDesk(helper, scene, DESK_TWO_POS);
         helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 2, "Two desks are two places");
         helper.succeed();
+    }
+
+    /**
+     * The plan depth: two without a desk, three with one, then five and eight with the owner's research. The workshop keeps the research for an
+     * owner who is away, and drops it for another owner.
+     */
+    public static void depthFollowsDesksAndResearch(GameTestHelper helper) {
+        Scene scene = chestScene(helper);
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 2, "Without a desk the plans are two steps deep");
+        grant(scene, WorkshopResearch.PLANNING);
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 2, "Research alone, without a desk, changes nothing");
+        ResearchServices.state().resetFor(scene.player());
+
+        linkDesk(helper, scene, DESK_POS);
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 3, "A desk gives three steps");
+        grant(scene, WorkshopResearch.PLANNING);
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 5, "The first research gives five steps");
+        grant(scene, WorkshopResearch.LONG_PLANNING);
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 8, "The second research gives eight steps");
+
+        WorkshopResearch.save(scene.level());
+        Workshop saved = scene.workshop();
+        helper.assertTrue(saved.research() == 2, "The workshop keeps the level, got " + saved.research());
+        Workshop away = new Workshop(saved.id(), saved.board(), saved.storage(), saved.parts(), saved.orders(), saved.finished(),
+                saved.settings(), Optional.of(UUID.randomUUID()), saved.research());
+        helper.assertTrue(Productions.depthOf(scene.level(), away) == 8, "An owner who is away keeps the level");
+        helper.assertTrue(saved.withOwner(Optional.of(UUID.randomUUID())).research() == 0, "Another owner starts without it");
+        Workshop read = Workshop.CODEC.parse(NbtOps.INSTANCE, Workshop.CODEC.encodeStart(NbtOps.INSTANCE, saved).getOrThrow()).getOrThrow();
+        helper.assertTrue(read.research() == 2, "The level is saved");
+        helper.succeed();
+    }
+
+    private static void grant(Scene scene, Identifier fact) {
+        ResearchServices.hooks().applyStateChange(scene.player(), () -> ResearchStateManager.get().grantFact(scene.player(), fact));
     }
 
     /**

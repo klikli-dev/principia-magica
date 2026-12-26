@@ -2148,6 +2148,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_BLOCKERS =
             TEST_FUNCTIONS.register("production_preview_blockers", () -> ProductionPreviewGameTests::previewNamesWhyItCannotStart);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_DEPTH =
+            TEST_FUNCTIONS.register("production_start_depth", () -> ProductionStartGameTests::depthFollowsDesksAndResearch);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_FONT_LABELS =
             TEST_FUNCTIONS.register("board_font_labels", () -> BoardFontGameTests::boardLabelsFitTheirBoxesInEnglish);
 
@@ -4498,6 +4501,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_START_SAVES_AND_OWNS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_NO_SILO_TWO_OWNERS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_SILO_CHOICE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_START_DEPTH, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_PREVIEW_PLAN, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_PREVIEW_MISSING, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_PREVIEW_HINT, environment, structure, 100, 0);
