@@ -344,14 +344,22 @@ public final class Productions {
      * @return the reserved count in this container; zero when no collecting production holds the container's storage
      */
     public static int reservedAt(ServerLevel level, CraftContainer container, ItemStack kind) {
-        return reservedAt(level, container, kind, Optional.empty());
+        return reservedAt(level, container.key(), kind, Optional.empty());
+    }
+
+    /**
+     * @return the reserved count of the kind in the container at the canonical position, see {@link #reservedAt(ServerLevel, CraftContainer, ItemStack)}:
+     * what every storage that links the container as a supply charges to it
+     */
+    public static int reservedAt(ServerLevel level, BlockPos key, ItemStack kind) {
+        return reservedAt(level, key, kind, Optional.empty());
     }
 
     /**
      * @return how many of the kind the collecting productions reserve in the container, except the production of the order, see
      * {@link #reservedAt(ServerLevel, CraftContainer, ItemStack)}
      */
-    private static int reservedAt(ServerLevel level, CraftContainer container, ItemStack kind, Optional<UUID> except) {
+    private static int reservedAt(ServerLevel level, BlockPos key, ItemStack kind, Optional<UUID> except) {
         // Only the productions of this level's workshops, in a storage of this level's dimension: the same position in another dimension is another chest
         List<Production> collecting = Workshops.of(level).productions().stream()
                 .filter(production -> production.stage() == Production.Stage.COLLECTING)
@@ -363,15 +371,15 @@ public final class Productions {
             return 0;
         }
 
+        int reserved = 0;
         for (UUID storage : collecting.stream().map(Production::storage).distinct().toList()) {
             // Raw materials come from the supply containers only, so only they are charged
             List<CraftContainer> ordered = linkedContainers(level, storage).stream().filter(CraftContainer::supply).toList();
-            if (ordered.stream().noneMatch(found -> found.key().equals(container.key()))) {
-                continue;
+            if (ordered.stream().anyMatch(found -> found.key().equals(key))) {
+                reserved += chargesOf(level, storage, ordered, collecting, kind, except).getOrDefault(key, 0);
             }
-            return chargesOf(level, storage, ordered, collecting, kind, except).getOrDefault(container.key(), 0);
         }
-        return 0;
+        return reserved;
     }
 
     /**
@@ -910,7 +918,7 @@ public final class Productions {
      */
     public static int takeableBy(ServerLevel level, CraftContainer container, ItemStack kind, UUID order) {
         return Math.max(0, CraftPlanning.countKind(container.handler(), kind) - CraftPlanning.targetOf(level, container, kind)
-                - reservedAt(level, container, kind, Optional.of(order)));
+                - reservedAt(level, container.key(), kind, Optional.of(order)));
     }
 
     /**

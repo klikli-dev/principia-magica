@@ -41,6 +41,7 @@ public class CraftRoleGameTests {
     private static final BlockPos OTHER_POS = new BlockPos(2, 2, 2);
     private static final BlockPos SUPPLY_POS = new BlockPos(4, 2, 2);
     private static final BlockPos BOARD_POS = new BlockPos(4, 2, 4);
+    private static final BlockPos SORTER_POS = new BlockPos(0, 2, 4);
 
     /**
      * Ingredients leave the supply chest, the torches go into the deposit chest up to its stock target, and nothing else moves.
@@ -176,6 +177,34 @@ public class CraftRoleGameTests {
                 stack.setCount(stack.getMaxStackSize());
             }
         }
+    }
+
+    /**
+     * A deposit chest that keeps ten planks is also the catch-all of a storage golem. The storage golem sorts away what is above ten and no more, so
+     * the crafting stops.
+     */
+    public static void storageGolemLeavesTheStockTarget(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        CraftingGameTests.sortedChest(helper, FAR_POS, CraftingGameTests.stock(new Item[]{Items.OAK_PLANKS}, 10));
+        StorageGameTests.chest(helper, NEAR_POS, new ItemStack(Items.OAK_LOG, 8));
+        StorageGameTests.chest(helper, OTHER_POS, new ItemStack(Items.OAK_PLANKS, 1));
+        CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(CraftingGameTests.link(helper, NEAR_POS, ContainerRole.SUPPLY),
+                        CraftingGameTests.link(helper, FAR_POS, ContainerRole.DEPOSIT)),
+                CraftingGameTests.tablet(helper, Items.OAK_LOG, null, null, null, null, null, null, null, null));
+        StorageGameTests.spawnStorage(helper, SORTER_POS, List.of(CraftingGameTests.link(helper, FAR_POS, ContainerRole.CATCH_ALL),
+                CraftingGameTests.link(helper, OTHER_POS, ContainerRole.SORTED)), 0);
+
+        // Three crafts make twelve planks: ten stay, two are sorted away. Checked twice, far apart: nothing more is crafted or taken
+        for (int tick : new int[]{1200, 1799}) {
+            helper.runAfterDelay(tick, () -> {
+                int kept = CraftingGameTests.countIn(helper, FAR_POS, Items.OAK_PLANKS);
+                int away = CraftingGameTests.countIn(helper, OTHER_POS, Items.OAK_PLANKS);
+                int logs = CraftingGameTests.countIn(helper, NEAR_POS, Items.OAK_LOG);
+                helper.assertTrue(kept == 10 && away == 3 && logs == 5,
+                        "Ten planks stay, two are sorted away and three logs are used: " + kept + " kept, " + away + " sorted, " + logs + " logs");
+            });
+        }
+        helper.runAfterDelay(1800, helper::succeed);
     }
 
     /**

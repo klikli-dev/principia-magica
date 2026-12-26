@@ -4,6 +4,9 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
@@ -14,6 +17,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Start;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -80,8 +84,14 @@ public final class ProductionReservationGameTests {
         ItemStack log = new ItemStack(Items.OAK_LOG);
 
         helper.assertTrue(takeable(level, containers, log) == 2, "Before the start both logs are takeable, got " + takeable(level, containers, log));
+        // A storage golem that sorts the same chest sees it through its own containers
+        ContainerLink sorted = new ContainerLink(containers.getFirst().pos(), Direction.UP, ContainerRole.CATCH_ALL);
+        StorageItems.StorageContainer sorter = StorageItems.containerOf(level, sorted, StorageRank.CATCH_ALL, containers.getFirst().handler());
+        helper.assertTrue(StorageItems.takeable(level, sorter, log) == 2, "A storage golem may take both logs before the start");
         helper.assertTrue(scene.tryStart(scene.order(new ItemStack(Items.CHEST), 1)).start() == Start.STARTED, "The chest starts");
         helper.assertTrue(takeable(level, containers, log) == 0, "Reserved logs are not takeable, got " + takeable(level, containers, log));
+        helper.assertTrue(StorageItems.takeable(level, sorter, log) == 0,
+                "A storage golem may not take reserved logs, it may take " + StorageItems.takeable(level, sorter, log));
         helper.succeed();
     }
 

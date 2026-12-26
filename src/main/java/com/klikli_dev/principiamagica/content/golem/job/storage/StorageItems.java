@@ -5,6 +5,8 @@
 package com.klikli_dev.principiamagica.content.golem.job.storage;
 
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
@@ -51,6 +53,8 @@ import java.util.Set;
  * kinds it holds. Seals on a catch-all container are a label only.
  * <p>
  * Chunks are never loaded: a link or a seal in an unloaded chunk is skipped.
+ * <p>
+ * What the crafting golems keep in a container stays there, see {@link #takeable}.
  */
 public final class StorageItems {
 
@@ -156,6 +160,18 @@ public final class StorageItems {
         }
 
         return filters;
+    }
+
+    /**
+     * How many of the stack's kind may leave the container: not what the stock target of one of its seals keeps for the crafting golems, nor what a
+     * production of theirs reserves in it. A storage golem that took those would have them made or fetched again, over and over.
+     */
+    public static int takeable(ServerLevel level, StorageContainer container, ItemStack stack) {
+        int target = 0;
+        for (SealConfig seal : filtersOf(level, container.key())) {
+            target = Math.max(target, seal.stockFor(stack, level));
+        }
+        return Math.max(0, CraftPlanning.countKind(container.handler(), stack) - target - Productions.reservedAt(level, container.key(), stack));
     }
 
     /**

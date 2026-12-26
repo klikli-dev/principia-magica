@@ -4388,6 +4388,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_GROUP_OLD_MIXED_SPLITS =
             TEST_FUNCTIONS.register("craft_group_old_mixed_splits", () -> GroupKindGameTests::oldMixedGroupSplits);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_STORAGE_LEAVES_STOCK =
+            TEST_FUNCTIONS.register("craft_role_storage_leaves_stock", () -> CraftRoleGameTests::storageGolemLeavesTheStockTarget);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
@@ -6226,6 +6229,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_GROUP_NO_MIXING, environment, structure, 100, 0);
         registerTest(event, CRAFT_GROUP_AXIOM_CHANGE, environment, structure, 100, 0);
         registerTest(event, CRAFT_GROUP_OLD_MIXED_SPLITS, environment, structure, 100, 0);
+        registerTest(event, CRAFT_ROLE_STORAGE_LEAVES_STOCK, environment, structure, 1900, 0);
     }
 
     private static void registerTest(

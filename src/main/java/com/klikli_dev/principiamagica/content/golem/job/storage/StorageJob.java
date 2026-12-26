@@ -125,7 +125,8 @@ public final class StorageJob implements GolemJob {
         for (StorageContainer container : StorageItems.containers(level, workplace, StorageRank.INTAKE)) {
             for (int slot = 0; slot < container.handler().size(); slot++) {
                 ItemResource resource = container.handler().getResource(slot);
-                if (!resource.isEmpty() && !StorageItems.hasDestination(level, golem, workplace, resource.toStack(container.handler().getAmountAsInt(slot)))) {
+                if (!resource.isEmpty() && StorageItems.takeable(level, container, resource.toStack()) > 0
+                        && !StorageItems.hasDestination(level, golem, workplace, resource.toStack(container.handler().getAmountAsInt(slot)))) {
                     return true;
                 }
             }
