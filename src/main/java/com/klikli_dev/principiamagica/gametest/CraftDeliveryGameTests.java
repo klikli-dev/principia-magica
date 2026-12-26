@@ -179,9 +179,13 @@ public class CraftDeliveryGameTests {
     public static void deliveryWithRoomMoves(GameTestHelper helper) {
         Scene scene = orderScene(helper);
         CraftRun run = deliveryRun(scene.golem(), scene.order(), scene.container());
+        // The ledger counts the torches everywhere before and after the move: a delivery moves them, it neither loses nor copies them
+        int before = ProductionLedger.worldCount(helper, List.of(scene.golem()), List.of(), scene.workshop(), Items.TORCH, List.of());
         CraftPlanning.Delivery delivery = deliver(helper, scene.level(), scene.golem(), run);
+        int after = ProductionLedger.worldCount(helper, List.of(scene.golem()), List.of(), scene.workshop(), Items.TORCH, List.of());
         helper.assertTrue(delivery == CraftPlanning.Delivery.MOVED, "A container with room takes the results, the delivery is " + delivery);
         helper.assertTrue(pouchTorches(scene.golem()) == 0, "The results left the pouch");
+        helper.assertTrue(before == after && after == AMOUNT, "The torches are conserved by the delivery: " + before + " before, " + after + " after");
         helper.succeed();
     }
 
