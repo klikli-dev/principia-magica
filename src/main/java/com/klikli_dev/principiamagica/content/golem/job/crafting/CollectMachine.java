@@ -13,6 +13,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionMachines;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
@@ -38,6 +40,9 @@ import java.util.Optional;
  * Only a golem with no run walks here, and only after gathering found nothing to start, see {@link CraftingJob}. One golem walks to a machine at a
  * time, see {@link MachineBatches#reserve}. A machine whose output the pouch has no room for stays as it is: the machine is not free until it is
  * empty, and the golem does not wait for it.
+ * <p>
+ * The machine of a batch that a production runs is left alone, see {@link ProductionMachines}. Once the production has ended, the batch's output is
+ * emptied like any other, and goes to storage. A golem with work of a production collects nothing: its pouch holds the work's items.
  */
 public class CollectMachine extends MoveToAndInteract {
 
@@ -76,6 +81,9 @@ public class CollectMachine extends MoveToAndInteract {
             // A golem carrying a production's raw items only delivers them, see CollectForProduction
             return Optional.empty();
         }
+        if (ProductionCrafts.working(level, golem.getUUID())) {
+            return Optional.empty();
+        }
         if (golem.getCraftRun() != null) {
             MachineBatches.releaseReservations(golem.getUUID());
             return Optional.empty();
@@ -110,7 +118,7 @@ public class CollectMachine extends MoveToAndInteract {
             return true;
         }
 
-        if (!batch.get().workshop().equals(workshop.id())) {
+        if (!batch.get().workshop().equals(workshop.id()) || ProductionMachines.runs(level, batch.get())) {
             return false;
         }
 
@@ -128,7 +136,8 @@ public class CollectMachine extends MoveToAndInteract {
     protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos pos) {
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         Optional<Machine> machine = workshop.flatMap(found -> found.partAt(pos)).flatMap(WorkshopPart::machine);
-        return golem.getCraftRun() == null && level.isLoaded(pos) && workshop.isPresent() && machine.isPresent()
+        return golem.getCraftRun() == null && !ProductionCrafts.working(level, golem.getUUID()) && level.isLoaded(pos) && workshop.isPresent()
+                && machine.isPresent()
                 && due(level, workshop.get(), pos, machine.get(), partial)
                 && !MachineBatches.reservedByOther(level, GlobalPos.of(level.dimension(), pos), golem.getUUID());
     }
@@ -142,7 +151,7 @@ public class CollectMachine extends MoveToAndInteract {
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         Optional<Machine> machine = workshop.flatMap(found -> found.partAt(pos)).flatMap(WorkshopPart::machine);
-        if (golem.getCraftRun() != null || workshop.isEmpty() || machine.isEmpty()) {
+        if (golem.getCraftRun() != null || ProductionCrafts.working(level, golem.getUUID()) || workshop.isEmpty() || machine.isEmpty()) {
             return;
         }
 
@@ -157,11 +166,14 @@ public class CollectMachine extends MoveToAndInteract {
             MachineBatch left = batch.get().withCollected(emptied.results(), batch.get().loadedTicks());
             if (left.claim() > 0) {
                 Workshops.of(level).putBatch(left);
+                // A player took inputs out of the furnace of an ended production: what is left of the claim never comes
+                ProductionMachines.dropIfSpent(level, left);
             } else {
                 Workshops.of(level).removeBatch(key);
             }
 
-            if (emptied.results() > 0) {
+            // The results of a production that has ended are no delivery: they go back to storage as leftovers
+            if (emptied.results() > 0 && !(batch.get().purpose() instanceof CraftPurpose.ProductionStep)) {
                 // The results the batch owed are the golem's now: a delivery of them, by the normal delivery rules
                 golem.setCraftRun(new CraftRun(CraftStage.DELIVER, batch.get().purpose(), batch.get().recipe(), 0));
                 golem.syncCraftClaim();

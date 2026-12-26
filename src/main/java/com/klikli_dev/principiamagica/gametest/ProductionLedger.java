@@ -6,23 +6,28 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.MachineRun;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Span;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,9 +47,10 @@ import java.util.UUID;
  *     ground, the players' inventories, the delivery records of the workshop, and the silos of the production. Its count never changes, except by the
  *     crafts, see {@link #craftedChange}.</li>
  *     <li>The record: while the production collects, the silos hold what the record collected, and the golems carry what it says. From crafting on, the
- *     silos are the truth, and the record keeps only the finished crafts and the work. Then, for every kind of the plan, the items in the silos and in
- *     the pouches of the golems with work are the raw items, plus the outputs of the crafts done, minus their inputs, minus what was delivered, see
- *     {@link #balance}. A returning production holds no more than it held: what leaves it goes back to the storage, see {@link #checkRecord}.</li>
+ *     silos are the truth, and the record keeps only the finished crafts, the work and the crafts in machines. Then, for every kind of the plan, the
+ *     items in the silos, in the pouches of the golems with work and in the production's machines are the raw items, plus the outputs of the crafts
+ *     done, minus their inputs, minus what was delivered, see {@link #balance}. A craft in a furnace is done once its input is gone. A returning
+ *     production holds no more than it held: what leaves it goes back to the storage, see {@link #checkRecord}.</li>
  * </ul>
  * Each check is one pass over the test area, so a scene asks for the ledger on every tick only while it runs.
  */
@@ -147,10 +153,44 @@ final class ProductionLedger {
     }
 
     /**
+     * @return how much the crafts done in the production's machines changed the count of the kind: a craft whose input is no longer in the furnace is
+     * done, whether its result is still there or not
+     */
+    static int machineChange(ServerLevel level, Production production, ItemStack kind) {
+        int change = 0;
+        for (MachineRun run : production.running()) {
+            Optional<MachineBatch> batch = Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), run.machine()));
+            if (batch.isPresent() && level.getBlockEntity(run.machine()) instanceof AbstractFurnaceBlockEntity furnace) {
+                MachineRecipe.Input input = batch.get().recipe().inputs().getFirst();
+                int left = ItemStack.isSameItemSameComponents(furnace.getItem(0), input.item()) ? furnace.getItem(0).getCount() : 0;
+                change += craftChange(production, run.step(), Math.max(0, run.crafts() - left / input.count()), kind);
+            }
+        }
+        return change;
+    }
+
+    /**
+     * @return how many of the kind are in the input and the result slot of the production's furnaces
+     */
+    private static int inMachines(ServerLevel level, Production production, ItemStack kind) {
+        int held = 0;
+        for (MachineRun run : production.running()) {
+            if (level.getBlockEntity(run.machine()) instanceof AbstractFurnaceBlockEntity furnace) {
+                for (int slot : new int[]{0, 2}) {
+                    if (ItemStack.isSameItemSameComponents(furnace.getItem(slot), kind)) {
+                        held += furnace.getItem(slot).getCount();
+                    }
+                }
+            }
+        }
+        return held;
+    }
+
+    /**
      * Keeps the crafted change of the order's productions: when a production ends, or a new one replaces a production that made progress, the change of
      * the one before is carried over, since its inputs are gone for good. The change of the current production is read on every check.
      */
-    static void observe(UUID order, Production production, Set<Item> items) {
+    static void observe(ServerLevel level, UUID order, Production production, Set<Item> items) {
         Map<Item, Integer> current = CURRENT.computeIfAbsent(order, found -> new HashMap<>());
         Map<Item, Integer> carried = CARRIED.computeIfAbsent(order, found -> new HashMap<>());
         if (production == null || (fresh(production) && PROGRESSED.contains(order))) {
@@ -162,7 +202,7 @@ final class ProductionLedger {
             return;
         }
         for (Item item : items) {
-            current.put(item, craftedChange(production, new ItemStack(item)));
+            current.put(item, craftedChange(production, new ItemStack(item)) + machineChange(level, production, new ItemStack(item)));
         }
         if (!fresh(production)) {
             PROGRESSED.add(order);
@@ -249,7 +289,7 @@ final class ProductionLedger {
                 held += golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, kind));
             }
         }
-        return held;
+        return held + inMachines(level, production, kind);
     }
 
     /**
@@ -276,7 +316,7 @@ final class ProductionLedger {
         int delivered = order.get().delivered() - DELIVERED_AT_START.getOrDefault(production.order(), 0);
         for (ItemStack kind : kindsOf(production)) {
             int held = heldOf(level, production, golems, kind);
-            int expected = expectedOf(production, kind, delivered);
+            int expected = expectedOf(production, kind, delivered) + machineChange(level, production, kind);
             fail.require(held == expected, "The record balances for " + kind + ": " + held + " held in silos and pouches of the working golems, "
                     + expected + " expected: raw " + production.rawOf(kind) + ", crafted " + craftedChange(production, kind) + ", delivered "
                     + (ItemStack.isSameItemSameComponents(kind, production.plan().target()) ? delivered : 0) + " (stage " + production.stage()
@@ -366,7 +406,7 @@ final class ProductionLedger {
         Production production = Productions.of(level, order).orElse(null);
         // The silos of the workshop, not only the production's: a scene cleans its production up on the last tick, in no fixed order with this check
         List<BlockPos> silos = silosOf(level, workshop, production);
-        observe(order, production, start.keySet());
+        observe(level, order, production, start.keySet());
         for (Map.Entry<Item, Integer> entry : start.entrySet()) {
             int now = worldCount(helper, golems, players, workshop, entry.getKey(), silos);
             int expected = entry.getValue() + carriedChange(order, entry.getKey());

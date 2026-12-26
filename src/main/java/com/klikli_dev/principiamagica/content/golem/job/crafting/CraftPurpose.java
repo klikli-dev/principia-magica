@@ -22,7 +22,7 @@ import java.util.UUID;
  * Saved as a map with the container, and with the order's id for an order. The PRINCIPIA-4 form was the bare position of the container, and it still
  * loads, as a stock purpose.
  */
-public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Order {
+public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Order, CraftPurpose.ProductionStep {
 
     /**
      * The container the items go to, as its canonical position, see {@link com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems#canonical}.
@@ -49,14 +49,28 @@ public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Or
     }
 
     /**
-     * The saved map: the container, and the order if the purpose is one.
+     * Run crafts of a machine step of an order's production, see {@link com.klikli_dev.principiamagica.content.golem.workshop.production.MachineRun}.
+     * Only a machine batch has this purpose, never a golem's run: its results are no claim on the order, as the production counts them itself.
+     *
+     * @param order     the id of the order whose production it is
+     * @param step      the index of the step in the production's plan
+     * @param start     the number of the first craft in the batch
+     * @param container the workshop's board or the machine, a key only: the items go into the production's silos or to its order
      */
-    record Saved(BlockPos container, Optional<UUID> order) {
+    record ProductionStep(UUID order, int step, int start, BlockPos container) implements CraftPurpose {
+    }
+
+    /**
+     * The saved map: the container, the order if the purpose names one, and the step and first craft for a production's step.
+     */
+    record Saved(BlockPos container, Optional<UUID> order, Optional<Integer> step, int start) {
     }
 
     Codec<Saved> SAVED_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockPos.CODEC.fieldOf("container").forGetter(Saved::container),
-            UUIDUtil.CODEC.optionalFieldOf("order").forGetter(Saved::order)
+            UUIDUtil.CODEC.optionalFieldOf("order").forGetter(Saved::order),
+            Codec.INT.optionalFieldOf("step").forGetter(Saved::step),
+            Codec.INT.optionalFieldOf("start", 0).forGetter(Saved::start)
     ).apply(instance, Saved::new));
 
     /**
@@ -68,17 +82,18 @@ public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Or
 
     StreamCodec<ByteBuf, CraftPurpose> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, CraftPurpose::container,
-            ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), purpose -> purposeOrder(purpose),
-            (container, order) -> order.<CraftPurpose>map(id -> new Order(id, container)).orElseGet(() -> new Stock(container)));
-
-    private static Optional<UUID> purposeOrder(CraftPurpose purpose) {
-        return purpose instanceof Order order ? Optional.of(order.order()) : Optional.empty();
-    }
+            ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), purpose -> toSaved(purpose).order(),
+            ByteBufCodecs.optional(ByteBufCodecs.VAR_INT), purpose -> toSaved(purpose).step(),
+            ByteBufCodecs.VAR_INT, purpose -> toSaved(purpose).start(),
+            (container, order, step, start) -> fromSaved(new Saved(container, order, step, start)));
 
     /**
      * @return the purpose of a saved map
      */
     static CraftPurpose fromSaved(Saved saved) {
+        if (saved.order().isPresent() && saved.step().isPresent()) {
+            return new ProductionStep(saved.order().get(), saved.step().get(), saved.start(), saved.container());
+        }
         return saved.order().<CraftPurpose>map(id -> new Order(id, saved.container())).orElseGet(() -> new Stock(saved.container()));
     }
 
@@ -86,6 +101,10 @@ public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Or
      * @return the saved map of a purpose
      */
     static Saved toSaved(CraftPurpose purpose) {
-        return new Saved(purpose.container(), purposeOrder(purpose));
+        if (purpose instanceof ProductionStep step) {
+            return new Saved(step.container(), Optional.of(step.order()), Optional.of(step.step()), step.start());
+        }
+        Optional<UUID> order = purpose instanceof Order owned ? Optional.of(owned.order()) : Optional.empty();
+        return new Saved(purpose.container(), order, Optional.empty(), 0);
     }
 }

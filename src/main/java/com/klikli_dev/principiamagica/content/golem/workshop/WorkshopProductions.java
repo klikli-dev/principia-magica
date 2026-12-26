@@ -72,7 +72,8 @@ public final class WorkshopProductions {
     /**
      * The methods of a workshop as last built, with the picks searched so far for the steps made with them.
      */
-    private record Known(Inputs inputs, Map<String, Method> methods, Map<Step, Optional<List<List<ItemStack>>>> picks) {
+    private record Known(Inputs inputs, Map<String, Method> methods, Map<String, MachineRecipe> machines,
+                         Map<Step, Optional<List<List<ItemStack>>>> picks) {
     }
 
     /**
@@ -112,6 +113,13 @@ public final class WorkshopProductions {
      */
     public static Optional<Method> methodNamed(ServerLevel level, Workshop workshop, String name) {
         return Optional.ofNullable(known(level, workshop).methods().get(name));
+    }
+
+    /**
+     * @return the machine recipe of the workshop's method with the name, empty if the workshop has no such machine method now
+     */
+    static Optional<MachineRecipe> machineNamed(ServerLevel level, Workshop workshop, String name) {
+        return Optional.ofNullable(known(level, workshop).machines().get(name));
     }
 
     /**
@@ -166,7 +174,15 @@ public final class WorkshopProductions {
         for (Method method : methodsFrom(level, Optional.of(workshop), sources)) {
             methods.putIfAbsent(method.id(), method);
         }
-        known = new Known(inputs, methods, new HashMap<>());
+        Map<String, MachineRecipe> machines = new HashMap<>();
+        for (WorkshopRecipes.Source source : sources) {
+            if (source.recipe() instanceof MachineRecipe machine) {
+                machines.putIfAbsent(nameOf(level, source), machine);
+            }
+        }
+        // A machine without a marked machine is no method, so its recipe is not listed either
+        machines.keySet().retainAll(methods.keySet());
+        known = new Known(inputs, methods, machines, new HashMap<>());
         KNOWN.put(workshop.id(), known);
         return known;
     }

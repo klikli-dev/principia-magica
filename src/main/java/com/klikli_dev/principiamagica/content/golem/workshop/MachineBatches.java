@@ -165,6 +165,15 @@ public final class MachineBatches {
      * @param golem the golem that asks; its own reservation does not count against a machine
      */
     public static Optional<BlockPos> freeMachine(ServerLevel level, Workshop workshop, MachineRecipe recipe, UUID golem) {
+        return freeMachines(level, workshop, recipe, golem).stream().findFirst();
+    }
+
+    /**
+     * @return all machines of the workshop that are free for the golem and the recipe, in part order, see {@link #freeMachine}. A machine that another
+     * golem claimed for a step of a production is not free either, see {@link ProductionMachines}.
+     */
+    public static List<BlockPos> freeMachines(ServerLevel level, Workshop workshop, MachineRecipe recipe, UUID golem) {
+        List<BlockPos> free = new ArrayList<>();
         for (WorkshopPart part : workshop.parts()) {
             if (part.kind() != PartKind.MACHINE || part.machine().isEmpty() || !part.machine().get().block().equals(recipe.block())) {
                 continue;
@@ -176,7 +185,8 @@ public final class MachineBatches {
 
             BlockPos pos = part.pos();
             GlobalPos key = GlobalPos.of(level.dimension(), pos);
-            if (!level.isLoaded(pos) || Workshops.of(level).batchAt(key).isPresent() || reservedByOther(level, key, golem)) {
+            if (!level.isLoaded(pos) || Workshops.of(level).batchAt(key).isPresent() || reservedByOther(level, key, golem)
+                    || ProductionMachines.claimedByOther(level, pos, golem)) {
                 continue;
             }
 
@@ -186,10 +196,10 @@ public final class MachineBatches {
             }
 
             if (outputCount(level, pos, machine) == 0 && acceptsOneCraft(level, pos, machine, recipe)) {
-                return Optional.of(pos.immutable());
+                free.add(pos.immutable());
             }
         }
-        return Optional.empty();
+        return free;
     }
 
     /**
@@ -358,22 +368,26 @@ public final class MachineBatches {
      * @return true if one craft of the recipe goes into one of the machine's input sides now. Nothing is kept: the insert is rolled back.
      */
     static boolean acceptsOneCraft(ServerLevel level, BlockPos machine, Machine data, MachineRecipe recipe) {
-        List<Need> needs = needsOf(recipe, 1);
-        for (ResourceHandler<ItemResource> input : handlersOf(level, machine, data, MachineSide.INPUT)) {
-            try (Transaction transaction = Transaction.openRoot()) {
-                boolean all = true;
-                for (Need need : needs) {
-                    if (input.insert(ItemResource.of(need.kind()), need.amount(), transaction) < need.amount()) {
-                        all = false;
-                        break;
+        return capacity(level, machine, data, recipe, 1) == 1;
+    }
+
+    /**
+     * @return the most crafts of the recipe, up to {@code most}, that go into one of the machine's input sides now. Nothing is kept: the inserts are
+     * rolled back.
+     */
+    static int capacity(ServerLevel level, BlockPos machine, Machine data, MachineRecipe recipe, int most) {
+        List<ResourceHandler<ItemResource>> inputs = handlersOf(level, machine, data, MachineSide.INPUT);
+        for (int crafts = most; crafts >= 1; crafts--) {
+            List<Need> needs = needsOf(recipe, crafts);
+            for (ResourceHandler<ItemResource> input : inputs) {
+                try (Transaction transaction = Transaction.openRoot()) {
+                    if (needs.stream().allMatch(need -> input.insert(ItemResource.of(need.kind()), need.amount(), transaction) == need.amount())) {
+                        return crafts;
                     }
-                }
-                if (all) {
-                    return true;
                 }
             }
         }
-        return false;
+        return 0;
     }
 
     /**
@@ -557,6 +571,8 @@ public final class MachineBatches {
         }
 
         data.removeBatch(key);
+        // A production that ran the batch ends in this step: what the player takes is no longer its
+        ProductionMachines.batchRemoved(level, batch.get());
         Optional<Machine> marked = data.get(batch.get().workshop()).flatMap(workshop -> workshop.partAt(machine)).flatMap(WorkshopPart::machine);
         if (marked.isEmpty()) {
             return Optional.of(new Cleared(0, 0, 0));
@@ -724,6 +740,7 @@ public final class MachineBatches {
             if (gone != null && !standing(gone, data, batch)) {
                 data.removeBatch(batch.machine());
                 unreserve(batch.machine());
+                ProductionMachines.batchRemoved(gone, batch);
             }
         }
 

@@ -661,7 +661,7 @@ public final class ProductionRandomGameTests {
             // Every order of the run, cancelled ones too: a cancelled order's production has ended, and its crafts still count
             for (UUID order : this.everOrders) {
                 Optional<Production> production = Productions.of(this.level, order);
-                ProductionLedger.observe(order, production.orElse(null), Set.of(Items.OAK_LOG));
+                ProductionLedger.observe(this.level, order, production.orElse(null), Set.of(Items.OAK_LOG));
                 change += ProductionLedger.carriedChange(order, Items.OAK_LOG);
             }
             return change;

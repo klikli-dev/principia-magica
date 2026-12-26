@@ -8,8 +8,10 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionFlow;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionMachines;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
@@ -30,7 +32,11 @@ import java.util.Optional;
  * {@link ProductionCrafts#claim}. A golem that holds a claim then runs its work: it takes the inputs of its next crafts out of the silos, crafts one
  * craft at the mat, and puts the results back into a silo with room. When the work holds nothing more, it is finished, see {@link ProductionFlow#finishWork}.
  * <p>
- * Each step of the work is one run of this behaviour: one walk to a silo or the mat, and one interaction there.
+ * A machine step goes the same way, with a machine in place of the mat: the golem feeds its inputs into the machine, and is free again. Once the
+ * machine is done, an idle golem takes the results out of it and carries them as its work, see {@link ProductionMachines}. A finished machine comes
+ * before a new claim.
+ * <p>
+ * Each step of the work is one run of this behaviour: one walk to a silo, the mat or a machine, and one interaction there.
  */
 public class CraftForProduction extends MoveToAndInteract {
 
@@ -64,11 +70,19 @@ public class CraftForProduction extends MoveToAndInteract {
 
         Optional<Production> own = ProductionFlow.productionOf(level, golem.getUUID());
         if (own.isEmpty()) {
-            if (!golem.getPouch().isEmpty()) {
+            // A golem that brings fuel carries the fuel in its pouch, or is about to, see FuelMachine
+            if (!golem.getPouch().isEmpty() || MachineFuel.claimOf(golem.getUUID()).isPresent()) {
                 return Optional.empty();
             }
             Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
-            if (workshop.isEmpty() || ProductionCrafts.claim(level, golem, workshop.get())
+            if (workshop.isEmpty()) {
+                return Optional.empty();
+            }
+            Optional<BlockPos> finished = ProductionMachines.claimFinished(level, golem, workshop.get());
+            if (finished.isPresent()) {
+                return finished;
+            }
+            if (ProductionCrafts.claim(level, golem, workshop.get())
                     .or(() -> ProductionCrafts.claimDelivery(level, golem, workshop.get())).isEmpty()) {
                 return Optional.empty();
             }
@@ -88,8 +102,14 @@ public class CraftForProduction extends MoveToAndInteract {
             return Optional.empty();
         }
         // A step whose recipe no longer resolves cannot be made any more: the production ends, and the golem's pouch becomes leftovers
-        if (ProductionFlow.picksOf(level, golem, production, work.get().step()).isEmpty()) {
+        if (work.get().crafts() > 0 && ProductionFlow.picksOf(level, golem, production, work.get().step()).isEmpty()) {
             Productions.end(level, production.order());
+            return Optional.empty();
+        }
+        // A claimed machine that cannot be fed any more: the claim is given up, and the inputs go back to a silo
+        if (work.get().crafts() > 0 && ProductionMachines.machineStep(production, work.get())
+                && !ProductionMachines.feedable(level, golem, production, work.get())) {
+            ProductionMachines.giveUp(level, golem, production, work.get());
             return Optional.empty();
         }
         // Results with no place and no silo room: the production ends, so the golem and its mat are free, see ProductionFlow#stranded
@@ -108,19 +128,22 @@ public class CraftForProduction extends MoveToAndInteract {
         if (!level.isLoaded(pos)) {
             return false;
         }
-        return ProductionFlow.productionOf(level, golem.getUUID())
-                .flatMap(production -> ProductionFlow.destinationOf(level, golem, production))
-                .map(pos::equals)
-                .orElse(false);
+        Optional<Production> own = ProductionFlow.productionOf(level, golem.getUUID());
+        if (own.isEmpty()) {
+            return ProductionMachines.finishedAt(level, golem, pos);
+        }
+        return ProductionFlow.destinationOf(level, golem, own.get()).map(pos::equals).orElse(false);
     }
 
     /**
-     * At a silo the golem puts its results in if it holds any, and takes the inputs it lacks otherwise. At the mat it makes one craft.
+     * At a silo the golem puts its results in if it holds any, and takes the inputs it lacks otherwise. At the mat it makes one craft, at a claimed
+     * machine it feeds it, and at a finished machine it takes the results.
      */
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
         Optional<Production> own = ProductionFlow.productionOf(level, golem.getUUID());
         if (own.isEmpty()) {
+            ProductionMachines.collect(level, golem, pos);
             return;
         }
 
@@ -131,7 +154,11 @@ public class CraftForProduction extends MoveToAndInteract {
         }
         // A delivery of the target has no crafts, and its mat is the silo it takes the target from: only a work with crafts left crafts at its mat
         if (work.get().crafts() > 0 && pos.equals(work.get().mat())) {
-            ProductionFlow.craftOnce(level, golem, production);
+            if (ProductionMachines.machineStep(production, work.get())) {
+                ProductionMachines.feed(level, golem, production, work.get());
+            } else {
+                ProductionFlow.craftOnce(level, golem, production);
+            }
         } else if (ProductionFlow.deliverTarget(level, golem, production, pos)) {
             return;
         } else if (!work.get().outputs().isEmpty()) {
@@ -147,7 +174,8 @@ public class CraftForProduction extends MoveToAndInteract {
     @Override
     protected int breakTicks(ServerLevel level, GolemEntity golem, BlockPos target) {
         boolean mat = ProductionFlow.productionOf(level, golem.getUUID())
-                .flatMap(production -> production.workOf(golem.getUUID()))
+                .flatMap(production -> production.workOf(golem.getUUID())
+                        .filter(work -> !ProductionMachines.machineStep(production, work)))
                 .map(work -> work.crafts() > 0 && work.mat().equals(target))
                 .orElse(false);
         return mat ? CraftPlanning.CRAFT_TICKS : this.baseWorkTicks();

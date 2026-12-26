@@ -105,12 +105,34 @@ public final class Productions {
     public static final int DEPTH = 2;
 
     /**
+     * The plan depth of each workshop that a test gave another one, see {@link #depthOf}.
+     */
+    private static final Map<UUID, Integer> DEPTHS_FOR_TESTS = new HashMap<>();
+
+    /**
+     * Gives one workshop another plan depth, for the gametests.
+     */
+    public static void depthFor(UUID workshop, int depth) {
+        DEPTHS_FOR_TESTS.put(workshop, depth);
+    }
+
+    /**
+     * @return the plan depth of the workshop's productions
+     */
+    private static int depthOf(UUID workshop) {
+        return DEPTHS_FOR_TESTS.getOrDefault(workshop, DEPTH);
+    }
+
+    /**
      * What the start of a production said, in the order the checks run, see {@link #tryStart}.
      */
     public enum Start {
         /** The feature is off for the workshop: nothing is planned or changed. */
         DISABLED,
-        /** The workshop has no loaded silo, no loaded work mat, no live storage, or no loaded golem to plan with. */
+        /**
+         * The workshop has no loaded silo, no live storage, or no loaded golem to plan with; or the plan has a craft step and there is no loaded work
+         * mat.
+         */
         NO_PARTS,
         /** Every place of the workshop is taken by a collecting or crafting production, see {@link #placesOf} and {@link #collectingIn}. */
         NO_PLACE,
@@ -331,10 +353,11 @@ public final class Productions {
 
     /**
      * Asks whether the order can be made as a production now, and starts it when it can. The checks run in this order, and the first that fails is the
-     * result: the feature is on for the workshop; the order has no production yet; the workshop has a loaded silo, a loaded work mat, a live storage and a
-     * loaded golem to plan with; a place is free; no golem covers the whole free amount by crafting in one step; the order has no claims or batches running;
-     * the depth-{@link #DEPTH} plan from the
-     * tablets of all golems and shelves (see {@link WorkshopProductions#methodsOf(ServerLevel, Workshop)}) is complete; and the silos have the plan's space, chosen by {@link #chooseSilos}.
+     * result: the feature is on for the workshop; the order has no production yet; the workshop has a loaded silo, a live storage and a loaded golem to
+     * plan with; a place is free; no golem covers the whole free amount in one step; the order has no claims or batches running; the plan from the
+     * tablets of all golems and shelves (see {@link WorkshopProductions#methodsOf(ServerLevel, Workshop)}), {@link #DEPTH} steps deep, is complete; a
+     * plan with a craft step has a loaded work mat, which machine steps do not need; and the silos have the plan's space, chosen by
+     * {@link #chooseSilos}.
      * <p>
      * A start changes the silos (owned by the order) and saves the production, collecting. Nothing else changes.
      *
@@ -356,9 +379,8 @@ public final class Productions {
 
         Optional<UUID> storage = WorkshopBoards.liveStorage(level, workshop);
         List<BlockPos> silos = loadedSilos(level, workshop);
-        boolean mat = workshop.parts().stream().anyMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()));
         List<GolemEntity> golems = OrderAccounting.craftingGolems(level, workshop);
-        if (storage.isEmpty() || silos.isEmpty() || !mat || golems.isEmpty()) {
+        if (storage.isEmpty() || silos.isEmpty() || golems.isEmpty()) {
             return Result.of(Start.NO_PARTS);
         }
 
@@ -379,12 +401,16 @@ public final class Productions {
             return Result.of(Start.BUSY);
         }
 
-        ProductionPlan plan = planFor(stock, WorkshopProductions.methodsOf(level, workshop), order, DEPTH);
+        ProductionPlan plan = planFor(stock, WorkshopProductions.methodsOf(level, workshop), order, depthOf(workshop.id()));
         if (plan.outcome() == ProductionPlan.Outcome.MISSING) {
             return Result.of(Start.MISSING);
         }
         if (plan.outcome() == ProductionPlan.Outcome.TOO_LARGE) {
             return Result.of(Start.TOO_LARGE);
+        }
+        if (plan.steps().stream().anyMatch(step -> !step.machine())
+                && workshop.parts().stream().noneMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()))) {
+            return Result.of(Start.NO_PARTS);
         }
 
         List<Space> spaces = new ArrayList<>();
@@ -1135,6 +1161,10 @@ public final class Productions {
             current = current.withStage(Production.Stage.RETURNING);
             data.putProduction(current);
         }
+        if (current.stage() == Production.Stage.CRAFTING && ProductionMachines.endIfLost(level, current)) {
+            finishReturn(level, current.order());
+            return;
+        }
         boolean gone = workshop.isEmpty() || workshop.get().order(current.order()).isEmpty();
         if (gone || unmadeTooLong(level, workshop.get(), current)) {
             end(level, current.order());
@@ -1156,7 +1186,8 @@ public final class Productions {
     private static boolean unmadeTooLong(ServerLevel level, Workshop workshop, Production production) {
         boolean unmade = production.stage() == Production.Stage.CRAFTING && production.working().isEmpty()
                 && ProductionCrafts.readySteps(production).stream()
-                .anyMatch(step -> WorkshopProductions.picksOf(level, workshop, production.plan().steps().get(step)).isEmpty())
+                .anyMatch(step -> ProductionCrafts.freeCraft(production, step) >= 0
+                        && WorkshopProductions.picksOf(level, workshop, production.plan().steps().get(step)).isEmpty())
                 && !WorkshopSleep.asleep(level, workshop);
         if (!unmade) {
             UNMADE.remove(production.order());

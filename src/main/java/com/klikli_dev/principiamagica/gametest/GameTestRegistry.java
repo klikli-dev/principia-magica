@@ -3926,6 +3926,46 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_union_tablet_gone", () -> ProductionUnionGameTests::tabletGoneEndsTheProduction);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_UNION_LARGE_STEP =
             TEST_FUNCTIONS.register("production_union_large_step", () -> ProductionUnionGameTests::largeStepGetsItsPicks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_PICKAXE =
+            TEST_FUNCTIONS.register("production_machine_pickaxe", () -> ProductionMachineGameTests::pickaxeFromRawIronAndLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_FINAL_SMELTING =
+            TEST_FUNCTIONS.register("production_machine_final_smelting", () -> ProductionMachineGameTests::finalStepSmelts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_TWO_FURNACES =
+            TEST_FUNCTIONS.register("production_machine_two_furnaces", () -> ProductionMachineGameTests::twoFurnacesInParallel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_SMOKER =
+            TEST_FUNCTIONS.register("production_machine_smoker", () -> ProductionMachineGameTests::smokerStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_BLAST_FURNACE =
+            TEST_FUNCTIONS.register("production_machine_blast_furnace", () -> ProductionMachineGameTests::blastFurnaceStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_MARKED_LATER =
+            TEST_FUNCTIONS.register("production_machine_marked_later", () -> ProductionMachineGameTests::noFurnaceThenOneMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_BROKEN =
+            TEST_FUNCTIONS.register("production_machine_broken", () -> ProductionMachineGameTests::furnaceBrokenWhileSmelting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RESULT_TAKEN =
+            TEST_FUNCTIONS.register("production_machine_result_taken", () -> ProductionMachineGameTests::playerTakesTheResult);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_CANCEL =
+            TEST_FUNCTIONS.register("production_machine_cancel", () -> ProductionMachineGameTests::cancelWhileSmelting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_SAVED_ASLEEP =
+            TEST_FUNCTIONS.register("production_machine_saved_asleep", () -> ProductionMachineGameTests::savedAndAsleepWhileSmelting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_0 =
+            TEST_FUNCTIONS.register("production_machine_random_0", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 0L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_1 =
+            TEST_FUNCTIONS.register("production_machine_random_1", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 1L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_2 =
+            TEST_FUNCTIONS.register("production_machine_random_2", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 2L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_3 =
+            TEST_FUNCTIONS.register("production_machine_random_3", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 3L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_4 =
+            TEST_FUNCTIONS.register("production_machine_random_4", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 4L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_5 =
+            TEST_FUNCTIONS.register("production_machine_random_5", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 5L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_6 =
+            TEST_FUNCTIONS.register("production_machine_random_6", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 6L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_7 =
+            TEST_FUNCTIONS.register("production_machine_random_7", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 7L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_8 =
+            TEST_FUNCTIONS.register("production_machine_random_8", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 8L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_9 =
+            TEST_FUNCTIONS.register("production_machine_random_9", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 9L));
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_SHARED_PLANKS =
             TEST_FUNCTIONS.register("production_recipe_shared_planks", () -> ProductionRecipeGameTests::sharedPlanksMakeThePickaxeAndSurplusReturns);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_CAKE_BUCKETS =
@@ -4357,6 +4397,26 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_UNION_ONE_STEP, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_UNION_TABLET_GONE, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_UNION_LARGE_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_MACHINE_PICKAXE, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_FINAL_SMELTING, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_TWO_FURNACES, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_SMOKER, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_BLAST_FURNACE, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_MARKED_LATER, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_BROKEN, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RESULT_TAKEN, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_CANCEL, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_SAVED_ASLEEP, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_0, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_1, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_2, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_3, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_4, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_5, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_6, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_7, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_8, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_9, environment, structure, 3600, 0);
         registerTest(event, PRODUCTION_RECIPE_SHARED_PLANKS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_RECIPE_CAKE_BUCKETS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_RECIPE_STOCK_INTERMEDIATE, environment, structure, 3100, 0);

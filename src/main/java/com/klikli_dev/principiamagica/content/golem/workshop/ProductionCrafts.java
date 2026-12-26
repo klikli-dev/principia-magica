@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkReservations;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.MachineRun;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -55,11 +57,35 @@ public final class ProductionCrafts {
      * @return the picks of the crafts, or empty if the method cannot make the step's crafts from its consumes within the search's budget
      */
     public static Optional<List<List<ItemStack>>> crafts(Method method, Step step) {
-        if (method.crafting() == null || method.cells().isEmpty()) {
+        if (method.cells().isEmpty()) {
             return Optional.empty();
         }
+        if (method.machine()) {
+            return machineCrafts(method, step);
+        }
 
-        return search(method, step);
+        return method.crafting() == null ? Optional.empty() : search(method, step);
+    }
+
+    /**
+     * The picks of a machine step: every craft takes each cell's item as many times as the cell says, as a machine takes exact items only.
+     *
+     * @return the picks, or empty if the step's consumes are not what its crafts take
+     */
+    private static Optional<List<List<ItemStack>>> machineCrafts(Method method, Step step) {
+        List<ItemStack> craft = new ArrayList<>();
+        for (var cell : method.cells()) {
+            for (int taken = 0; taken < cell.count(); taken++) {
+                craft.add(cell.options().getFirst());
+            }
+        }
+        for (Amount consumed : step.consumes()) {
+            long perCraft = craft.stream().filter(pick -> ItemStack.isSameItemSameComponents(pick, consumed.item())).count();
+            if (perCraft * step.crafts() != consumed.count()) {
+                return Optional.empty();
+            }
+        }
+        return Optional.of(Collections.nCopies(step.crafts(), List.copyOf(craft)));
     }
 
     /**
@@ -148,6 +174,11 @@ public final class ProductionCrafts {
         }
         for (Work work : production.working()) {
             if (work.step() == step && craft >= work.start() && craft < work.end()) {
+                return true;
+            }
+        }
+        for (MachineRun run : production.running()) {
+            if (run.step() == step && craft >= run.start() && craft < run.end()) {
                 return true;
             }
         }
@@ -262,9 +293,10 @@ public final class ProductionCrafts {
 
     /**
      * Claims crafts of a ready step for the golem, the first step in the order of the workshop's orders, and the nearest step to the end within it. The
-     * claim takes the first free crafts, as many as a pouch carries in inputs and results at once, and a free work mat, see {@link #freeMat}.
+     * claim takes the first free crafts, as many as a pouch carries in inputs and results at once, and a free work mat, see {@link #freeMat}. A
+     * machine step takes a free machine instead, see {@link ProductionMachines#claim}. A step without a mat or machine is passed over.
      *
-     * @return the claim, if one was made; empty if no production has a step the golem can make and a free mat
+     * @return the claim, if one was made; empty if no production has a step the golem can make now
      */
     public static Optional<Work> claim(ServerLevel level, GolemEntity golem, Workshop workshop) {
         if (!Productions.craftingEnabledFor(workshop.id())) {
@@ -281,6 +313,13 @@ public final class ProductionCrafts {
             Production production = found.get();
             for (int step : readySteps(production)) {
                 Step planned = production.plan().steps().get(step);
+                if (planned.machine()) {
+                    Optional<Work> claimed = ProductionMachines.claim(level, golem, workshop, production, step);
+                    if (claimed.isPresent()) {
+                        return claimed;
+                    }
+                    continue;
+                }
                 Optional<List<List<ItemStack>>> picks = WorkshopProductions.picksOf(level, workshop, planned);
                 int start = freeCraft(production, step);
                 if (picks.isEmpty() || start < 0) {
@@ -289,7 +328,7 @@ public final class ProductionCrafts {
 
                 Optional<BlockPos> mat = freeMat(level, workshop, golem);
                 if (mat.isEmpty()) {
-                    return Optional.empty();
+                    continue;
                 }
                 int count = batchFor(production, step, start, picks.get());
                 if (count < 1) {

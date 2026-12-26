@@ -15,12 +15,15 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.Sto
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -264,17 +267,38 @@ public final class OrderAccounting {
     }
 
     /**
-     * The state of an order whose production is crafting: waiting for a work mat when a step is ready and every mat of the workshop is held, else
-     * crafting.
+     * The state of an order whose production is crafting. A golem at work is crafting. Else what runs in the machines says it, as it does for a
+     * single-step order, see {@link #machineState}. Else what the ready steps wait for: a work mat when every mat of the workshop is held, a machine
+     * when none is marked or free.
      */
     static State craftingState(ServerLevel level, Production production) {
         if (!production.working().isEmpty()) {
             return State.CRAFTING;
         }
         Optional<Workshop> workshop = Workshops.of(level).get(production.workshop());
-        boolean ready = !ProductionCrafts.readySteps(production).isEmpty();
-        if (ready && workshop.isPresent() && !ProductionCrafts.anyFreeMat(level, workshop.get())) {
-            return State.WAITING_MAT;
+        if (workshop.isEmpty()) {
+            return State.CRAFTING;
+        }
+        List<MachineBatch> running = production.running().stream()
+                .flatMap(run -> Workshops.of(level).batchAt(GlobalPos.of(level.dimension(), run.machine())).stream())
+                .toList();
+        if (!running.isEmpty()) {
+            return machineStateOf(level, running);
+        }
+
+        List<Step> ready = ProductionCrafts.readySteps(production).stream().map(step -> production.plan().steps().get(step)).toList();
+        if (ready.stream().anyMatch(step -> !step.machine())) {
+            return ProductionCrafts.anyFreeMat(level, workshop.get()) ? State.CRAFTING : State.WAITING_MAT;
+        }
+        for (Step step : ready) {
+            Optional<MachineRecipe> recipe = WorkshopProductions.machineNamed(level, workshop.get(), step.recipe());
+            if (recipe.isEmpty()) {
+                return State.NO_MACHINE;
+            }
+            // No golem of its own: a nil id has no reservation to look past
+            if (MachineBatches.freeMachines(level, workshop.get(), recipe.get(), Util.NIL_UUID).isEmpty()) {
+                return State.WAITING_MACHINE;
+            }
         }
         return State.CRAFTING;
     }
@@ -388,18 +412,18 @@ public final class OrderAccounting {
      */
     private static Optional<State> machineState(ServerLevel level, Workshop workshop, UUID order) {
         List<MachineBatch> owing = MachineBatches.batchesForOrder(level, workshop.id(), order).stream().filter(batch -> batch.claim() > 0).toList();
-        if (owing.isEmpty()) {
-            return Optional.empty();
-        }
+        return owing.isEmpty() ? Optional.empty() : Optional.of(machineStateOf(level, owing));
+    }
 
+    private static State machineStateOf(ServerLevel level, List<MachineBatch> owing) {
         if (owing.stream().anyMatch(batch -> isStuck(level, batch))) {
-            return Optional.of(State.MACHINE_STUCK);
+            return State.MACHINE_STUCK;
         }
 
         if (owing.stream().anyMatch(batch -> waitsForFuel(level, batch))) {
-            return Optional.of(State.WAITING_FUEL);
+            return State.WAITING_FUEL;
         }
-        return Optional.of(State.PROCESSING);
+        return State.PROCESSING;
     }
 
     /**
