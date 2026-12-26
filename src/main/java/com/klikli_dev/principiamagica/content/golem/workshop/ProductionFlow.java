@@ -285,8 +285,10 @@ public final class ProductionFlow {
         int moved;
         if (order.get().toPlayer()) {
             int count = Math.min(limit, golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, target)));
-            moved = count > 0 ? DeliveryRecords.deposit(level, workshop.get().id(), order.get().placedBy().orElseThrow(), order.get().id(),
+            // deposit returns the items that did not fit, which stay in the pouch: what moved is the rest
+            int left = count > 0 ? DeliveryRecords.deposit(level, workshop.get().id(), order.get().placedBy().orElseThrow(), order.get().id(),
                     target.copyWithCount(count)) : 0;
+            moved = count - left;
             golem.getPouch().removeKind(target, moved);
         } else {
             moved = CraftPlanning.deliverInto(level, place.get(), golem.getPouch(), target, limit);
