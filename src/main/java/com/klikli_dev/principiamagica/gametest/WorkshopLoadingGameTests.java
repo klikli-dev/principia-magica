@@ -72,7 +72,7 @@ public class WorkshopLoadingGameTests {
         Order lost = new Order(UUID.randomUUID(), new ItemStack(Items.STONE), 2, 0, Optional.empty(), Optional.empty(), 0L);
         Order finished = new Order(UUID.randomUUID(), new ItemStack(Items.STONE), 1, 1, Optional.empty(), Optional.empty(), 0L);
         WorkshopSettings settings = new WorkshopSettings(Optional.empty(), true, List.of(new ItemStack(Items.GLASS), new ItemStack(Items.STONE)));
-        Workshop one = new Workshop(first, Optional.empty(), Optional.empty(), List.of(shelfA, shelfB), List.of(lost, kept), List.of(finished),
+        Workshop one = new Workshop(first, Optional.empty(), Optional.empty(), List.of(shelfA, shelfB), List.of(lost, kept), Optional.empty(), List.of(finished),
                 settings, Optional.empty(), 0);
 
         Workshops data = new Workshops();

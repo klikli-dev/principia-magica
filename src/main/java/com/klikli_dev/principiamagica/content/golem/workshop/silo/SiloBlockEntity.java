@@ -176,7 +176,7 @@ public class SiloBlockEntity extends BlockEntity {
     private Component orderItem(Level level) {
         if (level instanceof ServerLevel server && this.owner.isPresent()) {
             Optional<ItemStack> item = Workshops.of(server).all().stream()
-                    .flatMap(workshop -> workshop.orders().stream())
+                    .flatMap(workshop -> workshop.producingOrders().stream())
                     .filter(order -> order.id().equals(this.owner.get()))
                     .map(Order::result)
                     .findFirst();

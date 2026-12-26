@@ -465,6 +465,6 @@ public final class WorkshopBoardActions {
      * @return the open order the action names, or empty if it is not open: a finished order or an unknown id
      */
     private static Optional<Order> openOrder(Workshop workshop, WorkshopAction action) {
-        return action.order().flatMap(workshop::order);
+        return action.order().flatMap(workshop::playerOrder);
     }
 }

@@ -4056,6 +4056,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_scene_player_takes_logs", () -> ProductionScenesGameTests::playerTakesReservedLogsAndPutsThemBack);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SCENE_TWO_ORDERS_TWO_SILOS =
             TEST_FUNCTIONS.register("production_scene_two_orders_two_silos", () -> ProductionScenesGameTests::twoOrdersShareTheSilosOfTwoDesks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_ORDER_IS_HIDDEN =
+            TEST_FUNCTIONS.register("production_stock_order_is_hidden", () -> ProductionStockSavingGameTests::isFoundAndInNoList);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_ORDER_SAVES =
+            TEST_FUNCTIONS.register("production_stock_order_saves", () -> ProductionStockSavingGameTests::savesWithItsProduction);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_PROGRESS =
             TEST_FUNCTIONS.register("production_collect_progress", () -> ProductionCollectGameTests::progressCountsCollectedAndNeeded);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_DEATH =
@@ -4491,6 +4495,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_CLAIM_EXPIRES, environment, structure, 700, 0);
         registerTest(event, PRODUCTION_CLAIM_DROPPED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_COLLECT_INTO_SILO, environment, structure, 400, 0);
+        registerTest(event, PRODUCTION_STOCK_ORDER_IS_HIDDEN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_STOCK_ORDER_SAVES, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_COLLECT_PROGRESS, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_SCENE_THREE_GOLEMS, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_SCENE_PLAYER_TAKES_LOGS, environment, structure, 1400, 0);

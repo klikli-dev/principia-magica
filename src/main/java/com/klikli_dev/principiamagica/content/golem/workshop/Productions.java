@@ -881,7 +881,7 @@ public final class Productions {
         if (!ownedBy(level, Optional.of(workshop))) {
             return found;
         }
-        for (Order order : workshop.orders()) {
+        for (Order order : workshop.producingOrders()) {
             Optional<Production> production = of(level, order.id());
             if (production.isPresent() && production.get().stage() == Production.Stage.COLLECTING) {
                 found.add(production.get());
@@ -1496,7 +1496,7 @@ public final class Productions {
             return;
         }
         release(level, production);
-        data.removeProduction(order);
+        remove(data, production);
     }
 
     /**
@@ -1659,7 +1659,7 @@ public final class Productions {
         }
 
         release(own, production);
-        data.removeProduction(order);
+        remove(data, production);
     }
 
     /**
@@ -1679,8 +1679,17 @@ public final class Productions {
                     silo.get().setOwner(Optional.empty());
                 }
             }
-            data.removeProduction(production.order());
+            remove(data, production);
         }
+    }
+
+    /**
+     * Removes the production, and the hidden stock order with it when the production made one: a stock order never stays without its production.
+     */
+    private static void remove(Workshops data, Production production) {
+        data.removeProduction(production.order());
+        data.update(production.workshop(), workshop -> workshop.stock().filter(stock -> stock.order().id().equals(production.order())).isPresent()
+                ? workshop.withStock(Optional.empty()) : workshop);
     }
 
     /**

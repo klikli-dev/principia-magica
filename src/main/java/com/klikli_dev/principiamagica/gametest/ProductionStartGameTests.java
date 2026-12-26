@@ -257,7 +257,7 @@ public final class ProductionStartGameTests {
         WorkshopResearch.save(scene.level());
         Workshop saved = scene.workshop();
         helper.assertTrue(saved.research() == 2, "The workshop keeps the level, got " + saved.research());
-        Workshop away = new Workshop(saved.id(), saved.board(), saved.storage(), saved.parts(), saved.orders(), saved.finished(),
+        Workshop away = new Workshop(saved.id(), saved.board(), saved.storage(), saved.parts(), saved.orders(), saved.stock(), saved.finished(),
                 saved.settings(), Optional.of(UUID.randomUUID()), saved.research());
         helper.assertTrue(Productions.depthOf(scene.level(), away) == 8, "An owner who is away keeps the level");
         helper.assertTrue(saved.withOwner(Optional.of(UUID.randomUUID())).research() == 0, "Another owner starts without it");

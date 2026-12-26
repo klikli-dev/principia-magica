@@ -24,19 +24,23 @@ import java.util.UUID;
  * <p>
  * An order leaves {@link #orders} when it is finished, and goes to the front of {@link #finished}, which keeps the last {@link #FINISHED_KEPT}. So the
  * list of open orders is bounded by {@link #MAX_ORDERS} however many orders were ever placed.
+ * <p>
+ * A workshop keeps at most one hidden {@link StockOrder} beside its orders, for a stock target made in several steps. It is found by {@link #order}
+ * like any order, and is in none of the lists.
  *
  * @param id       the id of the workshop, the key it is saved with
  * @param board    the board's position, empty while the workshop has none (a storage of golems without a board is not a workshop without one)
  * @param storage  the id of the shared storage of the golems, empty if none is set yet, or if its golems have all left
  * @param parts    the linked parts, in link order
  * @param orders   the open orders, in priority order: the first one is taken first
+ * @param stock    the hidden order of the stock target that is being made, see {@link StockOrder}
  * @param finished the finished orders, the newest first, at most {@link #FINISHED_KEPT}
  * @param settings the settings, see {@link WorkshopSettings}
  * @param owner    the player whose golems and board these are: only the owner connects, links and disconnects. Empty until a golem connects.
  * @param research the planning research the owner had when last seen online, see {@link WorkshopResearch}
  */
 public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storage, List<WorkshopPart> parts, List<Order> orders,
-                       List<Order> finished, WorkshopSettings settings, Optional<UUID> owner, int research) {
+                       Optional<StockOrder> stock, List<Order> finished, WorkshopSettings settings, Optional<UUID> owner, int research) {
 
     /**
      * The most parts one workshop links. Bounds the saved form.
@@ -63,19 +67,24 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
             LenientLists.of(Order.CODEC, "order")
                     .validate(orders -> orders.size() > MAX_ORDERS ? DataResult.error(() -> "Too many orders") : DataResult.success(orders))
                     .optionalFieldOf("orders", List.of()).forGetter(Workshop::orders),
+            // A list of at most one, so a stock order that does not load is dropped alone and not with its workshop
+            LenientLists.of(StockOrder.CODEC, "stock order")
+                    .optionalFieldOf("stock_order", List.of()).forGetter(workshop -> workshop.stock().stream().toList()),
             LenientLists.of(Order.CODEC, "finished order")
                     .validate(orders -> orders.size() > FINISHED_KEPT ? DataResult.error(() -> "Too many finished orders") : DataResult.success(orders))
                     .optionalFieldOf("finished", List.of()).forGetter(Workshop::finished),
             WorkshopSettings.CODEC.optionalFieldOf("settings", WorkshopSettings.DEFAULT).forGetter(Workshop::settings),
             UUIDUtil.CODEC.optionalFieldOf("owner").forGetter(Workshop::owner),
             Codec.INT.optionalFieldOf("research", 0).forGetter(Workshop::research)
-    ).apply(instance, Workshop::new));
+    ).apply(instance, (id, board, storage, parts, orders, stock, finished, settings, owner, research) ->
+            new Workshop(id, board, storage, parts, orders, stock.stream().findFirst(), finished, settings, owner, research)));
 
     public Workshop {
         board = board == null ? Optional.empty() : board;
         storage = storage == null ? Optional.empty() : storage;
         parts = List.copyOf(parts == null ? List.of() : parts);
         orders = List.copyOf(orders == null ? List.of() : orders);
+        stock = stock == null ? Optional.empty() : stock;
         finished = List.copyOf(finished == null ? List.of() : finished);
         settings = settings == null ? WorkshopSettings.DEFAULT : settings;
         owner = owner == null ? Optional.empty() : owner;
@@ -85,39 +94,45 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
      * @return a new workshop with the given id, no board, no storage, no owner and no parts, orders or favourites
      */
     public static Workshop empty(UUID id) {
-        return new Workshop(id, Optional.empty(), Optional.empty(), List.of(), List.of(), List.of(), WorkshopSettings.DEFAULT, Optional.empty(), 0);
+        return new Workshop(id, Optional.empty(), Optional.empty(), List.of(), List.of(), Optional.empty(), List.of(), WorkshopSettings.DEFAULT,
+                Optional.empty(), 0);
     }
 
     public Workshop withBoard(Optional<GlobalPos> newBoard) {
-        return new Workshop(this.id, newBoard, this.storage, this.parts, this.orders, this.finished, this.settings, this.owner, this.research);
+        return new Workshop(this.id, newBoard, this.storage, this.parts, this.orders, this.stock, this.finished, this.settings, this.owner, this.research);
     }
 
     public Workshop withStorage(Optional<UUID> newStorage) {
-        return new Workshop(this.id, this.board, newStorage, this.parts, this.orders, this.finished, this.settings, this.owner, this.research);
+        return new Workshop(this.id, this.board, newStorage, this.parts, this.orders, this.stock, this.finished, this.settings, this.owner, this.research);
     }
 
     public Workshop withParts(List<WorkshopPart> newParts) {
-        return new Workshop(this.id, this.board, this.storage, newParts, this.orders, this.finished, this.settings, this.owner, this.research);
+        return new Workshop(this.id, this.board, this.storage, newParts, this.orders, this.stock, this.finished, this.settings, this.owner, this.research);
     }
 
     public Workshop withOrders(List<Order> newOrders) {
-        return new Workshop(this.id, this.board, this.storage, this.parts, newOrders, this.finished, this.settings, this.owner, this.research);
+        return new Workshop(this.id, this.board, this.storage, this.parts, newOrders, this.stock, this.finished, this.settings, this.owner, this.research);
     }
 
     public Workshop withSettings(WorkshopSettings newSettings) {
-        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.finished, newSettings, this.owner, this.research);
+        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.stock, this.finished, newSettings, this.owner, this.research);
+    }
+
+    public Workshop withStock(Optional<StockOrder> newStock) {
+        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, newStock, this.finished, this.settings, this.owner,
+                this.research);
     }
 
     /**
      * @return the workshop of the new owner. Another owner's research is not kept.
      */
     public Workshop withOwner(Optional<UUID> newOwner) {
-        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.finished, this.settings, newOwner,
+        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.stock, this.finished, this.settings, newOwner,
                 this.owner.equals(newOwner) ? this.research : 0);
     }
 
     public Workshop withResearch(int newResearch) {
-        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.finished, this.settings, this.owner, newResearch);
+        return new Workshop(this.id, this.board, this.storage, this.parts, this.orders, this.stock, this.finished, this.settings, this.owner, newResearch);
     }
 
     /**
@@ -128,10 +143,29 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
     }
 
     /**
-     * @return the open order with the id, or empty. A finished order is not open: see {@link #finishedOrder}.
+     * @return the open order with the id, or the hidden stock order with it, or empty. A finished order is not open: see {@link #finishedOrder}.
      */
     public Optional<Order> order(UUID orderId) {
+        return this.playerOrder(orderId).or(() -> this.stock.map(StockOrder::order).filter(order -> order.id().equals(orderId)));
+    }
+
+    /**
+     * @return the open order with the id that a player placed, one of {@link #orders}: never the hidden stock order
+     */
+    public Optional<Order> playerOrder(UUID orderId) {
         return this.orders.stream().filter(order -> order.id().equals(orderId)).findFirst();
+    }
+
+    /**
+     * @return every order a production may make: the open orders in priority order, then the stock order, which is always last
+     */
+    public List<Order> producingOrders() {
+        if (this.stock.isEmpty()) {
+            return this.orders;
+        }
+        List<Order> producing = new ArrayList<>(this.orders);
+        producing.add(this.stock.get().order());
+        return producing;
     }
 
     /**
@@ -150,15 +184,16 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
             return this;
         }
 
-        if (!updated.finished()) {
-            return this.withOrders(this.orders.stream().map(order -> order.id().equals(updated.id()) ? updated : order).toList());
+        // The stock order stays where it is, finished or not: it leaves with its production, and is never kept as history
+        if (!updated.finished() || this.playerOrder(updated.id()).isEmpty()) {
+            return this.replaceOrder(updated);
         }
 
         List<Order> history = new ArrayList<>();
         history.add(updated);
         history.addAll(this.finished);
         return new Workshop(this.id, this.board, this.storage, this.parts,
-                this.orders.stream().filter(order -> !order.id().equals(updated.id())).toList(),
+                this.orders.stream().filter(order -> !order.id().equals(updated.id())).toList(), this.stock,
                 history.subList(0, Math.min(FINISHED_KEPT, history.size())), this.settings, this.owner, this.research);
     }
 
@@ -167,6 +202,9 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
      * the id. Use {@link #updateOrder} to let a finished order leave the open orders.
      */
     public Workshop replaceOrder(Order updated) {
+        if (this.stock.isPresent() && this.stock.get().order().id().equals(updated.id())) {
+            return this.withStock(Optional.of(this.stock.get().withOrder(updated)));
+        }
         return this.withOrders(this.orders.stream().map(order -> order.id().equals(updated.id()) ? updated : order).toList());
     }
 
@@ -174,7 +212,7 @@ public record Workshop(UUID id, Optional<GlobalPos> board, Optional<UUID> storag
      * @return the workshop with the order moved to the front of the priority list. Does nothing if no order has the id.
      */
     public Workshop moveOrderToTop(UUID orderId) {
-        Optional<Order> found = this.order(orderId);
+        Optional<Order> found = this.playerOrder(orderId);
         if (found.isEmpty()) {
             return this;
         }

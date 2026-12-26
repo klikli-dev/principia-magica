@@ -303,7 +303,7 @@ public final class ProductionCrafts {
             return Optional.empty();
         }
         Workshops data = Workshops.of(level);
-        for (Order order : workshop.orders()) {
+        for (Order order : workshop.producingOrders()) {
             Optional<Production> found = Productions.of(level, order.id())
                     .filter(production -> production.stage() == Production.Stage.CRAFTING && production.workshop().equals(workshop.id()));
             if (found.isEmpty()) {
@@ -359,7 +359,7 @@ public final class ProductionCrafts {
         if (!Productions.craftingEnabledFor(workshop.id())) {
             return Optional.empty();
         }
-        for (Order order : workshop.orders()) {
+        for (Order order : workshop.producingOrders()) {
             Optional<Production> found = Productions.of(level, order.id()).filter(production -> production.stage() == Production.Stage.DELIVERING
                     && production.workshop().equals(workshop.id()) && production.working().isEmpty());
             if (found.isEmpty() || ProductionFlow.deliverablePlaceOf(level, golem, found.get()).isEmpty()) {

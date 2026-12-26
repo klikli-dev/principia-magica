@@ -558,6 +558,9 @@ public class Workshops extends SavedData {
                 data.productions.putIfAbsent(production.order(), production);
             }
         }
+        // A stock order whose production did not load has nothing left to do
+        data.workshops.replaceAll((id, workshop) -> workshop.stock().map(stock -> data.productions.containsKey(stock.order().id())).orElse(true)
+                ? workshop : workshop.withStock(Optional.empty()));
         for (MachineBatch batch : savedBatches) {
             data.batches.putIfAbsent(batch.machine(), batch);
         }
