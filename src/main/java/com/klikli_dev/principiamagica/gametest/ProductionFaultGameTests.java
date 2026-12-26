@@ -4,11 +4,11 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -165,15 +165,15 @@ public final class ProductionFaultGameTests {
 
         UUID workshop = UUID.randomUUID();
         UUID storage = UUID.randomUUID();
-        List<ContainerLink> links = List.of(new ContainerLink(chest, Direction.UP, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(new ContainerLink(chest, Direction.UP, ContainerRole.BOTH));
         SharedStorages.of(level).create(storage, level.dimension(), links, UUID.randomUUID());
         Workshops.of(level).put(Workshop.empty(workshop).withBoard(Optional.of(GlobalPos.of(level.dimension(), helper.absolutePos(HIGH_BOARD)))));
         UUID order = UUID.randomUUID();
         Workshops.of(level).putProduction(new Production(order, workshop, storage, logsPlan(), Production.Stage.COLLECTING, List.of(), List.of()));
 
         ItemStack log = new ItemStack(Items.OAK_LOG);
-        List<StorageContainer> overworldContainers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
-        List<StorageContainer> netherContainers = new StorageIndex(nether, Workplace.EMPTY.withLinks(links)).linked();
+        List<CraftContainer> overworldContainers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
+        List<CraftContainer> netherContainers = new StorageIndex(nether, Workplace.EMPTY.withLinks(links)).linked();
         int overworldReserved = overworldContainers.isEmpty() ? -1 : Productions.reservedAt(level, overworldContainers.get(0), log);
         int netherReserved = netherContainers.isEmpty() ? -1 : Productions.reservedAt(nether, netherContainers.get(0), log);
         Workshops.of(level).removeProduction(order);
@@ -350,7 +350,7 @@ public final class ProductionFaultGameTests {
         List<List<ItemStack>> stacks = new ArrayList<>();
         for (int index = 0; index < 20; index++) {
             BlockPos rel = new BlockPos(index % 8, 2, 2 + index / 8);
-            links.add(StorageGameTests.link(helper, rel, ContainerRole.SORTED));
+            links.add(StorageGameTests.link(helper, rel, ContainerRole.BOTH));
             stacks.add(new ArrayList<>());
         }
         for (int kind = 0; kind < kinds.size(); kind++) {
@@ -369,13 +369,13 @@ public final class ProductionFaultGameTests {
         Production production = new Production(UUID.randomUUID(), scene.id(), storage, plan(raw), Production.Stage.COLLECTING, List.of(), List.of());
         Workshops.of(level).putProduction(production);
 
-        List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
+        List<CraftContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
         helper.assertTrue(containers.size() == 20, "Twenty containers, got " + containers.size());
         // Per storage: the other scenes index their own storages, which do not count here
         int before = Productions.indexesOf(storage);
         for (Item item : kinds) {
             int reserved = 0;
-            for (StorageContainer container : containers) {
+            for (CraftContainer container : containers) {
                 reserved += Productions.reservedAt(level, container, new ItemStack(item));
             }
             helper.assertTrue(reserved == 3, "Each kind reserves its three items, got " + reserved + " for " + item);
@@ -397,13 +397,13 @@ public final class ProductionFaultGameTests {
         damaged.setDamageValue(5);
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, OWN_CHEST_POS, damaged);
-        List<ContainerLink> links = List.of(StorageGameTests.link(helper, OWN_CHEST_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(StorageGameTests.link(helper, OWN_CHEST_POS, ContainerRole.BOTH));
         UUID storage = UUID.randomUUID();
         SharedStorages.of(level).create(storage, level.dimension(), links, UUID.randomUUID());
         Workshops.of(level).putProduction(new Production(UUID.randomUUID(), scene.id(), storage, plan(List.of(new Amount(pickaxe, 1))),
                 Production.Stage.COLLECTING, List.of(), List.of()));
 
-        List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
+        List<CraftContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
         helper.assertTrue(containers.size() == 1, "One chest of the storage");
         helper.assertTrue(Productions.reservedAt(level, containers.get(0), pickaxe) == 0,
                 "A damaged pickaxe is not the plan's pickaxe, got " + Productions.reservedAt(level, containers.get(0), pickaxe));
@@ -421,13 +421,13 @@ public final class ProductionFaultGameTests {
         named.set(DataComponents.CUSTOM_NAME, Component.literal("Named"));
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, OWN_CHEST_POS, plain, named);
-        List<ContainerLink> links = List.of(StorageGameTests.link(helper, OWN_CHEST_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(StorageGameTests.link(helper, OWN_CHEST_POS, ContainerRole.BOTH));
         UUID storage = UUID.randomUUID();
         SharedStorages.of(level).create(storage, level.dimension(), links, UUID.randomUUID());
         Workshops.of(level).putProduction(new Production(UUID.randomUUID(), scene.id(), storage, plan(List.of(new Amount(named, 1))),
                 Production.Stage.COLLECTING, List.of(), List.of()));
 
-        StorageContainer container = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked().get(0);
+        CraftContainer container = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked().get(0);
         helper.assertTrue(Productions.reservedAt(level, container, named) == 1, "The named pickaxe is reserved");
         helper.assertTrue(Productions.reservedAt(level, container, plain) == 0, "The plain pickaxe is not reserved");
         helper.succeed();

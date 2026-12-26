@@ -9,7 +9,6 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -69,7 +68,7 @@ public class CraftOnce extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        return CraftPlanning.stockOf(level, golem, run.purpose()).map(StorageContainer::pos);
+        return CraftPlanning.stockOf(level, golem, run.purpose()).map(CraftContainer::pos);
     }
 
     /**

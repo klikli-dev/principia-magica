@@ -4,9 +4,9 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
@@ -41,7 +41,7 @@ public final class ProductionReservationGameTests {
     /**
      * The storage's containers, in the order of its links, see {@link StorageIndex#linked}.
      */
-    private static List<StorageContainer> containers(ServerLevel level, ProductionStartGameTests.Scene scene) {
+    private static List<CraftContainer> containers(ServerLevel level, ProductionStartGameTests.Scene scene) {
         List<ContainerLink> links = SharedStorages.of(level).links(storage(level, scene)).orElseThrow();
         return new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
     }
@@ -49,9 +49,9 @@ public final class ProductionReservationGameTests {
     /**
      * What the storage's containers let golems take of the kind, summed.
      */
-    private static int takeable(ServerLevel level, List<StorageContainer> containers, ItemStack kind) {
+    private static int takeable(ServerLevel level, List<CraftContainer> containers, ItemStack kind) {
         int sum = 0;
-        for (StorageContainer container : containers) {
+        for (CraftContainer container : containers) {
             sum += CraftPlanning.takeable(level, container, kind);
         }
         return sum;
@@ -60,9 +60,9 @@ public final class ProductionReservationGameTests {
     /**
      * The reserved amount of the kind, summed over the storage's containers.
      */
-    private static int reserved(ServerLevel level, List<StorageContainer> containers, ItemStack kind) {
+    private static int reserved(ServerLevel level, List<CraftContainer> containers, ItemStack kind) {
         int sum = 0;
-        for (StorageContainer container : containers) {
+        for (CraftContainer container : containers) {
             sum += Productions.reservedAt(level, container, kind);
         }
         return sum;
@@ -76,7 +76,7 @@ public final class ProductionReservationGameTests {
         ProductionStartGameTests.linkSilo(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ServerLevel level = scene.level();
-        List<StorageContainer> containers = containers(level, scene);
+        List<CraftContainer> containers = containers(level, scene);
         ItemStack log = new ItemStack(Items.OAK_LOG);
 
         helper.assertTrue(takeable(level, containers, log) == 2, "Before the start both logs are takeable, got " + takeable(level, containers, log));
@@ -124,7 +124,7 @@ public final class ProductionReservationGameTests {
         helper.assertTrue(scene.tryStart(scene.order(new ItemStack(Items.CHEST), 1)).start() == Start.STARTED, "The chest starts");
 
         ItemStack log = new ItemStack(Items.OAK_LOG);
-        for (StorageContainer container : containers(level, scene)) {
+        for (CraftContainer container : containers(level, scene)) {
             ResourceHandler<ItemResource> handler = container.handler();
             int taken = 0;
             try (Transaction transaction = Transaction.openRoot()) {
@@ -158,7 +158,7 @@ public final class ProductionReservationGameTests {
         ProductionStartGameTests.linkSilo(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ServerLevel level = scene.level();
-        List<StorageContainer> containers = containers(level, scene);
+        List<CraftContainer> containers = containers(level, scene);
         ItemStack log = new ItemStack(Items.OAK_LOG);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");

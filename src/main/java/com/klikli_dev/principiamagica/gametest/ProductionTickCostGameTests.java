@@ -73,7 +73,7 @@ public final class ProductionTickCostGameTests {
         List<ContainerLink> links = new ArrayList<>();
         for (int i = 0; i < containers.size(); i++) {
             helper.setBlock(containers.get(i), Blocks.BARREL);
-            links.add(CraftingGameTests.link(helper, containers.get(i), i == CONTAINERS - 1 ? ContainerRole.CATCH_ALL : ContainerRole.SORTED));
+            links.add(CraftingGameTests.link(helper, containers.get(i), i == CONTAINERS - 1 ? ContainerRole.BOTH : ContainerRole.BOTH));
         }
         fill(helper, containers.get(5), new ItemStack(Items.OAK_LOG, PRODUCTIONS));
         fill(helper, containers.get(20), new ItemStack(Items.COBBLESTONE, PRODUCTIONS / 2));

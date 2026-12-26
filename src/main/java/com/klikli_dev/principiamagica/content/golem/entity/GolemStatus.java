@@ -25,6 +25,10 @@ public enum GolemStatus {
      */
     NO_STORAGE,
     MISSING_TOOL,
+    /**
+     * The crafting golem has no container linked that it may take items from.
+     */
+    NO_SUPPLY,
     NO_DEPOSIT,
     DEPOSIT_FULL,
     /**
@@ -114,7 +118,7 @@ public enum GolemStatus {
             case OK -> Severity.OK;
             case NO_PURPOSE, NO_FREE_MACHINE -> Severity.IDLE;
             case MISSING_TOOL, NEEDS_SUPPLIES, NO_RECIPE, NO_TARGET, NO_MACHINE, WAITING_FUEL -> Severity.WARNING;
-            case NO_ZONE, OTHER_DIMENSION, NO_STORAGE, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL, CONTAINER_UNREACHABLE, INTAKE_STUCK,
+            case NO_ZONE, OTHER_DIMENSION, NO_STORAGE, NO_SUPPLY, NO_DEPOSIT, DEPOSIT_FULL, STORAGE_FULL, CONTAINER_UNREACHABLE, INTAKE_STUCK,
                  RECIPE_GONE, MISSING_INGREDIENT, NO_ROOM, MACHINE_STUCK -> Severity.PROBLEM;
         };
     }

@@ -74,7 +74,7 @@ public class WorkshopClaimGameTests {
         ServerLevel level = helper.getLevel();
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL);
+        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.BOTH);
 
         ItemStack[] full = new ItemStack[27];
         // Room for four torches at first: the runs start and claim, the deliveries fill the place, and the room is taken away again below
@@ -83,7 +83,7 @@ public class WorkshopClaimGameTests {
             full[slot] = new ItemStack(Items.COBBLESTONE, 64);
         }
         StorageGameTests.chest(helper, TARGET_POS, full);
-        ContainerLink target = StorageGameTests.link(helper, TARGET_POS, ContainerRole.CATCH_ALL);
+        ContainerLink target = StorageGameTests.link(helper, TARGET_POS, ContainerRole.BOTH);
 
         GolemEntity first = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(catchAll, target), CraftingGameTests.torchTablet(helper));
         GolemEntity[] second = {CraftingGameTests.craftingGolem(helper, SECOND_POS, List.of(catchAll, target), CraftingGameTests.torchTablet(helper))};

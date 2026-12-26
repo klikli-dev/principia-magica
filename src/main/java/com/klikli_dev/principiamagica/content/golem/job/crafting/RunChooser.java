@@ -6,7 +6,6 @@ package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
@@ -151,7 +150,7 @@ public final class RunChooser {
      * @param target   the container the run gathers for and delivers to
      * @param crafts   how many crafts the run makes
      */
-    public record Choice(WorkshopRecipe recipe, CraftPurpose purpose, StorageContainer target, int crafts) {
+    public record Choice(WorkshopRecipe recipe, CraftPurpose purpose, CraftContainer target, int crafts) {
     }
 
     /**
@@ -574,7 +573,7 @@ public final class RunChooser {
         }
 
         // An order to the player goes to its record, at a place that needs no room; any other order to a container that has room
-        Optional<StorageContainer> target = order.toPlayer()
+        Optional<CraftContainer> target = order.toPlayer()
                 ? CraftPlanning.recordPlace(storage, golem, order, found.settings().delivery())
                 : CraftPlanning.deliveryFor(storage, golem, order, found.settings().delivery(), order.result());
         if (target.isEmpty()) {

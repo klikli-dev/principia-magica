@@ -8,7 +8,6 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
@@ -142,10 +141,10 @@ public class FuelMachine extends MoveToAndInteract {
                 continue;
             }
 
-            Optional<StorageContainer> source = nearestWithFuel(level, golem, fuel);
+            Optional<CraftContainer> source = nearestWithFuel(level, golem, fuel);
             if (source.isPresent()) {
                 MachineFuel.claim(level, pos, golem.getUUID());
-                return source.map(StorageContainer::pos);
+                return source.map(CraftContainer::pos);
             }
         }
         return Optional.empty();
@@ -197,15 +196,15 @@ public class FuelMachine extends MoveToAndInteract {
     }
 
     /**
-     * @return the nearest linked container that holds fuel beyond its own stock target
+     * @return the nearest supply container that holds fuel beyond its own stock target
      */
-    private static Optional<StorageContainer> nearestWithFuel(ServerLevel level, GolemEntity golem, Machine.Fuel fuel) {
+    private static Optional<CraftContainer> nearestWithFuel(ServerLevel level, GolemEntity golem, Machine.Fuel fuel) {
         return Productions.linkedContainers(level, golem).stream()
-                .filter(container -> canGiveFuel(level, container, fuel))
+                .filter(container -> container.supply() && canGiveFuel(level, container, fuel))
                 .min(Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition())));
     }
 
-    private static boolean canGiveFuel(ServerLevel level, StorageContainer container, Machine.Fuel fuel) {
+    private static boolean canGiveFuel(ServerLevel level, CraftContainer container, Machine.Fuel fuel) {
         for (int slot = 0; slot < container.handler().size(); slot++) {
             ItemStack stack = container.handler().getResource(slot).toStack();
             if (fuel.matches(stack) && CraftPlanning.takeable(level, container, stack) > 0) {
@@ -249,11 +248,12 @@ public class FuelMachine extends MoveToAndInteract {
     }
 
     /**
-     * @return the fuel the golem's linked storage can give for the fuel: what can be taken from its containers, see {@link CraftPlanning#takeable}
+     * @return the fuel the golem's linked storage can give for the fuel: what can be taken from its supply containers, see
+     * {@link CraftPlanning#takeable}
      */
     private static int availableFuel(ServerLevel level, GolemEntity golem, Machine.Fuel fuel) {
         int total = 0;
-        for (StorageContainer container : Productions.linkedContainers(level, golem)) {
+        for (CraftContainer container : Productions.linkedContainers(level, golem).stream().filter(CraftContainer::supply).toList()) {
             for (int slot = 0; slot < container.handler().size(); slot++) {
                 ItemStack stack = container.handler().getResource(slot).toStack();
                 if (fuel.matches(stack)) {
@@ -313,8 +313,8 @@ public class FuelMachine extends MoveToAndInteract {
             return;
         }
 
-        Optional<StorageContainer> container = golem.getWorkplace(level)
-                .flatMap(workplace -> CraftPlanning.linked(level, workplace).stream().filter(linked -> linked.pos().equals(pos)).findFirst());
+        Optional<CraftContainer> container = golem.getWorkplace(level)
+                .flatMap(workplace -> new StorageIndex(level, workplace).supplies().stream().filter(linked -> linked.pos().equals(pos)).findFirst());
         if (container.isEmpty()) {
             MachineFuel.release(golem.getUUID());
             return;

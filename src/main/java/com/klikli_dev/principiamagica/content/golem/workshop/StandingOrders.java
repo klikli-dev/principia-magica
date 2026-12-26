@@ -4,9 +4,10 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
@@ -58,12 +59,12 @@ public final class StandingOrders {
     }
 
     /**
-     * @return the standing orders of the workshop's sorted containers, in container order, then in the order of the seals' entries. Empty if the
+     * @return the standing orders of the workshop's deposit containers, in container order, then in the order of the seals' entries. Empty if the
      * workshop has no loaded golem to read its links from. Only loaded seals are read.
      */
     public static List<Standing> list(ServerLevel level, Workshop workshop) {
         List<Standing> standing = new ArrayList<>();
-        for (StorageItems.StorageContainer container : sortedContainers(level, workshop)) {
+        for (CraftContainer container : depositContainers(level, workshop)) {
             for (StorageItems.FilteringSeal seal : StorageItems.filteringSeals(level, container.key())) {
                 if (!(seal.config() instanceof SealConfig.ItemsSettings items)) {
                     continue;
@@ -82,27 +83,27 @@ public final class StandingOrders {
     }
 
     /**
-     * @return the loaded sorted containers of the workshop, read from the links of its first loaded golem with a workplace, as the crafting planner
+     * @return the loaded deposit containers of the workshop, read from the links of its first loaded golem with a workplace, as the crafting planner
      * reads them. Empty if no loaded golem has a workplace.
      */
-    public static List<StorageItems.StorageContainer> sortedContainers(ServerLevel level, Workshop workshop) {
+    public static List<CraftContainer> depositContainers(ServerLevel level, Workshop workshop) {
         for (var golem : OrderAccounting.loadedGolems(level, workshop)) {
             Optional<Workplace> place = golem.getWorkplace(level);
             if (place.isPresent()) {
-                return StorageItems.containers(level, place.get(), StorageRank.SORTED);
+                return new StorageIndex(level, place.get()).deposits();
             }
         }
         return List.of();
     }
 
     /**
-     * How many of the item a sorted container holds, counted as the crafting planner counts stock: the items of the kind in the container's handler,
+     * How many of the item a deposit container holds, counted as the crafting planner counts stock: the items of the kind in the container's handler,
      * see {@link CraftPlanning#countKind}.
      *
      * @return the count, or -1 if the container is not one of the given containers, so it is not loaded
      */
-    public static int stockIn(List<StorageItems.StorageContainer> containers, BlockPos container, ItemStack kind) {
-        for (StorageItems.StorageContainer found : containers) {
+    public static int stockIn(List<CraftContainer> containers, BlockPos container, ItemStack kind) {
+        for (CraftContainer found : containers) {
             if (found.key().equals(container)) {
                 return CraftPlanning.countKind(found.handler(), kind.copyWithCount(1));
             }

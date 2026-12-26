@@ -264,7 +264,7 @@ public final class SiloGameTests {
         helper.assertTrue(!(level.getBlockEntity(lower) instanceof MenuProvider), "The silo has no menu");
         helper.assertTrue(!ContainerAccess.hasItemCapability(level, lower), "The silo is no container for the stock");
 
-        ContainerLink link = CraftingGameTests.link(helper, LOWER, ContainerRole.SORTED);
+        ContainerLink link = CraftingGameTests.link(helper, LOWER, ContainerRole.BOTH);
         helper.assertTrue(ContainerAccess.itemHandler(level, link) == null, "A golem's link to the silo gets no handler");
 
         helper.setBlock(LOWER.above().above(), Blocks.HOPPER.defaultBlockState().setValue(BlockStateProperties.FACING_HOPPER, Direction.DOWN));

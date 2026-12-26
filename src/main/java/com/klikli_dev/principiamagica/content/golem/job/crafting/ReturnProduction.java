@@ -9,7 +9,6 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
@@ -71,7 +70,7 @@ public class ReturnProduction extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        List<StorageContainer> containers = containersOf(level, golem);
+        List<CraftContainer> containers = containersOf(level, golem);
         return Productions.returningFor(level, workshop.get()).stream()
                 .flatMap(production -> silosOf(level, production).stream())
                 .filter(pos -> !isUnreachable(golem, pos) && this.roomFor(level, golem, pos, containers))
@@ -128,7 +127,7 @@ public class ReturnProduction extends MoveToAndInteract {
                 && !ProductionCrafts.working(golem);
     }
 
-    private static List<StorageContainer> containersOf(ServerLevel level, GolemEntity golem) {
+    private static List<CraftContainer> containersOf(ServerLevel level, GolemEntity golem) {
         return Productions.linkedContainers(level, golem);
     }
 
@@ -144,7 +143,7 @@ public class ReturnProduction extends MoveToAndInteract {
     /**
      * @return whether the silo at the position holds an item the storage has room for, as far as the pouch takes it
      */
-    private static boolean roomFor(ServerLevel level, GolemEntity golem, BlockPos pos, List<StorageContainer> containers) {
+    private static boolean roomFor(ServerLevel level, GolemEntity golem, BlockPos pos, List<CraftContainer> containers) {
         return Productions.returnableFrom(level, golem, pos, containers);
     }
 }

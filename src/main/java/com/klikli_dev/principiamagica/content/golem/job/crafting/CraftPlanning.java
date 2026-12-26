@@ -10,8 +10,6 @@ import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
@@ -48,7 +46,10 @@ import java.util.function.ToIntFunction;
  * The rules of the crafting job that do not depend on the golem's behaviour: what a stock target asks for, how much of a container may leave it,
  * which ingredients the pouch holds for a craft, and what one craft does. The behaviours in this package only decide when to call these.
  * <p>
- * Stock: a sorted container keeps an item in stock when its Clay Seal's Items entry has an amount, see {@link SealConfig#stockFor}. The stock of
+ * Containers: see {@link CraftContainer}. Items are taken from the supply containers, results go into the deposit containers, and leftovers go back
+ * into the supply containers. An order's items are fetched from any linked container.
+ * <p>
+ * Stock: a deposit container keeps an item in stock when its Clay Seal's Items entry has an amount, see {@link SealConfig#stockFor}. The stock of
  * an item for a container is the items the container holds plus the claims of the other golems of its shared storage. Ingredients may leave a
  * container only down to the stock of their own item in it, so a stocked item never feeds another craft below its target.
  * <p>
@@ -88,12 +89,12 @@ public final class CraftPlanning {
     public static final int NO_TIER = Integer.MAX_VALUE;
 
     /**
-     * A sorted container that needs crafts of the result, and how many crafts it needs.
+     * A deposit container that needs crafts of the result, and how many crafts it needs.
      *
      * @param container the container
      * @param crafts    the crafts needed to reach the stock target, within the batch maximum
      */
-    public record Goal(StorageContainer container, int crafts, CraftPurpose purpose) {
+    public record Goal(CraftContainer container, int crafts, CraftPurpose purpose) {
     }
 
     /**
@@ -169,9 +170,9 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return every usable container of the workplace's storage links, of the intake, sorted and catch-all ranks, in link order
+     * @return every usable container of the workplace's supply and deposit links, see {@link StorageIndex#linked}
      */
-    public static List<StorageContainer> linked(ServerLevel level, Workplace workplace) {
+    public static List<CraftContainer> linked(ServerLevel level, Workplace workplace) {
         return new StorageIndex(level, workplace).linked();
     }
 
@@ -191,10 +192,10 @@ public final class CraftPlanning {
 
     /**
      * @return the stock target of the kind in the container: the largest amount an Items entry of its seals keeps for the kind. Zero for any
-     * container that is not sorted, and for kinds no entry keeps in stock.
+     * container results do not go into, and for kinds no entry keeps in stock.
      */
-    public static int targetOf(Level level, StorageContainer container, ItemStack kind) {
-        if (container.rank() != StorageRank.SORTED) {
+    public static int targetOf(Level level, CraftContainer container, ItemStack kind) {
+        if (!container.deposit()) {
             return 0;
         }
 
@@ -209,14 +210,14 @@ public final class CraftPlanning {
      * @return how many of the kind may leave the container: its count minus the stock target of the kind and what collecting productions reserve in
      * it, never below zero. This is the one place where the golems' availability subtracts the reservation, see {@link Productions#reservedAt}.
      */
-    public static int takeable(Level level, StorageContainer container, ItemStack kind) {
+    public static int takeable(Level level, CraftContainer container, ItemStack kind) {
         return Math.max(0, countKind(container.handler(), kind) - targetOf(level, container, kind) - reservedFor(level, container, kind));
     }
 
     /**
      * @return how many of the kind the collecting productions reserve in the container, see {@link Productions#reservedAt}
      */
-    static int reservedFor(Level level, StorageContainer container, ItemStack kind) {
+    static int reservedFor(Level level, CraftContainer container, ItemStack kind) {
         return level instanceof ServerLevel server ? Productions.reservedAt(server, container, kind) : 0;
     }
 
@@ -245,7 +246,7 @@ public final class CraftPlanning {
     }
 
     /**
-     * The sorted container of the workplace that needs the most urgent crafts of the result: the nearest one whose stock is short, counting the
+     * The deposit container of the workplace that needs the most urgent crafts of the result: the nearest one whose stock is short, counting the
      * claims of the other golems. Only containers the golem can reach (not reserved by another golem) are considered.
      *
      * @return the goal, or empty if no container needs a craft of the result
@@ -260,7 +261,7 @@ public final class CraftPlanning {
     public static Optional<Goal> findGoal(StorageIndex index, GolemEntity golem, ItemStack result) {
         ServerLevel level = index.level();
         int perCraft = Math.max(1, result.getCount());
-        return index.containers(StorageRank.SORTED).stream()
+        return index.deposits().stream()
                 .filter(container -> targetOf(level, container, result) > 0)
                 .map(container -> {
                     int deficit = targetOf(level, container, result)
@@ -397,7 +398,7 @@ public final class CraftPlanning {
      *
      * @return what the delivery did
      */
-    public static Delivery deliverRun(ServerLevel level, GolemEntity golem, CraftRun run, StorageContainer stock) {
+    public static Delivery deliverRun(ServerLevel level, GolemEntity golem, CraftRun run, CraftContainer stock) {
         int limit = deliveryLimit(level, golem, run.purpose());
         if (limit == 0) {
             // Nothing may be delivered: the order is finished or gone, or the golem is not in its workshop. While the golem's membership is still
@@ -486,7 +487,7 @@ public final class CraftPlanning {
      * The place a run to a record walks to: the order's own place or the workshop's delivery place if it is a linked loaded container, else the
      * nearest linked loaded container. Needs no room. Empty if none is loaded.
      */
-    public static Optional<StorageContainer> recordPlaceOf(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
+    public static Optional<CraftContainer> recordPlaceOf(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
         if (!(purpose instanceof CraftPurpose.Order owned)) {
             return Optional.empty();
         }
@@ -504,7 +505,7 @@ public final class CraftPlanning {
     /**
      * The container a to-record order's items are delivered at, see {@link #recordPlaceOf}. The choice does not depend on the container's room.
      */
-    public static Optional<StorageContainer> recordPlace(StorageIndex index, GolemEntity golem, Order order, Optional<BlockPos> delivery) {
+    public static Optional<CraftContainer> recordPlace(StorageIndex index, GolemEntity golem, Order order, Optional<BlockPos> delivery) {
         ServerLevel level = index.level();
         Optional<BlockPos> wanted = order.target().or(() -> delivery);
         if (wanted.isPresent()) {
@@ -512,7 +513,7 @@ public final class CraftPlanning {
             return index.linkedAt(key).filter(container -> level.isLoaded(container.pos()));
         }
 
-        Comparator<StorageContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
+        Comparator<CraftContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
         return index.linked().stream().filter(container -> level.isLoaded(container.pos())).min(nearest);
     }
 
@@ -523,7 +524,7 @@ public final class CraftPlanning {
     public static int stockFor(StorageIndex index, ItemStack result) {
         ItemStack kind = result.copyWithCount(1);
         int total = 0;
-        for (StorageContainer container : index.linked()) {
+        for (CraftContainer container : index.linked()) {
             if (index.level().isLoaded(container.pos())) {
                 total += takeable(index.level(), container, kind);
             }
@@ -549,7 +550,7 @@ public final class CraftPlanning {
      *
      * @return how many moved
      */
-    public static int fetchForRecord(ServerLevel level, Workshop workshop, Order order, StorageContainer container, ItemStack result) {
+    public static int fetchForRecord(ServerLevel level, Workshop workshop, Order order, CraftContainer container, ItemStack result) {
         if (!order.toPlayer() || order.placedBy().isEmpty() || !level.isLoaded(container.pos())) {
             return 0;
         }
@@ -600,10 +601,11 @@ public final class CraftPlanning {
 
     /**
      * The container an order delivers to. A wanted container (the order's target, else the workshop's delivery setting) may be any linked container,
-     * of any mode or seal. Without one, the nearest sorted container that accepts the item is the home; failing that, the nearest catch-all that
-     * takes it. Empty if neither exists: the order has no target.
+     * of any role or seal. Without one, it is a deposit container that admits the item: one with room before a full one, among those one whose
+     * filtering seal admits the item before one without a filtering seal, then the nearest. Empty if no deposit container admits it: the order has no
+     * target.
      */
-    public static Optional<StorageContainer> deliveryFor(ServerLevel level, GolemEntity golem, Workplace workplace, Order order,
+    public static Optional<CraftContainer> deliveryFor(ServerLevel level, GolemEntity golem, Workplace workplace, Order order,
                                                           Optional<BlockPos> delivery, ItemStack result) {
         return deliveryFor(new StorageIndex(level, workplace), golem, order, delivery, result);
     }
@@ -611,7 +613,7 @@ public final class CraftPlanning {
     /**
      * {@link #deliveryFor(ServerLevel, GolemEntity, Workplace, Order, Optional, ItemStack)} with the containers taken from a shared index.
      */
-    public static Optional<StorageContainer> deliveryFor(StorageIndex index, GolemEntity golem, Order order, Optional<BlockPos> delivery,
+    public static Optional<CraftContainer> deliveryFor(StorageIndex index, GolemEntity golem, Order order, Optional<BlockPos> delivery,
                                                           ItemStack result) {
         ServerLevel level = index.level();
         Optional<BlockPos> wanted = order.target().or(() -> delivery);
@@ -620,24 +622,18 @@ public final class CraftPlanning {
             return index.linkedAt(key);
         }
 
-        Comparator<StorageContainer> nearest = Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition()));
-        Optional<StorageContainer> home = index.containers(StorageRank.SORTED).stream()
-                .filter(container -> StorageItems.accepts(level, container, result))
-                .min(nearest);
-        if (home.isPresent()) {
-            return home;
-        }
-
-        return index.containers(StorageRank.CATCH_ALL).stream()
-                .filter(container -> StorageItems.accepts(level, container, result))
-                .min(nearest);
+        return index.deposits().stream()
+                .filter(container -> container.admits(level, result))
+                .min(Comparator.<CraftContainer, Boolean>comparing(container -> !hasRoom(container, result))
+                        .thenComparing(container -> !container.sealed())
+                        .thenComparingDouble(container -> container.pos().distSqr(golem.blockPosition())));
     }
 
     /**
-     * @return true if some sorted container of the workplace keeps the item in stock at all, whether it is full or not
+     * @return true if some deposit container of the workplace keeps the item in stock at all, whether it is full or not
      */
     public static boolean anyStockTarget(ServerLevel level, Workplace workplace, ItemStack result) {
-        return StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
+        return new StorageIndex(level, workplace).deposits().stream()
                 .anyMatch(container -> targetOf(level, container, result) > 0);
     }
 
@@ -661,7 +657,7 @@ public final class CraftPlanning {
      *
      * @return how many items moved
      */
-    public static int gather(ServerLevel level, GolemEntity golem, CraftRun run, StorageContainer container, Predicate<ItemStack> missing) {
+    public static int gather(ServerLevel level, GolemEntity golem, CraftRun run, CraftContainer container, Predicate<ItemStack> missing) {
         CraftPouch pouch = golem.getPouch();
         if (run.tablet().isEmpty()) {
             // A machine run needs its recipe's cells, each with its count per craft
@@ -691,7 +687,7 @@ public final class CraftPlanning {
      *
      * @return how many items moved
      */
-    public static int gatherFrom(ServerLevel level, StorageContainer container, Predicate<ItemStack> missing, ToIntFunction<ItemStack> wanted,
+    public static int gatherFrom(ServerLevel level, CraftContainer container, Predicate<ItemStack> missing, ToIntFunction<ItemStack> wanted,
                                  CraftPouch pouch) {
         int moved = 0;
         ResourceHandler<ItemResource> handler = container.handler();
@@ -764,29 +760,29 @@ public final class CraftPlanning {
      *
      * @return how many results went into the container
      */
-    public static int deliverInto(ServerLevel level, StorageContainer container, CraftPouch pouch, ItemStack result) {
+    public static int deliverInto(ServerLevel level, CraftContainer container, CraftPouch pouch, ItemStack result) {
         return deliverInto(level, container, pouch, result, Integer.MAX_VALUE);
     }
 
     /**
-     * Like {@link #deliverInto(ServerLevel, StorageContainer, CraftPouch, ItemStack)}, but at most {@code limit} of the results go in. An order
+     * Like {@link #deliverInto(ServerLevel, CraftContainer, CraftPouch, ItemStack)}, but at most {@code limit} of the results go in. An order
      * delivers no more than it still needs, so the rest of the pouch goes back to storage: surplus protection.
      *
      * @return how many results went into the container
      */
-    public static int deliverInto(ServerLevel level, StorageContainer container, CraftPouch pouch, ItemStack result, int limit) {
+    public static int deliverInto(ServerLevel level, CraftContainer container, CraftPouch pouch, ItemStack result, int limit) {
         return deliverInto(level, container, pouch, result, limit, true);
     }
 
     /**
-     * Like {@link #deliverInto(ServerLevel, StorageContainer, CraftPouch, ItemStack, int)}. With {@code sealed} false the container's seal does not
-     * decide: an order's explicit target takes its results whatever its mode or seal, because the order chose it. Room still limits the delivery.
+     * Like {@link #deliverInto(ServerLevel, CraftContainer, CraftPouch, ItemStack, int)}. With {@code sealed} false the container's seal does not
+     * decide: an order's explicit target takes its results whatever its role or seal, because the order chose it. Room still limits the delivery.
      */
-    public static int deliverInto(ServerLevel level, StorageContainer container, CraftPouch pouch, ItemStack result, int limit, boolean sealed) {
+    public static int deliverInto(ServerLevel level, CraftContainer container, CraftPouch pouch, ItemStack result, int limit, boolean sealed) {
         int moved = 0;
         for (int slot = 0; slot < CraftPouch.SIZE && moved < limit; slot++) {
             ItemStack stack = pouch.get(slot);
-            if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, result) || (sealed && !StorageItems.accepts(level, container, stack))) {
+            if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, result) || (sealed && !container.admits(level, stack))) {
                 continue;
             }
 
@@ -806,33 +802,32 @@ public final class CraftPlanning {
     /**
      * @return how many of the stack the container would take right now, the insert is simulated and nothing moves
      */
-    public static int simulateInto(ServerLevel level, StorageContainer container, ItemStack stack) {
+    public static int simulateInto(ServerLevel level, CraftContainer container, ItemStack stack) {
         return StorageItems.simulateInsert(container.handler(), stack, stack.getCount());
     }
 
     /**
-     * The tier of a container for a leftover stack, lower is better: 0 for a sorted container that admits the stack, 1 for a catch-all, 2 for
-     * the intake, 3 for any other container with room, the last resort. {@link #NO_TIER} if the container has no room for the stack.
+     * The tier of a container for a leftover stack, lower is better: 0 for a supply container that already holds the kind, 1 for another supply
+     * container, 2 for a deposit container with a filtering seal, 3 for a deposit container without one. {@link #NO_TIER} if the container does not
+     * admit the stack or has no room for it.
      */
-    public static int returnTier(ServerLevel level, StorageContainer container, ItemStack stack) {
-        if (simulateInto(level, container, stack) <= 0) {
+    public static int returnTier(ServerLevel level, CraftContainer container, ItemStack stack) {
+        if (!container.admits(level, stack) || simulateInto(level, container, stack) <= 0) {
             return NO_TIER;
         }
 
-        return switch (container.rank()) {
-            case SORTED -> StorageItems.accepts(level, container, stack) ? 0 : 3;
-            case CATCH_ALL -> 1;
-            case INTAKE -> 2;
-            default -> 3;
-        };
+        if (container.supply()) {
+            return StorageItems.containsKind(container.handler(), stack) ? 0 : 1;
+        }
+        return container.sealed() ? 2 : 3;
     }
 
     /**
      * @return the best tier any of the containers offers for the stack, see {@link #returnTier}
      */
-    public static int bestReturnTier(ServerLevel level, List<StorageContainer> containers, ItemStack stack) {
+    public static int bestReturnTier(ServerLevel level, List<CraftContainer> containers, ItemStack stack) {
         int best = NO_TIER;
-        for (StorageContainer container : containers) {
+        for (CraftContainer container : containers) {
             best = Math.min(best, returnTier(level, container, stack));
         }
         return best;
@@ -844,7 +839,7 @@ public final class CraftPlanning {
      *
      * @return the tier, or {@link #NO_TIER} if the container is the best home for none of the leftovers
      */
-    public static int offeredTier(ServerLevel level, List<StorageContainer> containers, StorageContainer container, CraftPouch pouch) {
+    public static int offeredTier(ServerLevel level, List<CraftContainer> containers, CraftContainer container, CraftPouch pouch) {
         int offered = NO_TIER;
         for (ItemStack stack : pouch.stacks()) {
             if (stack.isEmpty()) {
@@ -865,7 +860,7 @@ public final class CraftPlanning {
      *
      * @return how many items went into the containers
      */
-    public static int returnToStorage(ServerLevel level, List<StorageContainer> containers, ItemStack stack) {
+    public static int returnToStorage(ServerLevel level, List<CraftContainer> containers, ItemStack stack) {
         int moved = 0;
         ItemStack left = stack.copy();
         while (!left.isEmpty()) {
@@ -875,7 +870,7 @@ public final class CraftPlanning {
             }
 
             ItemStack part = left;
-            StorageContainer home = containers.stream().filter(container -> returnTier(level, container, part) == tier).findFirst().orElseThrow();
+            CraftContainer home = containers.stream().filter(container -> returnTier(level, container, part) == tier).findFirst().orElseThrow();
             int inserted;
             try (Transaction transaction = Transaction.openRoot()) {
                 inserted = home.handler().insert(ItemResource.of(left), left.getCount(), transaction);
@@ -897,7 +892,7 @@ public final class CraftPlanning {
      *
      * @return how many items went into the container
      */
-    public static int returnInto(StorageContainer container, CraftPouch pouch, Predicate<ItemStack> wanted) {
+    public static int returnInto(CraftContainer container, CraftPouch pouch, Predicate<ItemStack> wanted) {
         int moved = 0;
         for (int slot = 0; slot < CraftPouch.SIZE; slot++) {
             ItemStack stack = pouch.get(slot);
@@ -923,7 +918,7 @@ public final class CraftPlanning {
      */
     public enum TargetState {
         /**
-         * The sorted container is there, in a loaded chunk: the run goes on.
+         * The deposit container is there, in a loaded chunk: the run goes on.
          */
         PRESENT,
         /**
@@ -931,7 +926,7 @@ public final class CraftPlanning {
          */
         PAUSED,
         /**
-         * The container is not linked any more, it is broken, or it is no longer sorted: the run ends.
+         * The container is not linked any more, it is broken, or it takes no results any more: the run ends.
          */
         GONE,
         /**
@@ -942,10 +937,10 @@ public final class CraftPlanning {
 
     /**
      * Decides what a run does with its stock container. Not linked is gone. Linked in an unloaded chunk is paused, because the container may still
-     * be there. Linked and loaded without a sorted container is gone: it was broken, or it is no longer sorted.
+     * be there. Linked and loaded without a container for the run is gone: it was broken, or it takes no results any more.
      */
-    public static TargetState classify(boolean linked, boolean loaded, boolean sortedPresent) {
-        return classify(linked, loaded, sortedPresent, true);
+    public static TargetState classify(boolean linked, boolean loaded, boolean present) {
+        return classify(linked, loaded, present, true);
     }
 
     /**
@@ -969,17 +964,17 @@ public final class CraftPlanning {
 
     /**
      * @return the state of the run's container for the result, see {@link #classify}. The link is found even if its chunk is unloaded, unlike the
-     * containers. An order's container may be any linked container; a stock run's must be sorted.
+     * containers. An order's container may be any linked container; a stock run's must be a deposit container.
      */
     public static TargetState stockState(ServerLevel level, GolemEntity golem, CraftPurpose purpose, ItemStack result) {
         return golem.getWorkplace(level).map(workplace -> {
             Optional<ContainerLink> link = workplace.links().stream()
-                    .filter(candidate -> purpose instanceof CraftPurpose.Order || StorageRank.ofRole(candidate.role()) == StorageRank.SORTED)
+                    .filter(candidate -> purpose instanceof CraftPurpose.Order || candidate.role().canDeposit())
                     .filter(candidate -> candidate.pos().equals(purpose.container())
                             || level.isLoaded(candidate.pos()) && StorageItems.canonical(level, candidate.pos()).equals(purpose.container()))
                     .findFirst();
             boolean loaded = link.map(found -> level.isLoaded(found.pos())).orElse(false);
-            Optional<StorageContainer> container = loaded ? stockOf(level, golem, purpose) : Optional.empty();
+            Optional<CraftContainer> container = loaded ? stockOf(level, golem, purpose) : Optional.empty();
             boolean hasRoom = container.map(found -> hasRoom(found, result)).orElse(true);
             return classify(link.isPresent(), loaded, container.isPresent(), hasRoom);
         }).orElse(TargetState.GONE);
@@ -988,7 +983,7 @@ public final class CraftPlanning {
     /**
      * @return true if the container can take at least one of the stack, simulated: nothing is moved
      */
-    public static boolean hasRoom(StorageContainer container, ItemStack stack) {
+    public static boolean hasRoom(CraftContainer container, ItemStack stack) {
         try (Transaction transaction = Transaction.openRoot()) {
             // Not committed: the transaction closes without changes, so the probe moves nothing
             return container.handler().insert(ItemResource.of(stack), 1, transaction) > 0;
@@ -996,17 +991,14 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return the container of the golem's workplace that the run is for: an order's container is any linked one, a stock run's is the sorted one
+     * @return the container of the golem's workplace that the run is for: an order's container is any linked one, a stock run's is the deposit one
      * at the purpose's position. Empty if it is gone.
      */
-    public static Optional<StorageContainer> stockOf(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
+    public static Optional<CraftContainer> stockOf(ServerLevel level, GolemEntity golem, CraftPurpose purpose) {
         return golem.getWorkplace(level).flatMap(workplace -> {
-            // An order's place is any linked container, see StorageIndex#linkedAt; a stock run's is a sorted one
-            if (purpose instanceof CraftPurpose.Order) {
-                return new StorageIndex(level, workplace).linkedAt(purpose.container());
-            }
-            return StorageItems.containers(level, workplace, StorageRank.SORTED).stream()
-                    .filter(container -> container.key().equals(purpose.container())).findFirst();
+            // An order's place is any linked container; a stock run's is a deposit one
+            return new StorageIndex(level, workplace).linkedAt(purpose.container())
+                    .filter(container -> purpose instanceof CraftPurpose.Order || container.deposit());
         });
     }
 
@@ -1025,10 +1017,9 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return the place an automatic order delivers to, chosen now: the nearest sorted place that takes the result, else the nearest catch-all that
-     * takes it. Empty if no linked place takes it.
+     * @return the place an automatic order delivers to, chosen now, see {@link #deliveryFor}. Empty if no linked place takes it.
      */
-    public static Optional<StorageContainer> automaticPlace(ServerLevel level, GolemEntity golem, Order order, ItemStack result) {
+    public static Optional<CraftContainer> automaticPlace(ServerLevel level, GolemEntity golem, Order order, ItemStack result) {
         return golem.getWorkplace(level).flatMap(workplace -> deliveryFor(level, golem, workplace, order, Optional.empty(), result));
     }
 
@@ -1078,7 +1069,7 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return the items the golem may take for its runs: its pouch, and the surplus of every linked container. The results of the run are not in
+     * @return the items the golem may take for its runs: its pouch, and the surplus of every supply container. The results of the run are not in
      * the pool, see {@link CraftPlanner#pool}.
      */
     public static List<ItemStack> poolOf(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack result) {
@@ -1097,7 +1088,7 @@ public final class CraftPlanning {
     /**
      * @return one stack per kind in the container with the amount that may leave it, see {@link #takeable}
      */
-    public static List<ItemStack> surplus(Level level, StorageContainer container) {
+    public static List<ItemStack> surplus(Level level, CraftContainer container) {
         return surplus(level, container, kindsOf(container));
     }
 
@@ -1105,7 +1096,7 @@ public final class CraftPlanning {
      * @param kinds the kinds the container holds, see {@link #kindsOf}
      * @return one stack per kind in the container with the amount that may leave it, see {@link #takeable}
      */
-    public static List<ItemStack> surplus(Level level, StorageContainer container, List<ItemStack> kinds) {
+    public static List<ItemStack> surplus(Level level, CraftContainer container, List<ItemStack> kinds) {
         List<ItemStack> surplus = new ArrayList<>();
         for (ItemStack kind : kinds) {
             int amount = Math.max(0, kind.getCount() - targetOf(level, container, kind) - reservedFor(level, container, kind));
@@ -1119,7 +1110,7 @@ public final class CraftPlanning {
     /**
      * @return one stack per kind the container holds, with the amount it holds of the kind
      */
-    static List<ItemStack> kindsOf(StorageContainer container) {
+    static List<ItemStack> kindsOf(CraftContainer container) {
         List<ItemStack> kinds = new ArrayList<>();
         ResourceHandler<ItemResource> handler = container.handler();
         for (int slot = 0; slot < handler.size(); slot++) {
@@ -1132,7 +1123,7 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return how many items the linked containers hold that match the predicate and that their stock targets keep back from the crafts
+     * @return how many items the supply containers hold that match the predicate and that their stock targets keep back from the crafts
      */
     static int keptOf(ServerLevel level, Workplace workplace, Predicate<ItemStack> wanted) {
         return keptOf(new StorageIndex(level, workplace), wanted);
@@ -1143,7 +1134,7 @@ public final class CraftPlanning {
      */
     static int keptOf(StorageIndex index, Predicate<ItemStack> wanted) {
         int kept = 0;
-        for (StorageContainer container : index.linked()) {
+        for (CraftContainer container : index.supplies()) {
             for (ItemStack kind : index.kindsOf(container)) {
                 if (wanted.test(kind)) {
                     kept += Math.min(kind.getCount(), targetOf(index.level(), container, kind));
@@ -1157,17 +1148,17 @@ public final class CraftPlanning {
      * Plans the batch a run starts with, from the pouch and the containers: the largest batch that the items may supply, that the target has room
      * for, and that fits the pouch. Touches nothing; see {@link CraftPlanner#plan}.
      *
-     * @param target the sorted container the results go to
+     * @param target the container the results go to
      */
-    public static CraftPlanner.Plan plan(ServerLevel level, GolemEntity golem, Workplace workplace, StorageContainer target, CraftSetup setup,
+    public static CraftPlanner.Plan plan(ServerLevel level, GolemEntity golem, Workplace workplace, CraftContainer target, CraftSetup setup,
                                          int maxCrafts) {
         return plan(new StorageIndex(level, workplace), golem, target, setup, maxCrafts);
     }
 
     /**
-     * {@link #plan(ServerLevel, GolemEntity, Workplace, StorageContainer, CraftSetup, int)} with the pool taken from a shared index.
+     * {@link #plan(ServerLevel, GolemEntity, Workplace, CraftContainer, CraftSetup, int)} with the pool taken from a shared index.
      */
-    public static CraftPlanner.Plan plan(StorageIndex index, GolemEntity golem, StorageContainer target, CraftSetup setup, int maxCrafts) {
+    public static CraftPlanner.Plan plan(StorageIndex index, GolemEntity golem, CraftContainer target, CraftSetup setup, int maxCrafts) {
         ItemStack result = setup.resolved().result();
         int perCraft = Math.max(1, result.getCount());
         List<ItemStack> pool = poolOf(index, golem, result);

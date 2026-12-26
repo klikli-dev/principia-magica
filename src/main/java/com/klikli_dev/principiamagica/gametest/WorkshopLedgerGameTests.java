@@ -92,7 +92,7 @@ public class WorkshopLedgerGameTests {
         }
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, target),
                 new ItemStack(Items.COAL, coal), new ItemStack(Items.STICK, STICKS), new ItemStack(Items.TORCH, TORCH_SEED + stockTorches));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);

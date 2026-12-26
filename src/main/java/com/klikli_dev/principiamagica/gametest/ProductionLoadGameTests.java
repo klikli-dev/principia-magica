@@ -4,8 +4,8 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -47,14 +47,14 @@ public final class ProductionLoadGameTests {
     private ProductionLoadGameTests() {
     }
 
-    private static List<StorageContainer> containers(ServerLevel level, ProductionStartGameTests.Scene scene) {
+    private static List<CraftContainer> containers(ServerLevel level, ProductionStartGameTests.Scene scene) {
         List<ContainerLink> links = SharedStorages.of(level).links(WorkshopBoards.liveStorage(level, scene.workshop()).orElseThrow()).orElseThrow();
         return new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
     }
 
-    private static int reserved(ServerLevel level, List<StorageContainer> containers, ItemStack kind) {
+    private static int reserved(ServerLevel level, List<CraftContainer> containers, ItemStack kind) {
         int sum = 0;
-        for (StorageContainer container : containers) {
+        for (CraftContainer container : containers) {
             sum += Productions.reservedAt(level, container, kind);
         }
         return sum;
@@ -71,7 +71,7 @@ public final class ProductionLoadGameTests {
         ServerLevel level = scene.level();
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
-        List<StorageContainer> containers = containers(level, scene);
+        List<CraftContainer> containers = containers(level, scene);
         ItemStack log = new ItemStack(Items.OAK_LOG);
         helper.assertTrue(reserved(level, containers, log) == 2, "Two logs are reserved at the start, got " + reserved(level, containers, log));
 

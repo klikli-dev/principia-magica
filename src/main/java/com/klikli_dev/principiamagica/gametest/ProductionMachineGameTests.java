@@ -559,7 +559,7 @@ public final class ProductionMachineGameTests {
         GolemEntity connectedGolem() {
             List<ContainerLink> links = this.scene.chests().stream()
                     .map(pos -> new ContainerLink(pos, Direction.UP, pos.equals(this.helper.absolutePos(TARGET))
-                            ? ContainerRole.CATCH_ALL : ContainerRole.SORTED))
+                            ? ContainerRole.BOTH : ContainerRole.SUPPLY))
                     .toList();
             GolemEntity golem = CraftingGameTests.craftingGolem(this.helper, new BlockPos(0, 2, 6), links,
                     ProductionStartGameTests.chestTablet(this.helper));

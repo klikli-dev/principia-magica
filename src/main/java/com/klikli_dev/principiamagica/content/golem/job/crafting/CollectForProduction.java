@@ -8,7 +8,6 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
@@ -100,11 +99,11 @@ public class CollectForProduction extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        List<StorageContainer> containers = Productions.containersOf(level, production).stream()
+        List<CraftContainer> containers = Productions.suppliesOf(level, production).stream()
                 .filter(container -> isAvailable(level, golem, container.pos()))
                 .sorted(Comparator.comparingDouble(container -> container.pos().distSqr(golem.blockPosition())))
                 .toList();
-        for (StorageContainer container : containers) {
+        for (CraftContainer container : containers) {
             for (Amount amount : Productions.inStorage(production)) {
                 ItemStack kind = amount.item();
                 int count = Math.min(CraftPlanning.countKind(container.handler(), kind),
@@ -144,10 +143,10 @@ public class CollectForProduction extends MoveToAndInteract {
             return;
         }
 
-        Optional<StorageContainer> container = Productions.claimOf(golem.getUUID())
+        Optional<CraftContainer> container = Productions.claimOf(golem.getUUID())
                 .flatMap(claim -> collectingOf(level, claim.order()))
                 .stream()
-                .flatMap(production -> Productions.containersOf(level, production).stream())
+                .flatMap(production -> Productions.suppliesOf(level, production).stream())
                 .filter(found -> found.pos().equals(pos))
                 .findFirst();
         container.ifPresent(found -> Productions.take(level, golem, found));

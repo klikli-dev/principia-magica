@@ -55,7 +55,7 @@ public class WorkshopPortableGameTests {
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0),
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);

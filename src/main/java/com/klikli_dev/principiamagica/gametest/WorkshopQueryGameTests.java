@@ -47,7 +47,7 @@ public class WorkshopQueryGameTests {
     }
 
     private static List<ContainerLink> sortedLink(GameTestHelper helper) {
-        return List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        return List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
     }
 
     /**

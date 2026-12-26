@@ -218,7 +218,7 @@ public class WorkshopLedgerMoreGameTests {
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 0),
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.SAND, 8));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.BOTH));
         GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, WorkshopFuelGameTests.GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
         ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = WorkshopFuelGameTests.board(helper, owner, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);

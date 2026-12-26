@@ -9,7 +9,6 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
@@ -59,13 +58,13 @@ public class ReturnLeftovers extends MoveToAndInteract {
         }
 
         return golem.getWorkplace(level).flatMap(workplace -> {
-            List<StorageContainer> containers = CraftPlanning.linked(level, workplace);
+            List<CraftContainer> containers = CraftPlanning.linked(level, workplace);
             return containers.stream()
                     .filter(container -> isAvailable(level, golem, container.pos()))
                     .filter(container -> CraftPlanning.offeredTier(level, containers, container, golem.getPouch()) != CraftPlanning.NO_TIER)
-                    .min(Comparator.<StorageContainer>comparingInt(container -> CraftPlanning.offeredTier(level, containers, container, golem.getPouch()))
+                    .min(Comparator.<CraftContainer>comparingInt(container -> CraftPlanning.offeredTier(level, containers, container, golem.getPouch()))
                             .thenComparingDouble(container -> container.pos().distSqr(golem.blockPosition())))
-                    .map(StorageContainer::pos);
+                    .map(CraftContainer::pos);
         });
     }
 
@@ -84,7 +83,7 @@ public class ReturnLeftovers extends MoveToAndInteract {
         return level.isLoaded(pos) && this.hasLeftovers(golem) && this.linkedAt(level, golem, pos).isPresent();
     }
 
-    private Optional<StorageContainer> linkedAt(ServerLevel level, GolemEntity golem, BlockPos pos) {
+    private Optional<CraftContainer> linkedAt(ServerLevel level, GolemEntity golem, BlockPos pos) {
         return golem.getWorkplace(level).flatMap(workplace -> CraftPlanning.linked(level, workplace).stream()
                 .filter(container -> container.pos().equals(pos))
                 .findFirst());
@@ -92,14 +91,14 @@ public class ReturnLeftovers extends MoveToAndInteract {
 
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        Optional<StorageContainer> container = this.linkedAt(level, golem, pos);
+        Optional<CraftContainer> container = this.linkedAt(level, golem, pos);
         if (container.isEmpty() || !this.hasLeftovers(golem)) {
             this.cooldown(golem);
             return;
         }
 
-        List<StorageContainer> containers = golem.getWorkplace(level).map(workplace -> CraftPlanning.linked(level, workplace)).orElse(List.of());
-        StorageContainer target = container.get();
+        List<CraftContainer> containers = golem.getWorkplace(level).map(workplace -> CraftPlanning.linked(level, workplace)).orElse(List.of());
+        CraftContainer target = container.get();
         int moved = CraftPlanning.returnInto(target, golem.getPouch(), stack -> {
             int best = CraftPlanning.bestReturnTier(level, containers, stack);
             return best != CraftPlanning.NO_TIER && CraftPlanning.returnTier(level, target, stack) == best;

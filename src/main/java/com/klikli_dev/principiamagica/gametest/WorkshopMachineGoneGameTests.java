@@ -72,7 +72,7 @@ public class WorkshopMachineGoneGameTests {
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 4),
                 new ItemStack(Items.SAND, 4));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links,
                 WorkshopMachineFlowGameTests.tablet(helper, WorkshopMachineFlowGameTests.vanillaGlass()));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
@@ -181,7 +181,7 @@ public class WorkshopMachineGoneGameTests {
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, WorkshopMachineRunGameTests.CHEST_POS, CraftingGameTests.stock(new Item[]{Items.GLASS}, 4),
                 new ItemStack(Items.SAND, 2));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, WorkshopMachineRunGameTests.CHEST_POS, ContainerRole.BOTH));
         GolemEntity golem = WorkshopFuelGameTests.golemWith(helper, GOLEM_POS, links, WorkshopMachineFlowGameTests.vanillaGlass());
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopFuelGameTests.board(helper, player, List.of(golem), WorkshopMachineRunGameTests.FURNACE_POS);

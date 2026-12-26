@@ -4,13 +4,12 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
@@ -136,10 +135,10 @@ public final class StockProductions {
             return;
         }
 
-        List<StorageContainer> containers = Productions.linkedContainers(level, storage.get());
+        List<CraftContainer> containers = Productions.linkedContainers(level, storage.get());
         List<Method> methods = WorkshopProductions.methodsOf(level, workshop);
         for (StandingOrders.Standing entry : standing) {
-            Optional<StorageContainer> container = sortedAt(containers, entry.container());
+            Optional<CraftContainer> container = depositAt(containers, entry.container());
             if (container.isEmpty()) {
                 continue;
             }
@@ -169,8 +168,8 @@ public final class StockProductions {
         return false;
     }
 
-    private static Optional<StorageContainer> sortedAt(List<StorageContainer> containers, BlockPos key) {
-        return containers.stream().filter(found -> found.rank() == StorageRank.SORTED && found.key().equals(key)).findFirst();
+    private static Optional<CraftContainer> depositAt(List<CraftContainer> containers, BlockPos key) {
+        return containers.stream().filter(found -> found.deposit() && found.key().equals(key)).findFirst();
     }
 
     /**
@@ -180,7 +179,7 @@ public final class StockProductions {
      * nothing that a production would make
      */
     private static Productions.Start tryStart(ServerLevel level, Workshop workshop, UUID storage, List<GolemEntity> golems, List<BlockPos> silos,
-                                              List<Method> methods, StorageContainer container, ItemStack kind) {
+                                              List<Method> methods, CraftContainer container, ItemStack kind) {
         // The exact item the recipes make for this entry of the seal: without a recipe there is nothing to plan
         Optional<Method> method = methods.stream()
                 .filter(found -> found.result().is(kind.getItem()) && CraftPlanning.targetOf(level, container, found.result()) > 0)
@@ -363,7 +362,7 @@ public final class StockProductions {
                 }
             }
         }
-        Optional<StorageContainer> container = sortedAt(Productions.linkedContainers(level, production.storage()), pos);
+        Optional<CraftContainer> container = depositAt(Productions.linkedContainers(level, production.storage()), pos);
         if (container.isEmpty()) {
             return SharedStorages.of(level).links(production.storage()).orElse(List.of()).stream().allMatch(link -> level.isLoaded(link.pos()));
         }
@@ -414,12 +413,12 @@ public final class StockProductions {
     }
 
     /**
-     * @return the sorted container the stock order delivers into, while it still keeps the target: by the same rules as a single-step stock run,
+     * @return the deposit container the stock order delivers into, while it still keeps the target: by the same rules as a single-step stock run,
      * with the seal's say at the delivery. Empty once the container is gone, its target is lowered or removed, or it is full up to the target.
      */
-    static Optional<StorageContainer> placeOf(StorageIndex index, StockOrder stock) {
+    static Optional<CraftContainer> placeOf(StorageIndex index, StockOrder stock) {
         ItemStack result = stock.order().result();
-        return sortedAt(index.containers(StorageRank.SORTED), stock.container()).filter(container -> {
+        return depositAt(index.deposits(), stock.container()).filter(container -> {
             int target = CraftPlanning.targetOf(index.level(), container, result);
             return target >= stock.target() && CraftPlanning.countKind(container.handler(), result) < target;
         });

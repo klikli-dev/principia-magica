@@ -6,8 +6,6 @@ package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workshop.TickCost;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -16,25 +14,30 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 /**
- * The storage of one workplace as one run choice sees it. Each rank's containers are resolved once, and each container's kinds are summed once, so
- * the lookups of the choice (the claims-free delivery, the stock goals and the plan's pool) share them. It is built for one call and dropped with
+ * The containers of one crafting workplace as one run choice sees them. The containers are resolved once, and each container's kinds are summed once,
+ * so the lookups of the choice (the claims-free delivery, the stock goals and the plan's pool) share them. It is built for one call and dropped with
  * it: nothing here outlives the call, so a query never sees what an earlier call saw.
+ * <p>
+ * A double chest is one container. Linked twice, it is a source if one of its links supplies, and a destination if one deposits.
  */
 public final class StorageIndex {
+    /**
+     * How many times any index resolved its links. Only the server thread resolves, so a plain counter is enough; the gametests read it to bound
+     * the work of a snapshot build.
+     */
+    private static long scans;
+
     private final ServerLevel level;
     private final Workplace workplace;
-    private final Map<StorageRank, List<StorageContainer>> ranks = new EnumMap<>(StorageRank.class);
     private final Map<BlockPos, List<ItemStack>> kinds = new HashMap<>();
-    private List<StorageContainer> linked;
+    private List<CraftContainer> linked;
     private List<ItemStack> surplus;
 
     public StorageIndex(ServerLevel level, Workplace workplace) {
@@ -43,6 +46,13 @@ public final class StorageIndex {
         if (!workplace.links().isEmpty()) {
             TickCost.count(TickCost.Work.STORAGE_INDEX, workplace.links().getFirst().pos());
         }
+    }
+
+    /**
+     * @return how many times any index resolved its links so far
+     */
+    public static long scans() {
+        return scans;
     }
 
     public ServerLevel level() {
@@ -54,66 +64,72 @@ public final class StorageIndex {
     }
 
     /**
-     * @return the usable containers of the rank, resolved once for this index, see {@link StorageItems#containers}
+     * @return every usable container of the workplace's supply and deposit links, one per canonical position, in link order. Links in unloaded chunks,
+     * links without an item handler and links of other roles are skipped.
      */
-    public List<StorageContainer> containers(StorageRank rank) {
-        return this.ranks.computeIfAbsent(rank, found -> StorageItems.containers(this.level, this.workplace, found));
-    }
-
-    /**
-     * @return the linked containers of the intake, sorted and catch-all ranks, one per canonical position: a double chest linked to two ranks is one
-     * container, found in the first rank that holds it
-     */
-    public List<StorageContainer> linked() {
+    public List<CraftContainer> linked() {
         if (this.linked == null) {
-            List<StorageContainer> containers = new ArrayList<>();
-            Set<BlockPos> keys = new HashSet<>();
-            for (StorageRank rank : List.of(StorageRank.INTAKE, StorageRank.SORTED, StorageRank.CATCH_ALL)) {
-                for (StorageContainer container : containers(rank)) {
-                    if (keys.add(container.key())) {
-                        containers.add(container);
-                    }
-                }
-            }
-            this.linked = List.copyOf(containers);
+            this.linked = this.resolve();
         }
         return this.linked;
     }
 
     /**
-     * @return the container at the canonical position: the linked one of the storage ranks if there is one, else a loaded container of the workplace
-     * with another role, such as a supply, deposit or both container. A workshop's delivery place may be any of them, see
-     * {@link CraftPlanning#deliveryFor}. Such a container is held as an intake container: it takes no sorted or catch-all items, see
-     * {@link StorageItems#accepts}, and an order delivers into it only when it is the wanted place.
+     * @return the linked containers items may be taken from
      */
-    public Optional<StorageContainer> linkedAt(BlockPos key) {
-        Optional<StorageContainer> found = linked().stream().filter(container -> container.key().equals(key)).findFirst();
-        if (found.isPresent()) {
-            return found;
-        }
+    public List<CraftContainer> supplies() {
+        return this.linked().stream().filter(CraftContainer::supply).toList();
+    }
 
+    /**
+     * @return the linked containers results go into
+     */
+    public List<CraftContainer> deposits() {
+        return this.linked().stream().filter(CraftContainer::deposit).toList();
+    }
+
+    /**
+     * @return the linked container at the canonical position, whatever its role
+     */
+    public Optional<CraftContainer> linkedAt(BlockPos key) {
+        return this.linked().stream().filter(container -> container.key().equals(key)).findFirst();
+    }
+
+    private List<CraftContainer> resolve() {
+        scans++;
+        Map<BlockPos, CraftContainer> found = new LinkedHashMap<>();
         for (ContainerLink link : this.workplace.links()) {
-            if (StorageRank.ofRole(link.role()) != null || !this.level.isLoaded(link.pos()) || !StorageItems.canonical(this.level, link.pos()).equals(key)) {
+            if (!link.role().canSupply() && !link.role().canDeposit() || !this.level.isLoaded(link.pos())) {
                 continue;
             }
 
             var handler = ContainerAccess.itemHandler(this.level, link);
-            if (handler != null) {
-                return Optional.of(StorageItems.containerOf(this.level, link, StorageRank.INTAKE, handler));
+            if (handler == null) {
+                continue;
+            }
+
+            BlockPos key = StorageItems.canonical(this.level, link.pos());
+            CraftContainer known = found.get(key);
+            if (known == null) {
+                found.put(key, new CraftContainer(link.pos(), key, link.role().canSupply(), link.role().canDeposit(), handler,
+                        StorageItems.filtersOf(this.level, key)));
+            } else {
+                found.put(key, new CraftContainer(known.pos(), key, known.supply() || link.role().canSupply(),
+                        known.deposit() || link.role().canDeposit(), known.handler(), known.filters()));
             }
         }
-        return Optional.empty();
+        return List.copyOf(found.values());
     }
 
     /**
-     * @return the surplus of every linked container, see {@link CraftPlanning#surplus}, computed once for this index. Callers copy what they use:
+     * @return what every supply container may give, see {@link CraftPlanning#surplus}, computed once for this index. Callers copy what they use:
      * {@link CraftPlanner#pool} copies its stacks, so the list is never changed.
      */
     public List<ItemStack> surplus() {
         if (this.surplus == null) {
             List<ItemStack> stacks = new ArrayList<>();
-            for (StorageContainer container : linked()) {
-                stacks.addAll(CraftPlanning.surplus(this.level, container, kindsOf(container)));
+            for (CraftContainer container : this.supplies()) {
+                stacks.addAll(CraftPlanning.surplus(this.level, container, this.kindsOf(container)));
             }
             this.surplus = List.copyOf(stacks);
         }
@@ -123,7 +139,7 @@ public final class StorageIndex {
     /**
      * @return one stack per kind the container holds, with the amount it holds of the kind, summed once for this index
      */
-    public List<ItemStack> kindsOf(StorageContainer container) {
+    public List<ItemStack> kindsOf(CraftContainer container) {
         return this.kinds.computeIfAbsent(container.key(), key -> CraftPlanning.kindsOf(container));
     }
 }

@@ -1054,6 +1054,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_status.principiamagica.no_zone", "No work zone");
         this.add("golem_status.principiamagica.missing_tool", "Missing tool");
         this.add("golem_status.principiamagica.no_deposit", "No deposit container");
+        this.add("golem_status.principiamagica.no_supply", "No supply container");
         this.add("golem_status.principiamagica.deposit_full", "Deposit full");
         this.add("golem_status.principiamagica.needs_supplies", "Needs supplies");
         this.add("golem_status.principiamagica.no_storage", "No storage containers");
@@ -1091,7 +1092,8 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("golem_status.principiamagica.no_purpose.description", "Without an axiom it can only stay or follow you.");
         this.add("golem_status.principiamagica.no_zone.description", "Without a work area the golem has nothing to work on.");
         this.add("golem_status.principiamagica.missing_tool.description", "Without the right tool it cannot harvest, plant or chop.");
-        this.add("golem_status.principiamagica.no_deposit.description", "Harvested items go into a container it can reach.");
+        this.add("golem_status.principiamagica.no_deposit.description", "What it makes or harvests goes into a deposit container. Link one with the Stylus.");
+        this.add("golem_status.principiamagica.no_supply.description", "It takes what it needs from a supply container. Link one with the Stylus.");
         this.add("golem_status.principiamagica.deposit_full.description", "The containers it deposits into have no room left.");
         this.add("golem_status.principiamagica.needs_supplies.description", "A needed item is missing and no supply container holds it.");
 
@@ -1318,6 +1320,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("gui.principiamagica.golem.status_hint.no_zone", "Carve a work area with the Stylus");
         this.add("gui.principiamagica.golem.status_hint.missing_tool", "Put a matching tool in its hand");
         this.add("gui.principiamagica.golem.status_hint.no_deposit", "Link a chest with the Stylus");
+        this.add("gui.principiamagica.golem.status_hint.no_supply", "Link a chest with the Stylus");
         this.add("gui.principiamagica.golem.status_hint.deposit_full", "Empty it or link another one");
         this.add("gui.principiamagica.golem.status_hint.needs_supplies", "Stock a chest with supplies");
 

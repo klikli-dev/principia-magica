@@ -63,7 +63,7 @@ public final class WorkshopProductionGameTests {
         ItemStack tablet = CraftingGameTests.torchTablet(helper);
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.COAL, 8), new ItemStack(Items.STICK, 2));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
-                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), tablet);
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.BOTH)), tablet);
         Workplace workplace = golem.getWorkplace(level).orElseThrow();
         TabletRecipe recipe = RecipeTabletItem.recipeOf(tablet);
 
@@ -95,7 +95,7 @@ public final class WorkshopProductionGameTests {
         ItemStack tablet = CraftingGameTests.torchTablet(helper);
         StorageGameTests.chest(helper, CHEST_POS);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
-                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), tablet);
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.BOTH)), tablet);
         Workplace workplace = golem.getWorkplace(level).orElseThrow();
 
         ProductionPlan plan = WorkshopProductions.plan(level, golem, workplace, new ItemStack(Items.DIAMOND), 2, 1).plan();
@@ -116,7 +116,7 @@ public final class WorkshopProductionGameTests {
         ItemStack chestTablet = CraftingGameTests.tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, null,
                 Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
-                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), chestTablet);
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.BOTH)), chestTablet);
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopRecipeGameTests.workshopWithShelf(helper, golem, player);
         WorkshopRecipeGameTests.shelf(helper).addTablet(CraftingGameTests.tablet(helper, Items.OAK_LOG, null, null, null, null, null, null, null, null));
@@ -146,7 +146,7 @@ public final class WorkshopProductionGameTests {
         ItemStack chestTablet = CraftingGameTests.tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, null,
                 Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
-                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), chestTablet);
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.BOTH)), chestTablet);
         Workplace workplace = golem.getWorkplace(level).orElseThrow();
 
         ProductionPlan plan = WorkshopProductions.plan(level, golem, workplace, new ItemStack(Items.CHEST), 1, 1).plan();
@@ -167,7 +167,7 @@ public final class WorkshopProductionGameTests {
         ServerLevel level = helper.getLevel();
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.SAND, 6));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
-                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), glassTablet(helper));
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.BOTH)), glassTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
         BlockPos board = helper.absolutePos(BOARD_POS);
@@ -200,7 +200,7 @@ public final class WorkshopProductionGameTests {
         ServerLevel level = helper.getLevel();
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.COAL, 8), new ItemStack(Items.STICK, 2));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
-                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), CraftingGameTests.torchTablet(helper));
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.BOTH)), CraftingGameTests.torchTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
         BlockPos board = helper.absolutePos(BOARD_POS);

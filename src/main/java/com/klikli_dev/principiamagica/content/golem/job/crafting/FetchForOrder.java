@@ -8,7 +8,6 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
@@ -76,7 +75,7 @@ public class FetchForOrder extends MoveToAndInteract {
      * @param container the loaded container to fetch from
      * @param result    the item, a stack of one
      */
-    private record Pick(Workshop workshop, Order order, StorageContainer container, ItemStack result) {
+    private record Pick(Workshop workshop, Order order, CraftContainer container, ItemStack result) {
     }
 
     /**
@@ -102,7 +101,7 @@ public class FetchForOrder extends MoveToAndInteract {
             }
 
             int free = OrderAccounting.free(level, workshop.get(), order);
-            for (StorageContainer container : index.linked()) {
+            for (CraftContainer container : index.linked()) {
                 if (!level.isLoaded(container.pos())) {
                     continue;
                 }

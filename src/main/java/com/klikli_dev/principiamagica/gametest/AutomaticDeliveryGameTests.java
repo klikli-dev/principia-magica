@@ -47,15 +47,15 @@ public class AutomaticDeliveryGameTests {
 
     /**
      * An automatic order of four torches delivers into the sorted chest it chose. While the golem carries the torches, the seal of that chest is
-     * changed to refuse torches. Another catch-all place takes the results, and the order is delivered in full.
+     * changed to refuse torches. Another deposit place takes the results, and the order is delivered in full.
      */
     public static void sealChangeMidRunMovesDeliveryToAnotherPlace(GameTestHelper helper) {
         run(helper, true);
     }
 
     /**
-     * As {@link #sealChangeMidRunMovesDeliveryToAnotherPlace}, with the sorted chest as the only linked storage: no place takes torches any more, so the
-     * results go back to storage, nothing is delivered, and the order shows that no place takes its item.
+     * As {@link #sealChangeMidRunMovesDeliveryToAnotherPlace}, with the sorted chest as the only destination: no place takes torches any more, so the
+     * results go back into the supply chest, nothing is delivered, and the order shows that no place takes its item.
      */
     public static void sealChangeMidRunWithNoPlaceReturnsToStorage(GameTestHelper helper) {
         run(helper, false);
@@ -68,14 +68,18 @@ public class AutomaticDeliveryGameTests {
         List<ContainerLink> links = new ArrayList<>();
         if (spare) {
             StorageGameTests.chest(helper, CATCH_ALL_POS, ingredients);
-            links.add(StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL));
+            links.add(StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.BOTH));
         }
-        // With no spare place, the sorted chest holds the ingredients too: it is the only linked storage
+        // With no spare place, the sorted chest holds the ingredients too: it is the only place results go into. A supply chest takes them back
+        if (!spare) {
+            StorageGameTests.chest(helper, CATCH_ALL_POS);
+            links.add(StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.SUPPLY));
+        }
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 8), spare ? new ItemStack[0] : ingredients);
-        links.add(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        links.add(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         if (spare) {
             StorageGameTests.chest(helper, SPARE_POS);
-            links.add(StorageGameTests.link(helper, SPARE_POS, ContainerRole.CATCH_ALL));
+            links.add(StorageGameTests.link(helper, SPARE_POS, ContainerRole.BOTH));
         }
 
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
@@ -125,7 +129,9 @@ public class AutomaticDeliveryGameTests {
                 helper.assertTrue(current.get().delivered() == 0, "Nothing is delivered with no place that takes torches, delivered " + current.get().delivered());
                 OrderAccounting.State state = OrderAccounting.stateOf(level, workshop, current.get());
                 helper.assertTrue(state == OrderAccounting.State.NO_ACCEPTOR, "The order says that no place takes its item, the state is " + state);
-                helper.assertTrue(countKind(sortedChest, Items.TORCH) == AMOUNT, "The four torches are back in storage, it holds "
+                helper.assertTrue(countKind(catchAllChest(helper), Items.TORCH) == AMOUNT, "The four torches are back in the supply chest, it holds "
+                        + countKind(catchAllChest(helper), Items.TORCH));
+                helper.assertTrue(countKind(sortedChest, Items.TORCH) == 0, "The chest whose seal refuses torches takes none, it holds "
                         + countKind(sortedChest, Items.TORCH));
             }
             helper.succeed();

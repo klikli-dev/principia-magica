@@ -88,7 +88,7 @@ public class WorkshopOrderGameTests {
     public static void placingNeedsARecipeAndRoom(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = connected(helper, golem, player);
@@ -117,7 +117,7 @@ public class WorkshopOrderGameTests {
     public static void moveToTopAndCancelKeepTheOthers(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         Workshop workshop = connected(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
         UUID first = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty()).order().orElseThrow().id();
@@ -143,7 +143,7 @@ public class WorkshopOrderGameTests {
     public static void claimsTakeTheirShareOfTheFreeAmount(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = connected(helper, golem, player);
@@ -168,7 +168,7 @@ public class WorkshopOrderGameTests {
     public static void disconnectingReleasesTheClaim(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = connected(helper, golem, player);
@@ -192,7 +192,7 @@ public class WorkshopOrderGameTests {
     public static void finishedOrdersLeaveTheOpenList(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         Workshop workshop = connected(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
 
@@ -232,7 +232,7 @@ public class WorkshopOrderGameTests {
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0),
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = connected(helper, golem, player);
@@ -263,7 +263,7 @@ public class WorkshopOrderGameTests {
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0),
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = connected(helper, golem, player);

@@ -105,7 +105,7 @@ public class WorkshopMachineRecipeGameTests {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.SAND, 6));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, glassTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = connectedBoard(helper, golem, player);
@@ -156,7 +156,7 @@ public class WorkshopMachineRecipeGameTests {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
         StorageGameTests.chest(helper, CHEST_POS, new ItemStack(Items.SAND, 6));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, ItemStack.EMPTY);
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         Workshop workshop = workshopWithShelf(helper, golem, player);

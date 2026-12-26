@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
@@ -11,7 +12,6 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftStage;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
@@ -68,9 +68,9 @@ public class CraftDeliveryGameTests {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL);
+        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.BOTH);
         StorageGameTests.chest(helper, TARGET_POS, targetContents);
-        ContainerLink target = StorageGameTests.link(helper, TARGET_POS, ContainerRole.CATCH_ALL);
+        ContainerLink target = StorageGameTests.link(helper, TARGET_POS, ContainerRole.BOTH);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(catchAll, target), CraftingGameTests.torchTablet(helper));
         ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
         return new Linked(level, owner, golem, StorageItems.canonical(level, helper.absolutePos(TARGET_POS)));
@@ -102,7 +102,7 @@ public class CraftDeliveryGameTests {
     }
 
     private static CraftPlanning.Delivery deliver(GameTestHelper helper, ServerLevel level, GolemEntity golem, CraftRun run) {
-        Optional<StorageContainer> stock = CraftPlanning.stockOf(level, golem, run.purpose());
+        Optional<CraftContainer> stock = CraftPlanning.stockOf(level, golem, run.purpose());
         helper.assertTrue(stock.isPresent(), "The golem links the order's container");
         return CraftPlanning.deliverRun(level, golem, run, stock.get());
     }

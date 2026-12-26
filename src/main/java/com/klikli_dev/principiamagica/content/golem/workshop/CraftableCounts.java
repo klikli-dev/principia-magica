@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
@@ -50,10 +51,10 @@ public final class CraftableCounts {
     public static final int RESCAN_PAUSE_TICKS = 40;
 
     /**
-     * One craftable and how many the storage holds of it.
+     * One craftable and how many the storage holds of it that are free: every linked container counts, without its stock target and reservations.
      *
      * @param result the item, a stack of one
-     * @param amount how many the storage holds
+     * @param amount how many are in stock
      */
     public record Count(ItemStack result, int amount) {
     }
@@ -68,20 +69,23 @@ public final class CraftableCounts {
     }
 
     /**
-     * A scan in progress: the containers it reads, its cursor, and the counts it has so far.
+     * A scan in progress: the containers it reads, its cursor, what the container at the cursor holds so far, and the counts of the containers it
+     * has finished.
      */
     private static final class Scan {
         private final List<ItemStack> results;
-        private final List<StorageItems.StorageContainer> containers;
+        private final List<CraftContainer> containers;
         private final int[] partial;
+        private final int[] current;
         private final int unreachable;
         private int container;
         private int slot;
 
-        private Scan(List<ItemStack> results, List<StorageItems.StorageContainer> containers, int unreachable) {
+        private Scan(List<ItemStack> results, List<CraftContainer> containers, int unreachable) {
             this.results = results;
             this.containers = containers;
             this.partial = new int[results.size()];
+            this.current = new int[results.size()];
             this.unreachable = unreachable;
         }
 
@@ -249,7 +253,7 @@ public final class CraftableCounts {
                 SCANS.put(workshop, scan);
             }
 
-            step(scan, Math.max(1, budget));
+            step(level, scan, Math.max(1, budget));
             if (scan.done()) {
                 SCANS.remove(workshop);
                 List<Count> counted = counts(scan);
@@ -339,7 +343,7 @@ public final class CraftableCounts {
 
     private static Scan start(ServerLevel level, Workshop workshop) {
         List<ItemStack> results = results(level, workshop);
-        List<StorageItems.StorageContainer> containers = new ArrayList<>();
+        List<CraftContainer> containers = new ArrayList<>();
         int unreachable = 0;
         for (var golem : OrderAccounting.loadedGolems(level, workshop)) {
             Optional<Workplace> place = golem.getWorkplace(level);
@@ -356,12 +360,13 @@ public final class CraftableCounts {
         return new Scan(results, containers, unreachable);
     }
 
-    private static void step(Scan scan, int budget) {
+    private static void step(ServerLevel level, Scan scan, int budget) {
         int left = budget;
         while (left > 0 && !scan.done()) {
-            StorageItems.StorageContainer container = scan.containers.get(scan.container);
+            CraftContainer container = scan.containers.get(scan.container);
             ResourceHandler<ItemResource> handler = container.handler();
             if (scan.slot >= handler.size()) {
+                finishContainer(level, scan, container);
                 scan.container++;
                 scan.slot = 0;
                 continue;
@@ -372,7 +377,7 @@ public final class CraftableCounts {
                 ItemStack stack = resource.toStack();
                 for (int index = 0; index < scan.results.size(); index++) {
                     if (StorageItems.sameKind(stack, scan.results.get(index))) {
-                        scan.partial[index] += handler.getAmountAsInt(scan.slot);
+                        scan.current[index] += handler.getAmountAsInt(scan.slot);
                         break;
                     }
                 }
@@ -380,6 +385,21 @@ public final class CraftableCounts {
             scan.slot++;
             slotsRead++;
             left--;
+        }
+    }
+
+    /**
+     * Adds what the finished container holds to the counts: without what its stock target keeps and what productions reserve in it, so the count is
+     * what is free to use.
+     */
+    private static void finishContainer(ServerLevel level, Scan scan, CraftContainer container) {
+        for (int index = 0; index < scan.results.size(); index++) {
+            if (scan.current[index] > 0) {
+                ItemStack result = scan.results.get(index);
+                int kept = CraftPlanning.targetOf(level, container, result) + Productions.reservedAt(level, container, result);
+                scan.partial[index] += Math.max(0, scan.current[index] - kept);
+                scan.current[index] = 0;
+            }
         }
     }
 

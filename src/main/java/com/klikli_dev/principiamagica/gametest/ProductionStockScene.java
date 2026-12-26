@@ -92,11 +92,11 @@ final class ProductionStockScene {
         }
         StorageGameTests.chest(helper, LOG_CHEST, raw.toArray(ItemStack[]::new));
         List<ContainerLink> links = new ArrayList<>();
-        links.add(CraftingGameTests.link(helper, LOG_CHEST, ContainerRole.CATCH_ALL));
+        links.add(CraftingGameTests.link(helper, LOG_CHEST, ContainerRole.BOTH));
         for (Keep keep : keeps) {
             StorageGameTests.chest(helper, keep.pos());
             SealGameTests.seal(helper, keep.pos().east(), Direction.EAST, CraftingGameTests.stock(new Item[]{keep.item()}, keep.amount()));
-            links.add(CraftingGameTests.link(helper, keep.pos(), ContainerRole.SORTED));
+            links.add(CraftingGameTests.link(helper, keep.pos(), ContainerRole.BOTH));
         }
 
         this.golems.add(CraftingGameTests.craftingGolem(helper, GOLEM, links, stickTablet(helper)));

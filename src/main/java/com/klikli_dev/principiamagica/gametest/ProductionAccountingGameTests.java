@@ -4,7 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
@@ -62,10 +62,10 @@ public final class ProductionAccountingGameTests {
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
 
-        List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(
+        List<CraftContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(
                 SharedStorages.of(level).links(WorkshopBoards.liveStorage(level, scene.workshop()).orElseThrow()).orElseThrow())).linked();
         boolean taken = false;
-        for (StorageContainer container : containers) {
+        for (CraftContainer container : containers) {
             ResourceHandler<ItemResource> handler = container.handler();
             try (Transaction transaction = Transaction.openRoot()) {
                 for (int slot = 0; slot < handler.size() && !taken; slot++) {

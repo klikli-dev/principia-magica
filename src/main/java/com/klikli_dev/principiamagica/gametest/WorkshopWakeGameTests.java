@@ -71,7 +71,7 @@ public class WorkshopWakeGameTests {
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
         StorageGameTests.chest(helper, BOTH_POS);
         StorageGameTests.chest(helper, DEPOSIT_POS);
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED),
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH),
                 CraftingGameTests.link(helper, BOTH_POS, ContainerRole.BOTH),
                 CraftingGameTests.link(helper, DEPOSIT_POS, ContainerRole.DEPOSIT));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));

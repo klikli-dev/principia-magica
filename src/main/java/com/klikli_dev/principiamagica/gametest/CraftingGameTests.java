@@ -195,7 +195,7 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64),
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), torchTablet(helper));
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), torchTablet(helper));
 
         helper.succeedWhen(() -> helper.assertTrue(countIn(helper, SORTED_POS, Items.TORCH) == 64,
                 "The chest should keep 64 torches, has " + countIn(helper, SORTED_POS, Items.TORCH)));
@@ -208,7 +208,7 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)),
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.BOTH)),
                 torchTablet(helper));
 
         helper.succeedWhen(() -> helper.assertTrue(countIn(helper, SORTED_POS, Items.TORCH) == 64,
@@ -223,7 +223,7 @@ public class CraftingGameTests {
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.CRAFTING_TABLE}, 1));
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.SPRUCE_PLANKS, 4));
         ItemStack table = tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, null, Items.OAK_PLANKS, Items.OAK_PLANKS, null, null, null, null);
-        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), table);
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.BOTH)), table);
 
         helper.succeedWhen(() -> helper.assertTrue(countIn(helper, SORTED_POS, Items.CRAFTING_TABLE) == 1,
                 "The stock chest should hold one crafting table, has " + countIn(helper, SORTED_POS, Items.CRAFTING_TABLE)));
@@ -241,12 +241,15 @@ public class CraftingGameTests {
                 new ItemStack(Items.SUGAR, 2), new ItemStack(Items.EGG, 1), new ItemStack(Items.WHEAT, 3));
         ItemStack cake = tablet(helper, Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET,
                 Items.SUGAR, Items.EGG, Items.SUGAR, Items.WHEAT, Items.WHEAT, Items.WHEAT);
-        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), cake);
+        // The seal of the stock chest does not admit buckets, so they go to the supply chest, never into the sealed one
+        StorageGameTests.chest(helper, CATCH_ALL_POS);
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.SUPPLY)), cake);
 
         helper.succeedWhen(() -> {
             helper.assertTrue(countIn(helper, SORTED_POS, Items.CAKE) == 1, "The stock chest should hold the cake, has " + countIn(helper, SORTED_POS, Items.CAKE));
-            helper.assertTrue(countIn(helper, SORTED_POS, Items.BUCKET) == 3,
-                    "The three empty buckets should go back into the only chest, it has " + countIn(helper, SORTED_POS, Items.BUCKET));
+            helper.assertTrue(countIn(helper, CATCH_ALL_POS, Items.BUCKET) == 3,
+                    "The three empty buckets should go into the supply chest, it has " + countIn(helper, CATCH_ALL_POS, Items.BUCKET));
+            helper.assertTrue(countIn(helper, SORTED_POS, Items.BUCKET) == 0, "The sealed chest takes no bucket");
         });
     }
 
@@ -260,7 +263,7 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 40), new ItemStack(Items.STICK, 40));
-        List<ContainerLink> links = List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL));
+        List<ContainerLink> links = List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.BOTH));
         GolemEntity first = craftingGolem(helper, GOLEM_POS, links, torchTablet(helper));
         GolemEntity second = craftingGolem(helper, SECOND_GOLEM_POS, links, torchTablet(helper));
         UUID storage = UUID.randomUUID();
@@ -283,7 +286,7 @@ public class CraftingGameTests {
     public static void surplusIngotBlockSettles(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.IRON_INGOT, Items.IRON_BLOCK}, 4, 1), new ItemStack(Items.IRON_INGOT, 13));
-        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), tablet(helper,
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), tablet(helper,
                 Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT,
                 Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT));
 
@@ -302,7 +305,7 @@ public class CraftingGameTests {
     public static void surplusNeverTakesBelowStock(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.IRON_INGOT, Items.IRON_BLOCK}, 4, 1), new ItemStack(Items.IRON_INGOT, 12));
-        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), tablet(helper,
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), tablet(helper,
                 Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT,
                 Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT));
 
@@ -323,7 +326,7 @@ public class CraftingGameTests {
                 .withItems(new ListFilterState(ItemContainerContents.fromItems(List.of(new ItemStack(Items.TORCH))), ListFilterMode.DENY, false))
                 .withStock(0, 64);
         sortedChest(helper, SORTED_POS, deny, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), torchTablet(helper));
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), torchTablet(helper));
 
         helper.succeedWhen(() -> helper.assertTrue(golem.getStatus() == GolemStatus.NO_TARGET,
                 "A deny list should report nothing kept in stock, got " + golem.getStatus()));
@@ -332,14 +335,16 @@ public class CraftingGameTests {
     /**
      * A stock target on a catch-all container is only a label: the golem keeps nothing there, so it reports nothing kept in stock.
      */
-    public static void catchAllTargetIsIgnored(GameTestHelper helper) {
+    public static void supplyTargetIsIgnored(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
         SealGameTests.seal(helper, CATCH_ALL_POS.east(), Direction.EAST, stock(new Item[]{Items.TORCH}, 64));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), torchTablet(helper));
+        StorageGameTests.chest(helper, SORTED_POS);
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS,
+                List.of(link(helper, CATCH_ALL_POS, ContainerRole.SUPPLY), link(helper, SORTED_POS, ContainerRole.DEPOSIT)), torchTablet(helper));
 
         helper.succeedWhen(() -> helper.assertTrue(golem.getStatus() == GolemStatus.NO_TARGET,
-                "A catch-all container keeps nothing in stock, got " + golem.getStatus()));
+                "A supply container keeps nothing in stock, got " + golem.getStatus()));
     }
 
     // --- stuck reasons ---
@@ -347,7 +352,7 @@ public class CraftingGameTests {
     public static void stuckNoRecipe(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64), new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), ItemStack.EMPTY);
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), ItemStack.EMPTY);
 
         helper.succeedWhen(() -> helper.assertTrue(golem.getStatus() == GolemStatus.NO_RECIPE, "A blank tablet should report no recipe, got " + golem.getStatus()));
     }
@@ -358,7 +363,7 @@ public class CraftingGameTests {
         ResourceKey<Recipe<?>> missing = ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("no_such_recipe"));
         ItemStack tablet = writtenTablet(new TabletRecipe(torchTablet(helper).get(DataComponentRegistry.RECIPE_TABLET.get()).pattern(),
                 Optional.of(missing), new ItemStack(Items.TORCH, 4)));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), tablet);
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), tablet);
 
         helper.succeedWhen(() -> helper.assertTrue(golem.getStatus() == GolemStatus.RECIPE_GONE, "A tablet with a gone recipe should report it, got " + golem.getStatus()));
     }
@@ -366,7 +371,7 @@ public class CraftingGameTests {
     public static void stuckNoTarget(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), torchTablet(helper));
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.BOTH)), torchTablet(helper));
 
         helper.succeedWhen(() -> helper.assertTrue(golem.getStatus() == GolemStatus.NO_TARGET, "No stock target should report it, got " + golem.getStatus()));
     }
@@ -374,7 +379,7 @@ public class CraftingGameTests {
     public static void stuckMissingIngredient(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64), new ItemStack(Items.STICK, 16));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), torchTablet(helper));
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), torchTablet(helper));
 
         helper.succeedWhen(() -> helper.assertTrue(golem.getStatus() == GolemStatus.MISSING_INGREDIENT,
                 "A missing coal should be reported, got " + golem.getStatus()));
@@ -387,7 +392,7 @@ public class CraftingGameTests {
     public static void stuckMissingIngredientNamesTheItem(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64), new ItemStack(Items.STICK, 16));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), torchTablet(helper));
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), torchTablet(helper));
 
         helper.succeedWhen(() -> {
             helper.assertTrue(golem.getStatus() == GolemStatus.MISSING_INGREDIENT, "The golem should be short of an ingredient, got " + golem.getStatus());
@@ -431,7 +436,7 @@ public class CraftingGameTests {
         Arrays.fill(full, new ItemStack(Items.STONE, 64));
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64), full);
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)),
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.BOTH)),
                 torchTablet(helper));
 
         helper.succeedWhen(() -> helper.assertTrue(golem.getStatus() == GolemStatus.NO_ROOM, "A full stock chest should report no room, got " + golem.getStatus()));
@@ -445,7 +450,7 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
         StorageGameTests.chest(helper, CATCH_ALL_POS);
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)),
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.BOTH)),
                 torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
         fillPouch(golem, Items.STICK, 2);
@@ -479,9 +484,9 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 16), new ItemStack(Items.TORCH, 16));
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.DIRT, 4));
-        StorageGameTests.spawnStorage(helper, SECOND_GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL),
-                link(helper, SORTED_POS, ContainerRole.SORTED)), 0);
-        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), torchTablet(helper));
+        StorageGameTests.spawnStorage(helper, SECOND_GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.BOTH),
+                link(helper, SORTED_POS, ContainerRole.BOTH)), 0);
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), torchTablet(helper));
 
         helper.runAfterDelay(800, () -> {
             helper.assertTrue(countIn(helper, SORTED_POS, Items.TORCH) == 16,
@@ -565,7 +570,7 @@ public class CraftingGameTests {
     public static void tabletSwapKeepsPouchUntilWalkedBack(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, CATCH_ALL_POS);
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), torchTablet(helper));
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, CATCH_ALL_POS, ContainerRole.BOTH)), torchTablet(helper));
         fillPouch(golem, Items.COAL, 2);
         golem.setCraftRun(new CraftRun(CraftStage.GATHER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 1));
         ServerPlayer player = MockPlayers.serverPlayer(helper);
@@ -637,7 +642,7 @@ public class CraftingGameTests {
      */
     public static void claimsFollowTheRunAndTheMembership(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
-        List<ContainerLink> links = List.of(link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity first = craftingGolem(helper, GOLEM_POS, links, torchTablet(helper));
         GolemEntity second = craftingGolem(helper, SECOND_GOLEM_POS, links, torchTablet(helper));
         UUID storage = UUID.randomUUID();
@@ -774,7 +779,7 @@ public class CraftingGameTests {
         ingredients.add(new ItemStack(Items.EGG, 4));
         ingredients.add(new ItemStack(Items.WHEAT, 12));
         StorageGameTests.chest(helper, CATCH_ALL_POS, ingredients.toArray(ItemStack[]::new));
-        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)),
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.BOTH)),
                 cakeTablet(helper));
 
         helper.succeedWhen(() -> helper.assertTrue(countIn(helper, SORTED_POS, Items.CAKE) == 4,
@@ -790,7 +795,7 @@ public class CraftingGameTests {
         ItemStack[] ingots = new ItemStack[9];
         Arrays.fill(ingots, new ItemStack(Items.IRON_INGOT, 64));
         StorageGameTests.chest(helper, CATCH_ALL_POS, ingots);
-        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)),
+        craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.BOTH)),
                 tablet(helper, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT,
                         Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT));
 
@@ -808,7 +813,7 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.STICK, 16));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)),
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.BOTH)),
                 torchTablet(helper));
         helper.onEachTick(() -> {
             if (!golem.getPouch().isEmpty()) {
@@ -831,7 +836,7 @@ public class CraftingGameTests {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 40), new ItemStack(Items.STICK, 40));
-        List<ContainerLink> links = List.of(link(helper, SORTED_POS, ContainerRole.SORTED), link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL));
+        List<ContainerLink> links = List.of(link(helper, SORTED_POS, ContainerRole.BOTH), link(helper, CATCH_ALL_POS, ContainerRole.BOTH));
         GolemEntity first = craftingGolem(helper, GOLEM_POS, links, torchTablet(helper));
         UUID storage = UUID.randomUUID();
         SharedStorages.of(helper.getLevel()).create(storage, helper.getLevel().dimension(), links, first.getUUID());
@@ -1041,7 +1046,7 @@ public class CraftingGameTests {
     public static void deliverWithoutContainerReportsUnreachable(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         sortedChest(helper, SORTED_POS, stock(new Item[]{Items.TORCH}, 64));
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.SORTED)), torchTablet(helper));
+        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(link(helper, SORTED_POS, ContainerRole.BOTH)), torchTablet(helper));
         fillPouch(golem, Items.TORCH, 4);
         golem.setCraftRun(new CraftRun(CraftStage.DELIVER, new CraftPurpose.Stock(helper.absolutePos(SORTED_POS)), TabletRecipe.withResult(new ItemStack(Items.TORCH, 4)), 0));
         helper.setBlock(SORTED_POS, Blocks.AIR);

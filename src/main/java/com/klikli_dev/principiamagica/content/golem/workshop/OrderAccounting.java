@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
@@ -11,7 +12,6 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
@@ -615,7 +615,7 @@ public final class OrderAccounting {
                 continue;
             }
 
-            Optional<StorageContainer> target = CraftPlanning.deliveryFor(storage.get(), golem, order, workshop.settings().delivery(), order.result());
+            Optional<CraftContainer> target = CraftPlanning.deliveryFor(storage.get(), golem, order, workshop.settings().delivery(), order.result());
             if (target.isPresent() && CraftPlanning.hasRoom(target.get(), order.result())) {
                 return true;
             }

@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.Config;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
@@ -11,7 +12,6 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanner;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
@@ -270,11 +270,11 @@ public final class Productions {
      */
     public static List<Amount> missingOf(ServerLevel level, Production production) {
         List<ContainerLink> links = SharedStorages.of(level).links(production.storage()).orElse(List.of());
-        List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
+        List<CraftContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).supplies();
         List<Amount> missing = new ArrayList<>();
         for (Amount amount : inStorage(production)) {
             int held = 0;
-            for (StorageContainer container : containers) {
+            for (CraftContainer container : containers) {
                 held += countExact(container.handler(), amount.item());
             }
             if (held < amount.count()) {
@@ -289,7 +289,7 @@ public final class Productions {
      * and kinds in one tick indexes the storage once. The counts are read live, so a change of the contents is seen at once; only the containers
      * themselves are kept for the tick.
      */
-    private record Resolved(long tick, long revision, List<StorageContainer> containers) {
+    private record Resolved(long tick, long revision, List<CraftContainer> containers) {
     }
 
     /**
@@ -300,7 +300,7 @@ public final class Productions {
     /**
      * @return the linked containers of the storage in the order of its links, see {@link Resolved}: built with a {@link StorageIndex} once per tick
      */
-    public static List<StorageContainer> linkedContainers(ServerLevel level, GolemEntity golem) {
+    public static List<CraftContainer> linkedContainers(ServerLevel level, GolemEntity golem) {
         Optional<UUID> storage = golem.sharedStorage();
         if (storage.isPresent()) {
             return linkedContainers(level, storage.get());
@@ -308,7 +308,7 @@ public final class Productions {
         return golem.getWorkplace(level).map(workplace -> CraftPlanning.linked(level, workplace)).orElse(List.of());
     }
 
-    static List<StorageContainer> linkedContainers(ServerLevel level, UUID storage) {
+    static List<CraftContainer> linkedContainers(ServerLevel level, UUID storage) {
         long tick = level.getGameTime();
         long revision = SharedStorages.of(level).revision(storage);
         Resolved resolved = RESOLVED.get(storage);
@@ -317,7 +317,7 @@ public final class Productions {
         }
 
         List<ContainerLink> links = SharedStorages.of(level).links(storage).orElse(List.of());
-        List<StorageContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
+        List<CraftContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
         RESOLVED.put(storage, new Resolved(tick, revision, containers));
         INDEXES.merge(storage, 1, Integer::sum);
         return containers;
@@ -343,15 +343,15 @@ public final class Productions {
      *
      * @return the reserved count in this container; zero when no collecting production holds the container's storage
      */
-    public static int reservedAt(ServerLevel level, StorageContainer container, ItemStack kind) {
+    public static int reservedAt(ServerLevel level, CraftContainer container, ItemStack kind) {
         return reservedAt(level, container, kind, Optional.empty());
     }
 
     /**
      * @return how many of the kind the collecting productions reserve in the container, except the production of the order, see
-     * {@link #reservedAt(ServerLevel, StorageContainer, ItemStack)}
+     * {@link #reservedAt(ServerLevel, CraftContainer, ItemStack)}
      */
-    private static int reservedAt(ServerLevel level, StorageContainer container, ItemStack kind, Optional<UUID> except) {
+    private static int reservedAt(ServerLevel level, CraftContainer container, ItemStack kind, Optional<UUID> except) {
         // Only the productions of this level's workshops, in a storage of this level's dimension: the same position in another dimension is another chest
         List<Production> collecting = Workshops.of(level).productions().stream()
                 .filter(production -> production.stage() == Production.Stage.COLLECTING)
@@ -364,7 +364,8 @@ public final class Productions {
         }
 
         for (UUID storage : collecting.stream().map(Production::storage).distinct().toList()) {
-            List<StorageContainer> ordered = linkedContainers(level, storage);
+            // Raw materials come from the supply containers only, so only they are charged
+            List<CraftContainer> ordered = linkedContainers(level, storage).stream().filter(CraftContainer::supply).toList();
             if (ordered.stream().noneMatch(found -> found.key().equals(container.key()))) {
                 continue;
             }
@@ -387,7 +388,7 @@ public final class Productions {
     /**
      * The charges of {@link #reservedAt} for every container of the storage, summed once in a tick and again after a production changed.
      */
-    private static Map<BlockPos, Integer> chargesOf(ServerLevel level, UUID storage, List<StorageContainer> ordered, List<Production> collecting,
+    private static Map<BlockPos, Integer> chargesOf(ServerLevel level, UUID storage, List<CraftContainer> ordered, List<Production> collecting,
                                                     ItemStack kind, Optional<UUID> except) {
         ChargesKey key = new ChargesKey(storage, ItemResource.of(kind), except);
         long tick = level.getGameTime();
@@ -410,7 +411,7 @@ public final class Productions {
         }
 
         Map<BlockPos, Integer> charges = new HashMap<>();
-        for (StorageContainer found : ordered) {
+        for (CraftContainer found : ordered) {
             if (remaining <= 0) {
                 break;
             }
@@ -907,16 +908,23 @@ public final class Productions {
      * @return how many of the kind a golem of the order may take from the container: the count, minus the stock target, minus what the other collecting
      * productions reserve in it. The order's own reservation is not counted: its golems take its own raw items.
      */
-    public static int takeableBy(ServerLevel level, StorageContainer container, ItemStack kind, UUID order) {
+    public static int takeableBy(ServerLevel level, CraftContainer container, ItemStack kind, UUID order) {
         return Math.max(0, CraftPlanning.countKind(container.handler(), kind) - CraftPlanning.targetOf(level, container, kind)
                 - reservedAt(level, container, kind, Optional.of(order)));
     }
 
     /**
-     * @return the linked containers of the production's storage, in the order of its links: the containers a golem takes its raw items from
+     * @return the linked containers of the production's storage, in the order of its links: where its items can go back to
      */
-    public static List<StorageContainer> containersOf(ServerLevel level, Production production) {
+    public static List<CraftContainer> containersOf(ServerLevel level, Production production) {
         return linkedContainers(level, production.storage());
+    }
+
+    /**
+     * @return the supply containers of the production's storage, in the order of its links: the containers a golem takes its raw items from
+     */
+    public static List<CraftContainer> suppliesOf(ServerLevel level, Production production) {
+        return containersOf(level, production).stream().filter(CraftContainer::supply).toList();
     }
 
     /**
@@ -996,7 +1004,7 @@ public final class Productions {
      *
      * @return how many items were taken; zero if the claim is not for this container, the golem holds items or a load already, or nothing can be taken
      */
-    public static int take(ServerLevel level, GolemEntity golem, StorageContainer container) {
+    public static int take(ServerLevel level, GolemEntity golem, CraftContainer container) {
         UUID id = golem.getUUID();
         Optional<Claim> claim = claimOf(id);
         if (claim.isEmpty() || golem.getLoad() != null || !golem.getPouch().isEmpty() || !claim.get().container().equals(container.pos())) {
@@ -1572,7 +1580,7 @@ public final class Productions {
      * @param containers the containers the golem's storage links, see {@link CraftPlanning#linked}
      * @return how many items went into the pouch; zero if the silo is not of a returning production, is empty, or no kind fits
      */
-    public static int returnFromSilo(ServerLevel level, GolemEntity golem, BlockPos pos, List<StorageContainer> containers) {
+    public static int returnFromSilo(ServerLevel level, GolemEntity golem, BlockPos pos, List<CraftContainer> containers) {
         Optional<SiloBlockEntity> silo = siloAt(level, pos);
         if (silo.isEmpty() || silo.get().owner().isEmpty()) {
             return 0;
@@ -1604,7 +1612,7 @@ public final class Productions {
      * @return whether the silo at the position belongs to a returning production, and holds an item that the storage has room for and the golem's pouch
      * takes: the check of {@link #returnFromSilo}, without moving anything
      */
-    public static boolean returnableFrom(ServerLevel level, GolemEntity golem, BlockPos pos, List<StorageContainer> containers) {
+    public static boolean returnableFrom(ServerLevel level, GolemEntity golem, BlockPos pos, List<CraftContainer> containers) {
         Optional<SiloBlockEntity> silo = siloAt(level, pos);
         if (silo.isEmpty() || silo.get().owner().isEmpty()) {
             return false;
@@ -1628,7 +1636,7 @@ public final class Productions {
      * How many items the storage cannot take for a returning production: what its silos hold of the kinds that no linked container has room for.
      * Zero for a production with nothing in its silos.
      */
-    public static int heldUnstored(ServerLevel level, Workshop workshop, List<StorageContainer> containers) {
+    public static int heldUnstored(ServerLevel level, Workshop workshop, List<CraftContainer> containers) {
         int held = 0;
         for (Production production : returningFor(level, workshop)) {
             for (BlockPos pos : production.silos()) {
@@ -1650,7 +1658,7 @@ public final class Productions {
      * @return how many items of a returning production its silos hold that no linked container of its storage has room for
      */
     public static int heldUnstoredOf(ServerLevel level, Production production) {
-        List<StorageContainer> containers = containersOf(level, production);
+        List<CraftContainer> containers = containersOf(level, production);
         int held = 0;
         for (BlockPos pos : production.silos()) {
             Optional<SiloBlockEntity> silo = siloAt(level, pos);

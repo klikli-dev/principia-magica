@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop.board;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCache;
@@ -429,8 +430,8 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
             }
         }
 
-        List<StorageItems.StorageContainer> sorted = StandingOrders.sortedContainers(level, workshop);
-        Set<BlockPos> loadedContainers = sorted.stream().map(StorageItems.StorageContainer::key).collect(Collectors.toUnmodifiableSet());
+        List<CraftContainer> deposits = StandingOrders.depositContainers(level, workshop);
+        Set<BlockPos> loadedContainers = deposits.stream().map(CraftContainer::key).collect(Collectors.toUnmodifiableSet());
         List<StandingRow> standing = new ArrayList<>();
         Optional<StandingRow.Making> making = workshop.stock()
                 .flatMap(stock -> Productions.of(level, stock.order().id()))
@@ -440,7 +441,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
                     .filter(stock -> stock.container().equals(entry.container()) && StorageItems.sameKind(entry.kind(), stock.item()))
                     .isPresent();
             standing.add(new StandingRow(entry.container(), entry.seal(), entry.index(), entry.kind(), entry.amount(),
-                    StandingOrders.stockIn(sorted, entry.container(), entry.kind()), made ? making : Optional.empty()));
+                    StandingOrders.stockIn(deposits, entry.container(), entry.kind()), made ? making : Optional.empty()));
         }
         for (StandingRow row : remembered) {
             if (!loadedContainers.contains(row.container())) {

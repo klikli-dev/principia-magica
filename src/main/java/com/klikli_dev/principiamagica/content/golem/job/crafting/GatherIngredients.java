@@ -10,7 +10,6 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning.Shortfall;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineFuel;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
@@ -82,10 +81,10 @@ public class GatherIngredients extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        return CraftPlanning.linked(level, workplace.get()).stream()
+        return new StorageIndex(level, workplace.get()).supplies().stream()
                 .filter(container -> isAvailable(level, golem, container.pos()))
                 .filter(container -> canGive(level, container, missing.get()))
-                .map(StorageContainer::pos)
+                .map(CraftContainer::pos)
                 .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
     }
 
@@ -109,7 +108,7 @@ public class GatherIngredients extends MoveToAndInteract {
         return run;
     }
 
-    private static boolean canGive(ServerLevel level, StorageContainer container, Predicate<ItemStack> ingredient) {
+    private static boolean canGive(ServerLevel level, CraftContainer container, Predicate<ItemStack> ingredient) {
         for (int slot = 0; slot < container.handler().size(); slot++) {
             ItemStack stack = container.handler().getResource(slot).toStack();
 
@@ -126,8 +125,8 @@ public class GatherIngredients extends MoveToAndInteract {
         return run != null && run.stage() == CraftStage.GATHER && level.isLoaded(pos) && this.linkedAt(level, golem, pos).isPresent();
     }
 
-    private Optional<StorageContainer> linkedAt(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        return golem.getWorkplace(level).flatMap(workplace -> CraftPlanning.linked(level, workplace).stream()
+    private Optional<CraftContainer> linkedAt(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        return golem.getWorkplace(level).flatMap(workplace -> new StorageIndex(level, workplace).supplies().stream()
                 .filter(container -> container.pos().equals(pos))
                 .findFirst());
     }
@@ -135,7 +134,7 @@ public class GatherIngredients extends MoveToAndInteract {
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
         CraftRun run = golem.getCraftRun();
-        Optional<StorageContainer> container = this.linkedAt(level, golem, pos);
+        Optional<CraftContainer> container = this.linkedAt(level, golem, pos);
         Optional<Predicate<ItemStack>> missing = run == null ? Optional.empty() : CraftPlanning.shortfall(level, golem, run).missing();
         if (run == null || container.isEmpty() || missing.isEmpty()) {
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_GATHER_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);

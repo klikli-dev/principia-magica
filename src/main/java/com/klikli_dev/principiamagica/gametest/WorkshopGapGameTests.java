@@ -167,8 +167,8 @@ public class WorkshopGapGameTests {
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0), torches);
         CraftingGameTests.sortedChest(helper, INGREDIENTS_POS, CraftingGameTests.stock(new Item[]{Items.COAL, Items.STICK}, 0, 0),
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED),
-                CraftingGameTests.link(helper, INGREDIENTS_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH),
+                CraftingGameTests.link(helper, INGREDIENTS_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         UUID workshop = connect(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
         WorkshopOrders.place(level, workshop, new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
@@ -193,7 +193,7 @@ public class WorkshopGapGameTests {
         ServerLevel level = helper.getLevel();
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.COAL, Items.STICK}, 0, 0),
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         UUID workshop = connect(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
         // An order needs a recipe from a crafting golem, so it is placed first; then the only golem leaves its crafting job for storage
@@ -218,7 +218,7 @@ public class WorkshopGapGameTests {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
         StorageGameTests.chest(helper, SORTED_POS, new ItemStack(Items.OAK_PLANKS, 32));
-        List<ContainerLink> links = List.of(StorageGameTests.link(helper, SORTED_POS, ContainerRole.CATCH_ALL));
+        List<ContainerLink> links = List.of(StorageGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         ItemStack bambooSticks = CraftingGameTests.tablet(helper, Items.BAMBOO, null, null, Items.BAMBOO, null, null, null, null, null);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, bambooSticks);
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
@@ -242,7 +242,7 @@ public class WorkshopGapGameTests {
         ServerLevel level = helper.getLevel();
         // The count is the number of the result's own items in the containers: ten torches in the chest
         StorageGameTests.chest(helper, SORTED_POS, new ItemStack(Items.TORCH, 10));
-        List<ContainerLink> links = List.of(StorageGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(StorageGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         UUID workshop = connect(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
         UUID viewer = UUID.randomUUID();
@@ -272,8 +272,8 @@ public class WorkshopGapGameTests {
     public static void unloadedContainerIsCountedUnreachable(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, SORTED_POS, new ItemStack(Items.TORCH, 10));
-        ContainerLink far = new ContainerLink(helper.absolutePos(new BlockPos(3000, 2, 0)), Direction.UP, ContainerRole.SORTED);
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED), far);
+        ContainerLink far = new ContainerLink(helper.absolutePos(new BlockPos(3000, 2, 0)), Direction.UP, ContainerRole.BOTH);
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH), far);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         UUID workshop = connect(helper, golem, WorkshopLinkGameTests.owner(helper, golem));
         UUID viewer = UUID.randomUUID();

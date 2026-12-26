@@ -11,8 +11,9 @@ import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.golem.job.WorkTargetFinder;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -24,19 +25,15 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Crafts the item of a Recipe Tablet, the golem being the crafter. It gathers the ingredients from the linked containers into its pouch, sits down
- * near a container and crafts one item at a time, then delivers the results to the container whose seal keeps that item in stock.
+ * Crafts the item of a Recipe Tablet, the golem being the crafter. It gathers the ingredients from its supply containers into its pouch, crafts one
+ * item at a time, then delivers the results to a deposit container, for stock the one whose seal keeps that item.
  * <p>
- * The job shares its container links with the other golems of a shared storage, like the storage job, but not the shared logistics: its
- * own behaviours move the items. The roles are the storage roles, so a golem can join a storage with the storage golems.
+ * The job shares its container links with the other crafting golems of a shared storage, but not the shared logistics: its own behaviours move the
+ * items. The roles are those of the other work jobs, see {@link ContainerRole#DEFAULT_CYCLE}.
  */
 public final class CraftingJob implements GolemJob {
     public static final ResourceKey<GolemJob> KEY = ResourceKey.create(PrincipiaMagicaRegistries.Keys.GOLEM_JOB, PrincipiaMagica.loc("crafting"));
 
-    /**
-     * The roles a stylus click cycles through for this job: the storage roles, as the containers are shared with storage golems.
-     */
-    public static final List<ContainerRole> LINK_ROLES = StorageJob.LINK_ROLES;
 
     private CraftingJob() {
     }
@@ -50,10 +47,6 @@ public final class CraftingJob implements GolemJob {
         return "golem_job." + PrincipiaMagica.MODID + ".crafting";
     }
 
-    @Override
-    public List<ContainerRole> linkRoles() {
-        return LINK_ROLES;
-    }
 
     @Override
     public boolean hasZone() {
@@ -115,8 +108,9 @@ public final class CraftingJob implements GolemJob {
     }
 
     /**
-     * Without a written tablet, or with a tablet whose recipe is gone, the golem cannot craft. Without storage it has nothing to craft from. The
-     * other reasons (no stock target, missing ingredients, no room) come from the behaviours, which report them while they run.
+     * Without a written tablet, or with a tablet whose recipe is gone, the golem cannot craft. Without a supply container it has nothing to craft
+     * from, without a deposit container nowhere to put it. The other reasons (no stock target, missing ingredients, no room) come from the
+     * behaviours, which report them while they run.
      */
     @Override
     public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
@@ -140,8 +134,13 @@ public final class CraftingJob implements GolemJob {
             }
         }
 
-        if (golem.getWorkplace(level).map(workplace -> workplace.links().isEmpty()).orElse(true)) {
-            return Optional.of(GolemStatus.NO_STORAGE);
+        List<ContainerLink> links = golem.getWorkplace(level).map(Workplace::links).orElse(List.of());
+        if (links.stream().noneMatch(link -> link.role().canSupply())) {
+            return Optional.of(GolemStatus.NO_SUPPLY);
+        }
+
+        if (links.stream().noneMatch(link -> link.role().canDeposit())) {
+            return Optional.of(GolemStatus.NO_DEPOSIT);
         }
 
         return Optional.empty();

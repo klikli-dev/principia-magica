@@ -56,7 +56,7 @@ public class WorkshopMenuFollowGameTests {
     private static GolemEntity golemAndBoard(GameTestHelper helper, ServerPlayer owner) {
         StorageGameTests.buildFloor(helper);
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0), new ItemStack(Items.COAL, 16));
-        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED)),
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH)),
                 CraftingGameTests.torchTablet(helper));
         golem.setOwnerUUID(owner.getUUID());
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);

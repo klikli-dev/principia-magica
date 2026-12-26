@@ -705,8 +705,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("craft_surplus_never_takes_below_stock", () -> CraftingGameTests::surplusNeverTakesBelowStock);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DENY_LIST_KEEPS_NOTHING =
             TEST_FUNCTIONS.register("craft_deny_list_keeps_nothing", () -> CraftingGameTests::denyListKeepsNothing);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CATCH_ALL_TARGET_IS_IGNORED =
-            TEST_FUNCTIONS.register("craft_catch_all_target_is_ignored", () -> CraftingGameTests::catchAllTargetIsIgnored);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SUPPLY_TARGET_IS_IGNORED =
+            TEST_FUNCTIONS.register("craft_supply_target_is_ignored", () -> CraftingGameTests::supplyTargetIsIgnored);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_NO_RECIPE =
             TEST_FUNCTIONS.register("craft_stuck_no_recipe", () -> CraftingGameTests::stuckNoRecipe);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_RECIPE_GONE =
@@ -4364,6 +4364,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAVING_FULL_CUBE =
             TEST_FUNCTIONS.register("courtyard_paving_is_a_full_cube", () -> CourtyardPavingGameTests::courtyardPavingIsAFullCube);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_SUPPLY_TO_DEPOSIT =
+            TEST_FUNCTIONS.register("craft_role_supply_to_deposit", () -> CraftRoleGameTests::resultsGoFromSupplyToDeposit);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_DEPOSIT_IS_NO_SOURCE =
+            TEST_FUNCTIONS.register("craft_role_deposit_is_no_source", () -> CraftRoleGameTests::depositIsNoSource);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_STATUS =
+            TEST_FUNCTIONS.register("craft_role_status", () -> CraftRoleGameTests::statusNamesTheMissingRole);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_AUTOMATIC_PLACES =
+            TEST_FUNCTIONS.register("craft_role_automatic_places", () -> CraftRoleGameTests::automaticPlacesFollowRolesAndSeals);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_STOCK_COUNT =
+            TEST_FUNCTIONS.register("craft_role_stock_count", () -> CraftRoleGameTests::stockCountLeavesTargets);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
@@ -5639,7 +5654,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_SURPLUS_INGOT_BLOCK_SETTLES, environment, structure, 4600, 0);
         registerTest(event, CRAFT_SURPLUS_NEVER_TAKES_BELOW_STOCK, environment, structure, 4600, 0);
         registerTest(event, CRAFT_DENY_LIST_KEEPS_NOTHING, environment, structure, 400, 0);
-        registerTest(event, CRAFT_CATCH_ALL_TARGET_IS_IGNORED, environment, structure, 400, 0);
+        registerTest(event, CRAFT_SUPPLY_TARGET_IS_IGNORED, environment, structure, 400, 0);
         registerTest(event, CRAFT_STUCK_NO_RECIPE, environment, structure, 400, 0);
         registerTest(event, CRAFT_STUCK_RECIPE_GONE, environment, structure, 400, 0);
         registerTest(event, CRAFT_STUCK_NO_TARGET, environment, structure, 400, 0);
@@ -6194,6 +6209,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SCARAB_WATER_TRIP_DISSOLVES_AT_LIFETIME_CAP, environment, structure, 1900, 0);
         registerTest(event, SCARAB_LAND_TURN_TO_WATER_TARGET_SWIMS, environment, structure, 100, 0);
         registerTest(event, SCARAB_SWIM_AHEAD_STAYS_BELOW_SURFACE, environment, structure, 80, 0);
+        registerTest(event, CRAFT_ROLE_SUPPLY_TO_DEPOSIT, environment, structure, 2400, 0);
+        registerTest(event, CRAFT_ROLE_DEPOSIT_IS_NO_SOURCE, environment, structure, 400, 0);
+        registerTest(event, CRAFT_ROLE_STATUS, environment, structure, 100, 0);
+        registerTest(event, CRAFT_ROLE_AUTOMATIC_PLACES, environment, structure, 100, 0);
+        registerTest(event, CRAFT_ROLE_STOCK_COUNT, environment, structure, 100, 0);
     }
 
     private static void registerTest(

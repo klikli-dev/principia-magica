@@ -66,7 +66,7 @@ public class WorkshopStorageGameTests {
     public static void disconnectKeepsTheSharingGroup(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity first = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         GolemEntity second = CraftingGameTests.craftingGolem(helper, SECOND_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, first, second);
@@ -100,7 +100,7 @@ public class WorkshopStorageGameTests {
     public static void pickedUpOrderRunIsTrimmedWhenPlacedAgain(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0),
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
         GolemEntity first = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
@@ -138,7 +138,7 @@ public class WorkshopStorageGameTests {
     public static void pickedUpStockRunEndsWhenTheTargetIsMet(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 4),
                 new ItemStack(Items.TORCH, 4), new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
         GolemEntity first = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
@@ -164,7 +164,7 @@ public class WorkshopStorageGameTests {
     public static void boardBreakKeepsTheSharingGroup(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity first = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         GolemEntity second = CraftingGameTests.craftingGolem(helper, SECOND_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, first, second);

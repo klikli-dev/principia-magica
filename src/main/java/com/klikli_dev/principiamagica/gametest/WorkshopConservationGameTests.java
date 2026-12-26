@@ -47,7 +47,7 @@ public class WorkshopConservationGameTests {
     private static final int COAL = 16;
     private static final int STICKS = 16;
     /**
-     * One torch in the chest from the start: a sorted container only takes the kinds it already holds, so the torches need a kind to go to.
+     * One torch in the chest from the start, so that the conservation has to tell the crafted torches from the ones that were there.
      */
     private static final int TORCH_SEED = 1;
     /**
@@ -69,9 +69,9 @@ public class WorkshopConservationGameTests {
     private static Board board(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         ServerLevel level = helper.getLevel();
-        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 0),
+        CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH, Items.COAL, Items.STICK}, 0),
                 new ItemStack(Items.COAL, COAL), new ItemStack(Items.STICK, STICKS), new ItemStack(Items.TORCH, TORCH_SEED));
-        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED));
+        List<ContainerLink> links = List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);

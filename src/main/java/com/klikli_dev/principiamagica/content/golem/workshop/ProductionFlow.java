@@ -4,12 +4,12 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
@@ -170,7 +170,7 @@ public final class ProductionFlow {
             // A target the order still needs goes to the order's place when one takes it. Without a place the target goes back into a silo, so the
             // golem and its mat are free; the production waits for a place in DELIVERING, see ProductionCrafts.claimDelivery
             if (holdsTarget(production, work) && orderNeeds(level, golem, production)) {
-                Optional<BlockPos> place = deliverablePlaceOf(level, golem, production).map(StorageContainer::pos);
+                Optional<BlockPos> place = deliverablePlaceOf(level, golem, production).map(CraftContainer::pos);
                 if (place.isPresent()) {
                     return place;
                 }
@@ -208,7 +208,7 @@ public final class ProductionFlow {
      *
      * @return the place, if it takes the target now; empty otherwise
      */
-    public static Optional<StorageContainer> deliverablePlaceOf(ServerLevel level, GolemEntity golem, Production production) {
+    public static Optional<CraftContainer> deliverablePlaceOf(ServerLevel level, GolemEntity golem, Production production) {
         return targetPlaceOf(level, golem, production)
                 .filter(place -> !MoveToAndInteract.isUnreachable(golem, place.pos()))
                 .filter(place -> toPlayer(level, golem, production) || CraftPlanning.hasRoom(place, production.plan().target()));
@@ -242,7 +242,7 @@ public final class ProductionFlow {
      * {@link CraftPlanning#recordPlace}. Empty if the order is gone or needs nothing more, or no such place is loaded: the target then goes to a silo.
      * A stock order delivers to the container that keeps its target, while it keeps it, see {@link StockProductions#placeOf}.
      */
-    public static Optional<StorageContainer> targetPlaceOf(ServerLevel level, GolemEntity golem, Production production) {
+    public static Optional<CraftContainer> targetPlaceOf(ServerLevel level, GolemEntity golem, Production production) {
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         Optional<Order> order = workshop.flatMap(found -> found.order(production.order()));
         Optional<Workplace> place = golem.getWorkplace(level);
@@ -275,7 +275,7 @@ public final class ProductionFlow {
             return false;
         }
 
-        Optional<StorageContainer> place = targetPlaceOf(level, golem, production);
+        Optional<CraftContainer> place = targetPlaceOf(level, golem, production);
         if (place.isEmpty() || !place.get().pos().equals(pos)) {
             return false;
         }

@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
@@ -75,9 +76,9 @@ public class WorkshopCountGameTests {
         StorageGameTests.doubleChest(helper);
         put(helper, LEFT, new ItemStack(Items.TORCH, 3));
         put(helper, RIGHT, new ItemStack(Items.TORCH, 1));
-        Connected connected = connect(helper, List.of(StorageGameTests.link(helper, LEFT, ContainerRole.SORTED)));
+        Connected connected = connect(helper, List.of(StorageGameTests.link(helper, LEFT, ContainerRole.BOTH)));
 
-        List<StorageItems.StorageContainer> containers = StandingOrders.sortedContainers(connected.level(), connected.workshop());
+        List<CraftContainer> containers = StandingOrders.depositContainers(connected.level(), connected.workshop());
         BlockPos key = StorageItems.canonical(connected.level(), helper.absolutePos(LEFT));
         int stock = StandingOrders.stockIn(containers, key, new ItemStack(Items.TORCH));
         helper.assertTrue(containers.size() == 1, "The double chest is one sorted container, has " + containers.size());
@@ -93,10 +94,10 @@ public class WorkshopCountGameTests {
         StorageGameTests.doubleChest(helper);
         put(helper, LEFT, new ItemStack(Items.TORCH, 3));
         put(helper, RIGHT, new ItemStack(Items.TORCH, 1));
-        Connected connected = connect(helper, List.of(StorageGameTests.link(helper, LEFT, ContainerRole.SORTED),
-                StorageGameTests.link(helper, RIGHT, ContainerRole.SORTED)));
+        Connected connected = connect(helper, List.of(StorageGameTests.link(helper, LEFT, ContainerRole.BOTH),
+                StorageGameTests.link(helper, RIGHT, ContainerRole.BOTH)));
 
-        List<StorageItems.StorageContainer> containers = StandingOrders.sortedContainers(connected.level(), connected.workshop());
+        List<CraftContainer> containers = StandingOrders.depositContainers(connected.level(), connected.workshop());
         BlockPos key = StorageItems.canonical(connected.level(), helper.absolutePos(LEFT));
         int stock = StandingOrders.stockIn(containers, key, new ItemStack(Items.TORCH));
         helper.assertTrue(containers.size() == 1, "Both halves linked are one container, has " + containers.size());
@@ -113,10 +114,10 @@ public class WorkshopCountGameTests {
         StorageGameTests.doubleChest(helper);
         put(helper, LEFT, new ItemStack(Items.TORCH, 3));
         put(helper, RIGHT, new ItemStack(Items.TORCH, 1));
-        Workplace workplace = Workplace.EMPTY.withLinks(List.of(StorageGameTests.link(helper, LEFT, ContainerRole.INTAKE),
-                StorageGameTests.link(helper, RIGHT, ContainerRole.SORTED)));
+        Workplace workplace = Workplace.EMPTY.withLinks(List.of(StorageGameTests.link(helper, LEFT, ContainerRole.SUPPLY),
+                StorageGameTests.link(helper, RIGHT, ContainerRole.BOTH)));
 
-        List<StorageItems.StorageContainer> linked = CraftPlanning.linked(helper.getLevel(), workplace);
+        List<CraftContainer> linked = CraftPlanning.linked(helper.getLevel(), workplace);
         int torches = linked.stream().mapToInt(container -> CraftPlanning.countKind(container.handler(), new ItemStack(Items.TORCH))).sum();
         helper.assertTrue(linked.size() == 1, "The double chest is one container in the planner, but is listed " + linked.size() + " times");
         helper.assertTrue(torches == 4, "The torches count once, 3 + 1, are " + torches);
@@ -146,8 +147,8 @@ public class WorkshopCountGameTests {
         helper.setBlock(OTHER_CHEST_POS, Blocks.CHEST);
         // Delivery places are the links of the workshop's shared storage, see WorkshopDelivery
         UUID storage = connected.workshop().storage().orElseThrow();
-        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED);
-        ContainerLink other = CraftingGameTests.link(helper, OTHER_CHEST_POS, ContainerRole.SORTED);
+        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH);
+        ContainerLink other = CraftingGameTests.link(helper, OTHER_CHEST_POS, ContainerRole.BOTH);
         SharedStorages.of(connected.level()).setLinks(storage, List.of(sorted, other));
 
         helper.assertTrue(WorkshopBoardActions.apply(connected.owner(), connected.board(),
@@ -166,7 +167,7 @@ public class WorkshopCountGameTests {
         // The seal admits sticks only: a torch is then accepted by no container, so an order for it with no place has no acceptor
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.STICK}, 0),
                 new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        Connected connected = connect(helper, List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED)));
+        Connected connected = connect(helper, List.of(CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH)));
         // The owner stands next to the board, so the board is in reach of its actions
         Vec3 near = helper.absoluteVec(new Vec3(BOARD_POS.getX() + 0.5, 2, BOARD_POS.getZ() + 1.5));
         connected.owner().teleportTo(helper.getLevel(), near.x, near.y, near.z, Set.of(), 0F, 0F, false);

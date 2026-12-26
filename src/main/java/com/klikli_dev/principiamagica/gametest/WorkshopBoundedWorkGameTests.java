@@ -4,8 +4,8 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
@@ -53,9 +53,9 @@ public class WorkshopBoundedWorkGameTests {
     private static long recheckScans(ServerLevel level, UUID workshop) {
         Workshop current = Workshops.of(level).get(workshop).orElseThrow();
         BoardSnapshots.rebuild(level, current);
-        long before = StorageItems.containerScans();
+        long before = StorageIndex.scans();
         BoardSnapshots.recheckOne(level, current);
-        return StorageItems.containerScans() - before;
+        return StorageIndex.scans() - before;
     }
 
     /**
@@ -65,7 +65,7 @@ public class WorkshopBoundedWorkGameTests {
         ServerLevel level = helper.getLevel();
         StorageGameTests.buildFloor(helper);
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.STICK}, 0), new ItemStack(Items.COAL, 16));
-        ContainerLink link = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED);
+        ContainerLink link = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(link), CraftingGameTests.torchTablet(helper));
         golem.setOwnerUUID(owner.getUUID());
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);

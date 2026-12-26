@@ -4,11 +4,11 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemMode;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Carry;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
@@ -347,7 +347,7 @@ public final class ProductionStall {
             case CRAFTING -> unreachableCrafting(level, workshop, production, golems);
             case DELIVERING -> allFailed(golems, golems.stream()
                     .flatMap(golem -> ProductionFlow.targetPlaceOf(level, golem, production).stream())
-                    .map(StorageContainer::pos).distinct().toList())
+                    .map(CraftContainer::pos).distinct().toList())
                     ? Optional.of(OrderAccounting.State.UNREACHABLE_CONTAINER) : Optional.empty();
             case RETURNING -> Optional.empty();
         };
@@ -383,9 +383,9 @@ public final class ProductionStall {
      */
     private static List<BlockPos> sources(ServerLevel level, Production production) {
         List<Amount> wanted = Productions.inStorage(production);
-        return Productions.containersOf(level, production).stream()
+        return Productions.suppliesOf(level, production).stream()
                 .filter(container -> wanted.stream().anyMatch(amount -> Productions.takeableBy(level, container, amount.item(), production.order()) > 0))
-                .map(StorageContainer::pos)
+                .map(CraftContainer::pos)
                 .toList();
     }
 

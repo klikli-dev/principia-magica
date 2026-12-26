@@ -4,12 +4,12 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemMode;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftRun;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -60,7 +60,7 @@ public class WorkshopChooseGameTests {
     private static Connected connect(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        ContainerLink link = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL);
+        ContainerLink link = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.BOTH);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(link), CraftingGameTests.torchTablet(helper));
         ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
@@ -186,6 +186,7 @@ public class WorkshopChooseGameTests {
         Workshops.of(connected.level()).update(connected.workshop(), current -> current.withOrders(orders.subList(0, 16)));
         long scans16 = scansOfOneChoice(connected);
 
+        helper.assertTrue(scans64 > 0, "A choice scans the containers at all, the counter counts " + scans64);
         helper.assertTrue(scans64 == scans16, "A choice scans the containers as often with 64 orders as with 16: " + scans64 + " against " + scans16);
         helper.succeed();
     }
@@ -293,9 +294,9 @@ public class WorkshopChooseGameTests {
     public static void orderSettingDecidesTheFirstGroup(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL);
+        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.BOTH);
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 8));
-        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED);
+        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(catchAll, sorted), CraftingGameTests.torchTablet(helper));
         ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
@@ -373,7 +374,7 @@ public class WorkshopChooseGameTests {
     private static void secondGolemRuns(GameTestHelper helper, int firstAmount, boolean secondTakesFirst) {
         Connected connected = connect(helper);
         ServerLevel level = connected.level();
-        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL);
+        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.BOTH);
         GolemEntity second = CraftingGameTests.craftingGolem(helper, SECOND_GOLEM_POS, List.of(catchAll), CraftingGameTests.torchTablet(helper));
         second.setOwnerUUID(connected.owner().getUUID());
         helper.assertTrue(WorkshopBoards.connect(connected.owner(), level, connected.board(), second) == WorkshopBoards.ConnectResult.CONNECTED,
@@ -501,7 +502,7 @@ public class WorkshopChooseGameTests {
         ServerLevel level = helper.getLevel();
         StorageGameTests.buildFloor(helper);
         StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.COAL, 16), new ItemStack(Items.STICK, 16));
-        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL);
+        ContainerLink catchAll = StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.BOTH);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(catchAll, sorted), CraftingGameTests.torchTablet(helper));
         ServerPlayer owner = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
@@ -541,7 +542,7 @@ public class WorkshopChooseGameTests {
      */
     public static void stallSortedChestWithoutItem(GameTestHelper helper) {
         StorageGameTests.chest(helper, SORTED_POS);
-        ContainerLink sorted = StorageGameTests.link(helper, SORTED_POS, ContainerRole.SORTED);
+        ContainerLink sorted = StorageGameTests.link(helper, SORTED_POS, ContainerRole.BOTH);
         UUID workshop = stallScene(helper, SORTED_POS, sorted);
         deliveredInFull(helper, workshop, 500);
     }
@@ -551,7 +552,7 @@ public class WorkshopChooseGameTests {
      */
     public static void stallSortedChestRefusingSeal(GameTestHelper helper) {
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.STICK}, 0));
-        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED);
+        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH);
         UUID workshop = stallScene(helper, SORTED_POS, sorted);
         deliveredInFull(helper, workshop, 500);
     }
@@ -561,7 +562,7 @@ public class WorkshopChooseGameTests {
      */
     public static void stallSortedChestHoldingItem(GameTestHelper helper) {
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 8), new ItemStack(Items.TORCH, 8));
-        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED);
+        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH);
         UUID workshop = stallScene(helper, SORTED_POS, sorted);
         deliveredInFull(helper, workshop, 500);
     }
@@ -576,7 +577,7 @@ public class WorkshopChooseGameTests {
             full[i] = new ItemStack(Items.TORCH, 64);
         }
         CraftingGameTests.sortedChest(helper, SORTED_POS, CraftingGameTests.stock(new Item[]{Items.TORCH}, 8), full);
-        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.SORTED);
+        ContainerLink sorted = CraftingGameTests.link(helper, SORTED_POS, ContainerRole.BOTH);
         UUID workshop = stallScene(helper, SORTED_POS, sorted);
         ServerLevel level = helper.getLevel();
         BlockPos target = helper.absolutePos(SORTED_POS);
@@ -597,7 +598,7 @@ public class WorkshopChooseGameTests {
      */
     public static void stallDoubleChestOtherHalf(GameTestHelper helper) {
         StorageGameTests.doubleChest(helper);
-        ContainerLink sorted = StorageGameTests.link(helper, StorageGameTests.DOUBLE_LEFT, ContainerRole.SORTED);
+        ContainerLink sorted = StorageGameTests.link(helper, StorageGameTests.DOUBLE_LEFT, ContainerRole.BOTH);
         UUID workshop = stallScene(helper, StorageGameTests.DOUBLE_RIGHT, sorted);
         deliveredInFull(helper, workshop, 500);
     }
@@ -663,8 +664,8 @@ public class WorkshopChooseGameTests {
     }
 
     private static long scansOfOneChoice(Connected connected) {
-        long before = StorageItems.containerScans();
+        long before = StorageIndex.scans();
         choose(connected);
-        return StorageItems.containerScans() - before;
+        return StorageIndex.scans() - before;
     }
 }

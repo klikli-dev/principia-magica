@@ -4,10 +4,10 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftContainer;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -217,7 +217,7 @@ public final class DeliveryRecords {
             return;
         }
 
-        List<StorageContainer> storage = loadedStorage(level, workshop);
+        List<CraftContainer> storage = loadedStorage(level, workshop);
         List<ItemStack> left = new ArrayList<>();
         for (ItemStack stack : found.get().stacks()) {
             int moved = CraftPlanning.returnToStorage(level, storage, stack);
@@ -231,7 +231,7 @@ public final class DeliveryRecords {
     /**
      * @return the loaded containers of the workshop's storage, as seen by the first loaded golem with storage. Empty if none is loaded.
      */
-    private static List<StorageContainer> loadedStorage(ServerLevel level, Workshop workshop) {
+    private static List<CraftContainer> loadedStorage(ServerLevel level, Workshop workshop) {
         WorkshopLookups lookups = new WorkshopLookups(level);
         for (GolemEntity golem : OrderAccounting.craftingGolems(level, workshop)) {
             Optional<StorageIndex> storage = lookups.storageOf(golem);

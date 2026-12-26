@@ -90,7 +90,7 @@ public final class ProductionStartGameTests {
         ServerLevel level = helper.getLevel();
         StorageGameTests.chest(helper, CHEST_POS, chestStock);
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
-                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.SORTED)), tablet);
+                List.of(CraftingGameTests.link(helper, CHEST_POS, ContainerRole.BOTH)), tablet);
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
         WorkshopRecipeGameTests.workshopWithShelf(helper, golem, player);
         WorkshopRecipeGameTests.shelf(helper).addTablet(CraftingGameTests.tablet(helper, Items.OAK_LOG, null, null, null, null, null, null, null, null));

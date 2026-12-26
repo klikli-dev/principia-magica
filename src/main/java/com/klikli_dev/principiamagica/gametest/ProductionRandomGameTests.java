@@ -199,7 +199,7 @@ public final class ProductionRandomGameTests {
                 BlockPos rel = CHESTS[index];
                 ItemStack[] stacks = stock[index] > 0 ? new ItemStack[]{new ItemStack(Items.OAK_LOG, stock[index])} : new ItemStack[0];
                 StorageGameTests.chest(this.helper, rel, stacks);
-                this.links.add(CraftingGameTests.link(this.helper, rel, ContainerRole.SORTED));
+                this.links.add(CraftingGameTests.link(this.helper, rel, ContainerRole.BOTH));
                 this.chests.add(this.helper.absolutePos(rel));
             }
 

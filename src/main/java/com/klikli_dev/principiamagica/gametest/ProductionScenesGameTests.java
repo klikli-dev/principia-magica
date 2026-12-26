@@ -110,7 +110,7 @@ public final class ProductionScenesGameTests {
         golems.add(scene.golem());
         for (BlockPos pos : List.of(SECOND_GOLEM_POS, THIRD_GOLEM_POS)) {
             GolemEntity golem = CraftingGameTests.craftingGolem(helper, pos,
-                    List.of(CraftingGameTests.link(helper, ProductionStartGameTests.chestPos(), ContainerRole.SORTED)),
+                    List.of(CraftingGameTests.link(helper, ProductionStartGameTests.chestPos(), ContainerRole.BOTH)),
                     ProductionStartGameTests.chestTablet(helper));
             golem.setOwnerUUID(scene.player().getUUID());
             helper.assertTrue(WorkshopBoards.connect(scene.player(), level, scene.board(), golem) == WorkshopBoards.ConnectResult.CONNECTED,

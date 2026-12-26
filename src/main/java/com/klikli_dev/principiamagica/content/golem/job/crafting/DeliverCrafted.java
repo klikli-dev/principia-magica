@@ -9,8 +9,6 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
-import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
@@ -74,7 +72,7 @@ public class DeliverCrafted extends MoveToAndInteract {
 
         // An order to the player goes to its record at the delivery place, which needs no room: the place is walked to, the record takes the results
         if (CraftPlanning.toRecord(level, golem, run.purpose())) {
-            return CraftPlanning.recordPlaceOf(level, golem, run.purpose()).map(StorageContainer::pos);
+            return CraftPlanning.recordPlaceOf(level, golem, run.purpose()).map(CraftContainer::pos);
         }
 
         // A gone container ends the run, and the golem says so. An unloaded one is paused: the results stay in the pouch until the chunk loads.
@@ -85,33 +83,42 @@ public class DeliverCrafted extends MoveToAndInteract {
             return Optional.empty();
         }
 
+        // An automatic order's place was chosen when the run started, and its seal, role or room may have changed since: the results go to a place
+        // that takes them now, or back to storage with the other leftovers
+        Optional<Order> automatic = CraftPlanning.automaticOrder(level, golem, run.purpose());
+        if (automatic.isPresent()) {
+            Optional<CraftContainer> current = CraftPlanning.stockOf(level, golem, run.purpose());
+            if (current.isPresent() && current.get().deposit() && current.get().admits(level, run.result())
+                    && CraftPlanning.hasRoom(current.get(), run.result())) {
+                return current.map(CraftContainer::pos);
+            }
+
+            Optional<CraftContainer> other = CraftPlanning.automaticPlace(level, golem, automatic.get(), run.result());
+            if (other.isEmpty()) {
+                golem.endCraftRun();
+                return Optional.empty();
+            }
+
+            // The choice prefers a container with room: a full one means that every admitting one is full
+            if (!CraftPlanning.hasRoom(other.get(), run.result())) {
+                golem.reportBlocker(GolemStatus.STORAGE_FULL);
+                return Optional.empty();
+            }
+
+            if (!other.get().key().equals(run.purpose().container())) {
+                golem.setCraftRun(new CraftRun(run.stage(), new CraftPurpose.Order(automatic.get().id(), other.get().key()), run.recipe(), run.crafts()));
+                golem.syncCraftClaim();
+            }
+            return Optional.of(other.get().pos());
+        }
+
         // A full container keeps the run and its results in the pouch, and says so until it has room
         if (state == CraftPlanning.TargetState.FULL) {
             golem.reportBlocker(GolemStatus.STORAGE_FULL);
             return Optional.empty();
         }
 
-        // An automatic order's place was chosen when the run started, and its seal may have changed since: the results go to a place that takes
-        // them now, or back to storage with the other leftovers
-        Optional<Order> automatic = CraftPlanning.automaticOrder(level, golem, run.purpose());
-        if (automatic.isPresent()) {
-            Optional<StorageContainer> current = CraftPlanning.stockOf(level, golem, run.purpose());
-            if (current.isPresent() && StorageItems.accepts(level, current.get(), run.result())) {
-                return current.map(StorageContainer::pos);
-            }
-
-            Optional<StorageContainer> other = CraftPlanning.automaticPlace(level, golem, automatic.get(), run.result());
-            if (other.isEmpty()) {
-                golem.endCraftRun();
-                return Optional.empty();
-            }
-
-            golem.setCraftRun(new CraftRun(run.stage(), new CraftPurpose.Order(automatic.get().id(), other.get().key()), run.recipe(), run.crafts()));
-            golem.syncCraftClaim();
-            return Optional.of(other.get().pos());
-        }
-
-        return CraftPlanning.stockOf(level, golem, run.purpose()).map(StorageContainer::pos);
+        return CraftPlanning.stockOf(level, golem, run.purpose()).map(CraftContainer::pos);
     }
 
     @Override
@@ -132,7 +139,7 @@ public class DeliverCrafted extends MoveToAndInteract {
             return;
         }
 
-        Optional<StorageContainer> stock = run == null ? Optional.empty() : CraftPlanning.stockOf(level, golem, run.purpose());
+        Optional<CraftContainer> stock = run == null ? Optional.empty() : CraftPlanning.stockOf(level, golem, run.purpose());
         if (run == null || stock.isEmpty()) {
             return;
         }
