@@ -814,12 +814,18 @@ public final class CraftPlanning {
 
     /**
      * The tier of a container for a leftover stack, lower is better: 0 for a supply container that already holds the kind, 1 for another supply
-     * container, 2 for a deposit container with a filtering seal, 3 for a deposit container without one. {@link #NO_TIER} if the container does not
-     * admit the stack or has no room for it.
+     * container, 2 for a deposit container with a filtering seal, 3 for a deposit container without one. 4 is the last resort: a supply container
+     * whose seal does not admit the stack, so a golem never keeps a leftover while a container it takes from has room. {@link #NO_TIER} if the
+     * container has no room for the stack, or if it is no supply container and its seal does not admit it.
      */
     public static int returnTier(ServerLevel level, CraftContainer container, ItemStack stack) {
-        if (!container.admits(level, stack) || simulateInto(level, container, stack) <= 0) {
+        boolean admitted = container.admits(level, stack);
+        if (!admitted && !container.supply() || simulateInto(level, container, stack) <= 0) {
             return NO_TIER;
+        }
+
+        if (!admitted) {
+            return 4;
         }
 
         if (container.supply()) {

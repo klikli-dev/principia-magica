@@ -208,6 +208,27 @@ public class CraftRoleGameTests {
     }
 
     /**
+     * One chest, linked for both, whose seal admits only the planks: the golem holds more logs than its crafts take, and no seal admits them. The
+     * logs go back into the chest as the last resort, and do not stay in the pouch.
+     */
+    public static void leftoversGoBackDespiteTheSeal(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        CraftingGameTests.sortedChest(helper, NEAR_POS, CraftingGameTests.stock(new Item[]{Items.OAK_PLANKS}, 10), new ItemStack(Items.OAK_LOG, 8));
+        GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, List.of(CraftingGameTests.link(helper, NEAR_POS, ContainerRole.BOTH)),
+                CraftingGameTests.tablet(helper, Items.OAK_LOG, null, null, null, null, null, null, null, null));
+        golem.getPouch().insert(new ItemStack(Items.OAK_LOG, 5));
+
+        // Ten planks take three crafts: of the thirteen logs, ten are left, all of them in the chest
+        helper.succeedWhen(() -> {
+            int planks = CraftingGameTests.countIn(helper, NEAR_POS, Items.OAK_PLANKS);
+            int logs = CraftingGameTests.countIn(helper, NEAR_POS, Items.OAK_LOG);
+            helper.assertTrue(planks >= 10, "The chest keeps its planks, it holds " + planks);
+            helper.assertTrue(golem.getPouch().isEmpty(), "The golem holds nothing");
+            helper.assertTrue(logs == 10, "The logs the crafts did not take are in the chest, it holds " + logs);
+        });
+    }
+
+    /**
      * The stock the board shows counts every linked container, without what the stock targets keep.
      */
     public static void stockCountLeavesTargets(GameTestHelper helper) {

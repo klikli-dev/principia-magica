@@ -4379,6 +4379,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_STOCK_COUNT =
             TEST_FUNCTIONS.register("craft_role_stock_count", () -> CraftRoleGameTests::stockCountLeavesTargets);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_LEFTOVERS =
+            TEST_FUNCTIONS.register("craft_role_leftovers", () -> CraftRoleGameTests::leftoversGoBackDespiteTheSeal);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_GROUP_NO_MIXING =
             TEST_FUNCTIONS.register("craft_group_no_mixing", () -> GroupKindGameTests::storageAndCraftingGolemsDoNotShare);
 
@@ -6250,6 +6253,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_ROLE_STATUS, environment, structure, 100, 0);
         registerTest(event, CRAFT_ROLE_AUTOMATIC_PLACES, environment, structure, 100, 0);
         registerTest(event, CRAFT_ROLE_STOCK_COUNT, environment, structure, 100, 0);
+        registerTest(event, CRAFT_ROLE_LEFTOVERS, environment, structure, 1200, 0);
         registerTest(event, CRAFT_GROUP_NO_MIXING, environment, structure, 100, 0);
         registerTest(event, CRAFT_GROUP_AXIOM_CHANGE, environment, structure, 100, 0);
         registerTest(event, CRAFT_GROUP_OLD_MIXED_SPLITS, environment, structure, 100, 0);

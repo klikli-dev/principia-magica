@@ -24,8 +24,8 @@ import java.util.Optional;
 
 /**
  * Returns what the pouch holds to the storage, when no run needs it: ingredients left over from a batch, remainders, and results that have no
- * stock target any more. Each leftover goes to the best home the storage offers, in this order: a sorted container that admits it, a catch-all,
- * the intake, and as the last resort any linked container with room. See {@link CraftPlanning#returnTier}.
+ * stock target any more. Each leftover goes to the best home the storage offers, in this order: a supply container that holds its kind, another
+ * supply container, a deposit container, and as the last resort a supply container whose seal does not admit it. See {@link CraftPlanning#returnTier}.
  * <p>
  * The return comes before any new run, so a golem never starts a run with leftovers of an earlier one. Leftovers no container has room for stay in
  * the pouch, and the golem reports no room until one fits.
