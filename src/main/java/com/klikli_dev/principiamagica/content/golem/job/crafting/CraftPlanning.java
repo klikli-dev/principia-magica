@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.golem.job.storage.StorageRank;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
@@ -204,10 +205,18 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return how many of the kind may leave the container: its count minus the stock target of the kind, never below zero
+     * @return how many of the kind may leave the container: its count minus the stock target of the kind and what collecting productions reserve in
+     * it, never below zero. This is the one place where the golems' availability subtracts the reservation, see {@link Productions#reservedAt}.
      */
     public static int takeable(Level level, StorageContainer container, ItemStack kind) {
-        return Math.max(0, countKind(container.handler(), kind) - targetOf(level, container, kind));
+        return Math.max(0, countKind(container.handler(), kind) - targetOf(level, container, kind) - reservedFor(level, container, kind));
+    }
+
+    /**
+     * @return how many of the kind the collecting productions reserve in the container, see {@link Productions#reservedAt}
+     */
+    static int reservedFor(Level level, StorageContainer container, ItemStack kind) {
+        return level instanceof ServerLevel server ? Productions.reservedAt(server, container, kind) : 0;
     }
 
     /**
@@ -1096,7 +1105,7 @@ public final class CraftPlanning {
     public static List<ItemStack> surplus(Level level, StorageContainer container, List<ItemStack> kinds) {
         List<ItemStack> surplus = new ArrayList<>();
         for (ItemStack kind : kinds) {
-            int amount = Math.max(0, kind.getCount() - targetOf(level, container, kind));
+            int amount = Math.max(0, kind.getCount() - targetOf(level, container, kind) - reservedFor(level, container, kind));
             if (amount > 0) {
                 surplus.add(kind.copyWithCount(amount));
             }

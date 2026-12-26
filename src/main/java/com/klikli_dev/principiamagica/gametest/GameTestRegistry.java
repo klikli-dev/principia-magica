@@ -3915,6 +3915,19 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SILO_CHOICE =
             TEST_FUNCTIONS.register("production_start_silo_choice", () -> ProductionStartGameTests::siloChoiceTakesTheFewest);
 
+    // --- Productions: the reservation of raw materials in the storage ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_NOT_TAKEABLE =
+            TEST_FUNCTIONS.register("production_reserved_not_takeable", () -> ProductionReservationGameTests::reservedLogsAreNotTakeable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_NOT_IN_POOL =
+            TEST_FUNCTIONS.register("production_reserved_not_in_pool", () -> ProductionReservationGameTests::reservedLogsAreNotInThePool);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_PLAYER_TAKES =
+            TEST_FUNCTIONS.register("production_reserved_player_takes", () -> ProductionReservationGameTests::playerTakesAndPutsBackReservedLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_IS_OUTSTANDING =
+            TEST_FUNCTIONS.register("production_reserved_is_outstanding", () -> ProductionReservationGameTests::reservedIsTheOutstanding);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_SECOND_WAITS =
+            TEST_FUNCTIONS.register("production_reserved_second_waits", () -> ProductionReservationGameTests::secondOrderWaitsForTheReservedLogs);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
             TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_INSERT_IS_BOUNDED =
@@ -4109,6 +4122,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_START_SAVES_AND_OWNS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_NO_SILO_TWO_OWNERS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_SILO_CHOICE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RESERVED_NOT_TAKEABLE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESERVED_NOT_IN_POOL, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESERVED_PLAYER_TAKES, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESERVED_IS_OUTSTANDING, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESERVED_SECOND_WAITS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }

@@ -241,7 +241,8 @@ public final class ProductionStartGameTests {
      * No silo has two owners: with two places and one silo, the first order takes the silo, and the second finds no space for its plan.
      */
     public static void noSiloHasTwoOwners(GameTestHelper helper) {
-        Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        // Four logs: the first production reserves two, so the second order still has its logs and reaches the silo check
+        Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 4));
         linkSilo(helper, scene);
         linkMat(helper, scene);
         linkDesk(helper, scene, DESK_POS);

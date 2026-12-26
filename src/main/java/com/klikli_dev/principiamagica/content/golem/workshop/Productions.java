@@ -6,6 +6,12 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
+import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
+import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
@@ -119,6 +125,50 @@ public final class Productions {
      */
     public static int plans() {
         return plans;
+    }
+
+    /**
+     * How many of the kind the container holds are reserved for the collecting productions of its storage. The storage's outstanding amount of the kind
+     * is charged to its containers in the order of its links: each takes what it holds, up to what is left. Players can still take the items; only the
+     * golems' availability (see {@link CraftPlanning#takeable} and {@link CraftPlanning#surplus}) is reduced by this amount.
+     *
+     * @return the reserved count in this container; zero when no collecting production holds the container's storage
+     */
+    public static int reservedAt(ServerLevel level, StorageContainer container, ItemStack kind) {
+        List<Production> collecting = Workshops.of(level).productions().stream()
+                .filter(production -> production.stage() == Production.Stage.COLLECTING)
+                .toList();
+        if (collecting.isEmpty()) {
+            return 0;
+        }
+
+        for (UUID storage : collecting.stream().map(Production::storage).distinct().toList()) {
+            List<ContainerLink> links = SharedStorages.of(level).links(storage).orElse(List.of());
+            List<StorageContainer> ordered = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
+            if (ordered.stream().noneMatch(found -> found.key().equals(container.key()))) {
+                continue;
+            }
+
+            int remaining = 0;
+            for (Production production : collecting) {
+                if (production.storage().equals(storage)) {
+                    for (Amount amount : outstanding(production)) {
+                        if (StorageItems.sameKind(amount.item(), kind)) {
+                            remaining += amount.count();
+                        }
+                    }
+                }
+            }
+
+            for (StorageContainer found : ordered) {
+                int charge = Math.min(remaining, CraftPlanning.countKind(found.handler(), kind));
+                if (found.key().equals(container.key())) {
+                    return charge;
+                }
+                remaining -= charge;
+            }
+        }
+        return 0;
     }
 
     /**
