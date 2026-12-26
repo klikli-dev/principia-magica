@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Start;
@@ -11,11 +12,13 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -66,7 +69,10 @@ public final class ProductionCollectGameTests {
         ServerLevel level = scene.level();
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
+        List<GolemEntity> golems = List.of(scene.golem());
+        Map<Item, Integer> start = ProductionLedger.start(helper, golems, List.of(scene.player()), scene.id(), List.of(Items.OAK_LOG));
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
+        helper.onEachTick(() -> ProductionLedger.check(helper, scene.id(), order.id(), golems, List.of(scene.player()), start));
 
         helper.runAfterDelay(COLLECT_TICKS, () -> {
             ItemStack log = new ItemStack(Items.OAK_LOG);

@@ -17,11 +17,13 @@ import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntit
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -110,8 +112,12 @@ public final class ProductionScenesGameTests {
 
         Order order = scene.order(new ItemStack(Items.CHEST), 3);
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
+        Map<Item, Integer> start = ProductionLedger.start(helper, golems, List.of(scene.player()), scene.id(), List.of(Items.OAK_LOG));
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "Three chests start");
-        helper.onEachTick(() -> consistent(helper, level, order.id(), golems));
+        helper.onEachTick(() -> {
+            consistent(helper, level, order.id(), golems);
+            ProductionLedger.check(helper, scene.id(), order.id(), golems, List.of(scene.player()), start);
+        });
 
         helper.runAfterDelay(1200, () -> {
             ItemStack log = new ItemStack(Items.OAK_LOG);
