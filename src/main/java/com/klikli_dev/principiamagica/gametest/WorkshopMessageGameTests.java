@@ -11,6 +11,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
@@ -249,6 +251,41 @@ public class WorkshopMessageGameTests {
         helper.assertTrue(back.done() == 4 && back.stuck() == 2, "The saved digest keeps its counts");
         helper.assertTrue(back.gaveUp() == 1 && back.chest().equals(Optional.of(chest)), "The saved digest keeps the give-ups and the chest they went to");
         data.takeDigest(player);
+        helper.succeed();
+    }
+
+    /**
+     * The key a message is built from, and the key of one of its arguments when that is a counted text: each count of orders picks its own form, so one
+     * order reads as one order and two as two.
+     */
+    private static String keyOf(Component text) {
+        return ((TranslatableContents) text.getContents()).getKey();
+    }
+
+    private static String formOf(Component text, int argument) {
+        Object value = ((TranslatableContents) text.getContents()).getArgs()[argument];
+        return value instanceof Component part && part.getContents() instanceof TranslatableContents form ? form.getKey() : String.valueOf(value);
+    }
+
+    /**
+     * The summed lines pick the form of each count: one order finished and one got stuck read as one order each, and no line says "1 orders".
+     */
+    public static void digestLinesPickTheCountedForm(GameTestHelper helper) {
+        Workshops.Digest oneEach = new Workshops.Digest(1, 1, 0, 0, Optional.empty());
+        helper.assertTrue(formOf(OrderMessages.awayText(oneEach), 0).endsWith("away_done.one"), "One finished order reads in the one form");
+        helper.assertTrue(formOf(OrderMessages.awayText(oneEach), 1).endsWith("away_stuck.one"), "One stuck order reads in the one form");
+
+        Workshops.Digest twoFinished = new Workshops.Digest(2, 0, 0, 0, Optional.empty());
+        helper.assertTrue(formOf(OrderMessages.awayText(twoFinished), 0).endsWith("away_done.other"), "Two finished orders read in the other form");
+        helper.assertTrue(formOf(OrderMessages.awayText(twoFinished), 1).endsWith("away_stuck.zero"), "No stuck order reads in the zero form");
+
+        Workshops.Digest onePickup = new Workshops.Digest(0, 0, 1, 0, Optional.empty());
+        helper.assertTrue(keyOf(OrderMessages.awayPickupText(onePickup)).endsWith("away_pickup.one"), "One record waiting reads in the one form");
+        Workshops.Digest twoPickup = new Workshops.Digest(0, 0, 2, 0, Optional.empty());
+        helper.assertTrue(keyOf(OrderMessages.awayPickupText(twoPickup)).endsWith("away_pickup.other"), "Two records waiting read in the other form");
+
+        Workshops.Digest oneGaveUp = new Workshops.Digest(0, 0, 0, 1, Optional.empty());
+        helper.assertTrue(keyOf(OrderMessages.giveUpAway(oneGaveUp)).endsWith("away_gave_up_board.one"), "One order the golem could not bring reads in the one form");
         helper.succeed();
     }
 }

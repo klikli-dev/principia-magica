@@ -1670,6 +1670,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> JEI_DROP_SELECTS =
             TEST_FUNCTIONS.register("jei_drop_selects_made", () -> WorkshopAsleepGameTests::jeiDropSelectsOnlyMadeCraftables);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_PLURALS =
+            TEST_FUNCTIONS.register("message_digest_plurals", () -> WorkshopMessageGameTests::digestLinesPickTheCountedForm);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_STUCK_ONCE =
             TEST_FUNCTIONS.register("message_stuck_once", () -> WorkshopMessageGameTests::stuckReportsOnceAfterHold);
 
@@ -4281,6 +4284,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, RECORD_STACKS_BOUNDED, environment, structure, 100, 0);
         registerTest(event, RECORD_SERVER_BOUNDED, environment, structure, 100, 0);
         registerTest(event, RECORD_SAVES, environment, structure, 100, 0);
+        registerTest(event, MSG_DIGEST_PLURALS, environment, structure, 40, 0);
         registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);
         registerTest(event, MSG_PASSING_STATE, environment, structure, 100, 0);
         registerTest(event, BUTTON_GATE, environment, structure, 100, 0);

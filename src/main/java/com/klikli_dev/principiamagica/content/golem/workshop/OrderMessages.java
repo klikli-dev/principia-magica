@@ -452,7 +452,7 @@ public final class OrderMessages {
      * The summed line of the give-ups a player missed while logged out, where their items are: the last chest they went to, and the board if any
      * waits for the player, as one line.
      */
-    private static Component giveUpAway(Workshops.Digest missed) {
+    public static Component giveUpAway(Workshops.Digest missed) {
         if (missed.chest().isEmpty()) {
             return Component.translatable("message.principiamagica.workshop.notice.away_gave_up_board", missed.gaveUp());
         }
@@ -475,11 +475,23 @@ public final class OrderMessages {
         }
 
         Optional<Workshops.Digest> digest = Workshops.of(player.level().getServer().overworld()).takeDigest(player.getUUID());
-        digest.filter(missed -> missed.done() > 0 || missed.stuck() > 0).ifPresent(missed ->
-                player.sendSystemMessage(Component.translatable("message.principiamagica.workshop.notice.away", missed.done(), missed.stuck())));
+        digest.filter(missed -> missed.done() > 0 || missed.stuck() > 0).ifPresent(missed -> player.sendSystemMessage(awayText(missed)));
         digest.filter(missed -> missed.gaveUp() > 0).ifPresent(missed -> player.sendSystemMessage(giveUpAway(missed)));
         // The records waiting at a board that a give-up names are told by that line, so the pickup line is for the others only
-        digest.filter(missed -> missed.gaveUp() == 0 && missed.pickup() > 0).ifPresent(missed ->
-                player.sendSystemMessage(Component.translatable("message.principiamagica.workshop.notice.away_pickup", missed.pickup())));
+        digest.filter(missed -> missed.gaveUp() == 0 && missed.pickup() > 0).ifPresent(missed -> player.sendSystemMessage(awayPickupText(missed)));
+    }
+
+    /**
+     * The summed line of what a player missed while logged out: the orders that finished, and the ones that got stuck, each counted in its own form.
+     */
+    public static Component awayText(Workshops.Digest missed) {
+        return Component.translatable("message.principiamagica.workshop.notice.away", missed.done(), missed.stuck());
+    }
+
+    /**
+     * The line of the records that wait for the player at an order board, when no give-up names them.
+     */
+    public static Component awayPickupText(Workshops.Digest missed) {
+        return Component.translatable("message.principiamagica.workshop.notice.away_pickup", missed.pickup());
     }
 }
