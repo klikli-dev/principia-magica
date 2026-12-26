@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCache;
+import com.klikli_dev.principiamagica.content.golem.workshop.CraftableKeeper;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
@@ -103,6 +104,46 @@ public class WorkshopAsleepGameTests {
             WorkshopBoardActions.Outcome placed = WorkshopBoardActions.apply(scene.owner(), BoardAccess.carried(new BoardBinding(id, farBoard)),
                     WorkshopAction.placeOrder(new ItemStack(Items.TORCH), 8, Optional.empty()));
             helper.assertTrue(placed == WorkshopBoardActions.Outcome.DONE, "An order from afar for a torch is accepted, it was " + placed);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A loaded workshop that is counted again, and whose counts did not change, writes nothing: the kept copy is the same record, so its time stays. The
+     * save is not checked here: a working workshop dirties it with its own deliveries, which is not the keeper.
+     */
+    public static void keeperWritesNothingWhenUnchanged(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        helper.runAfterDelay(100, () -> {
+            Workshops data = Workshops.of(level);
+            helper.assertTrue(data.cached(id).isPresent(), "The workshop is counted once it is built");
+            CraftableCache.Cached before = data.cached(id).orElseThrow();
+            long counts = CraftableKeeper.counts();
+            CraftableKeeper.changed(id);
+            helper.runAfterDelay(40, () -> {
+                helper.assertTrue(CraftableKeeper.counts() > counts, "The workshop is counted again after a change");
+                helper.assertTrue(data.cached(id).orElseThrow() == before, "Counts that did not change are not written again, and keep their time");
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
+     * An asleep workshop is not counted, so its saved list is not replaced by a shorter one: the list it kept stays whole.
+     */
+    public static void keeperKeepsFullListWhenAsleep(GameTestHelper helper) {
+        WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
+        ServerLevel level = scene.level();
+        UUID id = scene.workshop().id();
+        Workshops.of(level).cacheCraftables(id, 1L, List.of(new CraftableCache.Entry(new ItemStack(Items.TORCH), 1, 0),
+                new CraftableCache.Entry(new ItemStack(Items.STONE), 1, 0)));
+        sleep(level, id, far(helper));
+        helper.runAfterDelay(100, () -> {
+            CraftableCache.Cached cached = Workshops.of(level).cached(id).orElseThrow();
+            helper.assertTrue(cached.entries().size() == 2 && cached.asOf() == 1L,
+                    "An asleep workshop keeps its whole list, it has " + cached.entries().size() + " entries");
             helper.succeed();
         });
     }

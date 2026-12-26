@@ -267,6 +267,8 @@ public class Workshops extends SavedData {
             // The index of parts only depends on the parts and the board's dimension: a delivery or an order does not rebuild it
             if (previous == null || !previous.parts().equals(workshop.parts()) || !previous.board().equals(workshop.board())) {
                 this.rebuildLinkedParts();
+                // A new workshop, or one whose parts or board moved, is counted again so its craftables are kept, see CraftableKeeper
+                CraftableKeeper.changed(workshop.id());
             }
             this.setDirty();
             this.notifyWorkshop(workshop.id());
@@ -365,8 +367,8 @@ public class Workshops extends SavedData {
     }
 
     /**
-     * Keeps the craftables of a loaded workshop as they were counted at the game time, see {@link CraftableCache}. Only the changed counts, or a copy
-     * older than {@link CraftableCache#REFRESH_TICKS}, are written, so the save is not rewritten at every scan. Does nothing for a workshop that is gone.
+     * Keeps the craftables of a loaded workshop as they were counted at the game time, see {@link CraftableCache}. Nothing is written when the list is
+     * the same as the kept one: the time and the save stay as they are. The time is the game time of the change. Does nothing for a workshop that is gone.
      */
     public void cacheCraftables(UUID workshop, long asOf, List<CraftableCache.Entry> entries) {
         if (!this.workshops.containsKey(workshop)) {
@@ -374,8 +376,7 @@ public class Workshops extends SavedData {
         }
 
         CraftableCache.Cached previous = this.craftables.get(workshop);
-        boolean sameCounts = previous != null && previous.entries().equals(List.copyOf(entries));
-        if (sameCounts && asOf - previous.asOf() < CraftableCache.REFRESH_TICKS) {
+        if (previous != null && previous.entries().equals(List.copyOf(entries))) {
             return;
         }
 

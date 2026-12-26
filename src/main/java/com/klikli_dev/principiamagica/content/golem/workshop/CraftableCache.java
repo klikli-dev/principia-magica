@@ -16,7 +16,7 @@ import java.util.Optional;
 
 /**
  * The last known craftables of a workshop, saved with the server, so a workshop whose board or golems are not loaded can still show what it makes, and
- * take an order for it. Refreshed whenever the workshop is loaded and counted, see {@link Workshops#cacheCraftables}. Bounded: at most
+ * take an order for it. Kept current by {@link CraftableKeeper} while the workshop is loaded, see {@link Workshops#cacheCraftables}. Bounded: at most
  * {@link #MAX_ENTRIES} craftables are kept per workshop.
  */
 public final class CraftableCache {
@@ -25,11 +25,6 @@ public final class CraftableCache {
      * The most craftables kept per workshop. Bounds the saved form.
      */
     public static final int MAX_ENTRIES = 64;
-
-    /**
-     * How old a kept count may get before it is written again, even if the counts did not change, so the game time of the copy stays recent.
-     */
-    public static final long REFRESH_TICKS = 1200L;
 
     private CraftableCache() {
     }

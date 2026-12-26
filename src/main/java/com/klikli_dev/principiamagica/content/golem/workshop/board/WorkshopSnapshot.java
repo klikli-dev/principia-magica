@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCache;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
+import com.klikli_dev.principiamagica.content.golem.workshop.CraftableKeeper;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Machine;
@@ -21,7 +22,6 @@ import com.klikli_dev.principiamagica.content.golem.workshop.StandingOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopDelivery;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
-import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSettings;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSleep;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
@@ -42,7 +42,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -403,22 +402,10 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
     }
 
     /**
-     * Keeps the counted craftables of a loaded workshop, so the board still knows them when the workshop is asleep, see {@link Workshops#cacheCraftables}.
-     * Only the craftables whose recipe a loaded tablet makes are kept, with the results per craft that the orders need.
+     * Keeps the counted craftables of a loaded workshop, so the board still knows them when the workshop is asleep, see {@link CraftableKeeper#keep}.
      */
     private static void keepCraftables(ServerLevel level, Workshop workshop, List<CraftRow> craftables) {
-        List<CraftableCache.Entry> entries = new ArrayList<>();
-        for (CraftRow row : craftables) {
-            if (row.amount() < 0) {
-                continue;
-            }
-
-            OptionalInt perCraft = WorkshopOrders.perCraft(level, workshop, row.result());
-            if (perCraft.isPresent() && entries.size() < CraftableCache.MAX_ENTRIES) {
-                entries.add(new CraftableCache.Entry(row.result(), perCraft.getAsInt(), row.amount()));
-            }
-        }
-        Workshops.of(level).cacheCraftables(workshop.id(), level.getGameTime(), entries);
+        CraftableKeeper.keep(level, workshop, craftables.stream().map(row -> new CraftableCounts.Count(row.result(), row.amount())).toList());
     }
 
     /**

@@ -98,7 +98,38 @@ public final class CraftableCounts {
     private static final Map<UUID, Finished> FINISHED = new HashMap<>();
     private static final Map<UUID, Integer> PAUSES = new HashMap<>();
 
+    /**
+     * The workshops the keeper asked to count without a board open, see {@link CraftableKeeper}. Each is counted once, then leaves the set.
+     */
+    private static final Set<UUID> WANTED = new HashSet<>();
+
+    /**
+     * How many slots were read by the scans, for the work measure. Not saved.
+     */
+    private static long slotsRead;
+
     private CraftableCounts() {
+    }
+
+    /**
+     * Asks for one count of the workshop while no board of it is open, see {@link CraftableKeeper}.
+     */
+    public static void want(UUID workshop) {
+        WANTED.add(workshop);
+    }
+
+    /**
+     * @return whether a count of the workshop is asked for and not finished yet
+     */
+    public static boolean wanted(UUID workshop) {
+        return WANTED.contains(workshop);
+    }
+
+    /**
+     * @return how many storage slots the scans have read so far, for the work measure
+     */
+    public static long slotsRead() {
+        return slotsRead;
     }
 
     /**
@@ -166,6 +197,7 @@ public final class CraftableCounts {
         SCANS.clear();
         FINISHED.clear();
         PAUSES.clear();
+        WANTED.clear();
     }
 
     private static void drop(UUID workshop) {
@@ -184,26 +216,31 @@ public final class CraftableCounts {
     }
 
     /**
-     * Advances the scan of every open workshop by up to {@code budget} slots. Workshops that are not open, and workshops that are gone, are skipped.
-     * A workshop whose scan has just finished waits {@link #RESCAN_PAUSE_TICKS} ticks before the next scan starts.
+     * Advances the scan of every open workshop, and of every workshop the keeper asked to count, by up to {@code budget} slots. Workshops that are not
+     * open and not wanted, and workshops that are gone, are skipped. A workshop whose scan has just finished waits {@link #RESCAN_PAUSE_TICKS} ticks
+     * before the next scan starts, if a board of it is open; a count the keeper asked for is finished and handed to it at once.
      */
     public static void advance(MinecraftServer server, int budget) {
-        for (UUID workshop : List.copyOf(VIEWERS.keySet())) {
+        Set<UUID> workshops = new HashSet<>(VIEWERS.keySet());
+        workshops.addAll(WANTED);
+        for (UUID workshop : List.copyOf(workshops)) {
             Optional<Workshop> found = Workshops.of(server.overworld()).get(workshop);
             if (found.isEmpty()) {
                 drop(workshop);
+                WANTED.remove(workshop);
                 continue;
             }
 
             // The golems, links and chunks of a workshop are those of its board's dimension, so the scan runs in that level
             ServerLevel level = levelOf(server, found.get());
             if (level == null) {
+                WANTED.remove(workshop);
                 continue;
             }
 
             Scan scan = SCANS.get(workshop);
             if (scan == null) {
-                int pause = PAUSES.getOrDefault(workshop, 0);
+                int pause = isOpen(workshop) ? PAUSES.getOrDefault(workshop, 0) : 0;
                 if (pause > 0) {
                     PAUSES.put(workshop, pause - 1);
                     continue;
@@ -214,9 +251,15 @@ public final class CraftableCounts {
 
             step(scan, Math.max(1, budget));
             if (scan.done()) {
-                FINISHED.put(workshop, new Finished(counts(scan), scan.unreachable));
                 SCANS.remove(workshop);
-                PAUSES.put(workshop, RESCAN_PAUSE_TICKS);
+                List<Count> counted = counts(scan);
+                if (isOpen(workshop)) {
+                    FINISHED.put(workshop, new Finished(counted, scan.unreachable));
+                    PAUSES.put(workshop, RESCAN_PAUSE_TICKS);
+                }
+                if (WANTED.remove(workshop)) {
+                    CraftableKeeper.finished(level, found.get(), counted);
+                }
             }
         }
     }
@@ -335,6 +378,7 @@ public final class CraftableCounts {
                 }
             }
             scan.slot++;
+            slotsRead++;
             left--;
         }
     }

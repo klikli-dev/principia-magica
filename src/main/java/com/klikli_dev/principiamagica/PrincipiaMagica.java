@@ -36,6 +36,7 @@ import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
 import com.klikli_dev.principiamagica.content.golem.workshop.Couriers;
 import com.klikli_dev.principiamagica.content.golem.workshop.CraftableCounts;
+import com.klikli_dev.principiamagica.content.golem.workshop.CraftableKeeper;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
@@ -136,6 +137,8 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(MachineBatches::onServerTick);
         NeoForge.EVENT_BUS.addListener(OrderBoardMenu::onServerTick);
         NeoForge.EVENT_BUS.addListener(CraftableCounts::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(CraftableKeeper::onServerTick);
+        NeoForge.EVENT_BUS.addListener(CraftableKeeper::onServerStopped);
         NeoForge.EVENT_BUS.addListener(CraftableCounts::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(OrderMessages::onServerTick);
         NeoForge.EVENT_BUS.addListener(DeliveryRecords::onServerTick);

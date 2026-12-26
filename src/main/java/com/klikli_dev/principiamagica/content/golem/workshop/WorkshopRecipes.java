@@ -195,15 +195,18 @@ public final class WorkshopRecipes {
      */
     public static void invalidate(UUID workshop) {
         CACHE.remove(workshop);
+        CraftableKeeper.changed(workshop);
     }
 
     /**
-     * Drops the cache of every workshop that has a part at the position: a shelf that changed or was broken.
+     * Drops the cache of every workshop that has a part at the position: a shelf that changed or was broken. Those workshops are counted again, see
+     * {@link CraftableKeeper}.
      */
     public static void invalidateShelf(ServerLevel level, BlockPos shelf) {
         for (Workshop workshop : Workshops.of(level).all()) {
             if (workshop.parts().stream().anyMatch(part -> part.pos().equals(shelf))) {
                 CACHE.remove(workshop.id());
+                CraftableKeeper.changed(workshop.id());
             }
         }
     }

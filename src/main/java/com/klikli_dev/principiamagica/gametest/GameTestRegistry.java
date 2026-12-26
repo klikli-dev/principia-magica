@@ -1649,6 +1649,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_KEEPER_COUNTS =
             TEST_FUNCTIONS.register("asleep_keeper_counts_unopened", () -> WorkshopAsleepGameTests::keeperCountsAnUnopenedWorkshop);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_KEEPER_QUIET =
+            TEST_FUNCTIONS.register("asleep_keeper_quiet_unchanged", () -> WorkshopAsleepGameTests::keeperWritesNothingWhenUnchanged);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_KEEPER_FULL =
+            TEST_FUNCTIONS.register("asleep_keeper_keeps_full", () -> WorkshopAsleepGameTests::keeperKeepsFullListWhenAsleep);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_ORDER_CALM =
             TEST_FUNCTIONS.register("asleep_order_accepted_calm", () -> WorkshopAsleepGameTests::asleepOrderIsAcceptedAndCalm);
 
@@ -4197,6 +4203,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, ASLEEP_SHOWS_CACHED, environment, structure, 100, 0);
         registerTest(event, ASLEEP_CACHE_SAVED, environment, structure, 100, 0);
         registerTest(event, ASLEEP_KEEPER_COUNTS, environment, structure, 300, 0);
+        registerTest(event, ASLEEP_KEEPER_QUIET, environment, structure, 300, 0);
+        registerTest(event, ASLEEP_KEEPER_FULL, environment, structure, 200, 0);
         registerTest(event, ASLEEP_ORDER_CALM, environment, structure, 100, 0);
         registerTest(event, ASLEEP_BLOCK_REFUSED, environment, structure, 100, 0);
         registerTest(event, ASLEEP_MENU_OPEN, environment, structure, 100, 0);
