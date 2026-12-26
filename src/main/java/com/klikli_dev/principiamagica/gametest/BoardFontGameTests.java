@@ -150,6 +150,9 @@ public class BoardFontGameTests {
                 // Orders: the none hint, and a row's name and state
                 new Check("gui.principiamagica.workshop.board.orders.none", List.of(), list, 2, "orders: none hint"),
                 new Check("gui.principiamagica.workshop.board.orders.row", List.of("Golden Apple", "12", "64"), orderName, 1, "orders: row name"),
+                // A row that counts keeps the name and the delivered count, unless the mark of an order to the player takes their room
+                new Check("gui.principiamagica.workshop.board.orders.row", List.of("Golden Apple", "12", "64"),
+                        OrderBoardLayout.orderNameMaking(list, false).width(), 1, "orders: name of a row that counts"),
                 new Check("gui.principiamagica.workshop.board.orders.mark.player", List.of(), orderMark, 1, "orders: to player mark"),
                 // every state's short label is drawn in the state box, on one line; the full sentence is in the tooltip
                 new Check("gui.principiamagica.workshop.board.orders.short.finished", List.of(), orderState, 1, "orders: finished label"),
@@ -164,9 +167,7 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.orders.short.waiting_ingredients", List.of(), orderState, 1, "orders: waiting label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.queued", List.of(), orderState, 1, "orders: queued label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.collecting", List.of(), orderState, 1, "orders: collecting label"),
-                // A production's progress: the largest counts the box shows, in both forms of the waiting label
-                new Check("gui.principiamagica.workshop.board.orders.short.collecting_of", List.of("999", "999"), orderState, 1,
-                        "orders: collecting x of y label"),
+                // A production that waits: the largest count the box shows. The labels that count are checked below, with their word
                 new Check("gui.principiamagica.workshop.board.orders.short.waiting_items", List.of("999"), orderState, 1,
                         "orders: waiting for n items label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.on_the_way", List.of(), orderState, 1, "orders: on the way label"),
@@ -253,12 +254,16 @@ public class BoardFontGameTests {
             }
         }
 
-        // A target made in steps: the state and its numbers are two texts drawn as one label
+        // A production that counts, of an order or of a target made in steps: the state and its numbers are two texts drawn as one label
+        int counted = Math.min(OrderBoardLayout.standingMaking().width(),
+                Math.min(OrderBoardLayout.orderMaking(list, false).width(), OrderBoardLayout.orderMaking(list, true).width()));
         for (String state : List.of("collecting", "crafting")) {
             String key = "gui.principiamagica.workshop.board.orders.short." + state;
             String text = lang.get(key) + " " + fill(lang.get(key + "_of"), List.of("9999", "9999"));
-            if (SealFontGameTests.width(advances, text) > OrderBoardLayout.standingMaking().width()) {
-                failures.add("standing: making '" + text + "' is wider than " + OrderBoardLayout.standingMaking().width() + " pixels");
+            int width = SealFontGameTests.width(advances, text);
+            LOGGER.info("BOARD LABEL {}: '{}' is {} pixels, box {} pixels", key, text, width, counted);
+            if (width > counted) {
+                failures.add("counted: '" + text + "' is wider than " + counted + " pixels");
             }
         }
 

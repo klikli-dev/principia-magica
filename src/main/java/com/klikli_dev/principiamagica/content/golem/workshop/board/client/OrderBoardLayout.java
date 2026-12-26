@@ -234,6 +234,30 @@ public final class OrderBoardLayout {
     }
 
     /**
+     * The width of {@link #orderMaking}: the longest "Collecting 9999 of 9999".
+     */
+    private static final int ORDER_MAKING_WIDTH = 120;
+
+    /**
+     * The state of an order whose production counts, "Crafting x of y": wider than {@link #orderState}, so the word and the numbers are never cut. A row
+     * without the mark of an order to the player takes its room too.
+     *
+     * @param marked whether the row has the mark, see {@link #orderMark}
+     */
+    public static Box orderMaking(int rowWidth, boolean marked) {
+        int right = rowWidth - 2 * SLOT - 2 - (marked ? MARK_WIDTH + 2 : 0);
+        return new Box(right - ORDER_MAKING_WIDTH, ROW_TEXT_Y, ORDER_MAKING_WIDTH, TEXT_HEIGHT);
+    }
+
+    /**
+     * The name of an order whose production counts, in the room left of {@link #orderMaking}.
+     */
+    public static Box orderNameMaking(int rowWidth, boolean marked) {
+        Box name = orderName();
+        return new Box(name.x(), ROW_TEXT_Y, orderMaking(rowWidth, marked).x() - 2 - name.x(), TEXT_HEIGHT);
+    }
+
+    /**
      * The cancel button of an open order, at the row's right edge.
      */
     public static Box orderCancel(int rowWidth) {

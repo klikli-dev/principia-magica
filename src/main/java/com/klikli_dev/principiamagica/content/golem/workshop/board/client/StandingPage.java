@@ -94,10 +94,7 @@ final class StandingPage extends BoardPage {
         int count = making.progress().collected();
         int total = making.progress().needed();
         return switch (making.state()) {
-            case COLLECTING -> Component.translatable(OrdersPage.shortKey(making.state())).append(" ")
-                    .append(Component.translatable(OrdersPage.COLLECTING_OF_SHORT, count, total));
-            case CRAFTING -> Component.translatable(OrdersPage.shortKey(making.state())).append(" ")
-                    .append(Component.translatable(OrdersPage.CRAFTING_OF_SHORT, count, total));
+            case COLLECTING, CRAFTING -> OrdersPage.countedLabel(making.state(), count, total);
             default -> Component.translatable(OrdersPage.RETURNING_SHORT, count);
         };
     }

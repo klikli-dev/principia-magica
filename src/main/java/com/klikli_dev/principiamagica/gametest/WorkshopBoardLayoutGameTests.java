@@ -114,6 +114,13 @@ public class WorkshopBoardLayoutGameTests {
         OrderBoardLayout.Box row = new OrderBoardLayout.Box(0, 0, OrderBoardLayout.LIST.width(), OrderBoardLayout.ROW_HEIGHT);
         assertInside(helper, row, "order row", OrderBoardLayout.orderName(), OrderBoardLayout.orderState(row.width()),
                 OrderBoardLayout.orderCancel(row.width()), OrderBoardLayout.orderMoveTop(row.width()));
+        for (boolean marked : new boolean[]{false, true}) {
+            assertInside(helper, row, "order row of a production", OrderBoardLayout.orderNameMaking(row.width(), marked),
+                    OrderBoardLayout.orderMaking(row.width(), marked), OrderBoardLayout.orderCancel(row.width()),
+                    OrderBoardLayout.orderMoveTop(row.width()));
+        }
+        helper.assertTrue(!OrderBoardLayout.orderMaking(row.width(), true).overlaps(OrderBoardLayout.orderMark(row.width())),
+                "The mark stays beside the count of a production");
         assertInside(helper, row, "standing row", OrderBoardLayout.standingName(), OrderBoardLayout.standingStock(),
                 OrderBoardLayout.standingField());
         assertInside(helper, row, "standing row of a production", OrderBoardLayout.standingNameMaking(), OrderBoardLayout.standingMaking(),

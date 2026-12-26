@@ -24,9 +24,9 @@ import java.util.Locale;
  * the order is doing, and what is missing when it waits; the tooltip has the full sentence. A record row says what waits, with a take button.
  */
 final class OrdersPage extends BoardPage {
-    /** The short label of a production that collects: "Collecting x of y", the items its silos hold and the items it needs. */
+    /** The numbers of a production that collects: "x of y", the items its silos hold and the items it needs, see {@link #countedLabel}. */
     static final String COLLECTING_OF_SHORT = "gui.principiamagica.workshop.board.orders.short.collecting_of";
-    /** The short label of a crafting production: "Crafting x of y", the crafts finished and the crafts of the production. */
+    /** The numbers of a crafting production: "x of y", the crafts finished and the crafts of the production, see {@link #countedLabel}. */
     static final String CRAFTING_OF_SHORT = "gui.principiamagica.workshop.board.orders.short.crafting_of";
     /** The sentence of a crafting production, in the row's tooltip. */
     static final String CRAFTING_OF = "message.principiamagica.workshop.order.crafting_of";
@@ -95,12 +95,17 @@ final class OrdersPage extends BoardPage {
 
         Component name = Component.translatable("gui.principiamagica.workshop.board.orders.row", order.result().getHoverName(), order.delivered(),
                 order.amount());
-        this.text(OrderBoardLayout.at(OrderBoardLayout.orderName(), y), name, name);
+        // A production that counts takes a wider state column
+        boolean making = open && order.progress().isPresent()
+                && (order.state() == OrderAccounting.State.COLLECTING || order.state() == OrderAccounting.State.CRAFTING);
+        this.text(OrderBoardLayout.at(making ? OrderBoardLayout.orderNameMaking(width, order.toPlayer()) : OrderBoardLayout.orderName(), y), name,
+                name);
 
         // the cell shows a short label that always fits; the full sentence and the missing items are in the tooltip
         Component full = open ? longLabel(order) : Component.translatable("message.principiamagica.workshop.order.finished");
         Component label = open ? shortLabel(order) : Component.translatable("gui.principiamagica.workshop.board.orders.short.finished");
-        this.text(OrderBoardLayout.at(OrderBoardLayout.orderState(width), y), label, this.tooltip(order, full));
+        this.text(OrderBoardLayout.at(making ? OrderBoardLayout.orderMaking(width, order.toPlayer()) : OrderBoardLayout.orderState(width), y), label,
+                this.tooltip(order, full));
 
         // an order to the player says so in the row, the tooltip says what it means
         if (order.toPlayer()) {
@@ -151,18 +156,24 @@ final class OrdersPage extends BoardPage {
     }
 
     /**
+     * @return the short label of a production that collects or crafts: the word of the state and its numbers, "Crafting x of y"
+     */
+    static Component countedLabel(OrderAccounting.State state, int count, int total) {
+        String numbers = state == OrderAccounting.State.CRAFTING ? CRAFTING_OF_SHORT : COLLECTING_OF_SHORT;
+        return Component.translatable(shortKey(state)).append(" ").append(Component.translatable(numbers, count, total));
+    }
+
+    /**
      * @return the short label of an open order: a production shows its progress, "Collecting x of y", or what it waits for, "Waiting for n items";
      * other orders show the label of their state
      */
     private static Component shortLabel(WorkshopSnapshot.OrderRow order) {
-        if (order.progress().isPresent() && order.state() == OrderAccounting.State.COLLECTING) {
-            return Component.translatable(COLLECTING_OF_SHORT, order.progress().get().collected(), order.progress().get().needed());
+        if (order.progress().isPresent()
+                && (order.state() == OrderAccounting.State.COLLECTING || order.state() == OrderAccounting.State.CRAFTING)) {
+            return countedLabel(order.state(), order.progress().get().collected(), order.progress().get().needed());
         }
         if (order.progress().isPresent() && order.state() == OrderAccounting.State.WAITING_INGREDIENTS) {
             return Component.translatable(WAITING_ITEMS_SHORT, missingCount(order));
-        }
-        if (order.progress().isPresent() && order.state() == OrderAccounting.State.CRAFTING) {
-            return Component.translatable(CRAFTING_OF_SHORT, order.progress().get().collected(), order.progress().get().needed());
         }
         if (order.progress().isPresent() && order.state() == OrderAccounting.State.RETURNING) {
             int returning = order.progress().get().collected();
