@@ -365,7 +365,8 @@ public final class Productions {
         int free = 0;
         for (BlockPos pos : silos) {
             Optional<SiloBlockEntity> silo = siloAt(level, pos);
-            if (silo.isPresent() && silo.get().owner().isEmpty()) {
+            // A silo that still holds items of another order is not chosen until it is empty
+            if (silo.isPresent() && silo.get().owner().isEmpty() && silo.get().used() == 0) {
                 spaces.add(new Space(pos, silo.get().freeSpace()));
                 free += silo.get().freeSpace();
             }
