@@ -1307,6 +1307,27 @@ public final class Productions {
     }
 
     /**
+     * Ends every production of a workshop that is dissolved. There is no workshop left to return the items, so the productions are removed at once, and
+     * their silos are released with the items in them: an orphan silo keeps its items, see {@link #siloAt}.
+     */
+    public static void dissolveOf(ServerLevel level, UUID workshop) {
+        Workshops data = Workshops.of(level);
+        for (Production production : List.copyOf(data.productions())) {
+            if (!production.workshop().equals(workshop)) {
+                continue;
+            }
+            dropClaimsOf(production.order());
+            for (BlockPos pos : production.silos()) {
+                Optional<SiloBlockEntity> silo = siloAt(level, pos);
+                if (silo.isPresent() && silo.get().owner().equals(Optional.of(production.order()))) {
+                    silo.get().setOwner(Optional.empty());
+                }
+            }
+            data.removeProduction(production.order());
+        }
+    }
+
+    /**
      * Releases the loaded silos the production owns, if they are empty: their owner is cleared. A silo with items, or an unloaded silo, keeps its owner.
      */
     static void release(ServerLevel level, Production production) {

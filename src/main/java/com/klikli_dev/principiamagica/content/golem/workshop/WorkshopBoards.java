@@ -142,6 +142,8 @@ public final class WorkshopBoards {
         List<GolemEntity> golems = OrderAccounting.loadedGolems(level, found.get());
         // The records of the workshop outlive it: they are completed, and the player takes them at any order board, see DeliveryRecords.abandon
         DeliveryRecords.abandon(level, workshopId);
+        // The productions go with the workshop: nothing is left to return their items, which stay in their silos
+        Productions.dissolveOf(level, workshopId);
         workshops.remove(workshopId);
         endOrderRuns(level, golems);
         WorkshopSelection.sync(level, workshopId);
