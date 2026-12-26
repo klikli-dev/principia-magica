@@ -38,7 +38,7 @@ import java.util.Optional;
 public class ReturnProduction extends MoveToAndInteract {
 
     public ReturnProduction() {
-        super(Map.of(MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value(), MemoryStatus.VALUE_ABSENT), 1.0F);
+        super(Map.of(MemoryModuleTypeRegistry.CRAFT_PRODUCTION_RETURN_COOLDOWN.value(), MemoryStatus.VALUE_ABSENT), 1.0F);
     }
 
     @Override
@@ -61,7 +61,7 @@ public class ReturnProduction extends MoveToAndInteract {
      */
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
-        if (!this.idle(golem)) {
+        if (!this.idle(golem) || !Productions.hasAnyProduction(level)) {
             return Optional.empty();
         }
 
@@ -111,7 +111,7 @@ public class ReturnProduction extends MoveToAndInteract {
     }
 
     private void cooldown(GolemEntity golem) {
-        golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_RETURN_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
+        golem.getBrain().setMemory(MemoryModuleTypeRegistry.CRAFT_PRODUCTION_RETURN_COOLDOWN.value(), CraftPlanning.COOLDOWN_TICKS);
     }
 
     /**
