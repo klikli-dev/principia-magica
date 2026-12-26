@@ -122,8 +122,8 @@ public final class ProductionFlow {
     }
 
     /**
-     * Takes from a silo the inputs the golem's pouch lacks, as far as the silo holds them. The items leave the silo into the pouch, and the record's
-     * collected count goes down by the raw items that left, in the same step.
+     * Takes from a silo the inputs the golem's pouch lacks, as far as the silo holds them. The items leave the silo into the pouch: the silo is the truth
+     * from crafting on, so the record's collected count is not touched.
      */
     public static void takeInputs(ServerLevel level, GolemEntity golem, Production production, BlockPos pos) {
         Optional<SiloBlockEntity> silo = Productions.siloAt(level, pos);
@@ -152,17 +152,7 @@ public final class ProductionFlow {
             if (stored < taken) {
                 silo.get().insert(missing.item().copyWithCount(1), taken - stored);
             }
-            if (isRaw(production, missing.item()) && stored > 0) {
-                Productions.uncollect(level, production.order(), missing.item(), stored);
-            }
         }
-    }
-
-    /**
-     * @return whether the kind is one of the plan's raw items: only those are counted in the record's collected items, see {@link Production#collected}
-     */
-    static boolean isRaw(Production production, ItemStack kind) {
-        return production.plan().raw().stream().anyMatch(raw -> ItemStack.isSameItemSameComponents(raw.item(), kind));
     }
 
     /**
@@ -413,8 +403,8 @@ public final class ProductionFlow {
     }
 
     /**
-     * Puts the results of the made crafts from the pouch into a silo of the production, as far as the silo has room. The raw results leave the
-     * pouch and enter the record's collected count, in the same step. A work with no results left and no craft to make is finished.
+     * Puts the results of the made crafts from the pouch into a silo of the production, as far as the silo has room. The results leave the pouch; the
+     * silo holds them from then on. A work with no results left and no craft to make is finished.
      */
     public static void depositOutputs(ServerLevel level, GolemEntity golem, Production production, BlockPos pos) {
         Optional<SiloBlockEntity> silo = Productions.siloAt(level, pos);
@@ -429,9 +419,6 @@ public final class ProductionFlow {
             int inserted = want > 0 ? silo.get().insert(output.item(), want) : 0;
             if (inserted > 0) {
                 golem.getPouch().removeKind(output.item(), inserted);
-                if (isRaw(production, output.item())) {
-                    Productions.collect(level, production.order(), output.item(), inserted);
-                }
             }
             if (output.count() - Math.max(0, inserted) > 0) {
                 left.add(new Amount(output.item(), output.count() - Math.max(0, inserted)));

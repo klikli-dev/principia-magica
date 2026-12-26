@@ -38,7 +38,8 @@ import java.util.UUID;
  * @param plan      the complete plan, see {@link ProductionPlan}
  * @param stage     where the production is, see {@link Stage}
  * @param silos     the silos the production owns, at their lower positions
- * @param collected how many of each raw item of the plan the production has collected into its silos, never above the plan's raw count
+ * @param collected how many of each raw item of the plan the production has collected into its silos, never above the plan's raw count. Only while it
+ *                  collects: from crafting on, the silos hold the truth and this is empty, see {@link #withStage}
  * @param carried   what each golem carries for the production, by golem: the items are out of the storage and not yet in a silo. Collected and carried
  *                  together never pass the plan's raw count of an item, see {@link #problem()}
  * @param finished  the crafts of each step that are finished: their results are in the silos, or delivered, see {@link Span}
@@ -155,6 +156,9 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
         Set<BlockPos> distinct = new HashSet<>(this.silos);
         if (distinct.size() != this.silos.size()) {
             return Optional.of("a production names a silo twice");
+        }
+        if (!this.collected.isEmpty() && this.stage != Stage.COLLECTING) {
+            return Optional.of("a production collects items only while it collects");
         }
         for (Amount made : this.collected) {
             if (made.count() < 1) {
@@ -372,10 +376,12 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
     }
 
     /**
-     * @return the production in another stage
+     * @return the production in another stage. The collected count only counts while the production collects: once it leaves the collecting stage, the
+     * silos' real contents are the truth, and the collected items are dropped
      */
     public Production withStage(Stage newStage) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, newStage, this.silos, this.collected, this.carried, this.finished,
+        List<Amount> kept = newStage == Stage.COLLECTING ? this.collected : List.of();
+        return new Production(this.order, this.workshop, this.storage, this.plan, newStage, this.silos, kept, this.carried, this.finished,
                 this.working);
     }
 

@@ -38,11 +38,13 @@ public final class ProductionProgressGameTests {
     }
 
     /**
-     * A production crafting the planks plan: one craft of the one step, with the given progress.
+     * A production crafting the planks plan: one craft of the one step, with the given progress. Only a collecting production keeps a collected count:
+     * the log is collected then, and the crafting stages hold the log in the silos, not in the record.
      */
     private static Production crafting(Production.Stage stage, List<Span> finished, List<Work> working) {
-        return new Production(ORDER, WORKSHOP, STORAGE, ProductionRecordGameTests.planksPlan(), stage, List.of(SILO),
-                List.of(new Amount(new ItemStack(Items.OAK_LOG), 1)), List.of(), finished, working);
+        List<Amount> collected = stage == Production.Stage.COLLECTING ? List.of(new Amount(new ItemStack(Items.OAK_LOG), 1)) : List.of();
+        return new Production(ORDER, WORKSHOP, STORAGE, ProductionRecordGameTests.planksPlan(), stage, List.of(SILO), collected, List.of(), finished,
+                working);
     }
 
     /**
@@ -88,6 +90,9 @@ public final class ProductionProgressGameTests {
                 "Only a crafting production has work");
         helper.assertTrue(problemOf(crafting(Production.Stage.CRAFTING, List.of(new Span(0, 0, 2)), List.of())).isPresent(),
                 "A span may not pass the step's crafts");
+        helper.assertTrue(problemOf(new Production(ORDER, WORKSHOP, STORAGE, ProductionRecordGameTests.planksPlan(), Production.Stage.CRAFTING,
+                List.of(SILO), List.of(new Amount(new ItemStack(Items.OAK_LOG), 1)), List.of(), List.of(), List.of())).isPresent(),
+                "A crafting production collects nothing: the silos hold the truth");
         helper.assertTrue(problemOf(crafting(Production.Stage.CRAFTING, List.of(new Span(0, 0, 1)), List.of())).isEmpty(),
                 "A finished craft of the step is fine");
         helper.succeed();

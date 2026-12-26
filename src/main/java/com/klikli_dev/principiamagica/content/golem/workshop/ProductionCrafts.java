@@ -346,17 +346,11 @@ public final class ProductionCrafts {
             }
 
             golem.getPouch().insert(target.copyWithCount(taken));
-            // A target that is also a raw item of the plan was collected with the silo's raw items: the items that leave the silo are not collected now
-            Production current = production;
-            if (ProductionFlow.isRaw(production, target)) {
-                Productions.uncollect(level, production.order(), target, taken);
-                current = Workshops.of(level).production(production.order()).orElseThrow();
-            }
             Work work = new Work(golem.getUUID(), silo.get(), production.plan().steps().size() - 1, 0, 0, 0,
                     List.of(new Amount(target.copyWithCount(1), taken)));
-            List<Work> working = new ArrayList<>(current.working());
+            List<Work> working = new ArrayList<>(production.working());
             working.add(work);
-            Workshops.of(level).putProduction(current.withWorking(working));
+            Workshops.of(level).putProduction(production.withWorking(working));
             return Optional.of(work);
         }
         return Optional.empty();

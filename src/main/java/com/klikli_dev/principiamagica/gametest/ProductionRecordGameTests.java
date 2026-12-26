@@ -59,14 +59,14 @@ public final class ProductionRecordGameTests {
      * A production round-trips through its codec with every field kept.
      */
     public static void productionCodecRoundTrips(GameTestHelper helper) {
-        Production production = new Production(ORDER, WORKSHOP, STORAGE, planksPlan(), Production.Stage.CRAFTING, List.of(SILO),
+        Production production = new Production(ORDER, WORKSHOP, STORAGE, planksPlan(), Production.Stage.COLLECTING, List.of(SILO),
                 List.of(new Amount(new ItemStack(Items.OAK_LOG), 1)));
         Tag saved = Production.CODEC.encodeStart(NbtOps.INSTANCE, production).getOrThrow();
         Production back = Production.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
 
         helper.assertTrue(back.order().equals(ORDER) && back.workshop().equals(WORKSHOP) && back.storage().equals(STORAGE),
                 "The ids come back, got " + back);
-        helper.assertTrue(back.stage() == Production.Stage.CRAFTING, "The stage comes back, got " + back.stage());
+        helper.assertTrue(back.stage() == Production.Stage.COLLECTING, "The stage comes back, got " + back.stage());
         helper.assertTrue(back.silos().equals(List.of(SILO)), "The silo comes back, got " + back.silos());
         helper.assertTrue(back.plan().amount() == 4 && back.plan().steps().size() == 1, "The plan comes back, got " + back.plan());
         helper.assertTrue(back.collectedOf(new ItemStack(Items.OAK_LOG)) == 1 && back.rawOf(new ItemStack(Items.OAK_LOG)) == 1,
@@ -125,13 +125,15 @@ public final class ProductionRecordGameTests {
         try {
             helper.assertTrue(Productions.collect(level, ORDER, new ItemStack(Items.OAK_LOG), 5) == 1, "The plan takes one log, five are offered");
             helper.assertTrue(Productions.collect(level, ORDER, new ItemStack(Items.OAK_LOG), 5) == 0, "A second collect takes nothing");
-            helper.assertTrue(Productions.of(level, ORDER).orElseThrow().collectedOf(new ItemStack(Items.OAK_LOG)) == 1,
-                    "The production holds one log");
-            helper.assertTrue(Productions.outstanding(Productions.of(level, ORDER).orElseThrow()).isEmpty(), "Nothing is left to collect");
+            // The one log is all the plan takes: the production crafts from its silos now, and the record no longer counts the log
+            Production crafting = Productions.of(level, ORDER).orElseThrow();
+            helper.assertTrue(crafting.stage() == Production.Stage.CRAFTING, "The plan's log is in, so the production crafts, got " + crafting.stage());
+            helper.assertTrue(crafting.collectedOf(new ItemStack(Items.OAK_LOG)) == 0, "The record holds no collected count from crafting on");
+            helper.assertTrue(Productions.outstanding(crafting).isEmpty(), "Nothing is left to collect");
 
+            // A production whose silos hold nothing leaves when it ends; one with items in its silos returns them, see ProductionOrderRowGameTests
             Productions.end(level, ORDER);
-            helper.assertTrue(Productions.of(level, ORDER).orElseThrow().stage() == Production.Stage.RETURNING,
-                    "A production with items goes to returning and stays");
+            helper.assertTrue(Productions.of(level, ORDER).isEmpty(), "An ended production with no items in its silos leaves");
 
             Productions.end(level, OTHER_ORDER);
             helper.assertTrue(Productions.of(level, OTHER_ORDER).isEmpty(), "An empty production leaves");

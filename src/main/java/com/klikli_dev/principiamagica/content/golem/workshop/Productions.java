@@ -497,6 +497,18 @@ public final class Productions {
     }
 
     /**
+     * @return how many items the loaded silos of the production hold, of all kinds: what a returning production still gives back. Unlike the collected
+     * count, this is the truth from crafting on, so the board shows it for a returning production
+     */
+    public static int siloedTotal(ServerLevel level, Production production) {
+        int total = 0;
+        for (BlockPos pos : production.silos()) {
+            total += siloAt(level, pos).map(SiloBlockEntity::used).orElse(0);
+        }
+        return total;
+    }
+
+    /**
      * @return how many items the plan takes from the storage, of all kinds: the total the board shows the progress against
      */
     public static int neededTotal(Production production) {
@@ -505,10 +517,14 @@ public final class Productions {
 
     /**
      * @return what the production still has to collect, per kind: its plan's raw items minus what it collected. Kinds with nothing left are not listed.
-     * Carried items count as outstanding: they are still to go into a silo, see {@link #inStorage} for what is still in the storage.
+     * Carried items count as outstanding: they are still to go into a silo, see {@link #inStorage} for what is still in the storage. Only a collecting
+     * production has anything outstanding: the collected count is not kept after it.
      */
     public static List<Amount> outstanding(Production production) {
         List<Amount> outstanding = new ArrayList<>();
+        if (production.stage() != Production.Stage.COLLECTING) {
+            return outstanding;
+        }
         for (Amount raw : production.plan().raw()) {
             int left = raw.count() - production.collectedOf(raw.item());
             if (left > 0) {
@@ -524,6 +540,9 @@ public final class Productions {
      */
     public static List<Amount> inStorage(Production production) {
         List<Amount> inStorage = new ArrayList<>();
+        if (production.stage() != Production.Stage.COLLECTING) {
+            return inStorage;
+        }
         for (Amount raw : production.plan().raw()) {
             int left = raw.count() - production.collectedOf(raw.item()) - production.carriedOf(raw.item());
             if (left > 0) {
@@ -733,14 +752,14 @@ public final class Productions {
 
     /**
      * Collects items of a kind into the production, as many as the plan still takes of the kind, up to the count. Counts only what the plan takes:
-     * nothing above {@link Production#rawOf} is collected.
+     * nothing above {@link Production#rawOf} is collected. Only a collecting production collects: from crafting on the silos are the truth.
      *
      * @return how many were collected
      */
     public static int collect(ServerLevel level, UUID order, ItemStack kind, int count) {
         Workshops data = Workshops.of(level);
         Optional<Production> found = data.production(order);
-        if (found.isEmpty() || count <= 0 || kind.isEmpty()) {
+        if (found.isEmpty() || count <= 0 || kind.isEmpty() || found.get().stage() != Production.Stage.COLLECTING) {
             return 0;
         }
 
@@ -1116,14 +1135,17 @@ public final class Productions {
      */
     private static Production withoutSilos(ServerLevel level, Production production, Predicate<BlockPos> gone) {
         List<BlockPos> kept = production.silos().stream().filter(pos -> !gone.test(pos)).toList();
+        // Only a collecting production counts what its silos hold: from crafting on the silos are the truth, and the record keeps no collected count
         List<Amount> held = new ArrayList<>();
-        for (Amount raw : production.plan().raw()) {
-            int count = 0;
-            for (BlockPos pos : kept) {
-                count += siloAt(level, pos).map(silo -> silo.count(raw.item())).orElse(0);
-            }
-            if (count > 0) {
-                held.add(new Amount(raw.item().copyWithCount(1), count));
+        if (production.stage() == Production.Stage.COLLECTING) {
+            for (Amount raw : production.plan().raw()) {
+                int count = 0;
+                for (BlockPos pos : kept) {
+                    count += siloAt(level, pos).map(silo -> silo.count(raw.item())).orElse(0);
+                }
+                if (count > 0) {
+                    held.add(new Amount(raw.item().copyWithCount(1), count));
+                }
             }
         }
         return production.withSilos(kept).withCollected(held);
@@ -1213,7 +1235,6 @@ public final class Productions {
                 continue;
             }
             golem.getPouch().insert(entry.item().copyWithCount(taken));
-            uncollect(level, found.get().order(), entry.item(), taken);
             finishReturn(level, found.get().order());
             return taken;
         }
@@ -1284,29 +1305,6 @@ public final class Productions {
             }
         }
         return held;
-    }
-
-    /**
-     * Takes the count of the kind off the production's collected items: the items left a silo of the production.
-     */
-    public static void uncollect(ServerLevel level, UUID order, ItemStack kind, int count) {
-        Workshops data = Workshops.of(level);
-        Optional<Production> found = data.production(order);
-        if (found.isEmpty() || count <= 0 || kind.isEmpty() || count > found.get().collectedOf(kind)) {
-            return;
-        }
-
-        List<Amount> collected = new ArrayList<>();
-        for (Amount made : found.get().collected()) {
-            if (ItemStack.isSameItemSameComponents(made.item(), kind)) {
-                if (made.count() - count > 0) {
-                    collected.add(new Amount(made.item(), made.count() - count));
-                }
-            } else {
-                collected.add(made);
-            }
-        }
-        data.putProduction(found.get().withCollected(collected));
     }
 
     /**
