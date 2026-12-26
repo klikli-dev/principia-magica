@@ -515,6 +515,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REJECTS_INVALID_EDITS =
             TEST_FUNCTIONS.register("seal_menu_rejects_invalid_edits", () -> SealSettingsGameTests::sealMenuRejectsInvalidEdits);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REJECTS_INVALID_ATTRIBUTE_EDITS =
+            TEST_FUNCTIONS.register("seal_menu_rejects_invalid_attribute_edits", () -> SealSettingsGameTests::sealMenuRejectsInvalidAttributeEdits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ATTRIBUTE_SEAL_HAS_NO_BADGE =
+            TEST_FUNCTIONS.register("seal_attribute_seal_has_no_badge", () -> SealBlockGameTests::sealAttributeSealHasNoBadge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_ATTRIBUTE_SORTED_ACCEPTS_MATCHING_RULES =
+            TEST_FUNCTIONS.register("seal_attribute_sorted_accepts_matching_rules", () -> SealGameTests::sealAttributeSortedAcceptsMatchingRules);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_CONVERSIONS_SWAP_KIND_WITH_FRESH_SEAL =
+            TEST_FUNCTIONS.register("seal_conversions_swap_kind_with_fresh_seal", () -> SealConversionGameTests::sealConversionsSwapKindWithFreshSeal);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_MENU_REFUSES_FAR_PLAYER =
             TEST_FUNCTIONS.register("seal_menu_refuses_far_player", () -> SealSettingsGameTests::sealMenuRefusesFarPlayer);
 
@@ -3006,6 +3018,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_CONFIG_CODEC_ROUND_TRIP, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_EDITS_APPLY_ON_SERVER, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REJECTS_INVALID_EDITS, environment, structure, 100, 0);
+        registerTest(event, SEAL_MENU_REJECTS_INVALID_ATTRIBUTE_EDITS, environment, structure, 100, 0);
+        registerTest(event, SEAL_ATTRIBUTE_SEAL_HAS_NO_BADGE, environment, structure, 100, 0);
+        registerTest(event, SEAL_ATTRIBUTE_SORTED_ACCEPTS_MATCHING_RULES, environment, structure, 600, 0);
+        registerTest(event, SEAL_CONVERSIONS_SWAP_KIND_WITH_FRESH_SEAL, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_REFUSES_FAR_PLAYER, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_ATTRIBUTE_RULES_ARE_THE_LIBRARYS_OWN, environment, structure, 100, 0);
         registerTest(event, SEAL_MENU_ENTRY_LIMIT_IS_EIGHTEEN, environment, structure, 100, 0);

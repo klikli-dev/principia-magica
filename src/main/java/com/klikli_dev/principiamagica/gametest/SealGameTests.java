@@ -4,6 +4,10 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.codedefinedgui.CodeDefinedGui;
+import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterMode;
+import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeFilterState;
+import com.klikli_dev.codedefinedgui.premade.filter.attribute.AttributeRule;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterMode;
 import com.klikli_dev.codedefinedgui.premade.filter.list.ListFilterState;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
@@ -15,9 +19,12 @@ import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -63,6 +70,37 @@ public class SealGameTests {
      */
     private static int count(GameTestHelper helper, BlockPos rel, Item item) {
         return StorageGameTests.countIn(helper, rel, item);
+    }
+
+    /**
+     * An attribute configuration with one rule: the planks tag, which the planks of any kind pass.
+     */
+    private static SealConfig.AttributeSettings planksRules() {
+        CompoundTag payload = new CompoundTag();
+        payload.putString("id", "minecraft:planks");
+        AttributeRule planks = new AttributeRule(Identifier.fromNamespaceAndPath(CodeDefinedGui.MODID, "in_tag"), CustomData.of(payload), false);
+        return new SealConfig.AttributeSettings(new AttributeFilterState(ItemStack.EMPTY, AttributeFilterMode.MATCH_ANY, List.of(planks)), ItemStack.EMPTY);
+    }
+
+    /**
+     * An empty sorted container with an attribute seal for the planks rule takes the planks, which pass its rules, and leaves the dirt in the
+     * catch-all, which the rules do not pass.
+     */
+    public static void sealAttributeSortedAcceptsMatchingRules(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        StorageGameTests.chest(helper, CATCH_ALL_POS, new ItemStack(Items.DIRT, 3), new ItemStack(Items.OAK_PLANKS, 3));
+        helper.setBlock(SORTED_POS, Blocks.CHEST);
+        seal(helper, new BlockPos(5, 2, 0), Direction.EAST, planksRules());
+        StorageGameTests.spawnStorage(helper, GOLEM_POS,
+                List.of(StorageGameTests.link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL), StorageGameTests.link(helper, SORTED_POS, ContainerRole.SORTED)), 0);
+
+        helper.runAfterDelay(400, () -> {
+            int planks = count(helper, SORTED_POS, Items.OAK_PLANKS);
+            int dirt = count(helper, SORTED_POS, Items.DIRT);
+            helper.assertTrue(planks == 3 && dirt == 0 && count(helper, CATCH_ALL_POS, Items.DIRT) == 3,
+                    "The attribute seal should sort the 3 planks and leave the dirt, sorted has " + planks + " planks and " + dirt + " dirt");
+            helper.succeed();
+        });
     }
 
     /**
