@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
@@ -79,9 +80,12 @@ public final class ProductionRandomGameTests {
     /** The last tick a disturbance may begin on, and the ticks after it the disturbances' own ends take. */
     private static final int EVENTS_END = 900;
     /** The tick the run finishes on; the checks run on every tick before it. */
-    static final int FINISH = 1800;
+    static final int FINISH = 3600;
     /** How many ticks a silo may keep an owner without a production, or items without an owner, before it is a fault. */
     private static final int GRACE = 40;
+    /** The order states that say an order still makes progress: at the end of a crafting run they are a stall, see {@link Run#settled}. */
+    private static final Set<OrderAccounting.State> PROGRESSING = Set.of(OrderAccounting.State.QUEUED, OrderAccounting.State.IN_PROGRESS,
+            OrderAccounting.State.CRAFTING, OrderAccounting.State.WAITING_MAT, OrderAccounting.State.COLLECTING, OrderAccounting.State.RETURNING);
 
     private static final BlockPos BOARD = new BlockPos(4, 2, 0);
     private static final BlockPos MAT = new BlockPos(8, 2, 2);
@@ -620,6 +624,19 @@ public final class ProductionRandomGameTests {
             for (GolemEntity golem : this.golems) {
                 if (!golem.isRemoved() && golem.getLoad() != null) {
                     this.require(Productions.of(this.level, golem.getLoad().order()).isPresent(), "A load of a golem has a production");
+                }
+            }
+            if (this.crafting) {
+                // Once the disturbances are over and the material is there, an order completes within the run: one that still makes progress at the end
+                // did not. A blocked order names what blocks it, see OrderAccounting.State.
+                Optional<Workshop> workshop = Workshops.of(this.level).get(this.workshop);
+                for (Order order : workshop.map(Workshop::orders).orElse(List.of())) {
+                    if (order.finished() || order.remaining() <= 0) {
+                        continue;
+                    }
+                    OrderAccounting.State state = OrderAccounting.stateOf(this.level, workshop.get(), order);
+                    this.require(!PROGRESSING.contains(state), "An order with its material completes within the limit, got " + state + " for "
+                            + order.id() + " with " + order.remaining() + " left, production " + Productions.of(this.level, order.id()));
                 }
             }
             LOGGER.info("Random run {}: stages seen {}, {} disturbances, {} productions left", this.seed, this.stages, this.disturbances,
