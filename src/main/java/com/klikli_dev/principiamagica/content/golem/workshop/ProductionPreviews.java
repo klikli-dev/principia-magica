@@ -66,10 +66,12 @@ public final class ProductionPreviews {
         List<BlockPos> silos = Productions.loadedSilos(level, workshop);
         int free = Productions.freeSpaces(level, silos).stream().mapToInt(Productions.Space::free).sum();
 
+        if (plan.outcome() == ProductionPlan.Outcome.MISSING) {
+            return missing(level, workshop, stock, methods, plan, item, amount, free);
+        }
         return Optional.of(switch (plan.outcome()) {
             case TOO_LARGE -> shown(PlanPreview.Blocker.TOO_LARGE, plan, stock, free, item, amount);
-            case MISSING -> missing(level, workshop, stock, methods, plan, item, amount, free);
-            case COMPLETE -> shown(blockerOf(level, workshop, plan, silos), plan, stock, free, item, amount);
+            default -> shown(blockerOf(level, workshop, plan, silos), plan, stock, free, item, amount);
         });
     }
 
@@ -105,15 +107,17 @@ public final class ProductionPreviews {
      * The preview of an order whose plan is missing items. To show the steps anyway, the missing items are added to the stock and the order is planned
      * again; what that plan takes beyond the real stock is what is missing. That is more exact than the first plan's list, which counts each cell of
      * a recipe on its own. A plan that only lacks a marked machine is shown with one.
+     *
+     * @return empty when nothing would be made first, so the ingredients say all there is to say
      */
-    private static PlanPreview missing(ServerLevel level, Workshop workshop, List<ItemStack> stock, List<Method> methods, ProductionPlan plan,
-                                       ItemStack item, int amount, int free) {
+    private static Optional<PlanPreview> missing(ServerLevel level, Workshop workshop, List<ItemStack> stock, List<Method> methods,
+                                                 ProductionPlan plan, ItemStack item, int amount, int free) {
         int depth = Productions.depthOf(level, workshop);
         Optional<List<Method>> every = WorkshopProductions.methodsWithEveryMachine(level, workshop);
         if (every.isPresent()) {
             ProductionPlan marked = plan(stock, every.get(), item, amount, depth);
             if (marked.outcome() == ProductionPlan.Outcome.COMPLETE) {
-                return shown(PlanPreview.Blocker.NO_MACHINE, marked, stock, free, item, amount);
+                return Optional.of(shown(PlanPreview.Blocker.NO_MACHINE, marked, stock, free, item, amount));
             }
         }
 
@@ -122,18 +126,10 @@ public final class ProductionPreviews {
             augmented.add(lacking.item().copyWithCount(lacking.count()));
         }
         ProductionPlan completed = plan(augmented, methods, item, amount, depth);
-        if (completed.outcome() == ProductionPlan.Outcome.COMPLETE) {
-            return shown(PlanPreview.Blocker.MISSING, completed, stock, free, item, amount);
+        if (completed.outcome() != ProductionPlan.Outcome.COMPLETE) {
+            return Optional.empty();
         }
-
-        // No tree can be built from here: the item, and what it lacks
-        List<PlanPreview.Node> tree = new ArrayList<>();
-        tree.add(new PlanPreview.Node(0, item.copyWithCount(1), amount, PlanPreview.How.HAND));
-        for (Amount lacking : plan.missing()) {
-            tree.add(new PlanPreview.Node(1, lacking.item().copyWithCount(1), lacking.count(), PlanPreview.How.MISSING));
-        }
-        return new PlanPreview(PlanPreview.Blocker.MISSING, 0, 0, 0, free, List.of(), List.of(), entries(plan.missing()),
-                List.copyOf(tree.subList(0, Math.min(tree.size(), PlanPreview.MAX_NODES))), tree.size() > PlanPreview.MAX_NODES);
+        return Optional.of(shown(PlanPreview.Blocker.MISSING, completed, stock, free, item, amount)).filter(shown -> !shown.make().isEmpty());
     }
 
     /**

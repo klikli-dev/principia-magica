@@ -9,6 +9,7 @@ import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.principiamagica.client.gui.AmountField;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.Plurals;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.PlanPreview;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopPreview;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
@@ -46,6 +47,11 @@ final class CraftPage extends BoardPage {
         this.snapshot = snapshot;
         this.favourites = List.copyOf(snapshot.settings().favourites());
 
+        // The tree of a plan takes the whole page
+        if (screen.ui().planOpen && this.buildTree()) {
+            return;
+        }
+
         this.buildSearch();
         this.cutNotice();
         this.buildGrid();
@@ -54,6 +60,62 @@ final class CraftPage extends BoardPage {
             this.noRecipes();
         }
         this.refresh();
+    }
+
+    /**
+     * The tree of the selected craftable's plan, with the button back. While the answer for the amount is on its way, the page says so.
+     *
+     * @return false when there is no tree to show, so the grid is shown
+     */
+    private boolean buildTree() {
+        ItemStack selected = this.screen.ui().selected;
+        if (selected == null || this.craftRow(selected) == null) {
+            this.screen.ui().planOpen = false;
+            return false;
+        }
+
+        int amount = this.screen.ui().amount;
+        Optional<WorkshopPreview> preview = this.answered(selected, amount);
+        Optional<PlanPreview> plan = preview.flatMap(WorkshopPreview::plan).filter(found -> !found.tree().isEmpty());
+        if (preview.isPresent() && plan.isEmpty()) {
+            this.screen.ui().planOpen = false;
+            return false;
+        }
+
+        this.screen.wantPreview(selected, amount);
+        this.button(OrderBoardLayout.TREE_BACK, Component.translatable("gui.principiamagica.workshop.board.plan.back"),
+                Component.translatable("gui.principiamagica.workshop.board.plan.back.tooltip"), true, () -> {
+                    this.screen.ui().planOpen = false;
+                    this.screen.requestRebuild();
+                });
+        if (plan.isEmpty()) {
+            Component waiting = Component.translatable("gui.principiamagica.workshop.board.preview.waiting");
+            this.text(OrderBoardLayout.TREE_TITLE, waiting, waiting);
+            return true;
+        }
+
+        PlanViews.tree(this, Component.translatable("gui.principiamagica.workshop.board.plan.title", preview.get().amount(), selected.getHoverName()),
+                plan.get());
+        this.blocker(plan.get());
+        return true;
+    }
+
+    /**
+     * @return the server's answer for the item and amount, if it has arrived
+     */
+    private Optional<WorkshopPreview> answered(ItemStack item, int amount) {
+        return ClientOrderBoard.answer()
+                .filter(answer -> same(answer.item(), item) && answer.requested() == amount)
+                .map(ClientOrderBoard.Answer::preview);
+    }
+
+    /**
+     * The status line of a plan that cannot start now: short, with the full sentence in the tooltip.
+     */
+    private void blocker(PlanPreview plan) {
+        if (plan.blocker() != PlanPreview.Blocker.NONE) {
+            this.waits(PlanViews.blocker(plan.blocker()), PlanViews.blockerTooltip(plan.blocker()));
+        }
     }
 
     /**
@@ -163,16 +225,25 @@ final class CraftPage extends BoardPage {
      */
     private void preview(ItemStack selected, int amount) {
         OrderBoardLayout.Box head = OrderBoardLayout.PREVIEW_HEAD;
-        Optional<ClientOrderBoard.Answer> answer = ClientOrderBoard.answer();
-        if (answer.isEmpty() || !same(answer.get().item(), selected) || answer.get().requested() != amount) {
+        Optional<WorkshopPreview> answer = this.answered(selected, amount);
+        if (answer.isEmpty()) {
             Component waiting = Component.translatable("gui.principiamagica.workshop.board.preview.waiting");
             this.text(head, waiting, waiting);
             return;
         }
 
-        WorkshopPreview preview = answer.get().preview();
+        WorkshopPreview preview = answer.get();
         switch (preview.status()) {
-            case READY -> this.ingredients(preview);
+            case READY -> {
+                // A plan in steps takes the place of the ingredients; a hint alone leaves them
+                Optional<PlanPreview> plan = preview.plan().filter(found -> found.blocker() != PlanPreview.Blocker.NEEDS_PARTS);
+                if (plan.isPresent()) {
+                    PlanViews.summary(this, plan.get());
+                    this.blocker(plan.get());
+                } else {
+                    this.ingredients(preview);
+                }
+            }
             case NO_CRAFTER -> {
                 Component text = Component.translatable("gui.principiamagica.workshop.board.preview.no_crafter");
                 this.text(head, text, text);
@@ -223,6 +294,8 @@ final class CraftPage extends BoardPage {
         boolean missing = rows.stream().anyMatch(row -> row.missing() > 0);
         if (!preview.machine().isEmpty() && !preview.marked()) {
             this.waits(Component.translatable("gui.principiamagica.workshop.board.preview.machine_unmarked", preview.machine().getHoverName()));
+        } else if (preview.plan().isPresent()) {
+            this.blocker(preview.plan().get());
         } else if (missing) {
             this.waits(Component.translatable("gui.principiamagica.workshop.board.preview.missing_wait"));
         }
@@ -232,8 +305,12 @@ final class CraftPage extends BoardPage {
      * The line that says the order waits, on the status line; a refusal of the last action keeps the line, so it is not covered.
      */
     private void waits(Component text) {
+        this.waits(text, text);
+    }
+
+    private void waits(Component text, Component tooltip) {
         if (this.screen.refusal() == null && !this.snapshot.info().asleep()) {
-            this.text(OrderBoardLayout.STATUS, text, text);
+            this.text(OrderBoardLayout.STATUS, text, tooltip);
         }
     }
 
@@ -332,6 +409,7 @@ final class CraftPage extends BoardPage {
         this.screen.ui().selected = stack.copyWithCount(1);
         this.screen.ui().amount = Math.max(1, this.screen.ui().amount);
         this.screen.ui().previewScroll = 0;
+        this.screen.ui().planOpen = false;
         this.screen.requestRebuild();
     }
 

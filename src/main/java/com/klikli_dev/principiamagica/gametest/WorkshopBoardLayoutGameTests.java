@@ -7,6 +7,8 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.client.OrderBoardLayout;
 import net.minecraft.gametest.framework.GameTestHelper;
 
+import java.util.List;
+
 /**
  * Gametests of the order board's layout, as plain numbers: the boxes of each page lie inside the content area, the grid and the order panel do
  * not overlap, the grid's cells fit in the grid, and the scrolls stay in their range.
@@ -27,6 +29,23 @@ public class WorkshopBoardLayoutGameTests {
         helper.assertTrue(content.contains(OrderBoardLayout.GRID), "The grid lies inside the content");
         helper.assertTrue(content.contains(OrderBoardLayout.ORDER_PANEL), "The order panel lies inside the content");
         helper.assertTrue(content.contains(OrderBoardLayout.LIST), "The list lies inside the content");
+        List<OrderBoardLayout.Box> plan = List.of(OrderBoardLayout.PLAN_HEAD, OrderBoardLayout.PLAN_BUTTON, OrderBoardLayout.PLAN_STOCK,
+                OrderBoardLayout.PLAN_MAKE, OrderBoardLayout.PLAN_MISSING, OrderBoardLayout.PLAN_SILO, OrderBoardLayout.STATUS);
+        for (int first = 0; first < plan.size(); first++) {
+            helper.assertTrue(content.contains(plan.get(first)) && !plan.get(first).overlaps(OrderBoardLayout.GRID),
+                    "Plan box " + first + " lies inside the content, below the grid");
+            for (int second = first + 1; second < plan.size(); second++) {
+                helper.assertTrue(!plan.get(first).overlaps(plan.get(second)), "Plan boxes " + first + " and " + second + " do not overlap");
+            }
+        }
+        List<OrderBoardLayout.Box> tree = List.of(OrderBoardLayout.TREE_BACK, OrderBoardLayout.TREE_TITLE, OrderBoardLayout.TREE_AREA,
+                OrderBoardLayout.TREE_SILO, OrderBoardLayout.STATUS);
+        for (int first = 0; first < tree.size(); first++) {
+            helper.assertTrue(content.contains(tree.get(first)), "Tree box " + first + " lies inside the content");
+            for (int second = first + 1; second < tree.size(); second++) {
+                helper.assertTrue(!tree.get(first).overlaps(tree.get(second)), "Tree boxes " + first + " and " + second + " do not overlap");
+            }
+        }
         for (int row = 0; row < 5; row++) {
             helper.assertTrue(content.contains(OrderBoardLayout.settingsRow(row)), "Settings row " + row + " lies inside the content");
         }

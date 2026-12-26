@@ -565,6 +565,7 @@ public class OrderBoardScreen extends AbstractContainerScreen<OrderBoardMenu> im
             this.ui.selected = craftable.get();
             this.ui.amount = Math.max(1, this.ui.amount);
             this.ui.previewScroll = 0;
+            this.ui.planOpen = false;
         }
         this.requestRebuild();
     }

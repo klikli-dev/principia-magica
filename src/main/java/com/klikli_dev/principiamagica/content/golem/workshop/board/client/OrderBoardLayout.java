@@ -130,6 +130,55 @@ public final class OrderBoardLayout {
     public static final Box PREVIEW_AREA = new Box(0, PREVIEW_HEAD.bottom() + 3, GRID_BAR.right(), PREVIEW_ROWS * SLOT + 4);
 
     /**
+     * The summary of a production's plan, in place of the ingredient preview: a line of its steps with the button that opens the tree, three groups
+     * of items, each a label over a row of cells, and the silo space.
+     */
+    public static final Box PLAN_BUTTON = new Box(CONTENT.width() - 48, GRID.bottom() + 1, 48, BUTTON_HEIGHT);
+    public static final Box PLAN_HEAD = new Box(0, PREVIEW_HEAD.y(), PLAN_BUTTON.x() - 4, TEXT_HEIGHT);
+    public static final Box PLAN_STOCK = new Box(0, PLAN_BUTTON.bottom() + 1, 5 * SLOT, TEXT_HEIGHT + 2 + SLOT);
+    public static final Box PLAN_MAKE = new Box(PLAN_STOCK.right() + 4, PLAN_STOCK.y(), 5 * SLOT, PLAN_STOCK.height());
+    public static final Box PLAN_MISSING = new Box(PLAN_MAKE.right() + 4, PLAN_STOCK.y(), CONTENT.width() - PLAN_MAKE.right() - 4, PLAN_STOCK.height());
+    public static final Box PLAN_SILO = new Box(0, PLAN_STOCK.bottom() + 1, CONTENT.width(), TEXT_HEIGHT);
+
+    /**
+     * The tree of a plan, which takes the whole page: the button back, the title, the rows that scroll, and the silo space above the status line.
+     */
+    public static final Box TREE_BACK = new Box(0, 0, 48, BUTTON_HEIGHT);
+    public static final Box TREE_TITLE = new Box(TREE_BACK.right() + 4, (BUTTON_HEIGHT - TEXT_HEIGHT) / 2, CONTENT.width() - TREE_BACK.right() - 4,
+            TEXT_HEIGHT);
+    public static final int TREE_ROWS = 8;
+    public static final Box TREE_LIST = new Box(0, TREE_BACK.bottom() + 3, LIST.width(), TREE_ROWS * ROW_HEIGHT);
+    public static final Box TREE_AREA = new Box(0, TREE_LIST.y(), CONTENT.width(), TREE_LIST.height());
+    public static final Box TREE_SILO = new Box(0, CONTENT.height() - 2 * TEXT_HEIGHT - 2, CONTENT.width(), TEXT_HEIGHT);
+    /**
+     * How far a row of the tree is moved in for each level, and the width of its column of how the item comes to be.
+     */
+    public static final int TREE_INDENT = 10;
+    public static final int TREE_HOW_WIDTH = 56;
+
+    /**
+     * @return the left edge of the icon of a tree row of the level
+     */
+    public static int treeIcon(int indent) {
+        return indent * TREE_INDENT;
+    }
+
+    /**
+     * @return the box of the count and name of a tree row of the level, in the first row
+     */
+    public static Box treeName(int indent) {
+        int left = treeIcon(indent) + SLOT + 3;
+        return new Box(left, TREE_LIST.y() + ROW_TEXT_Y, treeHow().x() - 3 - left, TEXT_HEIGHT);
+    }
+
+    /**
+     * @return the box of how the item of a tree row comes to be, in the first row
+     */
+    public static Box treeHow() {
+        return new Box(TREE_LIST.width() - TREE_HOW_WIDTH, TREE_LIST.y() + ROW_TEXT_Y, TREE_HOW_WIDTH, TEXT_HEIGHT);
+    }
+
+    /**
      * The settings' rows, each a full-width button or a text line, one under another from the top of the content area.
      */
     public static final int SETTINGS_ROW = 20;

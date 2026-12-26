@@ -48,6 +48,11 @@ final class OrderBoardUi {
      */
     int previewScroll;
     /**
+     * Whether the Craft tab shows the tree of the selected craftable's plan instead of the grid, and the tree's scroll.
+     */
+    boolean planOpen;
+    int planScroll;
+    /**
      * Whether the Settings tab shows the delivery chooser instead of its settings, and the chooser's scroll.
      */
     boolean chooser;
