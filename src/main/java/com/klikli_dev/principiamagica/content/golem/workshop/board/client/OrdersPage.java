@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board.client;
 import com.klikli_dev.codedefinedgui.api.screen.ContentRect;
 import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
+import com.klikli_dev.principiamagica.content.Plurals;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopAction;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
@@ -23,6 +24,15 @@ import java.util.Locale;
  * the order is doing, and what is missing when it waits; the tooltip has the full sentence. A record row says what waits, with a take button.
  */
 final class OrdersPage extends BoardPage {
+    /** The short label of a production that collects: "Collecting x of y", the items its silos hold and the items it needs. */
+    static final String COLLECTING_OF_SHORT = "gui.principiamagica.workshop.board.orders.short.collecting_of";
+    /** The short label of a production that waits for items in its storage, counted by {@link Plurals}. */
+    static final String WAITING_ITEMS_SHORT = "gui.principiamagica.workshop.board.orders.short.waiting_items";
+    /** The sentence of a production that collects, in the row's tooltip. */
+    static final String COLLECTING_OF = "message.principiamagica.workshop.order.collecting_of";
+    /** The sentence of a production that waits for items, in the row's tooltip, counted by {@link Plurals}. */
+    static final String WAITING_ITEMS = "message.principiamagica.workshop.order.waiting_items";
+
 
     private final List<WorkshopSnapshot.OrderRow> rows = new ArrayList<>();
     private final List<WorkshopSnapshot.RecordRow> records = new ArrayList<>();
@@ -76,10 +86,8 @@ final class OrdersPage extends BoardPage {
         this.text(OrderBoardLayout.at(OrderBoardLayout.orderName(), y), name, name);
 
         // the cell shows a short label that always fits; the full sentence and the missing items are in the tooltip
-        Component full = open
-                ? Component.translatable(OrderAccounting.reasonKey(order.state()))
-                : Component.translatable("message.principiamagica.workshop.order.finished");
-        Component label = Component.translatable(open ? shortKey(order.state()) : "gui.principiamagica.workshop.board.orders.short.finished");
+        Component full = open ? longLabel(order) : Component.translatable("message.principiamagica.workshop.order.finished");
+        Component label = open ? shortLabel(order) : Component.translatable("gui.principiamagica.workshop.board.orders.short.finished");
         this.text(OrderBoardLayout.at(OrderBoardLayout.orderState(width), y), label, this.tooltip(order, full));
 
         // an order to the player says so in the row, the tooltip says what it means
@@ -127,6 +135,37 @@ final class OrdersPage extends BoardPage {
      */
     static String shortKey(OrderAccounting.State state) {
         return "gui.principiamagica.workshop.board.orders.short." + state.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * @return the short label of an open order: a production shows its progress, "Collecting x of y", or what it waits for, "Waiting for n items";
+     * other orders show the label of their state
+     */
+    private static Component shortLabel(WorkshopSnapshot.OrderRow order) {
+        if (order.progress().isPresent() && order.state() == OrderAccounting.State.COLLECTING) {
+            return Component.translatable(COLLECTING_OF_SHORT, order.progress().get().collected(), order.progress().get().needed());
+        }
+        if (order.progress().isPresent() && order.state() == OrderAccounting.State.WAITING_INGREDIENTS) {
+            return Component.translatable(WAITING_ITEMS_SHORT, missingCount(order));
+        }
+        return Component.translatable(shortKey(order.state()));
+    }
+
+    /**
+     * @return the full sentence of an open order, which the row's tooltip shows: the progress of a production, or the state's sentence
+     */
+    private static Component longLabel(WorkshopSnapshot.OrderRow order) {
+        if (order.progress().isPresent() && order.state() == OrderAccounting.State.COLLECTING) {
+            return Component.translatable(COLLECTING_OF, order.progress().get().collected(), order.progress().get().needed());
+        }
+        if (order.progress().isPresent() && order.state() == OrderAccounting.State.WAITING_INGREDIENTS) {
+            return Plurals.of(WAITING_ITEMS, missingCount(order));
+        }
+        return Component.translatable(OrderAccounting.reasonKey(order.state()));
+    }
+
+    private static int missingCount(WorkshopSnapshot.OrderRow order) {
+        return order.missing().stream().mapToInt(ItemStack::getCount).sum();
     }
 
     /**

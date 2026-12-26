@@ -81,6 +81,28 @@ public final class ProductionCollectGameTests {
     }
 
     /**
+     * E1: the board's progress of a production counts what its silos hold of what the plan needs: two logs needed, and one collected leaves one.
+     */
+    public static void progressCountsCollectedAndNeeded(GameTestHelper helper) {
+        ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkMat(helper, scene);
+        ServerLevel level = scene.level();
+        Order order = scene.order(new ItemStack(Items.CHEST), 1);
+        Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
+        helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
+        Production production = Productions.of(level, order.id()).orElseThrow();
+        helper.assertTrue(Productions.neededTotal(production) == 2, "Two logs are needed, got " + Productions.neededTotal(production));
+        helper.assertTrue(Productions.collectedTotal(production) == 0, "Nothing is collected yet, got " + Productions.collectedTotal(production));
+
+        helper.assertTrue(Productions.collect(level, order.id(), new ItemStack(Items.OAK_LOG), 1) == 1, "One log is collected");
+        production = Productions.of(level, order.id()).orElseThrow();
+        helper.assertTrue(Productions.collectedTotal(production) == 1, "One log is collected, got " + Productions.collectedTotal(production));
+        cleanUp(level, scene.id(), order.id());
+        helper.succeed();
+    }
+
+    /**
      * Removes what a test put in the saved data: the order's production and the workshop's orders. The saved data is shared by every scene.
      */
     private static void cleanUp(ServerLevel level, UUID workshop, UUID order) {

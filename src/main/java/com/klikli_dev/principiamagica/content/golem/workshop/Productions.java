@@ -452,6 +452,20 @@ public final class Productions {
     }
 
     /**
+     * @return how many items the silos of the production hold, of all kinds: the progress the board shows while it collects
+     */
+    public static int collectedTotal(Production production) {
+        return production.collected().stream().mapToInt(Amount::count).sum();
+    }
+
+    /**
+     * @return how many items the plan takes from the storage, of all kinds: the total the board shows the progress against
+     */
+    public static int neededTotal(Production production) {
+        return production.plan().raw().stream().mapToInt(Amount::count).sum();
+    }
+
+    /**
      * @return what the production still has to collect, per kind: its plan's raw items minus what it collected. Kinds with nothing left are not listed.
      * Carried items count as outstanding: they are still to go into a silo, see {@link #inStorage} for what is still in the storage.
      */

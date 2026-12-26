@@ -143,6 +143,11 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.orders.short.waiting_ingredients", List.of(), orderState, 1, "orders: waiting label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.queued", List.of(), orderState, 1, "orders: queued label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.collecting", List.of(), orderState, 1, "orders: collecting label"),
+                // A production's progress: the largest counts the box shows, in both forms of the waiting label
+                new Check("gui.principiamagica.workshop.board.orders.short.collecting_of", List.of("999", "999"), orderState, 1,
+                        "orders: collecting x of y label"),
+                new Check("gui.principiamagica.workshop.board.orders.short.waiting_items", List.of("999"), orderState, 1,
+                        "orders: waiting for n items label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.on_the_way", List.of(), orderState, 1, "orders: on the way label"),
                 new Check("gui.principiamagica.workshop.board.orders.short.waiting_pickup", List.of(), orderState, 1, "orders: pickup label"),
                 // A waiting record: its name and count in the name box, and its take button

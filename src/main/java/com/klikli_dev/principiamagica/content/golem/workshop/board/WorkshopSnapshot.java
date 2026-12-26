@@ -247,17 +247,52 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      * @param missing   the ingredients that are missing, each as a stack of the missing count
      */
     public record OrderRow(UUID id, ItemStack result, int amount, int delivered, Optional<BlockPos> target, OrderAccounting.State state,
-                           List<ItemStack> missing, boolean toPlayer) {
-        public static final StreamCodec<RegistryFriendlyByteBuf, OrderRow> STREAM_CODEC = StreamCodec.composite(
-                UUIDUtil.STREAM_CODEC, OrderRow::id,
-                ItemStack.OPTIONAL_STREAM_CODEC, OrderRow::result,
-                ByteBufCodecs.VAR_INT, OrderRow::amount,
-                ByteBufCodecs.VAR_INT, OrderRow::delivered,
-                ByteBufCodecs.optional(BlockPos.STREAM_CODEC), OrderRow::target,
-                OrderAccounting.State.STREAM_CODEC, OrderRow::state,
-                ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()), OrderRow::missing,
-                ByteBufCodecs.BOOL, OrderRow::toPlayer,
-                OrderRow::new);
+                           List<ItemStack> missing, boolean toPlayer, Optional<Progress> progress) {
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<ItemStack>> MISSING = ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list());
+
+        /**
+         * The row is written field by field: the composite codec takes at most eight fields, and a row has nine. The fields are written in the order
+         * of the record.
+         */
+        public static final StreamCodec<RegistryFriendlyByteBuf, OrderRow> STREAM_CODEC = StreamCodec.of(OrderRow::write, OrderRow::read);
+
+        private static void write(RegistryFriendlyByteBuf buf, OrderRow row) {
+            UUIDUtil.STREAM_CODEC.encode(buf, row.id());
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, row.result());
+            ByteBufCodecs.VAR_INT.encode(buf, row.amount());
+            ByteBufCodecs.VAR_INT.encode(buf, row.delivered());
+            ByteBufCodecs.optional(BlockPos.STREAM_CODEC).encode(buf, row.target());
+            OrderAccounting.State.STREAM_CODEC.encode(buf, row.state());
+            MISSING.encode(buf, row.missing());
+            ByteBufCodecs.BOOL.encode(buf, row.toPlayer());
+            ByteBufCodecs.optional(Progress.STREAM_CODEC).encode(buf, row.progress());
+        }
+
+        private static OrderRow read(RegistryFriendlyByteBuf buf) {
+            UUID id = UUIDUtil.STREAM_CODEC.decode(buf);
+            ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+            int amount = ByteBufCodecs.VAR_INT.decode(buf);
+            int delivered = ByteBufCodecs.VAR_INT.decode(buf);
+            Optional<BlockPos> target = ByteBufCodecs.optional(BlockPos.STREAM_CODEC).decode(buf);
+            OrderAccounting.State state = OrderAccounting.State.STREAM_CODEC.decode(buf);
+            List<ItemStack> missing = MISSING.decode(buf);
+            boolean toPlayer = ByteBufCodecs.BOOL.decode(buf);
+            Optional<Progress> progress = ByteBufCodecs.optional(Progress.STREAM_CODEC).decode(buf);
+            return new OrderRow(id, result, amount, delivered, target, state, missing, toPlayer, progress);
+        }
+
+        /**
+         * The progress of a production's order.
+         *
+         * @param collected how many items the silos of the production hold
+         * @param needed    how many items the production needs from the storage in all
+         */
+        public record Progress(int collected, int needed) {
+            public static final StreamCodec<RegistryFriendlyByteBuf, Progress> STREAM_CODEC = StreamCodec.composite(
+                    ByteBufCodecs.VAR_INT, Progress::collected,
+                    ByteBufCodecs.VAR_INT, Progress::needed,
+                    Progress::new);
+        }
     }
 
     /**
@@ -354,7 +389,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
 
         List<OrderRow> finished = workshop.finished().stream().limit(MAX_FINISHED)
                 .map(order -> new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(),
-                        OrderAccounting.State.FINISHED, List.of(), order.toPlayer()))
+                        OrderAccounting.State.FINISHED, List.of(), order.toPlayer(), Optional.empty()))
                 .toList();
 
         List<CraftRow> craftables;

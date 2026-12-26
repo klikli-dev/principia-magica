@@ -277,11 +277,11 @@ public class WorkshopMachineRowsGameTests {
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_ACTIVE; i++) {
             active.add(new OrderRow(UUID.randomUUID(), stack(Items.GLASS, 1, realistic), 64, 0, Optional.of(pos),
-                    OrderAccounting.State.WAITING_INGREDIENTS, missing, false));
+                    OrderAccounting.State.WAITING_INGREDIENTS, missing, false, Optional.empty()));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_FINISHED; i++) {
             finished.add(new OrderRow(UUID.randomUUID(), stack(Items.GLASS, 1, realistic), 64, 64, Optional.empty(), OrderAccounting.State.FINISHED,
-                    List.of(), false));
+                    List.of(), false, Optional.empty()));
         }
         for (int i = 0; i < WorkshopSnapshot.MAX_CRAFTABLES; i++) {
             craftables.add(new CraftRow(stack(Items.GLASS, 1, realistic), 4096));

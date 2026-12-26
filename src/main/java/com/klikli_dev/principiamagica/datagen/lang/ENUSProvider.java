@@ -1379,6 +1379,9 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("gui.principiamagica.workshop.board.orders.short.machine_stuck", "Stuck");
         this.add("gui.principiamagica.workshop.board.orders.short.waiting_fuel", "No fuel");
         this.add("gui.principiamagica.workshop.board.orders.short.collecting", "Collecting");
+        // The short labels fit the state box on one line, see BoardFontGameTests: the full sentences are in the row's tooltip
+        this.add("gui.principiamagica.workshop.board.orders.short.collecting_of", "%s of %s");
+        this.add("gui.principiamagica.workshop.board.orders.short.waiting_items", "%s missing");
         this.add("gui.principiamagica.workshop.board.orders.short.on_the_way", "On the way");
         this.add("gui.principiamagica.workshop.board.orders.short.waiting_pickup", "Pickup");
         this.add("gui.principiamagica.workshop.board.orders.short.asleep", "Asleep");
@@ -1396,6 +1399,10 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.order.asleep", "Asleep: part of the workshop is not loaded. It goes on when it loads.");
         this.add("message.principiamagica.workshop.order.waiting_fuel", "The machine has no fuel. Add fuel to it, or set a fuel target for it.");
         this.add("message.principiamagica.workshop.order.collecting", "The golems collect the items in the order's delivery record.");
+        this.add("message.principiamagica.workshop.order.collecting_of", "The golems collect the items: %s of %s are in the silos.");
+        this.add("message.principiamagica.workshop.order.waiting_items.zero", "Waiting for %s more items in the storage.");
+        this.add("message.principiamagica.workshop.order.waiting_items.one", "Waiting for %s more item in the storage.");
+        this.add("message.principiamagica.workshop.order.waiting_items.other", "Waiting for %s more items in the storage.");
         this.add("message.principiamagica.workshop.order.on_the_way", "A courier is carrying the items to you.");
         this.add("message.principiamagica.workshop.order.waiting_pickup", "The items wait for you: take them at an order board, or in the pickup chest.");
         this.add("message.principiamagica.portable_order_board.bound", "Bound to the order board at %1$s, %2$s, %3$s");

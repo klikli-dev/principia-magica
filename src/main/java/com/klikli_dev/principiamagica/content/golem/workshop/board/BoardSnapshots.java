@@ -6,9 +6,11 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopLookups;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot.OrderRow;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,6 +22,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -173,7 +176,17 @@ public final class BoardSnapshots {
         List<OrderRow> rows = new ArrayList<>(open.size());
         for (Order order : open) {
             Known known = memory.known.get(order.id());
-            rows.add(new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(), known.state(), known.missing(), order.toPlayer()));
+            // A production's order shows its progress and what its storage lacks now, not what the evaluation found when it was first seen
+            Optional<Production> production = Productions.of(level, order.id());
+            List<ItemStack> missing = known.missing();
+            Optional<OrderRow.Progress> progress = Optional.empty();
+            if (production.isPresent()) {
+                missing = Productions.missingOf(level, production.get()).stream()
+                        .map(amount -> amount.item().copyWithCount(amount.count())).toList();
+                progress = Optional.of(new OrderRow.Progress(Productions.collectedTotal(production.get()), Productions.neededTotal(production.get())));
+            }
+            rows.add(new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(), known.state(), missing, order.toPlayer(),
+                    progress));
         }
         return List.copyOf(rows);
     }
