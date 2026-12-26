@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.StockProductions;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
@@ -220,12 +221,14 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return how many of the kind the other golems of the golem's shared storage claim for the container. Zero for a golem that is not shared.
+     * @return how many of the kind the other golems of the golem's shared storage claim for the container, with what the workshop's machines and its
+     * stock production still owe it. Zero for a golem that is not shared.
      */
     public static int claimedByOthers(ServerLevel level, GolemEntity golem, BlockPos container, ItemStack kind) {
-        // The machine batches of the golem's workshop are nobody's run: they always count, see MachineBatches
+        // The machine batches of the golem's workshop and its stock production are nobody's run: they always count, see MachineBatches
         int total = WorkshopBoards.boardWorkshopOf(level, golem)
-                .map(workshop -> MachineBatches.claimedForStock(level, workshop.id(), container, kind))
+                .map(workshop -> MachineBatches.claimedForStock(level, workshop.id(), container, kind)
+                        + StockProductions.claimedFor(level, workshop, container, kind))
                 .orElse(0);
         Optional<UUID> storage = golem.sharedStorage();
         if (storage.isEmpty()) {

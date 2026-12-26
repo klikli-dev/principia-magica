@@ -240,6 +240,7 @@ public final class ProductionFlow {
     /**
      * The place a target goes to: the order's own container, or its delivery record's place, see {@link CraftPlanning#deliveryFor} and
      * {@link CraftPlanning#recordPlace}. Empty if the order is gone or needs nothing more, or no such place is loaded: the target then goes to a silo.
+     * A stock order delivers to the container that keeps its target, while it keeps it, see {@link StockProductions#placeOf}.
      */
     public static Optional<StorageContainer> targetPlaceOf(ServerLevel level, GolemEntity golem, Production production) {
         Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
@@ -250,6 +251,10 @@ public final class ProductionFlow {
         }
 
         StorageIndex index = new StorageIndex(level, place.get());
+        Optional<StockOrder> stock = workshop.get().stock().filter(found -> found.order().id().equals(production.order()));
+        if (stock.isPresent()) {
+            return StockProductions.placeOf(index, stock.get());
+        }
         Optional<BlockPos> delivery = workshop.get().settings().delivery();
         if (order.get().toPlayer()) {
             return CraftPlanning.recordPlace(index, golem, order.get(), delivery);

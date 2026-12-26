@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
+import com.klikli_dev.principiamagica.content.golem.workshop.StockProductions;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import net.minecraft.core.BlockPos;
@@ -453,8 +454,9 @@ public final class RunChooser {
     }
 
     /**
-     * Asks each open order of the workshop whether its production can start, see {@link Productions#ask}. The golems' scans do this, so a production
-     * starts by itself, at the scans' rhythm and within their budget. Does nothing where productions are off for the workshop.
+     * Asks each open order of the workshop whether its production can start, see {@link Productions#ask}, then its stock targets, see
+     * {@link StockProductions#scan}. The golems' scans do this, so a production starts by itself, at the scans' rhythm and within their budget. Does
+     * nothing where productions are off for the workshop.
      */
     private static void askOrders(ServerLevel level, Workshop workshop) {
         if (!Productions.enabledFor(workshop.id())) {
@@ -465,6 +467,7 @@ public final class RunChooser {
                 Productions.ask(level, workshop, order);
             }
         }
+        StockProductions.scan(level, workshop.id());
     }
 
     /**

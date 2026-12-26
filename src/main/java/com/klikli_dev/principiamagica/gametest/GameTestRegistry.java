@@ -4060,6 +4060,18 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_stock_order_is_hidden", () -> ProductionStockSavingGameTests::isFoundAndInNoList);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_ORDER_SAVES =
             TEST_FUNCTIONS.register("production_stock_order_saves", () -> ProductionStockSavingGameTests::savesWithItsProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_KEEPS_STICKS =
+            TEST_FUNCTIONS.register("production_stock_keeps_sticks", () -> ProductionStockGameTests::keepsSticksFromLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_TWO_TARGETS =
+            TEST_FUNCTIONS.register("production_stock_two_targets", () -> ProductionStockGameTests::twoTargetsOneAtATime);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_SINGLE_STEP =
+            TEST_FUNCTIONS.register("production_stock_single_step", () -> ProductionStockGameTests::singleStepMakesNoProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_GAP_ONCE =
+            TEST_FUNCTIONS.register("production_stock_gap_once", () -> ProductionStockGameTests::stockRunAndProductionFillTheGapOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_MISSING_RAW =
+            TEST_FUNCTIONS.register("production_stock_missing_raw", () -> ProductionStockGameTests::missingRawMaterialDoesNotLoop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_FEATURE_OFF =
+            TEST_FUNCTIONS.register("production_stock_feature_off", () -> ProductionStockGameTests::featureOffDoesNothing);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_PROGRESS =
             TEST_FUNCTIONS.register("production_collect_progress", () -> ProductionCollectGameTests::progressCountsCollectedAndNeeded);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_DEATH =
@@ -4497,6 +4509,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_COLLECT_INTO_SILO, environment, structure, 400, 0);
         registerTest(event, PRODUCTION_STOCK_ORDER_IS_HIDDEN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_STOCK_ORDER_SAVES, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_STOCK_KEEPS_STICKS, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_TWO_TARGETS, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_SINGLE_STEP, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_GAP_ONCE, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_MISSING_RAW, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_FEATURE_OFF, environment, structure, 400, 0);
         registerTest(event, PRODUCTION_COLLECT_PROGRESS, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_SCENE_THREE_GOLEMS, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_SCENE_PLAYER_TAKES_LOGS, environment, structure, 1400, 0);

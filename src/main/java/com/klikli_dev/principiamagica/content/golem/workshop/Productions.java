@@ -1255,7 +1255,7 @@ public final class Productions {
      * What a refused answer depends on: the storage's revision (its links and members), the workshop's parts, settings and research, and its productions
      * (the places, the silos and their owners). Changes of the storage's contents, the claims and the recipes are not in it: they expire by time.
      */
-    private record AskState(long revision, List<WorkshopPart> parts, WorkshopSettings settings, int research, List<Production> productions) {
+    record AskState(long revision, List<WorkshopPart> parts, WorkshopSettings settings, int research, List<Production> productions) {
     }
 
     /**
@@ -1266,7 +1266,7 @@ public final class Productions {
     /**
      * @return what the answer of a plan for the workshop depends on, see {@link AskState}
      */
-    private static AskState askState(ServerLevel level, Workshop workshop) {
+    static AskState askState(ServerLevel level, Workshop workshop) {
         long revision = workshop.storage().map(storage -> SharedStorages.of(level).revision(storage)).orElse(-1L);
         return new AskState(revision, workshop.parts(), workshop.settings(), workshop.research(), Workshops.of(level).productions());
     }
@@ -1311,6 +1311,7 @@ public final class Productions {
         MACHINE_CHECKS.clear();
         CHARGES.clear();
         UNMADE.clear();
+        StockProductions.forgetAll();
     }
 
     /**
