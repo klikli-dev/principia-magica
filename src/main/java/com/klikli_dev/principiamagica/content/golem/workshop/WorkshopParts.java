@@ -43,6 +43,12 @@ public final class WorkshopParts {
      */
     public static final TagKey<Block> MACHINE_DENIED = TagKey.create(Registries.BLOCK, PrincipiaMagica.loc("workshop_machine_denied"));
 
+    /**
+     * The ticks between two looks at the same built part. Every built part is looked at once in each span of this many ticks, at a phase of its own,
+     * see {@link WorkshopPartWatch}.
+     */
+    public static final int LOOK_TICKS = 20;
+
     private WorkshopParts() {
     }
 
@@ -159,6 +165,34 @@ public final class WorkshopParts {
 
         BlockState state = level.getBlockState(pos);
         return !(state.getBlock() instanceof TabletShelfBlock) && markable(state, false) && ContainerAccess.exposesItemCapability(level, pos);
+    }
+
+    /**
+     * @return whether the block is a block of the kind: a tablet shelf for a shelf, a lower silo half for a silo, a work mat for a mat, a planning desk
+     * for a desk. A machine is never judged by its type, see {@link #broken}.
+     */
+    public static boolean isOfKind(BlockState state, PartKind kind) {
+        return switch (kind) {
+            case SHELF -> state.getBlock() instanceof TabletShelfBlock;
+            case SILO -> state.getBlock() instanceof SiloBlock && state.getValue(SiloBlock.HALF) == DoubleBlockHalf.LOWER;
+            case MAT -> state.getBlock() instanceof WorkMatBlock;
+            case DESK -> state.getBlock() instanceof PlanningDeskBlock;
+            case MACHINE -> true;
+        };
+    }
+
+    /**
+     * A built part is broken when its position is in a loaded chunk and the block there is no block of its kind any more, see {@link #isOfKind}. An
+     * unloaded position is never broken, and a machine is never broken here: a machine that went away only ends its batch, see
+     * {@link MachineBatches#standing}.
+     *
+     * @return whether the part is broken, so it leaves its workshop. Never loads a chunk.
+     */
+    public static boolean broken(ServerLevel level, WorkshopPart part) {
+        if (part.kind() == PartKind.MACHINE || !level.isLoaded(part.pos())) {
+            return false;
+        }
+        return !isOfKind(level.getBlockState(part.pos()), part.kind());
     }
 
     /**

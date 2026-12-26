@@ -3948,6 +3948,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("mat_and_desk_link_as_their_own_kinds", () -> WorkshopBuiltPartsGameTests::matAndDeskLinkAsTheirOwnKinds);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_KIND_NAMES =
             TEST_FUNCTIONS.register("part_kinds_keep_their_saved_names", () -> WorkshopBuiltPartsGameTests::partKindsKeepTheirSavedNames);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_LINK_RULES =
+            TEST_FUNCTIONS.register("built_parts_follow_the_link_rules", () -> WorkshopBuiltPartsGameTests::builtPartsFollowTheLinkRules);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_BROKEN_LEAVE =
+            TEST_FUNCTIONS.register("broken_built_parts_leave_the_workshop", () -> WorkshopBuiltPartsGameTests::brokenBuiltPartsLeaveTheWorkshop);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAVING_FULL_CUBE =
             TEST_FUNCTIONS.register("courtyard_paving_is_a_full_cube", () -> CourtyardPavingGameTests::courtyardPavingIsAFullCube);
 
@@ -4014,6 +4018,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, BUILT_SILO_LINKS, builtPartsEnvironment, structure, 60, 0);
         registerTest(event, BUILT_MAT_DESK_LINK, builtPartsEnvironment, structure, 60, 0);
         registerTest(event, BUILT_KIND_NAMES, builtPartsEnvironment, structure, 40, 0);
+        registerTest(event, BUILT_LINK_RULES, builtPartsEnvironment, structure, 60, 0);
+        registerTest(event, BUILT_BROKEN_LEAVE, builtPartsEnvironment, structure, 60, 0);
     }
 
     private static void registerProductionTests(RegisterGameTestsEvent event) {

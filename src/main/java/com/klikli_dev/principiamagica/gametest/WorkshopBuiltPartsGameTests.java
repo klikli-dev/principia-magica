@@ -9,17 +9,27 @@ import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards.PartResult;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Gametests of the silo, the work mat and the planning desk as workshop parts: they link and unlink with the stylus and the board like a shelf,
@@ -32,6 +42,7 @@ public final class WorkshopBuiltPartsGameTests {
     private static final BlockPos SILO_POS = new BlockPos(6, 2, 0);
     private static final BlockPos MAT_POS = new BlockPos(6, 2, 2);
     private static final BlockPos DESK_POS = new BlockPos(6, 2, 4);
+    private static final BlockPos SHELF_POS = new BlockPos(6, 2, 6);
 
     private WorkshopBuiltPartsGameTests() {
     }
@@ -119,5 +130,91 @@ public final class WorkshopBuiltPartsGameTests {
         helper.assertTrue(PartKind.CODEC.encodeStart(NbtOps.INSTANCE, PartKind.DESK).result().orElseThrow().equals(StringTag.valueOf("desk")),
                 "A desk saves as desk");
         helper.succeed();
+    }
+
+    /**
+     * The silo, the work mat and the planning desk follow the link rules of a shelf: beyond the range they are refused, a stranger is refused, a
+     * full workshop takes no more parts, and a board of another dimension refuses them. Every refusal changes nothing.
+     */
+    public static void builtPartsFollowTheLinkRules(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        placeSilo(helper, SILO_POS);
+        helper.setBlock(MAT_POS, BlockRegistry.WORK_MAT.get());
+        helper.setBlock(DESK_POS, BlockRegistry.PLANNING_DESK.get());
+        GolemEntity golem = WorkshopLinkGameTests.golem(helper, GOLEM_POS);
+        ServerPlayer player = connected(helper, golem);
+        ServerPlayer stranger = MockPlayers.spawn(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        BlockPos far = board.offset(WorkshopParts.range() + 8, 0, 0);
+        List<BlockPos> built = List.of(helper.absolutePos(SILO_POS), helper.absolutePos(MAT_POS), helper.absolutePos(DESK_POS));
+
+        for (BlockPos part : built) {
+            helper.assertTrue(WorkshopBoards.togglePart(stranger, level, board, part, golem) == PartResult.NOT_OWNER,
+                    "A stranger cannot link a built part with a golem");
+            helper.assertTrue(WorkshopBoards.togglePart(player, level, board, far, golem) == PartResult.OUT_OF_RANGE,
+                    "A built part beyond the range is refused");
+        }
+        helper.assertTrue(WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow().parts().isEmpty(), "A refused link adds no part");
+
+        Workshops.of(level).put(WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow()
+                .withBoard(Optional.of(GlobalPos.of(Level.NETHER, board))));
+        for (BlockPos part : built) {
+            helper.assertTrue(WorkshopBoards.togglePart(player, level, board, part, golem) == PartResult.OTHER_DIMENSION,
+                    "A board in another dimension refuses the built parts");
+        }
+        Workshops.of(level).put(WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow()
+                .withBoard(Optional.of(GlobalPos.of(level.dimension(), board))));
+
+        List<WorkshopPart> full = new ArrayList<>();
+        for (int i = 0; i < Workshop.MAX_PARTS; i++) {
+            full.add(new WorkshopPart(board.offset(0, 2 + i, 0), PartKind.SHELF));
+        }
+        Workshops.of(level).put(WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow().withParts(full));
+        for (BlockPos part : built) {
+            helper.assertTrue(WorkshopBoards.togglePart(player, level, board, part, golem) == PartResult.FULL,
+                    "A full workshop takes no more built parts");
+        }
+        helper.assertTrue(WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow().parts().size() == Workshop.MAX_PARTS,
+                "The full workshop keeps its parts");
+        helper.succeed();
+    }
+
+    /**
+     * A built part whose loaded position no longer holds a block of its kind leaves its workshop within one look. A shelf, a silo and a work mat
+     * taken away are unlinked, and a planning desk that still stands stays linked.
+     */
+    public static void brokenBuiltPartsLeaveTheWorkshop(GameTestHelper helper) {
+        StorageGameTests.buildFloor(helper);
+        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
+        WorkshopLinkGameTests.placeShelf(helper, SHELF_POS);
+        placeSilo(helper, SILO_POS);
+        helper.setBlock(MAT_POS, BlockRegistry.WORK_MAT.get());
+        helper.setBlock(DESK_POS, BlockRegistry.PLANNING_DESK.get());
+        GolemEntity golem = WorkshopLinkGameTests.golem(helper, GOLEM_POS);
+        ServerPlayer player = connected(helper, golem);
+        ServerLevel level = helper.getLevel();
+        BlockPos board = helper.absolutePos(BOARD_POS);
+        BlockPos shelf = helper.absolutePos(SHELF_POS);
+        BlockPos silo = helper.absolutePos(SILO_POS);
+        BlockPos mat = helper.absolutePos(MAT_POS);
+        BlockPos desk = helper.absolutePos(DESK_POS);
+        for (BlockPos part : List.of(shelf, silo, mat, desk)) {
+            helper.assertTrue(WorkshopBoards.togglePart(player, level, board, part, golem) == PartResult.LINKED, "The built part links");
+        }
+
+        helper.setBlock(SHELF_POS, Blocks.AIR);
+        helper.setBlock(SILO_POS, Blocks.AIR);
+        helper.setBlock(SILO_POS.above(), Blocks.AIR);
+        helper.setBlock(MAT_POS, Blocks.AIR);
+        helper.runAfterDelay(WorkshopParts.LOOK_TICKS + 1, () -> {
+            Workshop workshop = WorkshopLinkGameTests.workshopAt(helper, BOARD_POS).orElseThrow();
+            helper.assertTrue(workshop.partAt(shelf).isEmpty(), "A shelf that is gone leaves the workshop");
+            helper.assertTrue(workshop.partAt(silo).isEmpty(), "A silo that is gone leaves the workshop");
+            helper.assertTrue(workshop.partAt(mat).isEmpty(), "A work mat that is gone leaves the workshop");
+            helper.assertTrue(workshop.partAt(desk).isPresent(), "A planning desk that still stands stays linked");
+            helper.succeed();
+        });
     }
 }
