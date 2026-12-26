@@ -11,6 +11,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -21,8 +23,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Scenes of the crafting flow with the golems' own crafts: the target goes to the order's container, the production returns once it is done, a golem
@@ -159,6 +163,55 @@ public final class ProductionCraftFlowGameTests {
             }
             helper.succeed();
         });
+    }
+
+    /**
+     * The step's recipe is gone while a golem holds its work, as after a tablet is removed: the production ends, no golem holds work any more, and the
+     * production is not crafting. The ledger holds on every tick, so the golem's items go back as leftovers.
+     */
+    public static void recipeGoneEndsTheWork(GameTestHelper helper) {
+        ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 2,
+                List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 4)),
+                        new ProductionHandoverGameTests.Chest(TARGET, null)));
+        Order order = scene.order(1);
+        startCrafting(helper, scene, order);
+        ServerLevel level = scene.level();
+        int[] forgotten = {0};
+        for (int tick = SAMPLE_FROM_TICK; tick < END - 1; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                if (forgotten[0] == 0) {
+                    Productions.of(level, order.id()).filter(production -> !production.working().isEmpty()).ifPresent(production -> {
+                        forgetRecipe(level, order.id(), production.working().get(0).step());
+                        forgotten[0]++;
+                    });
+                }
+            });
+        }
+        // The production ends at once, and the order's production starts again from the recipes that are left: the chest is made and delivered
+        helper.runAfterDelay(END - 1, () -> {
+            helper.assertTrue(forgotten[0] > 0, "A golem held work whose recipe was forgotten");
+            for (GolemEntity golem : scene.golems()) {
+                helper.assertTrue(!ProductionCrafts.working(golem), "No golem holds work at the end: " + golem.getUUID());
+            }
+            helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order got its chest, got " + chestCount(helper, TARGET, Items.CHEST));
+            helper.assertTrue(Productions.of(level, order.id()).isEmpty(), "The production is done and gone, got " + Productions.of(level, order.id()));
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The production's plan with the recipe of the step replaced by one that no recipe makes: the step can no longer be resolved.
+     */
+    private static void forgetRecipe(ServerLevel level, UUID order, int index) {
+        Production production = Productions.of(level, order).orElseThrow();
+        ProductionPlan plan = production.plan();
+        List<Step> steps = new ArrayList<>(plan.steps());
+        Step planned = steps.get(index);
+        steps.set(index, new Step("gone#0", planned.machine(), planned.crafts(), planned.level(), planned.consumes(), planned.produces(), planned.after()));
+        ProductionPlan changed = new ProductionPlan(plan.outcome(), plan.target(), plan.amount(), plan.depth(), plan.crafts(), plan.silo(), plan.raw(),
+                steps, plan.missing(), plan.surplus());
+        Workshops.of(level).putProduction(new Production(production.order(), production.workshop(), production.storage(), changed, production.stage(),
+                production.silos(), production.collected(), production.carried(), production.finished(), production.working()));
     }
 
     /**

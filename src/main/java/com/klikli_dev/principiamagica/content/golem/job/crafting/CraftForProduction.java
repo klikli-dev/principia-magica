@@ -86,6 +86,11 @@ public class CraftForProduction extends MoveToAndInteract {
             ProductionFlow.finishWork(level, production, work.get());
             return Optional.empty();
         }
+        // A step whose recipe no longer resolves cannot be made any more: the production ends, and the golem's pouch becomes leftovers
+        if (ProductionFlow.picksOf(level, golem, production, work.get().step()).isEmpty()) {
+            Productions.end(level, production.order());
+            return Optional.empty();
+        }
         return ProductionFlow.destinationOf(level, golem, production);
     }
 
