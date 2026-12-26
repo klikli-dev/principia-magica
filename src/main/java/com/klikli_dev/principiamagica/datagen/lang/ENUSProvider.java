@@ -1268,7 +1268,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.trough.hint.put_in", "%s with an item: put it in");
         this.add("hud.principiamagica.crystallising", "Crystallising: %s%%");
         this.add("tooltip.principiamagica.imbuement.extra_principles", "Extra principles: %s");
-        this.add("tooltip.principiamagica.axiom.effect", "%s Ã¢â‚¬â€ %s");
+        this.add("tooltip.principiamagica.axiom.effect", "%s — %s");
         this.add("tooltip.principiamagica.axiom.effect.silt", "+%s Max Health");
         this.add("tooltip.principiamagica.axiom.effect.gleam", "+%s%% movement speed, +%s%% work speed");
         this.add("tooltip.principiamagica.axiom.effect.sap", "+%s%% chance of a duplicate drop");
