@@ -136,6 +136,13 @@ public final class ProductionStartGameTests {
                 == WorkshopBoards.PartResult.LINKED, "The desk links");
     }
 
+    /**
+     * @return the position of the scene's first or second planning desk
+     */
+    static BlockPos deskPos(int index) {
+        return index == 0 ? DESK_POS : DESK_TWO_POS;
+    }
+
     static SiloBlockEntity silo(GameTestHelper helper) {
         return SiloGameTests.silo(helper, SILO_POS);
     }

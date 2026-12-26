@@ -2137,6 +2137,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_PREVIEW =
             TEST_FUNCTIONS.register("board_layout_preview", () -> WorkshopBoardLayoutGameTests::previewLiesBetweenGridAndStatus);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_PLAN =
+            TEST_FUNCTIONS.register("production_preview_plan", () -> ProductionPreviewGameTests::previewShowsThePlanAndReservesNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_MISSING =
+            TEST_FUNCTIONS.register("production_preview_missing", () -> ProductionPreviewGameTests::previewMarksWhatIsMissing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_HINT =
+            TEST_FUNCTIONS.register("production_preview_hint", () -> ProductionPreviewGameTests::previewWithoutPartsOnlyHints);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_ONE_STEP =
+            TEST_FUNCTIONS.register("production_preview_one_step", () -> ProductionPreviewGameTests::previewIsEmptyWhenOneStepCovers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_BLOCKERS =
+            TEST_FUNCTIONS.register("production_preview_blockers", () -> ProductionPreviewGameTests::previewNamesWhyItCannotStart);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_FONT_LABELS =
             TEST_FUNCTIONS.register("board_font_labels", () -> BoardFontGameTests::boardLabelsFitTheirBoxesInEnglish);
 
@@ -4487,6 +4498,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_START_SAVES_AND_OWNS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_NO_SILO_TWO_OWNERS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_START_SILO_CHOICE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_PREVIEW_PLAN, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_MISSING, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_HINT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_ONE_STEP, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_BLOCKERS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESERVED_NOT_TAKEABLE, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESERVED_NOT_IN_POOL, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RESERVED_PLAYER_TAKES, environment, structure, 100, 0);

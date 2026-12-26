@@ -120,8 +120,8 @@ public final class Productions {
     /**
      * @return the plan depth of the workshop's productions
      */
-    private static int depthOf(UUID workshop) {
-        return DEPTHS_FOR_TESTS.getOrDefault(workshop, DEPTH);
+    static int depthOf(ServerLevel level, Workshop workshop) {
+        return DEPTHS_FOR_TESTS.getOrDefault(workshop.id(), DEPTH);
     }
 
     /**
@@ -207,7 +207,7 @@ public final class Productions {
         if (storage.isPresent() && every.isPresent()) {
             List<ContainerLink> links = SharedStorages.of(level).links(storage.get()).orElse(List.of());
             List<ItemStack> stock = CraftPlanner.pool(new StorageIndex(level, Workplace.EMPTY.withLinks(links)).surplus(), order.result());
-            int depth = depthOf(workshop.id());
+            int depth = depthOf(level, workshop);
             needed = planFor(stock, every.get(), order, depth).outcome() == ProductionPlan.Outcome.COMPLETE
                     && planFor(stock, WorkshopProductions.methodsOf(level, workshop), order, depth).outcome() != ProductionPlan.Outcome.COMPLETE;
         }
@@ -465,11 +465,9 @@ public final class Productions {
             return Result.of(Start.NO_PLACE);
         }
 
-        // What the storage gives: a production collects from it only, so no golem's pouch is stock
-        List<ContainerLink> links = SharedStorages.of(level).links(storage.get()).orElse(List.of());
-        List<ItemStack> stock = CraftPlanner.pool(new StorageIndex(level, Workplace.EMPTY.withLinks(links)).surplus(), order.result());
+        List<ItemStack> stock = stockOf(level, storage.get(), order.result());
         plans++;
-        if (coveredInOneStep(level, golems, stock, order)) {
+        if (coveredInOneStep(level, golems, stock, order.result(), order.remaining())) {
             return Result.of(Start.NOT_NEEDED);
         }
 
@@ -478,7 +476,7 @@ public final class Productions {
             return Result.of(Start.BUSY);
         }
 
-        ProductionPlan plan = planFor(stock, WorkshopProductions.methodsOf(level, workshop), order, depthOf(workshop.id()));
+        ProductionPlan plan = planFor(stock, WorkshopProductions.methodsOf(level, workshop), order, depthOf(level, workshop));
         if (plan.outcome() == ProductionPlan.Outcome.MISSING) {
             return Result.of(Start.MISSING);
         }
@@ -490,16 +488,8 @@ public final class Productions {
             return Result.of(Start.NO_PARTS);
         }
 
-        List<Space> spaces = new ArrayList<>();
-        int free = 0;
-        for (BlockPos pos : silos) {
-            Optional<SiloBlockEntity> silo = siloAt(level, pos);
-            // A silo that still holds items of another order is not chosen until it is empty
-            if (silo.isPresent() && silo.get().owner().isEmpty() && silo.get().used() == 0) {
-                spaces.add(new Space(pos, silo.get().freeSpace()));
-                free += silo.get().freeSpace();
-            }
-        }
+        List<Space> spaces = freeSpaces(level, silos);
+        int free = spaces.stream().mapToInt(Space::free).sum();
         Optional<List<BlockPos>> chosen = chooseSilos(spaces, plan.silo());
         if (chosen.isEmpty()) {
             return new Result(Start.NO_SILO_SPACE, plan.silo(), free);
@@ -512,6 +502,29 @@ public final class Productions {
         data.putProduction(new Production(order.id(), workshop.id(), storage.get(), plan, Production.Stage.COLLECTING, chosen.get(), List.of()));
         data.wake(workshop.id());
         return new Result(Start.STARTED, plan.silo(), free);
+    }
+
+    /**
+     * @return what the containers of the storage give for an order of the item: a production collects from them only, so no golem's pouch is stock
+     */
+    static List<ItemStack> stockOf(ServerLevel level, UUID storage, ItemStack item) {
+        List<ContainerLink> links = SharedStorages.of(level).links(storage).orElse(List.of());
+        return CraftPlanner.pool(new StorageIndex(level, Workplace.EMPTY.withLinks(links)).surplus(), item);
+    }
+
+    /**
+     * @return the free space of the silos a production may take: the empty ones that no order owns. A silo that still holds items of another order
+     * is not chosen until it is empty
+     */
+    static List<Space> freeSpaces(ServerLevel level, List<BlockPos> silos) {
+        List<Space> spaces = new ArrayList<>();
+        for (BlockPos pos : silos) {
+            Optional<SiloBlockEntity> silo = siloAt(level, pos);
+            if (silo.isPresent() && silo.get().owner().isEmpty() && silo.get().used() == 0) {
+                spaces.add(new Space(pos, silo.get().freeSpace()));
+            }
+        }
+        return spaces;
     }
 
     /**
@@ -562,7 +575,7 @@ public final class Productions {
     /**
      * The loaded silos of the workshop, at their lower positions, in the order the workshop links them.
      */
-    private static List<BlockPos> loadedSilos(ServerLevel level, Workshop workshop) {
+    static List<BlockPos> loadedSilos(ServerLevel level, Workshop workshop) {
         List<BlockPos> silos = new ArrayList<>();
         for (WorkshopPart part : workshop.parts()) {
             if (part.kind() == PartKind.SILO && siloAt(level, part.pos()).isPresent()) {
@@ -592,15 +605,16 @@ public final class Productions {
     }
 
     /**
-     * @return whether one of the golems makes all that is left of the order in one step, from its own tablet and the shelves. Golems with the same
+     * @return whether one of the golems makes the amount of the item in one step, from its own tablet and the shelves. Golems with the same
      * recipes are asked once
      */
-    private static boolean coveredInOneStep(ServerLevel level, List<GolemEntity> golems, List<ItemStack> stock, Order order) {
+    static boolean coveredInOneStep(ServerLevel level, List<GolemEntity> golems, List<ItemStack> stock, ItemStack item, int amount) {
         Set<List<String>> asked = new HashSet<>();
         for (GolemEntity golem : golems) {
             List<Method> methods = WorkshopProductions.methodsOf(level, golem);
             if (asked.add(methods.stream().map(Method::id).toList())
-                    && planFor(stock, methods, order, 1).outcome() == ProductionPlan.Outcome.COMPLETE) {
+                    && ProductionPlanner.plan(stock, methods, item, amount, 1, ProductionLimits.DEFAULT_WORK).plan().outcome()
+                    == ProductionPlan.Outcome.COMPLETE) {
                 return true;
             }
         }

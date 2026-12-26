@@ -12,6 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The answer to the order board's preview of an order: what the order would be, and the ingredients its crafts need, with how many the workshop
@@ -24,8 +25,10 @@ import java.util.List;
  * @param ingredients the ingredients of the crafts, at most {@link #MAX_INGREDIENTS}
  * @param machine     the block item of the machine the item needs, when only a machine makes it; empty otherwise
  * @param marked      whether a machine of that kind is marked in the workshop
+ * @param plan        how the golems would make the order in steps, when one step does not cover it, see {@link PlanPreview}
  */
-public record WorkshopPreview(Status status, int amount, int crafts, int perCraft, List<Row> ingredients, ItemStack machine, boolean marked) {
+public record WorkshopPreview(Status status, int amount, int crafts, int perCraft, List<Row> ingredients, ItemStack machine, boolean marked,
+                              Optional<PlanPreview> plan) {
 
     /**
      * The most ingredients one answer carries. The screen scrolls through them.
@@ -97,12 +100,13 @@ public record WorkshopPreview(Status status, int amount, int crafts, int perCraf
             Row.STREAM_CODEC.apply(ByteBufCodecs.list()), WorkshopPreview::ingredients,
             ItemStack.OPTIONAL_STREAM_CODEC, WorkshopPreview::machine,
             ByteBufCodecs.BOOL, WorkshopPreview::marked,
+            ByteBufCodecs.optional(PlanPreview.STREAM_CODEC), WorkshopPreview::plan,
             WorkshopPreview::new);
 
     /**
      * @return an answer with no amount, no ingredients and no machine, for the statuses that compute nothing
      */
     public static WorkshopPreview none(Status status) {
-        return new WorkshopPreview(status, 0, 0, 0, List.of(), ItemStack.EMPTY, false);
+        return new WorkshopPreview(status, 0, 0, 0, List.of(), ItemStack.EMPTY, false, Optional.empty());
     }
 }

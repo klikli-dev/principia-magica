@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop.board;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionPreviews;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopLookups;
@@ -23,6 +24,7 @@ import java.util.Optional;
  * The server's answer to the order board's preview request. The checks run in this order, and a refused check answers at once without computing
  * anything: the player must be in reach of the board, the item must be a stack, and the amount must be from one to the order's maximum. Only then is
  * the request counted against the player's {@link PreviewLimiter}; the board's workshop, its recipe and its crafting golem are checked last.
+ * A ready answer also says how the golems would make the order in steps, when one step does not cover it, see {@link ProductionPreviews}.
  */
 public final class WorkshopPreviews {
 
@@ -85,7 +87,7 @@ public final class WorkshopPreviews {
 
         WorkshopOrders.Preview made = preview.get();
         return new WorkshopPreview(WorkshopPreview.Status.READY, made.amount(), made.crafts(), made.perCraft(), rows(made.ingredients()),
-                made.machine(), made.marked());
+                made.machine(), made.marked(), ProductionPreviews.of(level, workshop, item, made.amount()));
     }
 
     /**
