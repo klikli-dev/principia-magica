@@ -4057,6 +4057,19 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_NAMED_STACK =
             TEST_FUNCTIONS.register("production_fault_named_stack", () -> ProductionFaultGameTests::namedStackIsNotThePlainOne);
 
+    /** The random runs of the production, one test for each seed, see {@link ProductionRandomGameTests}. */
+    public static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> PRODUCTION_RANDOM = randomProductionRuns();
+
+    private static List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> randomProductionRuns() {
+        List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> runs = new ArrayList<>();
+        for (int seed = 0; seed < ProductionRandomGameTests.RUNS; seed++) {
+            long value = seed;
+            runs.add(TEST_FUNCTIONS.register("production_random_" + String.format("%02d", seed),
+                    () -> (Consumer<GameTestHelper>) helper -> ProductionRandomGameTests.run(helper, value)));
+        }
+        return runs;
+    }
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
             TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_INSERT_IS_BOUNDED =
@@ -4314,6 +4327,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_FAULT_NAMED_STACK, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_FAULT_INDEX_ONCE, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_COLLECT_STARTS_ON_SCAN, environment, structure, 200, 0);
+        for (var run : PRODUCTION_RANDOM) {
+            registerTest(event, run, environment, structure, ProductionRandomGameTests.FINISH + 100, 0);
+        }
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }
