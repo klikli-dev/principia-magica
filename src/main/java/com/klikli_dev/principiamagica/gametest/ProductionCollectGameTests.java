@@ -105,7 +105,7 @@ public final class ProductionCollectGameTests {
     /**
      * Removes what a test put in the saved data: the order's production and the workshop's orders. The saved data is shared by every scene.
      */
-    private static void cleanUp(ServerLevel level, UUID workshop, UUID order) {
+    static void cleanUp(ServerLevel level, UUID workshop, UUID order) {
         Workshops.of(level).removeProduction(order);
         Workshops.of(level).update(workshop, found -> found.withOrders(new ArrayList<>()));
     }

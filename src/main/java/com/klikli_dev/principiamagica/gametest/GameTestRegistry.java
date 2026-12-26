@@ -3913,6 +3913,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_claim_dropped_releases", () -> ProductionClaimGameTests::droppedClaimReleasesItsLogs);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_INTO_SILO =
             TEST_FUNCTIONS.register("production_collect_into_silo", () -> ProductionCollectGameTests::golemCollectsTheReservedLogsIntoTheSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SCENE_THREE_GOLEMS =
+            TEST_FUNCTIONS.register("production_scene_three_golems", () -> ProductionScenesGameTests::threeGolemsCollectTheLogsOnce);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_PROGRESS =
             TEST_FUNCTIONS.register("production_collect_progress", () -> ProductionCollectGameTests::progressCountsCollectedAndNeeded);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_DEATH =
@@ -4219,6 +4221,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_CLAIM_DROPPED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_COLLECT_INTO_SILO, environment, structure, 400, 0);
         registerTest(event, PRODUCTION_COLLECT_PROGRESS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_SCENE_THREE_GOLEMS, environment, structure, 1400, 0);
         registerTest(event, PRODUCTION_LIFE_DEATH, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LIFE_JOB_CHANGE, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LIFE_PICKUP, environment, structure, 40, 0);

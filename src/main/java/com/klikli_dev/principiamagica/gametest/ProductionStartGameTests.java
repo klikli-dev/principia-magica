@@ -91,9 +91,22 @@ public final class ProductionStartGameTests {
      * The chest scene, enabled: the golem crafts chests from planks, and the planks come from the logs in the chest.
      */
     static Scene chestScene(GameTestHelper helper, ItemStack... chestStock) {
-        ItemStack tablet = CraftingGameTests.tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, null,
+        return scene(helper, true, chestTablet(helper), chestStock);
+    }
+
+    /**
+     * The tablet of the chest scene: a chest of planks. Golems added to the scene take the same tablet.
+     */
+    static ItemStack chestTablet(GameTestHelper helper) {
+        return CraftingGameTests.tablet(helper, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, null,
                 Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.OAK_PLANKS);
-        return scene(helper, true, tablet, chestStock);
+    }
+
+    /**
+     * The chest of the scene, the position of the chest that the golems take their logs from.
+     */
+    static BlockPos chestPos() {
+        return CHEST_POS;
     }
 
     /**
