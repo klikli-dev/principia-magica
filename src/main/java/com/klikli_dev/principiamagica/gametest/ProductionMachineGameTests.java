@@ -424,6 +424,25 @@ public final class ProductionMachineGameTests {
         }
     }
 
+    /**
+     * A production whose silo is not loaded ends: it returns, as the silo may hold its items, and is not dropped.
+     */
+    public static void endWithUnloadedSilo(GameTestHelper helper) {
+        Scene scene = build(helper, 1, smoothStoneTablets(helper), Blocks.FURNACE, List.of(FURNACE_ONE), true, new ItemStack(Items.COBBLESTONE, 1));
+        Order order = scene.order(Items.SMOOTH_STONE, 1);
+        scene.start(order, List.of(Items.COBBLESTONE), () -> true);
+        Production started = Productions.of(scene.level(), order.id()).orElseThrow();
+        BlockPos far = helper.absolutePos(new BlockPos(4000, 2, 4000));
+        Workshops.of(scene.level()).putProduction(started.withStage(Production.Stage.CRAFTING).withSilos(List.of(far)));
+        Productions.end(scene.level(), order.id());
+        Optional<Production> ended = Productions.of(scene.level(), order.id());
+        helper.assertTrue(ended.map(found -> found.stage() == Production.Stage.RETURNING).orElse(false),
+                "The production returns, got " + ended);
+        Workshops.of(scene.level()).removeProduction(order.id());
+        Workshops.of(scene.level()).update(scene.workshop(), workshop -> workshop.withOrders(List.of()));
+        helper.succeed();
+    }
+
     private static ItemStack smelt(GameTestHelper helper, String machine, Item input, Item output) {
         ItemStack tablet = new ItemStack(ItemRegistry.RECIPE_TABLET.get());
         helper.assertTrue(RecipeTabletItem.writeMachine(tablet, new MachineRecipe(Identifier.fromNamespaceAndPath("minecraft", machine),

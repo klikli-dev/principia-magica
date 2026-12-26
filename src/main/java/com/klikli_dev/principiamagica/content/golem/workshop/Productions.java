@@ -1424,12 +1424,14 @@ public final class Productions {
         Production production = found.get();
         // A production that ends takes its claims with it: nothing is to be taken for it any more
         dropClaimsOf(order);
-        if (!production.collected().isEmpty() || holdsItems(level, production)) {
+        // The silos are in the workshop's dimension, which need not be the one of the golem or player that ends the production
+        ServerLevel own = data.get(production.workshop()).map(workshop -> ownLevelOf(level, workshop)).orElse(level);
+        if (!production.collected().isEmpty() || holdsItems(own, production)) {
             data.putProduction(production.withStage(Production.Stage.RETURNING).withWorkEnded());
             return;
         }
 
-        release(level, production);
+        release(own, production);
         data.removeProduction(order);
     }
 
@@ -1467,9 +1469,12 @@ public final class Productions {
     }
 
     /**
-     * @return whether a loaded silo of the production holds items, so the production cannot just leave
+     * @return whether a silo of the production holds items, or may hold them as it is not loaded, so the production cannot just leave
      */
     static boolean holdsItems(ServerLevel level, Production production) {
+        if (hasUnloadedSilo(level, production)) {
+            return true;
+        }
         for (BlockPos pos : production.silos()) {
             Optional<SiloBlockEntity> silo = siloAt(level, pos);
             if (silo.isPresent() && silo.get().used() > 0) {

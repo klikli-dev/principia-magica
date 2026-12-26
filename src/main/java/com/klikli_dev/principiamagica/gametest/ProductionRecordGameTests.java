@@ -120,8 +120,10 @@ public final class ProductionRecordGameTests {
         ServerLevel level = helper.getLevel();
         Workshops data = Workshops.of(level);
         data.put(Workshop.empty(WORKSHOP));
-        data.putProduction(production(ORDER, WORKSHOP));
-        data.putProduction(production(OTHER_ORDER, WORKSHOP));
+        // A loaded position, so the productions know that their silos hold nothing: an unloaded silo may hold items
+        List<BlockPos> silos = List.of(helper.absolutePos(SILO));
+        data.putProduction(production(ORDER, WORKSHOP).withSilos(silos));
+        data.putProduction(production(OTHER_ORDER, WORKSHOP).withSilos(silos));
         try {
             helper.assertTrue(Productions.collect(level, ORDER, new ItemStack(Items.OAK_LOG), 5) == 1, "The plan takes one log, five are offered");
             helper.assertTrue(Productions.collect(level, ORDER, new ItemStack(Items.OAK_LOG), 5) == 0, "A second collect takes nothing");
