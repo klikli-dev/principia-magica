@@ -3935,6 +3935,27 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ACCOUNTING_MISSING_WAITS =
             TEST_FUNCTIONS.register("production_accounting_missing_waits", () -> ProductionAccountingGameTests::missingReservedItemsAreWaiting);
 
+    // --- Productions: resolving each second, and the planning cost ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_ORDER_GONE =
+            TEST_FUNCTIONS.register("production_resolve_order_gone", () -> ProductionResolveGameTests::orderGoneEndsAnEmptyProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_SILO_GONE_RETURNS =
+            TEST_FUNCTIONS.register("production_resolve_silo_gone_returns", () -> ProductionResolveGameTests::goneSiloWithItemsReturns);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_SILO_GONE_ENDS =
+            TEST_FUNCTIONS.register("production_resolve_silo_gone_ends", () -> ProductionResolveGameTests::goneSiloWithoutItemsEnds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_OWNER_RELEASED =
+            TEST_FUNCTIONS.register("production_resolve_owner_released", () -> ProductionResolveGameTests::ownerWithoutProductionIsReleased);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_UNLOADED_SILO =
+            TEST_FUNCTIONS.register("production_resolve_unloaded_silo", () -> ProductionResolveGameTests::unloadedSiloIsLeftAlone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_UNLOADED_BOARD =
+            TEST_FUNCTIONS.register("production_resolve_unloaded_board", () -> ProductionResolveGameTests::unloadedBoardIsLeftAlone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_STAGGERED =
+            TEST_FUNCTIONS.register("production_resolve_staggered", () -> ProductionResolveGameTests::resolvingIsStaggeredOverASecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ASK_ONCE_PER_SECOND =
+            TEST_FUNCTIONS.register("production_ask_once_per_second", () -> ProductionResolveGameTests::planningIsAskedOncePerSecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ASK_NO_SILO_NEVER_PLANS =
+            TEST_FUNCTIONS.register("production_ask_no_silo_never_plans", () -> ProductionResolveGameTests::workshopWithoutSiloNeverPlans);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
             TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_INSERT_IS_BOUNDED =
@@ -4136,6 +4157,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_RESERVED_SECOND_WAITS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_ACCOUNTING_BUSY_COLLECTING, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_ACCOUNTING_MISSING_WAITS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_ORDER_GONE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_SILO_GONE_RETURNS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_SILO_GONE_ENDS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_OWNER_RELEASED, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_UNLOADED_SILO, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_UNLOADED_BOARD, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_STAGGERED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_ASK_ONCE_PER_SECOND, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_ASK_NO_SILO_NEVER_PLANS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
     }

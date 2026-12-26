@@ -19,11 +19,14 @@ import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntit
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -116,7 +119,7 @@ public final class Productions {
     }
 
     /**
-     * How many plans were made, for the tests: one for each planner call of a start, see {@link #tryStart}.
+     * How many starts reached their plans, for the tests: one for each start that planned, see {@link #tryStart}. Its two planner calls count as one.
      */
     private static int plans;
 
@@ -238,6 +241,7 @@ public final class Productions {
         }
 
         GolemEntity golem = golems.get(0);
+        plans++;
         if (planFor(level, golem, place.get(), order.result(), order.remaining(), 1).outcome() == ProductionPlan.Outcome.COMPLETE) {
             return Result.of(Start.NOT_NEEDED);
         }
@@ -346,10 +350,9 @@ public final class Productions {
     }
 
     /**
-     * Plans the amount of the target for the golem, and counts the plan, see {@link #plans}.
+     * Plans the amount of the target for the golem, see {@link #tryStart}.
      */
     private static ProductionPlan planFor(ServerLevel level, GolemEntity golem, Workplace place, ItemStack target, int amount, int depth) {
-        plans++;
         return WorkshopProductions.plan(level, golem, place, target, amount, depth).plan();
     }
 
@@ -408,6 +411,118 @@ public final class Productions {
         }
         data.putProduction(production.withCollected(collected));
         return taken;
+    }
+
+    /**
+     * The ticks of a second: how often each production is resolved, and how often a plan may be asked for an order, see {@link #ask}.
+     */
+    public static final int TICKS_PER_SECOND = 20;
+
+    /**
+     * A plan asked for an order: the second it was asked in, the storage revision it saw, and what it said.
+     */
+    private record Asked(long second, long revision, Result result) {
+    }
+
+    /**
+     * The last answer of each order that did not start; see {@link #ask}. Kept in memory: a restart asks again.
+     */
+    private static final Map<UUID, Asked> ASKED = new HashMap<>();
+
+    /**
+     * Asks whether the order can be started, as {@link #tryStart} does, but at most once per second per order: within the second the last answer is
+     * kept, and a refused answer is kept until the storage changes. A started production is not asked again.
+     *
+     * @return the answer, see {@link Result}
+     */
+    public static Result ask(ServerLevel level, Workshop workshop, Order order) {
+        long second = level.getGameTime() / TICKS_PER_SECOND;
+        long revision = workshop.storage().map(storage -> SharedStorages.of(level).revision(storage)).orElse(-1L);
+        Asked asked = ASKED.get(order.id());
+        if (asked != null && (asked.second() == second || asked.revision() == revision)) {
+            return asked.result();
+        }
+
+        Result result = tryStart(level, workshop, order);
+        if (result.start() == Start.STARTED) {
+            ASKED.remove(order.id());
+        } else {
+            ASKED.put(order.id(), new Asked(second, revision, result));
+        }
+        return result;
+    }
+
+    /**
+     * @return whether the production of the order is resolved at the tick: each order is due once in every {@link #TICKS_PER_SECOND} ticks, at its own
+     * tick, so the resolving is spread over the second
+     */
+    public static boolean dueAt(UUID order, long gameTime) {
+        return Math.floorMod(order.hashCode(), TICKS_PER_SECOND) == Math.floorMod(gameTime, TICKS_PER_SECOND);
+    }
+
+    /**
+     * Resolves every production of the level, see {@link #resolve}.
+     */
+    public static void resolveAll(ServerLevel level) {
+        for (Production production : List.copyOf(Workshops.of(level).productions())) {
+            resolve(level, production);
+        }
+        releaseOwnersWithoutProduction(level);
+    }
+
+    /**
+     * Resolves the productions that are due at the level's tick, see {@link #dueAt}.
+     */
+    public static void onServerTick(ServerTickEvent.Post event) {
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            long gameTime = level.getGameTime();
+            for (Production production : List.copyOf(Workshops.of(level).productions())) {
+                if (dueAt(production.order(), gameTime)) {
+                    resolve(level, production);
+                }
+            }
+            if (gameTime % TICKS_PER_SECOND == 0) {
+                releaseOwnersWithoutProduction(level);
+            }
+        }
+    }
+
+    /**
+     * Resolves one production. A production is left alone while its workshop's board or one of its silos is unloaded. Otherwise it ends when its
+     * workshop or its order is gone, or one of its silos is gone; see {@link #end}.
+     */
+    static void resolve(ServerLevel level, Production production) {
+        Optional<Workshop> workshop = Workshops.of(level).get(production.workshop());
+        if (workshop.isPresent() && workshop.get().board().isPresent()
+                && !level.isLoaded(workshop.get().board().get().pos())) {
+            return;
+        }
+        if (production.silos().stream().anyMatch(pos -> !level.isLoaded(pos))) {
+            return;
+        }
+
+        boolean gone = workshop.isEmpty() || workshop.get().order(production.order()).isEmpty()
+                || production.silos().stream().anyMatch(pos -> siloAt(level, pos).isEmpty());
+        if (gone) {
+            end(level, production.order());
+        }
+    }
+
+    /**
+     * Clears the owner of each loaded silo whose owner has no production: a silo is owned only by the production that started it.
+     */
+    private static void releaseOwnersWithoutProduction(ServerLevel level) {
+        for (Workshop workshop : Workshops.of(level).all()) {
+            for (WorkshopPart part : workshop.parts()) {
+                if (part.kind() != PartKind.SILO) {
+                    continue;
+                }
+                Optional<SiloBlockEntity> silo = siloAt(level, part.pos());
+                if (silo.isPresent() && silo.get().owner().isPresent() && Workshops.of(level).production(silo.get().owner().get()).isEmpty()) {
+                    silo.get().setOwner(Optional.empty());
+                }
+            }
+        }
     }
 
     /**
