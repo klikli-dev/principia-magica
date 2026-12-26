@@ -94,14 +94,21 @@ public final class ProductionFlow {
     }
 
     private static void addTo(List<Amount> amounts, ItemStack kind) {
+        addCount(amounts, kind, 1);
+    }
+
+    /**
+     * Adds the count of the kind to the amounts: the kind's entry grows by it, or a new entry is made for it.
+     */
+    private static void addCount(List<Amount> amounts, ItemStack kind, int count) {
         for (int index = 0; index < amounts.size(); index++) {
             Amount amount = amounts.get(index);
             if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
-                amounts.set(index, new Amount(amount.item(), amount.count() + 1));
+                amounts.set(index, new Amount(amount.item(), amount.count() + count));
                 return;
             }
         }
-        amounts.add(new Amount(kind.copyWithCount(1), 1));
+        amounts.add(new Amount(kind.copyWithCount(1), count));
     }
 
     /**
@@ -170,9 +177,9 @@ public final class ProductionFlow {
 
         Work work = found.get();
         if (!work.outputs().isEmpty()) {
-            Optional<StorageContainer> place = holdsTarget(production, work) ? targetPlaceOf(level, golem, production) : Optional.empty();
-            if (place.isPresent()) {
-                return Optional.of(place.get().pos());
+            // A target the order still needs goes to the order's place only: it waits with the golem until a place takes it, never into a silo
+            if (holdsTarget(production, work) && orderNeeds(level, golem, production)) {
+                return targetPlaceOf(level, golem, production).map(place -> place.pos());
             }
             return Productions.siloWithRoom(level, production, golem.blockPosition());
         }
@@ -188,6 +195,14 @@ public final class ProductionFlow {
             return siloHolding(level, production, missing.get(0).item(), golem.blockPosition());
         }
         return work.crafts() > 0 ? Optional.of(work.mat()) : Optional.empty();
+    }
+
+    /**
+     * @return whether the order of the production still needs items: it is in the workshop and not yet delivered in full
+     */
+    static boolean orderNeeds(ServerLevel level, GolemEntity golem, Production production) {
+        return WorkshopBoards.boardWorkshopOf(level, golem).flatMap(workshop -> workshop.order(production.order()))
+                .map(order -> order.remaining() > 0).orElse(false);
     }
 
     /**
@@ -275,17 +290,17 @@ public final class ProductionFlow {
      * range of crafts is free again. Any other work ends its production, see {@link Productions#end}: the production returns what it holds, its
      * inputs and results in the pouch drop or become leftovers, and the order stays with its delivered count.
      */
-    public static void loseWork(ServerLevel level, UUID golem) {
+    public static void loseWork(ServerLevel level, GolemEntity golem) {
         for (Production production : Workshops.of(level).productions()) {
-            Optional<Work> work = production.workOf(golem);
+            Optional<Work> work = production.workOf(golem.getUUID());
             if (work.isEmpty()) {
                 continue;
             }
 
-            if (work.get().made() == 0 && work.get().outputs().isEmpty()) {
+            if (work.get().made() == 0 && work.get().outputs().isEmpty() && golem.getPouch().isEmpty()) {
                 List<Work> working = new ArrayList<>();
                 for (Work other : production.working()) {
-                    if (!other.golem().equals(golem)) {
+                    if (!other.golem().equals(golem.getUUID())) {
                         working.add(other);
                     }
                 }
@@ -369,7 +384,7 @@ public final class ProductionFlow {
         List<Amount> made = new ArrayList<>(work.outputs());
         for (ItemStack output : outputs.get()) {
             if (!output.isEmpty()) {
-                addTo(made, output);
+                addCount(made, output, output.getCount());
             }
         }
         Work progressed = new Work(work.golem(), work.mat(), work.step(), work.start(), work.made() + 1, work.crafts() - 1, made);

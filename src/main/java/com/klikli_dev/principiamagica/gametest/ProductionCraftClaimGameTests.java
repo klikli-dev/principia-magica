@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * The claims of the crafting golems: once a production crafts, an idle golem claims the crafts of a ready step at a free work mat, and the claim is
@@ -35,6 +37,18 @@ public final class ProductionCraftClaimGameTests {
     private ProductionCraftClaimGameTests() {
     }
 
+    /** Ticks the claim may take after the logs are collected, before it is looked for. */
+    private static final int CLAIM_SLACK_TICKS = 20;
+
+    /**
+     * Looks at the production of the order on every tick of the window, and hands each snapshot that exists to the callback.
+     */
+    static void observe(GameTestHelper helper, ServerLevel level, UUID order, int from, int to, Consumer<Production> seen) {
+        for (int tick = from; tick < to; tick++) {
+            helper.runAfterDelay(tick, () -> Productions.of(level, order).ifPresent(seen));
+        }
+    }
+
     /**
      * An idle golem of a crafting production claims the ready planks step at the workshop's mat: the record holds its work, at the mat, with the
      * crafts of the step.
@@ -49,8 +63,16 @@ public final class ProductionCraftClaimGameTests {
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
         helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "The chest starts");
 
-        helper.runAfterDelay(COLLECT_TICKS + CLAIM_TICKS, () -> {
-            Production production = Productions.of(level, order.id()).orElseThrow();
+        // The first tick the production holds a claim: a production that finishes its chest is gone later on
+        Production[] claimed = {null};
+        observe(helper, level, order.id(), COLLECT_TICKS, COLLECT_TICKS + CLAIM_TICKS + CLAIM_SLACK_TICKS, snapshot -> {
+            if (claimed[0] == null && !snapshot.working().isEmpty()) {
+                claimed[0] = snapshot;
+            }
+        });
+        helper.runAfterDelay(COLLECT_TICKS + CLAIM_TICKS + CLAIM_SLACK_TICKS, () -> {
+            Production production = claimed[0];
+            helper.assertTrue(production != null, "The production holds a claim once its logs are collected");
             helper.assertTrue(production.stage() == Production.Stage.CRAFTING, "The logs are collected, the production crafts, got " + production.stage());
             List<Work> working = production.working();
             helper.assertTrue(working.size() == 1, "One golem claims the crafts, got " + working.size());
@@ -82,8 +104,12 @@ public final class ProductionCraftClaimGameTests {
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
         helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "The chest starts");
 
+        // The last snapshot the production has: a production whose chest is delivered is gone after that
+        Production[] last = {null};
+        observe(helper, level, order.id(), COLLECT_TICKS, CRAFT_TICKS, snapshot -> last[0] = snapshot);
         helper.runAfterDelay(CRAFT_TICKS, () -> {
-            Production production = Productions.of(level, order.id()).orElseThrow();
+            Production production = last[0];
+            helper.assertTrue(production != null, "The production crafts before it is gone");
             int step = -1;
             for (int index = 0; index < production.plan().steps().size(); index++) {
                 if (production.plan().steps().get(index).recipe().startsWith("minecraft:oak_planks#")) {

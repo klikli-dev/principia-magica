@@ -3900,6 +3900,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_craft_claim_at_a_mat", () -> ProductionCraftClaimGameTests::golemClaimsReadyCraftsAtAMat);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_PLANKS_INTO_SILO =
             TEST_FUNCTIONS.register("production_craft_planks_into_silo", () -> ProductionCraftClaimGameTests::golemCraftsThePlanksIntoTheSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_TARGET_TO_CHEST =
+            TEST_FUNCTIONS.register("production_craft_target_to_chest", () -> ProductionCraftFlowGameTests::craftedTargetGoesToTheOrdersChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_GOLEM_KILLED =
+            TEST_FUNCTIONS.register("production_craft_golem_killed", () -> ProductionCraftFlowGameTests::golemKilledWithInputsLosesItsWork);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_CANCEL =
+            TEST_FUNCTIONS.register("production_craft_cancel", () -> ProductionCraftFlowGameTests::cancelWhileCrafting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_SAVE_LOAD =
+            TEST_FUNCTIONS.register("production_craft_save_load", () -> ProductionCraftFlowGameTests::saveAndLoadWhileCrafting);
 
     // --- Productions: the loads of the golems and the items they carry for a production ---
 
@@ -4298,6 +4306,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_PROGRESS_KEEPS_ITS_RULES, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_CRAFT_CLAIM_AT_A_MAT, environment, structure, 520, 0);
         registerTest(event, PRODUCTION_CRAFT_PLANKS_INTO_SILO, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_CRAFT_TARGET_TO_CHEST, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_GOLEM_KILLED, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_CANCEL, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_SAVE_LOAD, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_LOAD_CARRIED_NOT_RESERVED, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_CARRY_WITHIN_PLAN, environment, structure, 40, 0);
         registerTest(event, PRODUCTION_LOAD_SAVES_WITH_GOLEM, environment, structure, 40, 0);

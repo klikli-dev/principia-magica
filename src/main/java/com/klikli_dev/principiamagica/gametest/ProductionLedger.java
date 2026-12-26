@@ -24,6 +24,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -111,14 +112,48 @@ final class ProductionLedger {
     /**
      * @return where the items of the kind are, for a failed check: the silos, the pouches, and the ground near the golems, by place
      */
-    /**
-     * The crafted change of each order's production as the last check saw it. A production that is removed keeps its crafts in the counts: the inputs
-     * the crafts took are gone for good, so the ledger expects them gone after the production has ended.
-     */
-    private static final Map<UUID, Map<Item, Integer>> LAST_CHANGE = new HashMap<>();
+    /** The crafted change of the finished productions of each order: a production that ends keeps its crafts in the counts. */
+    private static final Map<UUID, Map<Item, Integer>> CARRIED = new HashMap<>();
 
-    private static int lastChange(UUID order, Item item) {
-        return LAST_CHANGE.getOrDefault(order, Map.of()).getOrDefault(item, 0);
+    /** The crafted change of the order's current production, as the last check saw it. */
+    private static final Map<UUID, Map<Item, Integer>> CURRENT = new HashMap<>();
+
+    /** The orders whose current production has made progress, see {@link #fresh}. */
+    private static final Set<UUID> PROGRESSED = new HashSet<>();
+
+    /**
+     * @return whether the production has made no progress: it only collects, and has no finished crafts or work
+     */
+    private static boolean fresh(Production production) {
+        return production.stage() == Production.Stage.COLLECTING && production.finished().isEmpty() && production.working().isEmpty()
+                && production.collected().isEmpty();
+    }
+
+    /**
+     * Keeps the crafted change of the order's productions: when a production ends, or a new one replaces a production that made progress, the change of
+     * the one before is carried over, since its inputs are gone for good. The change of the current production is read on every check.
+     */
+    private static void observe(UUID order, Production production, Set<Item> items) {
+        Map<Item, Integer> current = CURRENT.computeIfAbsent(order, found -> new HashMap<>());
+        Map<Item, Integer> carried = CARRIED.computeIfAbsent(order, found -> new HashMap<>());
+        if (production == null || (fresh(production) && PROGRESSED.contains(order))) {
+            current.forEach((item, change) -> carried.merge(item, change, Integer::sum));
+            current.clear();
+            PROGRESSED.remove(order);
+        }
+        if (production == null) {
+            return;
+        }
+        for (Item item : items) {
+            current.put(item, craftedChange(production, item));
+        }
+        if (!fresh(production)) {
+            PROGRESSED.add(order);
+        }
+    }
+
+    private static int carriedChange(UUID order, Item item) {
+        return CARRIED.getOrDefault(order, Map.of()).getOrDefault(item, 0) + CURRENT.getOrDefault(order, Map.of()).getOrDefault(item, 0);
     }
 
     /**
@@ -171,8 +206,14 @@ final class ProductionLedger {
         }
         int ground = level.getEntitiesOfClass(ItemEntity.class, WorkshopLedgerGameTests.area(helper)).stream()
                 .filter(entity -> entity.getItem().is(item)).mapToInt(entity -> entity.getItem().getCount()).sum();
+        StringBuilder loads = new StringBuilder();
+        for (GolemEntity golem : golems) {
+            loads.append(" [").append(golem.getUUID().toString(), 0, 4).append(" run ").append(golem.getCraftRun() == null ? "none"
+                    : golem.getCraftRun().toString().substring(0, Math.min(120, golem.getCraftRun().toString().length()))).append(" load ").append(golem.getLoad() == null ? "none"
+                    : golem.getLoad().item() + " x" + golem.getLoad().count()).append(" pouch ").append(golem.getPouch().stacks()).append(']');
+        }
         return "silos " + inSilos + ", pouches " + inPouches + ", ground " + ground + ", everywhere " + WorkshopLedgerGameTests.everywhere(helper,
-                golems, players, workshop, item);
+                golems, players, workshop, item) + ", golems" + loads;
     }
 
     /**
@@ -192,16 +233,14 @@ final class ProductionLedger {
         Production production = Productions.of(level, order).orElse(null);
         // The silos of the workshop, not only the production's: a scene cleans its production up on the last tick, in no fixed order with this check
         List<BlockPos> silos = silosOf(level, workshop, production);
+        observe(order, production, start.keySet());
         for (Map.Entry<Item, Integer> entry : start.entrySet()) {
             int now = worldCount(helper, golems, players, workshop, entry.getKey(), silos);
-            int change = lastChange(order, entry.getKey());
-            if (production != null) {
-                change = craftedChange(production, entry.getKey());
-                LAST_CHANGE.computeIfAbsent(order, found -> new HashMap<>()).put(entry.getKey(), change);
-            }
-            int expected = entry.getValue() + change;
+            int expected = entry.getValue() + carriedChange(order, entry.getKey());
             helper.assertTrue(now == expected, "The ledger balances: " + now + " of " + entry.getKey() + " now, " + expected
-                    + " expected from " + entry.getValue() + " at the start; " + breakdown(helper, golems, players, workshop, entry.getKey(), silos));
+                    + " expected from " + entry.getValue() + " at the start; " + breakdown(helper, golems, players, workshop, entry.getKey(), silos)
+                    + "; production " + (production == null ? "gone" : production.stage() + " finished " + production.finished() + " working "
+                    + production.working()));
         }
         if (production == null) {
             return;

@@ -599,7 +599,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     public void releaseFromProduction() {
         if (this.level() instanceof ServerLevel level) {
             Productions.releaseGolem(level, this);
-            ProductionFlow.loseWork(level, this.getUUID());
+            ProductionFlow.loseWork(level, this);
         }
     }
 
@@ -613,6 +613,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         Productions.dropClaim(this.getUUID());
         if (permanent) {
             this.leaveSharedStorage();
+            // A killed golem loses its work, as a dead one does, see releaseFromProduction
+            if (this.level() instanceof ServerLevel level) {
+                ProductionFlow.loseWork(level, this);
+            }
         } else if (this.pickedUp && this.level() instanceof ServerLevel level) {
             // A picked up golem keeps its membership, and its run goes with it into the golem item. Its claim is keyed by this id, so it is released here.
             this.sharedStorage().ifPresent(storage -> SharedStorages.of(level).clearClaim(storage, this.getUUID()));

@@ -98,6 +98,9 @@ public final class ProductionHandoverGameTests {
      * Builds the scene: the chests, the golems, the workshop with its board and shelf, a silo and a mat, all linked. Every golem is connected to the
      * workshop and shares its storage.
      */
+    /** The chest at this position, when a scene lists one, is a catch-all: it takes what no sorted container keeps, such as an order's target. */
+    static final BlockPos CATCH_ALL_REL = new BlockPos(2, 2, 2);
+
     static Scene build(GameTestHelper helper, int golemCount, List<Chest> chests) {
         StorageGameTests.buildFloor(helper);
         List<ContainerLink> links = new ArrayList<>();
@@ -108,7 +111,7 @@ public final class ProductionHandoverGameTests {
             } else {
                 StorageGameTests.chest(helper, chest.rel(), chest.stacks());
             }
-            links.add(CraftingGameTests.link(helper, chest.rel(), ContainerRole.SORTED));
+            links.add(CraftingGameTests.link(helper, chest.rel(), chest.rel().equals(CATCH_ALL_REL) ? ContainerRole.CATCH_ALL : ContainerRole.SORTED));
             absolute.add(helper.absolutePos(chest.rel()));
         }
 

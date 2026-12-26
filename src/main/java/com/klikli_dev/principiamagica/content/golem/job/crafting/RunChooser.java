@@ -531,6 +531,10 @@ public final class RunChooser {
                 if (order.finished()) {
                     continue;
                 }
+                // An order with a production is made by its golems' steps, see ProductionCrafts: a normal run would take the items the steps need
+                if (Productions.craftingEnabledFor(workshop.get().id()) && Productions.of(level, order.id()).isPresent()) {
+                    continue;
+                }
 
                 for (WorkshopRecipes.Source source : sources) {
                     if (sameItem(source, order.result())) {
