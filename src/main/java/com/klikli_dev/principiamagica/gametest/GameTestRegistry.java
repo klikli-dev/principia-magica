@@ -3881,6 +3881,25 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED =
             TEST_FUNCTIONS.register("production_workshop_missing_item_is_named", () -> WorkshopProductionGameTests::workshopMissingItemIsNamed);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
+            TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_INSERT_IS_BOUNDED =
+            TEST_FUNCTIONS.register("silo_insert_is_bounded_by_its_capacity", () -> SiloContentsGameTests::siloInsertIsBoundedByItsCapacity);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_EXTRACT_IS_EXACT =
+            TEST_FUNCTIONS.register("silo_extract_takes_exactly_what_is_there", () -> SiloContentsGameTests::siloExtractTakesExactlyWhatIsThere);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_KINDS_KEEP_COMPONENTS =
+            TEST_FUNCTIONS.register("silo_kinds_keep_their_components", () -> SiloContentsGameTests::siloKindsKeepTheirComponents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_DRAINS_IN_FULL_STACKS =
+            TEST_FUNCTIONS.register("silo_drains_in_full_stacks", () -> SiloContentsGameTests::siloDrainsInFullStacks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TRANSACTION_ROLLS_BACK =
+            TEST_FUNCTIONS.register("silo_transaction_rolls_back_unless_committed", () -> SiloContentsGameTests::siloTransactionRollsBackUnlessCommitted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_LOAD_DROPS_ONLY_BAD_ENTRIES =
+            TEST_FUNCTIONS.register("silo_load_drops_only_the_bad_entries", () -> SiloContentsGameTests::siloLoadDropsOnlyTheBadEntries);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_FILL_STEP_SHOWS_STEPS =
+            TEST_FUNCTIONS.register("silo_fill_step_shows_the_steps", () -> SiloContentsGameTests::siloFillStepShowsTheSteps);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_COMPARATOR_READS_SHARE =
+            TEST_FUNCTIONS.register("silo_comparator_reads_the_share", () -> SiloContentsGameTests::siloComparatorReadsTheShare);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
@@ -3893,7 +3912,23 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerSeshtaTests(event);
         registerDeskTests(event);
         registerProductionTests(event);
+        registerSiloTests(event);
         assertEveryTestFunctionIsRegistered();
+    }
+
+    private static void registerSiloTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("silo"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, SILO_TIERS_HAVE_THEIR_CAPACITY, environment, structure, 40, 0);
+        registerTest(event, SILO_INSERT_IS_BOUNDED, environment, structure, 40, 0);
+        registerTest(event, SILO_EXTRACT_IS_EXACT, environment, structure, 40, 0);
+        registerTest(event, SILO_KINDS_KEEP_COMPONENTS, environment, structure, 40, 0);
+        registerTest(event, SILO_DRAINS_IN_FULL_STACKS, environment, structure, 40, 0);
+        registerTest(event, SILO_TRANSACTION_ROLLS_BACK, environment, structure, 40, 0);
+        registerTest(event, SILO_LOAD_DROPS_ONLY_BAD_ENTRIES, environment, structure, 40, 0);
+        registerTest(event, SILO_FILL_STEP_SHOWS_STEPS, environment, structure, 40, 0);
+        registerTest(event, SILO_COMPARATOR_READS_SHARE, environment, structure, 40, 0);
     }
 
     private static void registerProductionTests(RegisterGameTestsEvent event) {
