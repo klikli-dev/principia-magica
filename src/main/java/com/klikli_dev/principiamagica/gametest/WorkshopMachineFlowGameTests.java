@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemMode;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPouch;
@@ -55,7 +56,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 /**
  * Gametests of the machine flows that the single-furnace tests do not reach: a stock target fed through a furnace with surplus, a golem picked up
@@ -271,16 +271,18 @@ public class WorkshopMachineFlowGameTests {
                 == WorkshopBoards.ConnectResult.CONNECTED, "The second golem connects to the board");
         WorkshopMachineRunGameTests.furnace(helper).setItem(1, new ItemStack(Items.COAL, 8));
 
+        // The other golem stays until then: idle golems take turns looking at a machine, so which of two collects first is not settled
+        other.setMode(GolemMode.STAY);
+
         boolean[] picked = {false};
         boolean[] placed = {false};
         helper.onEachTick(() -> {
             // Picked up while the batch runs and the golem carries collected glass: the pouch goes with the golem
-            Optional<GolemEntity> carrier = Stream.of(golem, other)
-                    .filter(found -> found.isAlive() && found.getPouch().count(stack -> stack.is(Items.GLASS)) > 0)
-                    .findFirst();
-            if (!picked[0] && carrier.isPresent() && !Workshops.of(level).batchesOf(workshop.id()).isEmpty()) {
+            if (!picked[0] && golem.isAlive() && !Workshops.of(level).batchesOf(workshop.id()).isEmpty()
+                    && golem.getPouch().count(stack -> stack.is(Items.GLASS)) > 0) {
                 picked[0] = true;
-                helper.assertTrue(StylusItem.pickUp(player, carrier.get()), "The stylus picks the golem up mid-batch");
+                helper.assertTrue(StylusItem.pickUp(player, golem), "The stylus picks the golem up mid-batch");
+                other.setMode(GolemMode.WORK);
                 helper.runAfterDelay(40, () -> {
                     ItemStack golemItem = findGolemItem(player);
                     helper.assertTrue(!golemItem.isEmpty(), "The picked up golem is an item in the inventory");
