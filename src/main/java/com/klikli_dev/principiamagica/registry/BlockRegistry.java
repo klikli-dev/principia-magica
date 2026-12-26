@@ -22,6 +22,8 @@ import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloTier;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
@@ -152,6 +154,34 @@ public class BlockRegistry {
                     .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
                     .strength(HARDNESS)
                     .sound(SoundType.STONE));
+
+    /**
+     * The silos of a workshop, see {@link SiloBlock}: two blocks high, the contents in the lower half. The tiers share their look and hardness, clay-like
+     * as the coffers do, and differ in size.
+     */
+    public static final DeferredBlock<SiloBlock> CLAY_SILO = BLOCKS.registerBlock("clay_silo",
+            properties -> new SiloBlock(properties, SiloTier.CLAY),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SiloBlock> PITCH_SILO = BLOCKS.registerBlock("pitch_silo",
+            properties -> new SiloBlock(properties, SiloTier.PITCH_LINED),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SiloBlock> GLAZED_SILO = BLOCKS.registerBlock("glazed_silo",
+            properties -> new SiloBlock(properties, SiloTier.GLAZED),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
 
     /**
      * The order board of a workshop, see {@link OrderBoardBlock}. A thin board on a wall: not a full cube, so it does not occlude.

@@ -7,9 +7,11 @@ package com.klikli_dev.principiamagica.datagen.loot;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.content.seal.SealItem;
 import com.klikli_dev.principiamagica.content.seal.SealKind;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -47,6 +49,11 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         // The board and the shelf drop with their name; a shelf's tablets are dropped by its block entity when it is removed
         this.dropSelf(BlockRegistry.ORDER_BOARD.get());
         this.dropSelf(BlockRegistry.TABLET_SHELF.get());
+        // A silo drops its item from the lower half only, once: the upper half is the other half of the same silo. Its contents drop with the lower half's
+        // block entity, see SiloBlockEntity.
+        this.add(BlockRegistry.CLAY_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.CLAY_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
+        this.add(BlockRegistry.PITCH_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.PITCH_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
+        this.add(BlockRegistry.GLAZED_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.GLAZED_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
         this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createLibationContainerTable(BlockRegistry.IMBUING_TROUGH.get()));
         this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
         this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));
@@ -190,6 +197,9 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.GLAZED_COFFER.get(),
                 BlockRegistry.ORDER_BOARD.get(),
                 BlockRegistry.TABLET_SHELF.get(),
+                BlockRegistry.CLAY_SILO.get(),
+                BlockRegistry.PITCH_SILO.get(),
+                BlockRegistry.GLAZED_SILO.get(),
                 BlockRegistry.CLAY_SEAL.get(),
                 BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(),
                 BlockRegistry.LIBATION_SLAB.get(),

@@ -3899,6 +3899,36 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("silo_fill_step_shows_the_steps", () -> SiloContentsGameTests::siloFillStepShowsTheSteps);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_COMPARATOR_READS_SHARE =
             TEST_FUNCTIONS.register("silo_comparator_reads_the_share", () -> SiloContentsGameTests::siloComparatorReadsTheShare);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_PLACES_AS_TWO_HALVES =
+            TEST_FUNCTIONS.register("silo_places_as_two_halves", () -> SiloGameTests::siloPlacesAsTwoHalves);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_NEEDS_BOTH_SPACES =
+            TEST_FUNCTIONS.register("silo_needs_both_spaces_to_place", () -> SiloGameTests::siloNeedsBothSpacesToPlace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_BREAK_LOWER =
+            TEST_FUNCTIONS.register("silo_breaking_lower_drops_contents_once", () -> SiloGameTests::siloBreakingLowerDropsContentsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_BREAK_UPPER =
+            TEST_FUNCTIONS.register("silo_breaking_upper_drops_contents_once", () -> SiloGameTests::siloBreakingUpperDropsContentsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_BROKEN_IN_CREATIVE =
+            TEST_FUNCTIONS.register("silo_broken_in_creative_still_drops_contents", () -> SiloGameTests::siloBrokenInCreativeStillDropsContents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_EXPLOSION =
+            TEST_FUNCTIONS.register("silo_explosion_drops_contents_once", () -> SiloGameTests::siloExplosionDropsContentsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_PISTON =
+            TEST_FUNCTIONS.register("silo_pushed_by_piston_keeps_its_contents", () -> SiloGameTests::siloPushedByPistonKeepsItsContents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_UNREACHABLE =
+            TEST_FUNCTIONS.register("silo_cannot_be_reached_by_items_or_golems", () -> SiloGameTests::siloCannotBeReachedByItemsOrGolems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_SAVES =
+            TEST_FUNCTIONS.register("silo_saves_contents_and_owner", () -> SiloGameTests::siloSavesContentsAndOwner);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_DAMAGED_ENTRY =
+            TEST_FUNCTIONS.register("silo_damaged_entry_is_dropped_alone", () -> SiloGameTests::siloDamagedEntryIsDroppedAlone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_CAPACITY_EDGE =
+            TEST_FUNCTIONS.register("silo_capacity_edge", () -> SiloGameTests::siloCapacityEdge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_FILL_AND_COMPARATOR =
+            TEST_FUNCTIONS.register("silo_fill_step_and_comparator_follow_the_contents", () -> SiloGameTests::siloFillStepAndComparatorFollowTheContents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_RIGHT_CLICK =
+            TEST_FUNCTIONS.register("silo_right_click_tells_tier_used_and_order", () -> SiloGameTests::siloRightClickTellsTierUsedAndOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_DROP_OWN_ITEM =
+            TEST_FUNCTIONS.register("silo_tiers_drop_their_own_item", () -> SiloGameTests::siloTiersDropTheirOwnItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_BLOCK_CAPACITY =
+            TEST_FUNCTIONS.register("silo_blocks_hold_their_tier_capacity", () -> SiloGameTests::siloBlocksHoldTheirTierCapacity);
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
@@ -3929,6 +3959,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SILO_LOAD_DROPS_ONLY_BAD_ENTRIES, environment, structure, 40, 0);
         registerTest(event, SILO_FILL_STEP_SHOWS_STEPS, environment, structure, 40, 0);
         registerTest(event, SILO_COMPARATOR_READS_SHARE, environment, structure, 40, 0);
+        registerTest(event, SILO_PLACES_AS_TWO_HALVES, environment, structure, 40, 0);
+        registerTest(event, SILO_NEEDS_BOTH_SPACES, environment, structure, 40, 0);
+        registerTest(event, SILO_BREAK_LOWER, environment, structure, 40, 0);
+        registerTest(event, SILO_BREAK_UPPER, environment, structure, 40, 0);
+        registerTest(event, SILO_BROKEN_IN_CREATIVE, environment, structure, 40, 0);
+        registerTest(event, SILO_EXPLOSION, environment, structure, 40, 0);
+        registerTest(event, SILO_PISTON, environment, structure, 60, 0);
+        registerTest(event, SILO_UNREACHABLE, environment, structure, 100, 0);
+        registerTest(event, SILO_SAVES, environment, structure, 40, 0);
+        registerTest(event, SILO_DAMAGED_ENTRY, environment, structure, 40, 0);
+        registerTest(event, SILO_CAPACITY_EDGE, environment, structure, 40, 0);
+        registerTest(event, SILO_FILL_AND_COMPARATOR, environment, structure, 40, 0);
+        registerTest(event, SILO_RIGHT_CLICK, environment, structure, 40, 0);
+        registerTest(event, SILO_TIERS_DROP_OWN_ITEM, environment, structure, 40, 0);
+        registerTest(event, SILO_BLOCK_CAPACITY, environment, structure, 40, 0);
     }
 
     private static void registerProductionTests(RegisterGameTestsEvent event) {

@@ -28,6 +28,9 @@
     "principiamagica:glazed_coffer",
     "principiamagica:order_board",
     "principiamagica:tablet_shelf",
+    "principiamagica:clay_silo",
+    "principiamagica:pitch_silo",
+    "principiamagica:glazed_silo",
     "principiamagica:scribes_desk"
   ]
 }

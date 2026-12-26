@@ -26,6 +26,8 @@ import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -180,6 +182,12 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.CLAY_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.PITCH_LINED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_lined_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_coffer")));
+        siloBlockState(blockModels, BlockRegistry.CLAY_SILO.get(), "clay_silo");
+        siloBlockState(blockModels, BlockRegistry.PITCH_SILO.get(), "pitch_silo");
+        siloBlockState(blockModels, BlockRegistry.GLAZED_SILO.get(), "glazed_silo");
+        itemModels.itemModelOutput.accept(ItemRegistry.CLAY_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_silo_item")));
+        itemModels.itemModelOutput.accept(ItemRegistry.PITCH_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_silo_item")));
+        itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_silo_item")));
 
         spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
         vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
@@ -314,6 +322,24 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             VariantMutator rotation = yRotation(facing);
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant(id).with(rotation));
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant(id + "_open").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * A silo is modelled for north, with its front at north, and turns to its facing. Each half has a model per fill step, picked by its HALF and FILL
+     * states. Both halves hold the same step, so the gauge runs across the seam.
+     */
+    private static void siloBlockState(BlockModelGenerators blockModels, Block block, String id) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            for (int step = 0; step <= 4; step++) {
+                generator.with(facingCondition(facing).term(SiloBlock.HALF, DoubleBlockHalf.LOWER).term(SiloBlock.FILL, step),
+                        plainVariant(id + "_lower_" + step).with(rotation));
+                generator.with(facingCondition(facing).term(SiloBlock.HALF, DoubleBlockHalf.UPPER).term(SiloBlock.FILL, step),
+                        plainVariant(id + "_upper_" + step).with(rotation));
+            }
         }
         blockModels.blockStateOutput.accept(generator);
     }

@@ -154,6 +154,20 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("BBB", "BPB", "BBB"),
                 Map.of('B', Ingredient.of(Items.BRICK), 'P', Ingredient.of(this.items.getOrThrow(ItemTags.PLANKS))));
 
+        // The silos: a ring of bricks for clay, a ring of pitch around a clay silo for pitch-lined, and a ring of terracotta, the glaze, around a
+        // pitch-lined silo for glazed. Each tier is made from the one before it, as the coffers are imbued from one another.
+        this.shapedIngredients(consumer, ItemRegistry.CLAY_SILO.get(),
+                List.of("BBB", "B B", "BBB"),
+                Map.of('B', Ingredient.of(Items.BRICK)));
+
+        this.shapedIngredients(consumer, ItemRegistry.PITCH_SILO.get(),
+                List.of("PPP", "PSP", "PPP"),
+                Map.of('P', Ingredient.of(ItemRegistry.PITCH.get()), 'S', Ingredient.of(ItemRegistry.CLAY_SILO.get())));
+
+        this.shapedIngredients(consumer, ItemRegistry.GLAZED_SILO.get(),
+                List.of("TTT", "TST", "TTT"),
+                Map.of('T', Ingredient.of(Items.TERRACOTTA), 'S', Ingredient.of(ItemRegistry.PITCH_SILO.get())));
+
         this.shaped(consumer, ItemRegistry.DREGS_JAR.get(),
                 List.of("TCT", "T T", "TTT"),
                 Map.of('T', Items.TERRACOTTA, 'C', Items.COAL));

@@ -229,6 +229,12 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "A coffer lined with pitch with 54 slots. Golems can sort items into it.");
         this.addTooltip(ItemRegistry.GLAZED_COFFER,
                 "A glazed coffer with 78 slots. Golems can sort items into it.");
+        this.addTooltip(ItemRegistry.CLAY_SILO,
+                "A silo of fired clay for 256 items. It is two blocks high, and it is for the workshop's stock.");
+        this.addTooltip(ItemRegistry.PITCH_SILO,
+                "A silo lined with pitch for 1,024 items. It is two blocks high, and it is for the workshop's stock.");
+        this.addTooltip(ItemRegistry.GLAZED_SILO,
+                "A glazed silo for 4,096 items. It is two blocks high, and it is for the workshop's stock.");
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -364,6 +370,14 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.clay_coffer", "Clay Coffer");
         this.add("block.principiamagica.pitch_lined_coffer", "Pitch-Lined Coffer");
         this.add("block.principiamagica.glazed_coffer", "Glazed Coffer");
+        this.add("block.principiamagica.clay_silo", "Clay Silo");
+        this.add("block.principiamagica.pitch_silo", "Pitch-Lined Silo");
+        this.add("block.principiamagica.glazed_silo", "Glazed Silo");
+        this.add("gui.principiamagica.silo.tier", "Silo: %s");
+        this.add("gui.principiamagica.silo.used", "Holds %s of %s items");
+        this.add("gui.principiamagica.silo.order", "Order: %s");
+        this.add("gui.principiamagica.silo.unowned", "No order owns this silo");
+        this.add("gui.principiamagica.silo.order.unknown", "an order that is not known");
         this.add("block.principiamagica.order_board", "Order Board");
         this.add("gui.principiamagica.workshop.board.none", "No workshop is connected to this board yet. Connect a golem with a stylus.");
         this.add("gui.principiamagica.workshop.board.tab.craft", "Craft");

@@ -156,6 +156,9 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> CLAY_COFFER = ITEMS.registerSimpleBlockItem("clay_coffer", BlockRegistry.CLAY_COFFER);
     public static final DeferredItem<BlockItem> PITCH_LINED_COFFER = ITEMS.registerSimpleBlockItem("pitch_lined_coffer", BlockRegistry.PITCH_LINED_COFFER);
     public static final DeferredItem<BlockItem> GLAZED_COFFER = ITEMS.registerSimpleBlockItem("glazed_coffer", BlockRegistry.GLAZED_COFFER);
+    public static final DeferredItem<BlockItem> CLAY_SILO = ITEMS.registerSimpleBlockItem("clay_silo", BlockRegistry.CLAY_SILO);
+    public static final DeferredItem<BlockItem> PITCH_SILO = ITEMS.registerSimpleBlockItem("pitch_silo", BlockRegistry.PITCH_SILO);
+    public static final DeferredItem<BlockItem> GLAZED_SILO = ITEMS.registerSimpleBlockItem("glazed_silo", BlockRegistry.GLAZED_SILO);
     public static final DeferredItem<BlockItem> ORDER_BOARD = ITEMS.registerSimpleBlockItem("order_board", BlockRegistry.ORDER_BOARD);
 
     /**
