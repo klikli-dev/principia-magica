@@ -1300,8 +1300,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             return;
         }
 
-        // The pouch's raw items of a production drop with it: the production gets them back in its storage
-        Productions.releaseGolem(level, this);
+        // The pouch's raw items of a production drop with it: the production gets them back in its storage. A golem's work ends here too, while the
+        // pouch still shows what it holds
+        this.releaseFromProduction();
         List<ItemStack> drops = new ArrayList<>(this.pouch.stacks());
         this.pouch.clear();
         for (ItemStack stack : drops) {

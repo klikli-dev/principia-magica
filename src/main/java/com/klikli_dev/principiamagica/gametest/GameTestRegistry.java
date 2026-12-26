@@ -3966,6 +3966,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_machine_random_8", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 8L));
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_9 =
             TEST_FUNCTIONS.register("production_machine_random_9", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 9L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_JOB_TAKEN =
+            TEST_FUNCTIONS.register("production_machine_job_taken", () -> ProductionMachineGameTests::jobTakenWhileWorking);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_UNLOADED_SILO =
             TEST_FUNCTIONS.register("production_machine_unloaded_silo", () -> ProductionMachineGameTests::endWithUnloadedSilo);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_SHARED_PLANKS =
@@ -4419,6 +4421,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_MACHINE_RANDOM_7, environment, structure, 3600, 0);
         registerTest(event, PRODUCTION_MACHINE_RANDOM_8, environment, structure, 3600, 0);
         registerTest(event, PRODUCTION_MACHINE_RANDOM_9, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_JOB_TAKEN, environment, structure, 3600, 0);
         registerTest(event, PRODUCTION_MACHINE_UNLOADED_SILO, environment, structure, 100, 0);
         registerTest(event, PRODUCTION_RECIPE_SHARED_PLANKS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_RECIPE_CAKE_BUCKETS, environment, structure, 3100, 0);

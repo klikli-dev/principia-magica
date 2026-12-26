@@ -425,6 +425,24 @@ public final class ProductionMachineGameTests {
     }
 
     /**
+     * A golem loses its job while it works for a production: it holds no work any more, so no claim of its mat or machine is left behind.
+     */
+    public static void jobTakenWhileWorking(GameTestHelper helper) {
+        Scene scene = build(helper, 1, smoothStoneTablets(helper), Blocks.FURNACE, List.of(FURNACE_ONE), true, new ItemStack(Items.COBBLESTONE, 1));
+        Order order = scene.order(Items.SMOOTH_STONE, 1);
+        boolean[] taken = {false};
+        scene.start(order, List.of(Items.COBBLESTONE), () -> !taken[0]);
+        GolemEntity golem = scene.scene.golems().getFirst();
+        scene.once(() -> Productions.of(scene.level(), order.id()).flatMap(production -> production.workOf(golem.getUUID())).isPresent(), () -> {
+            taken[0] = true;
+            golem.takeJob();
+            helper.assertTrue(Productions.of(scene.level(), order.id()).flatMap(production -> production.workOf(golem.getUUID())).isEmpty(),
+                    "The golem holds no work, got " + Productions.of(scene.level(), order.id()));
+        });
+        scene.finish(order, () -> helper.assertTrue(taken[0], "The golem had a work"));
+    }
+
+    /**
      * A production whose silo is not loaded ends: it returns, as the silo may hold its items, and is not dropped.
      */
     public static void endWithUnloadedSilo(GameTestHelper helper) {
