@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.MachineR
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
+import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -238,9 +239,31 @@ public final class ProductionCrafts {
     }
 
     /**
-     * @return the mats of the workshop that are loaded and held by no work of any production of the workshop, the nearest to the golem first
+     * @return the nearest of the mats that are free for the golem, see {@link #isFreeMat}. Every craft by hand takes its mat here: the crafts of a
+     * production and the single crafts of a run alike
      */
     public static Optional<BlockPos> freeMat(ServerLevel level, Workshop workshop, GolemEntity golem) {
+        Set<BlockPos> held = heldMats(level, workshop);
+        return workshop.parts().stream()
+                .filter(part -> part.kind() == PartKind.MAT && !held.contains(part.pos()) && canSit(level, golem, part.pos()))
+                .map(WorkshopPart::pos)
+                .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
+    }
+
+    /**
+     * @return whether the position is a mat of the workshop that is loaded, held by no work of its productions, reserved by no other golem and not
+     * given up by this golem
+     */
+    public static boolean isFreeMat(ServerLevel level, Workshop workshop, GolemEntity golem, BlockPos pos) {
+        return workshop.parts().stream().anyMatch(part -> part.kind() == PartKind.MAT && part.pos().equals(pos))
+                && canSit(level, golem, pos) && !heldMats(level, workshop).contains(pos);
+    }
+
+    private static boolean canSit(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof WorkMatBlock && MoveToAndInteract.isAvailable(level, golem, pos);
+    }
+
+    private static Set<BlockPos> heldMats(ServerLevel level, Workshop workshop) {
         Set<BlockPos> held = new HashSet<>();
         for (Production production : Workshops.of(level).productions()) {
             if (production.workshop().equals(workshop.id())) {
@@ -249,25 +272,14 @@ public final class ProductionCrafts {
                 }
             }
         }
-        return workshop.parts().stream()
-                .filter(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()) && !held.contains(part.pos()))
-                .map(WorkshopPart::pos)
-                .filter(pos -> MoveToAndInteract.isAvailable(level, golem, pos))
-                .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
+        return held;
     }
 
     /**
      * @return whether the workshop has a loaded work mat that no work of its productions holds
      */
     public static boolean anyFreeMat(ServerLevel level, Workshop workshop) {
-        Set<BlockPos> held = new HashSet<>();
-        for (Production production : Workshops.of(level).productions()) {
-            if (production.workshop().equals(workshop.id())) {
-                for (Work work : production.working()) {
-                    held.add(work.mat());
-                }
-            }
-        }
+        Set<BlockPos> held = heldMats(level, workshop);
         return workshop.parts().stream()
                 .anyMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()) && !held.contains(part.pos()));
     }

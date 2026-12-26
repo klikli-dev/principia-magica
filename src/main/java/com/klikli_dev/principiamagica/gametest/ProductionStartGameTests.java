@@ -127,6 +127,13 @@ public final class ProductionStartGameTests {
     }
 
     /**
+     * The position of the scene's work mat.
+     */
+    static BlockPos matPos() {
+        return MAT_POS;
+    }
+
+    /**
      * Links the silo as a part of the scene's workshop.
      */
     static void linkSilo(GameTestHelper helper, Scene scene) {

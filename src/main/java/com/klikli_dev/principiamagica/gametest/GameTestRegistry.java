@@ -4391,6 +4391,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_STORAGE_LEAVES_STOCK =
             TEST_FUNCTIONS.register("craft_role_storage_leaves_stock", () -> CraftRoleGameTests::storageGolemLeavesTheStockTarget);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_SINGLE =
+            TEST_FUNCTIONS.register("craft_mat_single", () -> SingleCraftMatGameTests::singleCraftAtTheMat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_NONE =
+            TEST_FUNCTIONS.register("craft_mat_none", () -> SingleCraftMatGameTests::singleCraftWithoutAMat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_TWO_GOLEMS =
+            TEST_FUNCTIONS.register("craft_mat_two_golems", () -> SingleCraftMatGameTests::twoGolemsShareOneMat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_BROKEN =
+            TEST_FUNCTIONS.register("craft_mat_broken", () -> SingleCraftMatGameTests::brokenMatMovesTheCraft);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_PRODUCTION =
+            TEST_FUNCTIONS.register("craft_mat_production", () -> SingleCraftMatGameTests::productionAndSingleCraftShareTheMat);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
@@ -6230,6 +6245,11 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, CRAFT_GROUP_AXIOM_CHANGE, environment, structure, 100, 0);
         registerTest(event, CRAFT_GROUP_OLD_MIXED_SPLITS, environment, structure, 100, 0);
         registerTest(event, CRAFT_ROLE_STORAGE_LEAVES_STOCK, environment, structure, 1900, 0);
+        registerTest(event, CRAFT_MAT_SINGLE, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_NONE, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_TWO_GOLEMS, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_BROKEN, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_PRODUCTION, environment, structure, 600, 0);
     }
 
     private static void registerTest(

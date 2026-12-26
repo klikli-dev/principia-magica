@@ -9,24 +9,36 @@ import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndIntera
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
+import com.klikli_dev.principiamagica.content.golem.workplace.WorkReservations;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * Crafts one item of the run, sitting down beside the stock container. Each craft takes {@link CraftPlanning#CRAFT_TICKS} at full work speed. The
- * golem sits with the craft animation, which is the task's animation, see {@link com.klikli_dev.principiamagica.content.golem.entity.GolemAnimations}.
+ * Crafts one item of the run, sitting down beside a work mat of the golem's workshop, or beside the stock container if no mat is free for it: a
+ * single-step craft never waits for a mat. Each craft takes {@link CraftPlanning#CRAFT_TICKS} at full work speed. The golem sits with the craft
+ * animation, which is the task's animation, see {@link com.klikli_dev.principiamagica.content.golem.entity.GolemAnimations}.
+ * <p>
+ * The golem keeps its mat reserved from craft to craft, see {@link WorkReservations}, so neither a production nor another golem takes it. It lets go
+ * once the run is done with crafting or waits for something, and the reservation of a golem that is gone runs out.
  * <p>
  * When the pouch cannot craft, the run goes back to gathering. When the batch is done, it moves on to the deliver stage. When the stock container
  * is gone, the run ends and the pouch stays with the golem, to be returned to storage.
  */
 public class CraftOnce extends MoveToAndInteract {
+
+    /** The mat the golem holds, if it holds one. */
+    private @Nullable BlockPos mat;
 
     public CraftOnce() {
         super(Map.of(MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value(), MemoryStatus.VALUE_ABSENT), 1.0F);
@@ -49,7 +61,7 @@ public class CraftOnce extends MoveToAndInteract {
 
     /**
      * A craft takes nothing from the container: the golem only sits beside it. The container is not reserved, so storage golems and other crafters
-     * can use it while this golem crafts.
+     * can use it while this golem crafts. A mat is reserved for longer than one run of this behaviour, see {@link #hold}.
      */
     @Override
     protected boolean reserveTarget() {
@@ -68,7 +80,30 @@ public class CraftOnce extends MoveToAndInteract {
             return Optional.empty();
         }
 
-        return CraftPlanning.stockOf(level, golem, run.purpose()).map(CraftContainer::pos);
+        Optional<BlockPos> stock = CraftPlanning.stockOf(level, golem, run.purpose()).map(CraftContainer::pos);
+        if (stock.isEmpty()) {
+            return stock;
+        }
+
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        Optional<BlockPos> seat = workshop.flatMap(found -> this.mat != null && ProductionCrafts.isFreeMat(level, found, golem, this.mat)
+                ? Optional.of(this.mat)
+                : ProductionCrafts.freeMat(level, found, golem));
+        this.hold(level, golem, seat.orElse(null));
+        return seat.or(() -> stock);
+    }
+
+    /**
+     * Reserves the mat for the golem, and lets go of another one it held.
+     */
+    private void hold(ServerLevel level, GolemEntity golem, @Nullable BlockPos seat) {
+        if (this.mat != null && !this.mat.equals(seat)) {
+            WorkReservations.release(level, this.mat, golem.getUUID());
+        }
+        this.mat = seat;
+        if (seat != null) {
+            WorkReservations.tryReserve(level, seat, golem.getUUID(), RESERVATION_TICKS);
+        }
     }
 
     /**
@@ -81,8 +116,35 @@ public class CraftOnce extends MoveToAndInteract {
     @Override
     protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos pos) {
         CraftRun run = golem.getCraftRun();
-        return run != null && run.stage() == CraftStage.CRAFT && run.crafts() > 0 && level.isLoaded(pos)
-                && CraftPlanning.stockOf(level, golem, run.purpose()).isPresent();
+        if (run == null || run.stage() != CraftStage.CRAFT || run.crafts() <= 0 || !level.isLoaded(pos)) {
+            return false;
+        }
+
+        Optional<CraftContainer> stock = CraftPlanning.stockOf(level, golem, run.purpose());
+        // Anything but the container is the mat, which may be broken or unlinked while the golem is on its way or at work
+        return stock.isPresent() && (stock.get().pos().equals(pos) || WorkshopBoards.boardWorkshopOf(level, golem)
+                .map(workshop -> ProductionCrafts.isFreeMat(level, workshop, golem, pos)).orElse(false));
+    }
+
+    @Override
+    protected void tick(ServerLevel level, GolemEntity golem, long timestamp) {
+        if (this.mat != null) {
+            WorkReservations.tryReserve(level, this.mat, golem.getUUID(), RESERVATION_TICKS);
+        }
+        super.tick(level, golem, timestamp);
+    }
+
+    /**
+     * The golem keeps its mat for the next craft, and lets go of it if there is none now.
+     */
+    @Override
+    protected void stop(ServerLevel level, GolemEntity golem, long timestamp) {
+        super.stop(level, golem, timestamp);
+        CraftRun run = golem.getCraftRun();
+        if (run == null || run.stage() != CraftStage.CRAFT || run.crafts() <= 0
+                || golem.getBrain().hasMemoryValue(MemoryModuleTypeRegistry.CRAFT_CRAFT_COOLDOWN.value())) {
+            this.hold(level, golem, null);
+        }
     }
 
     @Override
@@ -117,6 +179,7 @@ public class CraftOnce extends MoveToAndInteract {
      */
     @Override
     protected void onNoTarget(ServerLevel level, GolemEntity golem) {
+        this.hold(level, golem, null);
         CraftRun run = golem.getCraftRun();
         // A machine run is fed by FeedMachine, not crafted from the pouch
         if (run == null || run.tablet().isEmpty() || run.stage() != CraftStage.CRAFT) {
