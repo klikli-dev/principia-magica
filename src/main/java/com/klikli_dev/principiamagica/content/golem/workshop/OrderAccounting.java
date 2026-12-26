@@ -409,7 +409,8 @@ public final class OrderAccounting {
         }
 
         if (!missing(lookups, workshop, order).isEmpty()) {
-            return State.WAITING_INGREDIENTS;
+            // What the order lacks may only be missing for want of a machine that would make it
+            return Productions.needsAMachine(level, workshop, order) ? State.NO_MACHINE : State.WAITING_INGREDIENTS;
         }
 
         Optional<State> machine = machineWait(lookups, golems, workshop, order);

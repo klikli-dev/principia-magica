@@ -3984,6 +3984,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("production_stall_unloaded", () -> ProductionStallGameTests::unloadedWithInputs);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_PIT =
             TEST_FUNCTIONS.register("production_stall_pit", () -> ProductionStallGameTests::noStandingSpotWithoutAWayBack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_INNER_STEP_UNMARKED =
+            TEST_FUNCTIONS.register("production_machine_inner_step_unmarked", () -> ProductionMachineGameTests::noFurnaceForAnInnerStep);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_SHARED_PLANKS =
             TEST_FUNCTIONS.register("production_recipe_shared_planks", () -> ProductionRecipeGameTests::sharedPlanksMakeThePickaxeAndSurplusReturns);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_CAKE_BUCKETS =
@@ -4444,6 +4446,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PRODUCTION_STALL_MAT_ONE, environment, structure, 3600, 0);
         registerTest(event, PRODUCTION_STALL_UNLOADED, environment, structure, 3600, 0);
         registerTest(event, PRODUCTION_STALL_PIT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_MACHINE_INNER_STEP_UNMARKED, environment, structure, 3600, 0);
         registerTest(event, PRODUCTION_RECIPE_SHARED_PLANKS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_RECIPE_CAKE_BUCKETS, environment, structure, 3100, 0);
         registerTest(event, PRODUCTION_RECIPE_STOCK_INTERMEDIATE, environment, structure, 3100, 0);

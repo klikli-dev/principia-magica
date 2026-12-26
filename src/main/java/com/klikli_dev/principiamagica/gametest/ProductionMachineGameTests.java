@@ -160,8 +160,8 @@ public final class ProductionMachineGameTests {
     }
 
     /**
-     * An order whose machine is not marked starts no production and waits. Until then the board shows what a single-step order would: the stone its
-     * last step lacks. Once the furnace is marked, the golems start the production on their own.
+     * An order whose machine is not marked starts no production, and the board says that there is no machine, as for a single-step order. Once the
+     * furnace is marked, the golems start the production on their own.
      */
     public static void noFurnaceThenOneMarked(GameTestHelper helper) {
         Scene scene = build(helper, 2, smoothStoneTablets(helper), Blocks.FURNACE, List.of(FURNACE_ONE), false, new ItemStack(Items.COBBLESTONE, 1));
@@ -171,10 +171,28 @@ public final class ProductionMachineGameTests {
             helper.assertTrue(Productions.of(scene.level(), order.id()).isEmpty(), "No production starts without a furnace");
             Workshop workshop = scene.get();
             OrderAccounting.State state = OrderAccounting.stateOf(scene.level(), workshop, workshop.order(order.id()).orElseThrow());
-            helper.assertTrue(state == OrderAccounting.State.WAITING_INGREDIENTS, "The order waits, got " + state);
+            helper.assertTrue(state == OrderAccounting.State.NO_MACHINE, "No machine is marked, got " + state);
             scene.mark(FURNACE_ONE);
         });
         scene.finish(order, () -> scene.delivered(order, Items.SMOOTH_STONE, 1));
+    }
+
+    /**
+     * The last step is crafted, and only the one before needs a machine: without one the board still says that there is no machine, and not that the
+     * ingots are missing.
+     */
+    public static void noFurnaceForAnInnerStep(GameTestHelper helper) {
+        Scene scene = build(helper, 2, ironBucketTablets(helper), Blocks.FURNACE, List.of(FURNACE_ONE), false, new ItemStack(Items.RAW_IRON, 3));
+        Order order = scene.order(Items.BUCKET, 1);
+        scene.watch(order, List.of(Items.RAW_IRON), () -> true);
+        helper.runAfterDelay(200, () -> {
+            helper.assertTrue(Productions.of(scene.level(), order.id()).isEmpty(), "No production starts without a furnace");
+            Workshop workshop = scene.get();
+            OrderAccounting.State state = OrderAccounting.stateOf(scene.level(), workshop, workshop.order(order.id()).orElseThrow());
+            helper.assertTrue(state == OrderAccounting.State.NO_MACHINE, "No machine is marked, got " + state);
+            scene.mark(FURNACE_ONE);
+        });
+        scene.finish(order, () -> scene.delivered(order, Items.BUCKET, 1));
     }
 
     /**

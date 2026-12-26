@@ -187,6 +187,44 @@ public final class Productions {
     }
 
     /**
+     * Whether an order that has no production lacks nothing but a marked machine: with the machines that are marked its plan is not complete, and with
+     * a machine for every machine recipe it is. A golem that makes the order in one step does not see this, when only an inner step needs the machine.
+     * The answer is kept for a second, as the board asks for it over and over.
+     */
+    static boolean needsAMachine(ServerLevel level, Workshop workshop, Order order) {
+        if (!enabledFor(workshop.id())) {
+            return false;
+        }
+        long now = level.getGameTime();
+        MachineCheck kept = MACHINE_CHECKS.get(order.id());
+        if (kept != null && now < kept.until()) {
+            return kept.needed();
+        }
+
+        Optional<UUID> storage = WorkshopBoards.liveStorage(level, workshop);
+        Optional<List<Method>> every = WorkshopProductions.methodsWithEveryMachine(level, workshop);
+        boolean needed = false;
+        if (storage.isPresent() && every.isPresent()) {
+            List<ContainerLink> links = SharedStorages.of(level).links(storage.get()).orElse(List.of());
+            List<ItemStack> stock = CraftPlanner.pool(new StorageIndex(level, Workplace.EMPTY.withLinks(links)).surplus(), order.result());
+            int depth = depthOf(workshop.id());
+            needed = planFor(stock, every.get(), order, depth).outcome() == ProductionPlan.Outcome.COMPLETE
+                    && planFor(stock, WorkshopProductions.methodsOf(level, workshop), order, depth).outcome() != ProductionPlan.Outcome.COMPLETE;
+        }
+        MACHINE_CHECKS.values().removeIf(check -> check.until() <= now);
+        MACHINE_CHECKS.put(order.id(), new MachineCheck(now + TICKS_PER_SECOND, needed));
+        return needed;
+    }
+
+    /**
+     * An answer of {@link #needsAMachine}, and until which game time it is kept.
+     */
+    private record MachineCheck(long until, boolean needed) {
+    }
+
+    private static final Map<UUID, MachineCheck> MACHINE_CHECKS = new HashMap<>();
+
+    /**
      * @return the outstanding raw materials of the production that its storage lacks, with the missing counts; empty when the storage holds them all
      */
     public static List<Amount> missingOf(ServerLevel level, Production production) {
@@ -1083,6 +1121,7 @@ public final class Productions {
         RESOLVED.clear();
         CLAIMS.clear();
         ProductionStall.forgetAll();
+        MACHINE_CHECKS.clear();
         UNMADE.clear();
     }
 

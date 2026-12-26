@@ -160,18 +160,9 @@ public final class WorkshopProductions {
             return known;
         }
 
-        List<WorkshopRecipes.Source> own = new ArrayList<>();
-        for (GolemTablet golem : golems) {
-            WorkshopRecipes.resolvedOf(level, golem.recipe()).ifPresent(recipe -> own.add(new WorkshopRecipes.Source(recipe, Optional.empty())));
-        }
-        List<WorkshopRecipes.Source> sources = new ArrayList<>();
-        for (WorkshopRecipes.ShelfTablet shelf : shelves) {
-            sources.add(new WorkshopRecipes.Source(shelf.recipe(), Optional.of(shelf.shelf())));
-        }
-        sources.addAll(golems.size() > 1 ? sources.size() : 0, own);
-
+        List<WorkshopRecipes.Source> sources = sourcesOf(level, inputs);
         Map<String, Method> methods = new LinkedHashMap<>();
-        for (Method method : methodsFrom(level, Optional.of(workshop), sources)) {
+        for (Method method : methodsFrom(level, Optional.of(workshop), sources, false)) {
             methods.putIfAbsent(method.id(), method);
         }
         Map<String, MachineRecipe> machines = new HashMap<>();
@@ -187,6 +178,38 @@ public final class WorkshopProductions {
         return known;
     }
 
+    /**
+     * @return the recipes of the tablets, in the order of the planner's priority, see {@link #methodsOf(ServerLevel, Workshop)}
+     */
+    private static List<WorkshopRecipes.Source> sourcesOf(ServerLevel level, Inputs inputs) {
+        List<WorkshopRecipes.Source> own = new ArrayList<>();
+        for (GolemTablet golem : inputs.golems()) {
+            WorkshopRecipes.resolvedOf(level, golem.recipe()).ifPresent(recipe -> own.add(new WorkshopRecipes.Source(recipe, Optional.empty())));
+        }
+        List<WorkshopRecipes.Source> sources = new ArrayList<>();
+        for (WorkshopRecipes.ShelfTablet shelf : inputs.shelves()) {
+            sources.add(new WorkshopRecipes.Source(shelf.recipe(), Optional.of(shelf.shelf())));
+        }
+        sources.addAll(inputs.golems().size() > 1 ? sources.size() : 0, own);
+        return sources;
+    }
+
+    /**
+     * @return the methods the workshop would plan with if a machine were marked for every machine recipe among its tablets; empty if one is marked
+     * for each already, so there is nothing beyond {@link #methodsOf(ServerLevel, Workshop)}
+     */
+    static Optional<List<Method>> methodsWithEveryMachine(ServerLevel level, Workshop workshop) {
+        Inputs inputs = known(level, workshop).inputs();
+        if (!inputs.marked().contains(false)) {
+            return Optional.empty();
+        }
+        Map<String, Method> methods = new LinkedHashMap<>();
+        for (Method method : methodsFrom(level, Optional.of(workshop), sourcesOf(level, inputs), true)) {
+            methods.putIfAbsent(method.id(), method);
+        }
+        return Optional.of(List.copyOf(methods.values()));
+    }
+
     private static void addMarked(ServerLevel level, Workshop workshop, WorkshopRecipe recipe, List<Boolean> marked) {
         if (recipe instanceof MachineRecipe machine) {
             marked.add(MachineBatches.markedFor(level, workshop, machine).isPresent());
@@ -198,16 +221,17 @@ public final class WorkshopProductions {
      * is the same for every golem and for the workshop's union, see {@link #nameOf}.
      */
     public static List<Method> methodsOf(ServerLevel level, GolemEntity golem) {
-        return methodsFrom(level, WorkshopBoards.boardWorkshopOf(level, golem), WorkshopRecipes.sourcesFor(level, golem));
+        return methodsFrom(level, WorkshopBoards.boardWorkshopOf(level, golem), WorkshopRecipes.sourcesFor(level, golem), false);
     }
 
     /**
      * The methods of the usable sources, in their order.
      */
-    private static List<Method> methodsFrom(ServerLevel level, Optional<Workshop> workshop, List<WorkshopRecipes.Source> sources) {
+    private static List<Method> methodsFrom(ServerLevel level, Optional<Workshop> workshop, List<WorkshopRecipes.Source> sources,
+                                            boolean unmarkedToo) {
         List<Usable> usable = new ArrayList<>();
         for (WorkshopRecipes.Source source : sources) {
-            usableOf(level, workshop, source).ifPresent(usable::add);
+            usableOf(level, workshop, source, unmarkedToo).ifPresent(usable::add);
         }
 
         List<ItemStack> makes = new ArrayList<>();
@@ -238,13 +262,14 @@ public final class WorkshopProductions {
         return result.substring(0, Math.min(result.length(), ProductionLimits.MAX_ID - suffix.length())) + suffix;
     }
     /**
-     * The usable form of one recipe source: empty if the source is not usable now, a machine recipe without a marked machine, or a recipe whose
-     * ingredients no longer resolve.
+     * The usable form of one recipe source: empty if the source is not usable now, a machine recipe without a marked machine unless those are asked
+     * for too, or a recipe whose ingredients no longer resolve.
      */
-    private static Optional<Usable> usableOf(ServerLevel level, Optional<Workshop> workshop, WorkshopRecipes.Source source) {
+    private static Optional<Usable> usableOf(ServerLevel level, Optional<Workshop> workshop, WorkshopRecipes.Source source, boolean unmarkedToo) {
         WorkshopRecipe recipe = source.recipe();
         boolean machine = recipe instanceof MachineRecipe;
-        if (machine && (workshop.isEmpty() || MachineBatches.markedFor(level, workshop.get(), (MachineRecipe) recipe).isEmpty())) {
+        if (machine && !unmarkedToo
+                && (workshop.isEmpty() || MachineBatches.markedFor(level, workshop.get(), (MachineRecipe) recipe).isEmpty())) {
             return Optional.empty();
         }
 
