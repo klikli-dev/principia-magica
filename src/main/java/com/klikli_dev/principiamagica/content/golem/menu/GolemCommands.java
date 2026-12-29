@@ -87,7 +87,7 @@ public final class GolemCommands {
      * @return whether the golem was a member and left
      */
     public static boolean leaveSharedStorage(ServerPlayer player, GolemEntity golem) {
-        if (golem.sharedStorage().isEmpty()) {
+        if (golem.sharedStorage().isEmpty() || !golem.usesSharedLinks()) {
             return false;
         }
 

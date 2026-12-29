@@ -31,11 +31,14 @@ public class GolemsCategoryProvider extends CategoryProvider {
     /*
      * Layout per the book spec. Coordinates are (x, y) with y growing downwards; entries sit on an even grid, two units apart.
      *
-            x=0               x=2             x=4          x=6
+            x=0               x=2             x=4          x=6                x=8             x=10
 y=-2                                                       axiom_of_harvest
 y=0         quickened_clay    axiom_tablet    axioms       axiom_of_gathering(planned)
 y=2         the_body          purpose                      axiom_of_felling
-y=4         imprint_tablet    kudurru           coffer     axiom_of_storage
+y=4         imprint_tablet    kudurru           coffer     axiom_of_storage                   order_board
+y=6                                           clay_seal    axiom_of_crafting  recipe_tablet   tablet_shelves
+y=8                                                        machines                             planning
+y=10                                                                                            long_planning
      */
     @Override
     protected void generateEntries() {
@@ -61,6 +64,17 @@ y=4         imprint_tablet    kudurru           coffer     axiom_of_storage
         var axiomOfStorage = this.add(new AxiomOfStorageEntry(this).generate());
         this.layout().entry(axiomOfStorage).at(6, 4);
         axiomOfStorage.withParent(axiomEntry);
+
+        var axiomOfCrafting = this.add(new AxiomOfCraftingEntry(this).generate());
+        this.layout().entry(axiomOfCrafting).at(6, 6);
+        axiomOfCrafting.withParent(axiomEntry);
+        var recipeTablet = this.add(new RecipeTabletEntry(this).generate());
+        this.layout().entry(recipeTablet).at(8, 6);
+        recipeTablet.withParent(axiomOfCrafting);
+
+        var machines = this.add(new MachinesEntry(this).generate());
+        this.layout().entry(machines).at(6, 8);
+        machines.withParent(axiomOfCrafting);
 
         var axiomOfGathering = this.add(new AxiomOfGatheringEntry(this).generate());
         this.layout().entry(axiomOfGathering).at(6, 0);
@@ -89,6 +103,22 @@ y=4         imprint_tablet    kudurru           coffer     axiom_of_storage
         var claySeal = this.add(new ClaySealEntry(this).generate());
         this.layout().entry(claySeal).at(4, 6);
         claySeal.withParent(coffer);
+
+        var tabletShelves = this.add(new TabletShelvesEntry(this).generate());
+        this.layout().entry(tabletShelves).at(10, 6);
+        tabletShelves.withParent(recipeTablet);
+
+        var orderBoard = this.add(new OrderBoardEntry(this).generate());
+        this.layout().entry(orderBoard).at(10, 4);
+        orderBoard.withParent(tabletShelves);
+
+        var planning = this.add(new PlanningEntry(this).generate());
+        this.layout().entry(planning).at(10, 8);
+        planning.withParent(tabletShelves);
+
+        var longPlanning = this.add(new LongPlanningEntry(this).generate());
+        this.layout().entry(longPlanning).at(10, 10);
+        longPlanning.withParent(planning);
     }
 
     @Override

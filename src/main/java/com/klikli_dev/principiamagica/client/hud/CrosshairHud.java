@@ -8,6 +8,9 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabHud;
 import com.klikli_dev.principiamagica.content.golem.client.ImprintTabletHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.StylusHud;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.WorldPickHud;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.WorldPickMode;
+import com.klikli_dev.principiamagica.content.golem.workshop.client.GolemWorkshopHud;
 import com.klikli_dev.principiamagica.content.libation.client.LibationHud;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -29,6 +32,11 @@ public class CrosshairHud {
     private static final int OFFSET_Y = 6;
     private static final int GAP = 3;
 
+    /**
+     * The widest a panel may be, in GUI pixels: a longer hint wraps at this width, so it reads without a wide line at any GUI scale.
+     */
+    private static final int MAX_WIDTH = 200;
+
     public void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(PrincipiaMagica.loc("crosshair_hud"), this::render);
     }
@@ -43,9 +51,19 @@ public class CrosshairHud {
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
         int anchorX = screenWidth / 2 + OFFSET_X;
         int anchorY = minecraft.getWindow().getGuiScaledHeight() / 2 + OFFSET_Y;
-        int maxWidth = screenWidth - 2 * InfoPanel.EDGE_MARGIN;
+        int maxWidth = Math.min(MAX_WIDTH, screenWidth - 2 * InfoPanel.EDGE_MARGIN);
 
-        InfoPanel.Layout block = InfoPanel.layout(font, LibationHud.rows(minecraft, deltaTracker), maxWidth);
+        List<InfoRow> blockRows;
+        if (WorldPickMode.isActive()) {
+            blockRows = WorldPickHud.rows();
+        } else {
+            blockRows = new ArrayList<>(LibationHud.rows(minecraft, deltaTracker));
+            // A block is a libation block or a golem automation block, never both, so the panels never appear side by side for one block
+            if (blockRows.isEmpty()) {
+                blockRows.addAll(GolemWorkshopHud.rows(minecraft));
+            }
+        }
+        InfoPanel.Layout block = InfoPanel.layout(font, blockRows, maxWidth);
         List<InfoPanel.Layout> tools = new ArrayList<>();
         for (List<InfoRow> rows : List.of(StylusHud.rows(minecraft), ImprintTabletHud.rows(minecraft), ScarabHud.rows(minecraft))) {
             InfoPanel.Layout tool = InfoPanel.layout(font, rows, maxWidth);

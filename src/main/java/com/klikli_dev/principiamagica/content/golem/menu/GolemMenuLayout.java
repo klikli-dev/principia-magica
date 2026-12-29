@@ -61,6 +61,12 @@ public final class GolemMenuLayout {
     public static final int BACK_Y = panelY(59);
 
     /**
+     * The Recipe Tablet slot on the crafting job tab's bottom strip, see {@link JobTabLayout#TABLET_SLOT}.
+     */
+    public static final int TABLET_X = panelX(JobTabLayout.TABLET_SLOT.x());
+    public static final int TABLET_Y = panelY(JobTabLayout.TABLET_SLOT.y());
+
+    /**
      * The player's main inventory and hotbar. Vanilla's 7 pixel padding puts the first items at 8, and the hotbar follows a 4 pixel gap.
      */
     public static final int PLAYER_INVENTORY_X = INVENTORY_PANEL_X + 8;
@@ -75,6 +81,7 @@ public final class GolemMenuLayout {
             main.node("axiom").at(AXIOM_X, AXIOM_Y).size(SLOT_SIZE, SLOT_SIZE);
             main.node("hand").at(HAND_X, HAND_Y).size(SLOT_SIZE, SLOT_SIZE);
             main.node("back").at(BACK_X, BACK_Y).size(SLOT_SIZE, SLOT_SIZE);
+            main.node("tablet").at(TABLET_X, TABLET_Y).size(SLOT_SIZE, SLOT_SIZE);
         });
 
         root.group("player", player -> {

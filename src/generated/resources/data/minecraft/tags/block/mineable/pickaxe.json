@@ -26,6 +26,12 @@
     "principiamagica:clay_coffer",
     "principiamagica:pitch_lined_coffer",
     "principiamagica:glazed_coffer",
-    "principiamagica:scribes_desk"
+    "principiamagica:order_board",
+    "principiamagica:tablet_shelf",
+    "principiamagica:clay_silo",
+    "principiamagica:pitch_silo",
+    "principiamagica:glazed_silo",
+    "principiamagica:scribes_desk",
+    "principiamagica:courtyard_paving"
   ]
 }

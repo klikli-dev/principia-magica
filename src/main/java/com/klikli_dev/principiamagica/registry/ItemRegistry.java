@@ -16,9 +16,13 @@ import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.item.GolemItem;
 import com.klikli_dev.principiamagica.content.golem.item.ImprintTabletItem;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockItem;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.PortableOrderBoardItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageJob;
 import com.klikli_dev.principiamagica.content.item.NatronPelletsItem;
 import com.klikli_dev.principiamagica.content.item.SandalsItem;
@@ -153,6 +157,21 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> CLAY_COFFER = ITEMS.registerSimpleBlockItem("clay_coffer", BlockRegistry.CLAY_COFFER);
     public static final DeferredItem<BlockItem> PITCH_LINED_COFFER = ITEMS.registerSimpleBlockItem("pitch_lined_coffer", BlockRegistry.PITCH_LINED_COFFER);
     public static final DeferredItem<BlockItem> GLAZED_COFFER = ITEMS.registerSimpleBlockItem("glazed_coffer", BlockRegistry.GLAZED_COFFER);
+    public static final DeferredItem<BlockItem> CLAY_SILO = ITEMS.registerSimpleBlockItem("clay_silo", BlockRegistry.CLAY_SILO);
+    public static final DeferredItem<BlockItem> PITCH_SILO = ITEMS.registerSimpleBlockItem("pitch_silo", BlockRegistry.PITCH_SILO);
+    public static final DeferredItem<BlockItem> GLAZED_SILO = ITEMS.registerSimpleBlockItem("glazed_silo", BlockRegistry.GLAZED_SILO);
+    public static final DeferredItem<BlockItem> WORK_MAT = ITEMS.registerSimpleBlockItem("work_mat", BlockRegistry.WORK_MAT);
+    public static final DeferredItem<BlockItem> PLANNING_DESK = ITEMS.registerSimpleBlockItem("planning_desk", BlockRegistry.PLANNING_DESK);
+    public static final DeferredItem<BlockItem> COURTYARD_PAVING = ITEMS.registerSimpleBlockItem("courtyard_paving", BlockRegistry.COURTYARD_PAVING);
+    public static final DeferredItem<BlockItem> ORDER_BOARD = ITEMS.registerItem("order_board",
+            p -> new OrderBoardBlockItem(BlockRegistry.ORDER_BOARD.get(), p.useBlockDescriptionPrefix()));
+
+    /**
+     * The handheld order board: bound to one board of a workshop, it opens that board's screen from the inventory, see {@link PortableOrderBoardItem}.
+     */
+    public static final DeferredItem<PortableOrderBoardItem> PORTABLE_ORDER_BOARD = ITEMS.registerItem("portable_order_board",
+            p -> new PortableOrderBoardItem(p.stacksTo(1)));
+    public static final DeferredItem<BlockItem> TABLET_SHELF = ITEMS.registerSimpleBlockItem("tablet_shelf", BlockRegistry.TABLET_SHELF);
 
     public static final DeferredItem<SealItem> CLAY_SEAL = ITEMS.registerItem("clay_seal", p -> new SealItem(BlockRegistry.CLAY_SEAL.get(), SealKind.ITEMS, p));
 
@@ -315,11 +334,20 @@ public class ItemRegistry {
 
     public static final DeferredItem<Item> WET_AXIOM_OF_STORAGE = registerStackable("wet_axiom_of_storage", WET_AXIOM_STACK_SIZE);
 
+    public static final DeferredItem<Item> WET_AXIOM_OF_CRAFTING = registerStackable("wet_axiom_of_crafting", WET_AXIOM_STACK_SIZE);
+
     public static final DeferredItem<AxiomItem> AXIOM_OF_HARVEST = ITEMS.registerItem("axiom_of_harvest", p -> new AxiomItem(p.stacksTo(1), FarmingJob.KEY));
 
     public static final DeferredItem<AxiomItem> AXIOM_OF_FELLING = ITEMS.registerItem("axiom_of_felling", p -> new AxiomItem(p.stacksTo(1), LumberjackJob.KEY));
 
     public static final DeferredItem<AxiomItem> AXIOM_OF_STORAGE = ITEMS.registerItem("axiom_of_storage", p -> new AxiomItem(p.stacksTo(1), StorageJob.KEY));
+
+    public static final DeferredItem<AxiomItem> AXIOM_OF_CRAFTING = ITEMS.registerItem("axiom_of_crafting", p -> new AxiomItem(p.stacksTo(1), CraftingJob.KEY));
+
+    /**
+     * A Recipe Tablet, see {@link RecipeTabletItem}. Blank until a recipe is written on it.
+     */
+    public static final DeferredItem<RecipeTabletItem> RECIPE_TABLET = ITEMS.registerItem("recipe_tablet", p -> new RecipeTabletItem(p.stacksTo(16)));
 
     public static final DeferredItem<SeekingScarabItem> SEEKING_SCARAB = ITEMS.registerItem("seeking_scarab",
             p -> new SeekingScarabItem(p.stacksTo(1).component(DataComponentRegistry.SCARAB_DATA.get(), ScarabData.EMPTY)));

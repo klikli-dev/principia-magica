@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.client.render.workplace;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.content.golem.workshop.MarkerRow;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
@@ -18,6 +19,7 @@ import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import org.jspecify.annotations.Nullable;
 
 public final class WorkplaceRenderTypes {
 
@@ -42,36 +44,79 @@ public final class WorkplaceRenderTypes {
     public static final RenderPipeline BEAM_PIPELINE = pipeline("beam", RIBBON_FRAGMENT_SHADER, BlendFunction.ADDITIVE, true);
 
     /**
+     * The workshop's glow, see {@link #WORKSHOP_GLOW}: the ribbon shader keeps the hue of the colour and blends translucently. Additive light on a
+     * bright daylight sky clips to white, so a gold drawn additively reads as white by day.
+     */
+    public static final RenderPipeline WORKSHOP_GLOW_PIPELINE = pipeline("workshop_glow", RIBBON_FRAGMENT_SHADER, BlendFunction.TRANSLUCENT, false,
+            "WORKSHOP_GLOW", CompareOp.LESS_THAN_OR_EQUAL);
+
+    /**
+     * X-ray variant of {@link #WORKSHOP_GLOW_PIPELINE}: drawn without depth testing so linked containers glow gold through blocks during world pick mode.
+     */
+    public static final RenderPipeline WORKSHOP_GLOW_XRAY_PIPELINE = pipeline("workshop_glow_xray", RIBBON_FRAGMENT_SHADER, BlendFunction.TRANSLUCENT,
+            false, "WORKSHOP_GLOW", CompareOp.ALWAYS_PASS);
+
+    /**
      * Very faint, static translucent zone faces.
      */
     public static final RenderPipeline FILL_PIPELINE = pipeline("fill", FILL_FRAGMENT_SHADER, BlendFunction.TRANSLUCENT, false);
 
     /**
+     * X-ray variant of {@link #FILL_PIPELINE}: the pick-mode glow's faces, drawn through blocks without depth testing.
+     */
+    public static final RenderPipeline FILL_XRAY_PIPELINE = pipeline("fill_xray", FILL_FRAGMENT_SHADER, BlendFunction.TRANSLUCENT, false,
+            "FILL_XRAY", CompareOp.ALWAYS_PASS);
+
+    /**
      * Textured, unlit glyph decals carved on block faces. Additive, so the glyphs glow. Depth tested.
      */
-    public static final RenderPipeline GLYPH_PIPELINE = glyphPipeline("glyph", CompareOp.LESS_THAN_OR_EQUAL);
+    public static final RenderPipeline GLYPH_PIPELINE = glyphPipeline("glyph", CompareOp.LESS_THAN_OR_EQUAL, BlendFunction.ADDITIVE);
 
     /**
      * Same glyph shader without depth testing, so the corner glyphs stay visible and can be seen through terrain.
      */
-    public static final RenderPipeline GLYPH_XRAY_PIPELINE = glyphPipeline("glyph_xray", CompareOp.ALWAYS_PASS);
+    public static final RenderPipeline GLYPH_XRAY_PIPELINE = glyphPipeline("glyph_xray", CompareOp.ALWAYS_PASS, BlendFunction.ADDITIVE);
+
+    /**
+     * Coloured role and marker icons (supply, deposit, intake, sorted, catch-all, delivery, pickup): the art in its own colours, fully lit.
+     * Translucent, not additive: additive blending adds the texture over the scene, so a coloured icon washes out toward white and pink on a bright sky.
+     */
+    public static final RenderPipeline ICON_PIPELINE = glyphPipeline("icon", CompareOp.LESS_THAN_OR_EQUAL, BlendFunction.TRANSLUCENT);
+
+    /**
+     * X-ray variant of {@link #ICON_PIPELINE}, for the delivery and pickup symbols in pick mode.
+     */
+    public static final RenderPipeline ICON_XRAY_PIPELINE = glyphPipeline("icon_xray", CompareOp.ALWAYS_PASS, BlendFunction.TRANSLUCENT);
 
     public static final RenderType RIBBON = create("principiamagica_workplace_ribbon", RIBBON_PIPELINE);
     public static final RenderType BEAM = create("principiamagica_workplace_beam", BEAM_PIPELINE);
+    public static final RenderType WORKSHOP_GLOW = create("principiamagica_workplace_workshop_glow", WORKSHOP_GLOW_PIPELINE);
+    public static final RenderType WORKSHOP_GLOW_XRAY = create("principiamagica_workplace_workshop_glow_xray", WORKSHOP_GLOW_XRAY_PIPELINE);
     public static final RenderType FILL = create("principiamagica_workplace_fill", FILL_PIPELINE);
+    public static final RenderType FILL_XRAY = create("principiamagica_workplace_fill_xray", FILL_XRAY_PIPELINE);
     public static final RenderType GLYPH = createTextured("principiamagica_workplace_glyph", GLYPH_PIPELINE, GLYPH_TEXTURE);
     public static final RenderType GLYPH_XRAY = createTextured("principiamagica_workplace_glyph_xray", GLYPH_XRAY_PIPELINE, GLYPH_TEXTURE);
 
     /**
-     * The mode icons that float over intake, sorted and catch-all containers: the same art as the Job tab's icons.
+     * The role icons that float over linked containers: the same art as the Job tab's icons.
      */
-    public static final Identifier INTAKE_ICON_TEXTURE = PrincipiaMagica.loc("textures/gui/sprites/golem/icon_intake.png");
-    public static final Identifier SORTED_ICON_TEXTURE = PrincipiaMagica.loc("textures/gui/sprites/golem/icon_sorted.png");
-    public static final Identifier CATCH_ALL_ICON_TEXTURE = PrincipiaMagica.loc("textures/gui/sprites/golem/icon_catch_all.png");
+    public static final Identifier SUPPLY_ICON_TEXTURE = MarkerRow.RoleIcon.SUPPLY.texture();
+    public static final Identifier DEPOSIT_ICON_TEXTURE = MarkerRow.RoleIcon.DEPOSIT.texture();
+    public static final Identifier INTAKE_ICON_TEXTURE = MarkerRow.RoleIcon.INTAKE.texture();
+    public static final Identifier SORTED_ICON_TEXTURE = MarkerRow.RoleIcon.SORTED.texture();
+    public static final Identifier CATCH_ALL_ICON_TEXTURE = MarkerRow.RoleIcon.CATCH_ALL.texture();
+    public static final Identifier DELIVERY_ICON_TEXTURE = PrincipiaMagica.loc("textures/gui/sprites/golem/icon_delivery.png");
+    public static final Identifier TO_PLAYER_ICON_TEXTURE = PrincipiaMagica.loc("textures/gui/sprites/golem/icon_to_player.png");
 
-    public static final RenderType INTAKE_ICON = createTextured("principiamagica_workplace_icon_intake", GLYPH_PIPELINE, INTAKE_ICON_TEXTURE);
-    public static final RenderType SORTED_ICON = createTextured("principiamagica_workplace_icon_sorted", GLYPH_PIPELINE, SORTED_ICON_TEXTURE);
-    public static final RenderType CATCH_ALL_ICON = createTextured("principiamagica_workplace_icon_catch_all", GLYPH_PIPELINE, CATCH_ALL_ICON_TEXTURE);
+    public static final RenderType SUPPLY_ICON = createTextured("principiamagica_workplace_icon_supply", ICON_PIPELINE, SUPPLY_ICON_TEXTURE);
+    public static final RenderType DEPOSIT_ICON = createTextured("principiamagica_workplace_icon_deposit", ICON_PIPELINE, DEPOSIT_ICON_TEXTURE);
+    public static final RenderType INTAKE_ICON = createTextured("principiamagica_workplace_icon_intake", ICON_PIPELINE, INTAKE_ICON_TEXTURE);
+    public static final RenderType SORTED_ICON = createTextured("principiamagica_workplace_icon_sorted", ICON_PIPELINE, SORTED_ICON_TEXTURE);
+    public static final RenderType CATCH_ALL_ICON = createTextured("principiamagica_workplace_icon_catch_all", ICON_PIPELINE, CATCH_ALL_ICON_TEXTURE);
+    public static final RenderType DELIVERY_ICON = createTextured("principiamagica_workplace_icon_delivery", ICON_PIPELINE, DELIVERY_ICON_TEXTURE);
+    public static final RenderType TO_PLAYER_ICON = createTextured("principiamagica_workplace_icon_to_player", ICON_PIPELINE, TO_PLAYER_ICON_TEXTURE);
+    public static final RenderType DELIVERY_ICON_XRAY = createTextured("principiamagica_workplace_icon_delivery_xray", ICON_XRAY_PIPELINE, DELIVERY_ICON_TEXTURE);
+    public static final RenderType TO_PLAYER_ICON_XRAY = createTextured("principiamagica_workplace_icon_to_player_xray", ICON_XRAY_PIPELINE, TO_PLAYER_ICON_TEXTURE);
 
     private WorkplaceRenderTypes() {
     }
@@ -79,12 +124,17 @@ public final class WorkplaceRenderTypes {
     public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(RIBBON_PIPELINE);
         event.registerPipeline(BEAM_PIPELINE);
+        event.registerPipeline(WORKSHOP_GLOW_PIPELINE);
+        event.registerPipeline(WORKSHOP_GLOW_XRAY_PIPELINE);
         event.registerPipeline(FILL_PIPELINE);
+        event.registerPipeline(FILL_XRAY_PIPELINE);
         event.registerPipeline(GLYPH_PIPELINE);
         event.registerPipeline(GLYPH_XRAY_PIPELINE);
+        event.registerPipeline(ICON_PIPELINE);
+        event.registerPipeline(ICON_XRAY_PIPELINE);
     }
 
-    private static RenderPipeline glyphPipeline(String name, CompareOp depthTest) {
+    private static RenderPipeline glyphPipeline(String name, CompareOp depthTest, BlendFunction blend) {
         return RenderPipeline.builder()
                 .withLocation(PrincipiaMagica.loc("pipeline/workplace_" + name))
                 .withVertexShader(RIBBON_VERTEX_SHADER)
@@ -95,13 +145,18 @@ public final class WorkplaceRenderTypes {
                 .withUniform("Fog", UniformType.UNIFORM_BUFFER)
                 .withUniform("Globals", UniformType.UNIFORM_BUFFER)
                 .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-                .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
+                .withColorTargetState(new ColorTargetState(blend))
                 .withCull(false)
                 .withDepthStencilState(new DepthStencilState(depthTest, false))
                 .build();
     }
 
     private static RenderPipeline pipeline(String name, Identifier fragmentShader, BlendFunction blend, boolean dashed) {
+        return pipeline(name, fragmentShader, blend, dashed, null, CompareOp.LESS_THAN_OR_EQUAL);
+    }
+
+    private static RenderPipeline pipeline(String name, Identifier fragmentShader, BlendFunction blend, boolean dashed, @Nullable String define,
+                                           CompareOp depthTest) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
                 .withLocation(PrincipiaMagica.loc("pipeline/workplace_" + name))
                 .withVertexShader(RIBBON_VERTEX_SHADER)
@@ -113,10 +168,14 @@ public final class WorkplaceRenderTypes {
                 .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
                 .withColorTargetState(new ColorTargetState(blend))
                 .withCull(false)
-                .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false));
+                .withDepthStencilState(new DepthStencilState(depthTest, false));
 
         if (dashed) {
             builder.withShaderDefine("DASHED");
+        }
+
+        if (define != null) {
+            builder.withShaderDefine(define);
         }
 
         return builder.build();

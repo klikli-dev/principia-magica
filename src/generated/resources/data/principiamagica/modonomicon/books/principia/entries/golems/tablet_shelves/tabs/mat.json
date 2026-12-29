@@ -1,0 +1,19 @@
+{
+  "anchor": "parts",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "mat",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "mat",
+    "recipe_id_1": "principiamagica:work_mat"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.golems.tablet_shelves.tab.mat.title"
+  }
+}

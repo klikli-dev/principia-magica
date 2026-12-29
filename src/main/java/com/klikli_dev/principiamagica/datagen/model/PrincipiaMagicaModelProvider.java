@@ -24,11 +24,17 @@ import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
 import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.MultiVariant;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
+import java.util.List;
 import net.minecraft.client.data.models.blockstates.ConditionBuilder;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
@@ -76,6 +82,20 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         Identifier axiomTabletModel = ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(ItemRegistry.AXIOM_TABLET.get()),
                 TextureMapping.layer0(new Material(PrincipiaMagica.loc("item/axiom_unfired"))), itemModels.modelOutput);
         itemModels.itemModelOutput.accept(ItemRegistry.AXIOM_TABLET.get(), ItemModelUtils.plainModel(axiomTabletModel));
+
+        // A blank tablet has neither recipe component, see RecipeTabletItem: the written look is kept while either the crafting form or the machine form
+        // is there, so a machine tablet looks written too.
+        Identifier blankTablet = ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(ItemRegistry.RECIPE_TABLET.get()),
+                TextureMapping.layer0(new Material(PrincipiaMagica.loc("item/recipe_tablet"))), itemModels.modelOutput);
+        Identifier writtenTablet = ModelTemplates.FLAT_ITEM.create(PrincipiaMagica.loc("item/recipe_tablet_written"),
+                TextureMapping.layer0(new Material(PrincipiaMagica.loc("item/recipe_tablet_written"))), itemModels.modelOutput);
+        itemModels.itemModelOutput.accept(ItemRegistry.RECIPE_TABLET.get(), ItemModelUtils.conditional(
+                ItemModelUtils.hasComponent(DataComponentRegistry.RECIPE_TABLET.get()),
+                ItemModelUtils.plainModel(writtenTablet),
+                ItemModelUtils.conditional(
+                        ItemModelUtils.hasComponent(DataComponentRegistry.RECIPE_MACHINE.get()),
+                        ItemModelUtils.plainModel(writtenTablet),
+                        ItemModelUtils.plainModel(blankTablet))));
         itemModels.generateFlatItem(ItemRegistry.QUICKENED_CLAY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON_PELLETS.get(), ModelTemplates.FLAT_ITEM);
@@ -101,6 +121,8 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_FELLING.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_STORAGE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_STORAGE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.WET_AXIOM_OF_CRAFTING.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.AXIOM_OF_CRAFTING.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.NATRON_SPONGE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_PHIAL.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.UNFIRED_CLAY_LAMP.get(), ModelTemplates.FLAT_ITEM);
@@ -145,6 +167,12 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         scribesDeskBlockState(blockModels, BlockRegistry.SCRIBES_DESK.get());
         itemModels.itemModelOutput.accept(ItemRegistry.SCRIBES_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("item/scribes_desk")));
 
+        orderBoardBlockState(blockModels, BlockRegistry.ORDER_BOARD.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.ORDER_BOARD.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/order_board")));
+        // Until an artist draws its own sprite, the handheld board wears the imprint tablet's model, the closest existing flat item, see the report
+        itemModels.generateFlatItem(ItemRegistry.PORTABLE_ORDER_BOARD.get(), ModelTemplates.FLAT_ITEM);
+        tabletShelfBlockState(blockModels, BlockRegistry.TABLET_SHELF.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.TABLET_SHELF.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/tablet_shelf")));
         cofferBlockState(blockModels, BlockRegistry.CLAY_COFFER.get(), "clay_coffer");
         cofferBlockState(blockModels, BlockRegistry.PITCH_LINED_COFFER.get(), "pitch_lined_coffer");
         cofferBlockState(blockModels, BlockRegistry.GLAZED_COFFER.get(), "glazed_coffer");
@@ -155,6 +183,19 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.CLAY_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.PITCH_LINED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_lined_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_coffer")));
+        siloBlockState(blockModels, BlockRegistry.CLAY_SILO.get(), "clay_silo");
+        siloBlockState(blockModels, BlockRegistry.PITCH_SILO.get(), "pitch_silo");
+        siloBlockState(blockModels, BlockRegistry.GLAZED_SILO.get(), "glazed_silo");
+        itemModels.itemModelOutput.accept(ItemRegistry.CLAY_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_silo_item")));
+        itemModels.itemModelOutput.accept(ItemRegistry.PITCH_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_silo_item")));
+        itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_silo_item")));
+        workMatBlockState(blockModels, BlockRegistry.WORK_MAT.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.WORK_MAT.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/work_mat")));
+        planningDeskBlockState(blockModels, BlockRegistry.PLANNING_DESK.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.PLANNING_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/planning_desk")));
+        // The paving is a cube with three looks: the first is the most common, the other two are rare, and each block picks one as it is placed.
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.COURTYARD_PAVING.get(), pavingVariants()));
+        itemModels.itemModelOutput.accept(ItemRegistry.COURTYARD_PAVING.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/courtyard_paving")));
 
         spoutBlockState(blockModels, BlockRegistry.LIBATION_SPOUT.get());
         vesselTapBlockState(blockModels, BlockRegistry.VESSEL_TAP.get());
@@ -251,6 +292,28 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     }
 
     /**
+     * The order board is modelled for north, with its back to the wall on the south side, and turns to its facing.
+     */
+    private static void orderBoardBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("order_board").with(yRotation(facing)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The tablet shelf is its plate alone; the tablets are drawn by the block entity renderer as their real item models.
+     */
+    private static void tabletShelfBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("tablet_shelf").with(yRotation(facing)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
      * A coffer is modelled for north, with its front at north, and turns to its facing. The open model swaps in while the OPEN state is set.
      */
     private static void cofferBlockState(BlockModelGenerators blockModels, Block block, String id) {
@@ -259,6 +322,46 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
             VariantMutator rotation = yRotation(facing);
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, false), plainVariant(id).with(rotation));
             generator.with(facingCondition(facing).term(BlockStateProperties.OPEN, true), plainVariant(id + "_open").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * A silo is modelled for north, with its front at north, and turns to its facing. Each half has a model per fill step, picked by its HALF and FILL
+     * states. Both halves hold the same step, so the gauge runs across the seam.
+     */
+    private static void siloBlockState(BlockModelGenerators blockModels, Block block, String id) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            for (int step = 0; step <= 4; step++) {
+                generator.with(facingCondition(facing).term(SiloBlock.HALF, DoubleBlockHalf.LOWER).term(SiloBlock.FILL, step),
+                        plainVariant(id + "_lower_" + step).with(rotation));
+                generator.with(facingCondition(facing).term(SiloBlock.HALF, DoubleBlockHalf.UPPER).term(SiloBlock.FILL, step),
+                        plainVariant(id + "_upper_" + step).with(rotation));
+            }
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The work mat is modelled for north, with its long side across the front, and turns to its facing.
+     */
+    private static void workMatBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("work_mat").with(yRotation(facing)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The planning desk is modelled for north, with its front at north, and turns to its facing.
+     */
+    private static void planningDeskBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("planning_desk").with(yRotation(facing)));
         }
         blockModels.blockStateOutput.accept(generator);
     }
@@ -402,6 +505,16 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
 
     private static MultiVariant plainVariant(String name) {
         return BlockModelGenerators.plainVariant(PrincipiaMagica.loc("block/" + name));
+    }
+
+    /**
+     * The paving in its three looks, weighted six to one to one, so the first look is the common one.
+     */
+    private static MultiVariant pavingVariants() {
+        var common = plainVariant("courtyard_paving").variants().unwrap().get(0).value();
+        var second = plainVariant("courtyard_paving_1").variants().unwrap().get(0).value();
+        var third = plainVariant("courtyard_paving_2").variants().unwrap().get(0).value();
+        return new MultiVariant(WeightedList.of(List.of(new Weighted<>(common, 6), new Weighted<>(second, 1), new Weighted<>(third, 1))));
     }
 
     private static ConditionBuilder facingCondition(Direction facing) {

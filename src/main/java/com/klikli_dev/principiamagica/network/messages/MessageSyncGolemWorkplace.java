@@ -6,6 +6,8 @@ package com.klikli_dev.principiamagica.network.messages;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingChecklist;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MissingItem;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.network.Message;
 import net.minecraft.client.Minecraft;
@@ -26,6 +28,10 @@ import java.util.UUID;
 /**
  * @param sharedStorage the shared storage of the golem, if it is a member
  * @param sharedMembers the ids of all members of that storage, including the golem, so the client can count and highlight them
+ * @param workstation   the lone crafting golem's linked work mat or machine, if any
+ * @param inWorkshop    whether the golem belongs to an order board workshop
+ * @param checklist     the crafting golem's setup checklist, or empty for non-crafting golems
+ * @param missingItems  all ingredients the next craft is short of, with exact missing amounts
  */
 public record MessageSyncGolemWorkplace(
         int entityId,
@@ -33,7 +39,11 @@ public record MessageSyncGolemWorkplace(
         Optional<GlobalPos> anchor,
         Optional<BlockPos> currentTarget,
         Optional<UUID> sharedStorage,
-        List<UUID> sharedMembers
+        List<UUID> sharedMembers,
+        Optional<BlockPos> workstation,
+        boolean inWorkshop,
+        Optional<CraftingChecklist> checklist,
+        List<MissingItem> missingItems
 ) implements Message {
 
     public static final Type<MessageSyncGolemWorkplace> TYPE = new Type<>(PrincipiaMagica.loc("sync_golem_workplace"));
@@ -50,6 +60,14 @@ public record MessageSyncGolemWorkplace(
             MessageSyncGolemWorkplace::sharedStorage,
             UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list()),
             MessageSyncGolemWorkplace::sharedMembers,
+            ByteBufCodecs.optional(BlockPos.STREAM_CODEC),
+            MessageSyncGolemWorkplace::workstation,
+            ByteBufCodecs.BOOL,
+            MessageSyncGolemWorkplace::inWorkshop,
+            ByteBufCodecs.optional(CraftingChecklist.STREAM_CODEC),
+            MessageSyncGolemWorkplace::checklist,
+            MissingItem.LIST_STREAM_CODEC,
+            MessageSyncGolemWorkplace::missingItems,
             MessageSyncGolemWorkplace::new
     );
 

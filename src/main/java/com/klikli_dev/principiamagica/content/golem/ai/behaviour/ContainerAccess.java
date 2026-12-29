@@ -8,6 +8,8 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,8 +23,13 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 
 public final class ContainerAccess {
@@ -37,7 +44,22 @@ public final class ContainerAccess {
     }
 
     public static @Nullable ResourceHandler<ItemResource> itemHandler(ServerLevel level, ContainerLink link) {
+        if (isWorkshopPart(level, link.pos())) {
+            return null;
+        }
         return level.getCapability(Capabilities.Item.BLOCK, link.pos(), link.side());
+    }
+
+    /**
+     * @return whether the position is a workshop part: linked to a workshop of the level, as a machine or a shelf, or a tablet shelf block. A part
+     * has an item capability for pipes, but it is never a container of the golems' storage, see {@link WorkshopParts}. The linked check is a set
+     * lookup and never loads a chunk; an unlinked block that is no shelf is an ordinary container.
+     */
+    public static boolean isWorkshopPart(Level level, BlockPos pos) {
+        if (level instanceof ServerLevel server && Workshops.of(server).isLinkedPart(server.dimension(), pos)) {
+            return true;
+        }
+        return level.hasChunkAt(pos) && level.getBlockState(pos).getBlock() instanceof TabletShelfBlock;
     }
 
     /**
@@ -57,10 +79,21 @@ public final class ContainerAccess {
     }
 
     /**
+     * @return whether the block at pos exposes an item handler on at least one side, whatever links it. Unlike {@link #hasItemCapability} it does not
+     * ask whether the block is a workshop part, as only the server knows the links; the capability itself is the same on both sides, so a client can ask.
+     */
+    public static boolean exposesItemCapability(Level level, BlockPos pos) {
+        return resolveSide(null, side -> level.getCapability(Capabilities.Item.BLOCK, pos, side) != null) != null;
+    }
+
+    /**
      * @return the side a container link should query: the preferred side if it exposes an item handler, otherwise the first side that does
      * @see #resolveSide(Direction, Predicate)
      */
     public static @Nullable Direction usableSide(Level level, BlockPos pos, @Nullable Direction preferred) {
+        if (isWorkshopPart(level, pos)) {
+            return null;
+        }
         return resolveSide(preferred, side -> level.getCapability(Capabilities.Item.BLOCK, pos, side) != null);
     }
 
@@ -114,6 +147,10 @@ public final class ContainerAccess {
                 if (!isStandable(level, golem, cell) || !MoveToAndInteract.isAvailable(level, golem, cell)) {
                     continue;
                 }
+                int back = golem.blockPosition().getY() - CLIMB;
+                if (cell.getY() < back && !hasWayUp(level, golem, cell, back)) {
+                    continue;
+                }
 
                 double distance = cell.distSqr(golem.blockPosition());
                 if (distance < bestDistance) {
@@ -127,9 +164,47 @@ public final class ContainerAccess {
     }
 
     /**
+     * How many blocks up a golem gets with one step or jump.
+     */
+    private static final int CLIMB = 1;
+
+    /**
+     * The most cells looked at for a way up, see {@link #hasWayUp}. A space larger than this is taken to have one.
+     */
+    private static final int MAX_WAY_CELLS = 128;
+
+    /**
+     * Whether a golem that stands in the cell gets back up to the height, one block at a time: a golem drops further than it climbs, and must not walk
+     * into a pit it stays in.
+     */
+    private static boolean hasWayUp(ServerLevel level, GolemEntity golem, BlockPos from, int height) {
+        Deque<BlockPos> open = new ArrayDeque<>(List.of(from));
+        Set<BlockPos> seen = new HashSet<>(open);
+        while (!open.isEmpty()) {
+            BlockPos cell = open.poll();
+            if (cell.getY() >= height) {
+                return true;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                for (int rise = -CLIMB; rise <= CLIMB; rise++) {
+                    BlockPos next = cell.relative(side).above(rise);
+                    if (!seen.contains(next) && isStandable(level, golem, next)) {
+                        seen.add(next);
+                        open.add(next);
+                    }
+                }
+            }
+            if (seen.size() > MAX_WAY_CELLS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * A cell the golem can stand in: open for the golem's body, with a sturdy floor, and no block in it that is taller than the golem can step.
      */
-    private static boolean isStandable(ServerLevel level, GolemEntity golem, BlockPos cell) {
+    public static boolean isStandable(ServerLevel level, GolemEntity golem, BlockPos cell) {
         BlockPos below = cell.below();
         return level.getBlockState(cell).isPathfindable(PathComputationType.LAND)
                 && level.getBlockState(cell.above()).isPathfindable(PathComputationType.LAND)

@@ -5,6 +5,8 @@
 package com.klikli_dev.principiamagica.content.golem.client;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingChecklist;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MissingItem;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.network.messages.MessageSyncGolemWorkplace;
 import net.minecraft.client.Minecraft;
@@ -32,7 +34,9 @@ public class ClientGolemWorkplaceCache {
 
     public static void accept(MessageSyncGolemWorkplace message) {
         removeEntriesOfUnloadedGolems();
-        ENTRIES.put(message.entityId(), new Entry(message.workplace(), message.anchor(), message.currentTarget(), message.sharedStorage(), message.sharedMembers()));
+        ENTRIES.put(message.entityId(), new Entry(message.workplace(), message.anchor(), message.currentTarget(),
+                message.sharedStorage(), message.sharedMembers(), message.workstation(), message.inWorkshop(),
+                message.checklist(), message.missingItems()));
     }
 
     /**
@@ -65,7 +69,13 @@ public class ClientGolemWorkplaceCache {
     /**
      * @param sharedStorage the shared storage of the golem, if it is a member
      * @param sharedMembers the ids of all members of that storage, including the golem
+     * @param workstation   the lone crafting golem's linked work mat or machine, if any
+     * @param inWorkshop    whether the golem belongs to an order board workshop
+     * @param checklist     the crafting golem's setup checklist, or empty for non-crafting golems
+     * @param missingItems  all ingredients the next craft is short of, with exact missing amounts
      */
-    public record Entry(Workplace workplace, Optional<GlobalPos> anchor, Optional<BlockPos> currentTarget, Optional<UUID> sharedStorage, List<UUID> sharedMembers) {
+    public record Entry(Workplace workplace, Optional<GlobalPos> anchor, Optional<BlockPos> currentTarget,
+                        Optional<UUID> sharedStorage, List<UUID> sharedMembers, Optional<BlockPos> workstation,
+                        boolean inWorkshop, Optional<CraftingChecklist> checklist, List<MissingItem> missingItems) {
     }
 }

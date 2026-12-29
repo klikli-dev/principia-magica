@@ -98,6 +98,7 @@ public final class SealLayout {
      */
     public static final Box TITLE_BAND = new Box(0, 0, CONTENT_WIDTH, BUTTON_HEIGHT);
     public static final int TITLE_WIDTH = 140;
+    public static final int INFO_SIZE = 12;
 
     /**
      * The buttons of a full page's title band, at the right end of the band: Back.
@@ -150,8 +151,7 @@ public final class SealLayout {
      */
     public static final int ITEMS_TOP = TITLE_BAND.bottom() + PAD;
     /**
-     * The height of the group of grid inset, gap and options inset, which is centred in the free area: 84 pixels, so the grid sits at 27 and the
-     * options at 75 in a content of 122 pixels.
+     * The height of the group of grid inset, gap and options inset, which is centred in the free area.
      */
     public static final int ITEMS_GROUP_HEIGHT = (GRID_HEIGHT + 2 * PAD) + ITEMS_GAP + OPTIONS_HEIGHT;
     public static final int ITEMS_GROUP_TOP = ITEMS_TOP + (CONTENT_HEIGHT - ITEMS_TOP - ITEMS_GROUP_HEIGHT) / 2;
@@ -186,7 +186,6 @@ public final class SealLayout {
     public static int gridCellY(int index) {
         return GRID_Y + (index / GRID_COLUMNS) * SLOT;
     }
-
 
     // --- Attributes: the reference panel with the display choice, then the candidate column and the rule column
 

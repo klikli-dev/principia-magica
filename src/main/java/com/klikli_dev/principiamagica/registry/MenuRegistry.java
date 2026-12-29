@@ -8,6 +8,8 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.coffer.CofferMenu;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskMenu;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletMenu;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -35,4 +37,16 @@ public class MenuRegistry {
 
     public static final DeferredHolder<MenuType<?>, MenuType<CofferMenu>> COFFER = MENU_TYPES.register("coffer",
             () -> IMenuTypeExtension.<CofferMenu>create(CofferMenu::fromNetwork));
+
+    /**
+     * The menu of an order board, see {@link OrderBoardMenu#fromNetwork}.
+     */
+    public static final DeferredHolder<MenuType<?>, MenuType<OrderBoardMenu>> ORDER_BOARD = MENU_TYPES.register("order_board",
+            () -> IMenuTypeExtension.<OrderBoardMenu>create(OrderBoardMenu::fromNetwork));
+
+    /**
+     * The pattern of a Recipe Tablet, see {@link RecipeTabletMenu#fromNetwork}.
+     */
+    public static final DeferredHolder<MenuType<?>, MenuType<RecipeTabletMenu>> RECIPE_TABLET = MENU_TYPES.register("recipe_tablet",
+            () -> IMenuTypeExtension.<RecipeTabletMenu>create(RecipeTabletMenu::fromNetwork));
 }

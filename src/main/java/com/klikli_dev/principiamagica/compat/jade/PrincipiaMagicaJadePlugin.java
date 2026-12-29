@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.compat.jade;
 
+import net.minecraft.world.level.block.Block;
 import com.klikli_dev.principiamagica.content.libation.channel.ChannelBlock;
 import com.klikli_dev.principiamagica.content.libation.incense.CenserBlock;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlock;
@@ -14,6 +15,11 @@ import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -37,7 +43,6 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerFluidStorage(hidden, FireLiftBlock.class);
         registration.registerItemStorage(HiddenItemStorage.INSTANCE, ImbuingTroughBlock.class);
         registration.registerItemStorage(HiddenItemStorage.INSTANCE, FireLiftBlock.class);
-        registration.registerBlockDataProvider(new SealJadeDataProvider(), SealBlock.class);
     }
 
     @Override
@@ -55,6 +60,13 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, GlazedLampBlock.class);
         registration.registerFluidStorageClient(HiddenFluidStorage.INSTANCE);
         registration.registerItemStorageClient(HiddenItemStorage.INSTANCE);
-        registration.registerBlockComponent(new SealJadeProvider(), SealBlock.class);
+        WorkshopJadeProvider workshopJade = new WorkshopJadeProvider();
+        registration.registerBlockComponent(new WorkshopMachineJadeProvider(), Block.class);
+        registration.registerBlockComponent(workshopJade, SealBlock.class);
+        registration.registerBlockComponent(workshopJade, OrderBoardBlock.class);
+        registration.registerBlockComponent(workshopJade, PlanningDeskBlock.class);
+        registration.registerBlockComponent(workshopJade, WorkMatBlock.class);
+        registration.registerBlockComponent(workshopJade, TabletShelfBlock.class);
+        registration.registerBlockComponent(workshopJade, SiloBlock.class);
     }
 }

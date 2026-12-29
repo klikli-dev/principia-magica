@@ -36,6 +36,21 @@ public final class GuiStyles {
     public static final int TEXT_DISABLED = 0xFF9C7F69;
     public static final int ROW_HIGHLIGHT = 0x33F1C995;
     /**
+     * List colours on the dark {@code inset} background, shared by the golem's container list and the order board.
+     */
+    public static final int HEADING_COLOR = 0xFFEBAC26;
+    public static final int LIST_COLOR = 0xFFF6E2B8;
+    public static final int EXPLANATION_COLOR = 0xFFB0A89A;
+    public static final int HINT_COLOR = 0xFF3FA59A;
+    public static final int MISSING_COLOR = 0xFFFF5555;
+    /**
+     * Interior colour of the recessed terracotta {@code inset} sprite, and readable secondary/problem text colours on it
+     * (at least 3.5:1 WCAG contrast). Kept separate from {@link #EXPLANATION_COLOR} and {@link #MISSING_COLOR}, which stay light for dark tooltips.
+     */
+    public static final int INSET_COLOR = 0xFFC58660;
+    public static final int INSET_SECONDARY = 0xFF4A2511;
+    public static final int INSET_PROBLEM = 0xFF6E0E12;
+    /**
      * The gold of the selected button's frame, for a selected cell's frame.
      */
     public static final int GOLD = 0xFFFACD45;
@@ -86,7 +101,24 @@ public final class GuiStyles {
         sprite("icon_sorted", 16, 16);
         sprite("icon_catch_all", 16, 16);
         sprite("icon_unlink", 16, 16);
+        sprite("icon_leave_shared", 16, 16);
         sprite("icon_contents", 16, 16);
+        sprite("icon_craft", 16, 16);
+        sprite("icon_orders", 16, 16);
+        sprite("icon_standing", 16, 16);
+        sprite("icon_settings", 16, 16);
+        sprite("icon_cancel", 16, 16);
+        sprite("icon_move_top", 16, 16);
+        sprite("icon_favourite", 16, 16);
+        sprite("icon_favourite_off", 16, 16);
+        sprite("icon_back", 16, 16);
+        sprite("icon_delivery", 16, 16);
+        sprite("icon_pick", 16, 16);
+        sprite("icon_to_player", 16, 16);
+        sprite("switch_left", 26, 12);
+        sprite("switch_left_hover", 26, 12);
+        sprite("switch_right", 26, 12);
+        sprite("switch_right_hover", 26, 12);
         sprite("divider", 32, 3);
     }
 

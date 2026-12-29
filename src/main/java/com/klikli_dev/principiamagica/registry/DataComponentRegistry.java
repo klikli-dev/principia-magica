@@ -11,6 +11,10 @@ import net.minecraft.resources.Identifier;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabData;
 import com.klikli_dev.principiamagica.content.archaeology.seal.CylinderSealData;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStorage;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.TabletRecipe;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardBinding;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.SavedBoardLinks;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -67,6 +71,23 @@ public class DataComponentRegistry {
     );
 
     /**
+     * The workshop a picked-up crafting golem belonged to, and the entity id it was listed under. Placing the golem back replaces that id
+     * with the new golem's id if the workshop still exists; otherwise the golem is placed with no chests.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SharedMembership>> GOLEM_WORKSHOP = DATA_COMPONENTS.registerComponentType("golem_workshop", builder -> builder
+            .persistent(SharedMembership.CODEC)
+            .networkSynchronized(SharedMembership.STREAM_CODEC)
+    );
+
+    /**
+     * The links, parts, and settings remembered by a broken order board item.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SavedBoardLinks>> ORDER_BOARD_LINKS = DATA_COMPONENTS.registerComponentType("order_board_links", builder -> builder
+            .persistent(SavedBoardLinks.CODEC)
+            .networkSynchronized(SavedBoardLinks.STREAM_CODEC)
+    );
+
+    /**
      * The dimension a picked up golem's own container links are in. A golem placed in another dimension keeps them, but they are inactive there.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceKey<Level>>> GOLEM_LINK_DIMENSION = DATA_COMPONENTS.registerComponentType("golem_link_dimension", builder -> builder
@@ -102,6 +123,22 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> STYLUS_SELECTION = DATA_COMPONENTS.registerComponentType("stylus_selection", builder -> builder
             .persistent(UUIDUtil.CODEC)
             .networkSynchronized(UUIDUtil.STREAM_CODEC)
+    );
+
+    /**
+     * The workshop the stylus has selected on a board. The holder sees its parts glow, see WorkshopSelection.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> STYLUS_WORKSHOP = DATA_COMPONENTS.registerComponentType("stylus_workshop", builder -> builder
+            .persistent(UUIDUtil.CODEC)
+            .networkSynchronized(UUIDUtil.STREAM_CODEC)
+    );
+
+    /**
+     * The board a portable order board is bound to, see {@link BoardBinding}. Kept on the item, so it survives a drop and a pickup.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BoardBinding>> ORDER_BOARD_BINDING = DATA_COMPONENTS.registerComponentType("order_board_binding", builder -> builder
+            .persistent(BoardBinding.CODEC)
+            .networkSynchronized(BoardBinding.STREAM_CODEC)
     );
 
     /**
@@ -243,5 +280,22 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> INCENSE_REMAINING = DATA_COMPONENTS.registerComponentType("incense_remaining", builder -> builder
             .persistent(Codec.INT)
             .networkSynchronized(ByteBufCodecs.VAR_INT)
+    );
+
+    /**
+     * The pattern of a recipe tablet and the recipe it makes. A blank tablet has no component, so it stacks and looks blank.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<TabletRecipe>> RECIPE_TABLET = DATA_COMPONENTS.registerComponentType("recipe_tablet", builder -> builder
+            .persistent(TabletRecipe.CODEC)
+            .networkSynchronized(TabletRecipe.STREAM_CODEC)
+    );
+
+    /**
+     * The machine form of a recipe tablet: the machine, its inputs and its output, see {@link MachineRecipe}. A tablet holds one form: the crafting
+     * form, {@link #RECIPE_TABLET}, or this one.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MachineRecipe>> RECIPE_MACHINE = DATA_COMPONENTS.registerComponentType("recipe_machine", builder -> builder
+            .persistent(MachineRecipe.CODEC)
+            .networkSynchronized(MachineRecipe.STREAM_CODEC)
     );
 }

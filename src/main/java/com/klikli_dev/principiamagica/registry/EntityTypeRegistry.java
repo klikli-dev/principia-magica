@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.registry;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabEntity;
+import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -24,6 +25,14 @@ public class EntityTypeRegistry {
             .sized(GOLEM_WIDTH, GOLEM_HEIGHT)
             .clientTrackingRange(GOLEM_TRACKING_RANGE_CHUNKS)
             .updateInterval(GOLEM_UPDATE_INTERVAL_TICKS)
+    );
+
+    /** The double of a courier golem, shown beside its player while the golem is hidden on a run. Never saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<CourierDouble>> COURIER_DOUBLE = ENTITY_TYPES.registerEntityType("courier_double", CourierDouble::new, MobCategory.MISC, builder -> builder
+            .sized(GOLEM_WIDTH, GOLEM_HEIGHT)
+            .clientTrackingRange(GOLEM_TRACKING_RANGE_CHUNKS)
+            .updateInterval(GOLEM_UPDATE_INTERVAL_TICKS)
+            .noSave()
     );
 
     public static final DeferredHolder<EntityType<?>, EntityType<SeekingScarabEntity>> SEEKING_SCARAB = ENTITY_TYPES.registerEntityType("seeking_scarab", SeekingScarabEntity::new, MobCategory.MISC, builder -> builder

@@ -87,13 +87,27 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.BRASS_BLOCK.get())
                 .add(BlockRegistry.CLAY_COFFER.get())
                 .add(BlockRegistry.PITCH_LINED_COFFER.get())
-                .add(BlockRegistry.GLAZED_COFFER.get());
+                .add(BlockRegistry.GLAZED_COFFER.get())
+                .add(BlockRegistry.ORDER_BOARD.get())
+                .add(BlockRegistry.TABLET_SHELF.get())
+                .add(BlockRegistry.CLAY_SILO.get())
+                .add(BlockRegistry.PITCH_SILO.get())
+                .add(BlockRegistry.GLAZED_SILO.get());
 
         // The desk is wooden furniture: an axe and a pickaxe both break it quickly, and it drops with either, or by hand.
         this.tag(BlockTags.MINEABLE_WITH_AXE)
-                .add(BlockRegistry.SCRIBES_DESK.get());
+                .add(BlockRegistry.SCRIBES_DESK.get())
+                .add(BlockRegistry.PLANNING_DESK.get());
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(BlockRegistry.SCRIBES_DESK.get());
+
+        // The paving is stone: a pickaxe breaks it, and it needs a stone tool, as the brass does not.
+        this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(BlockRegistry.COURTYARD_PAVING.get());
+
+        // The mat is woven wheat: a hoe cuts it, and anything breaks it by hand.
+        this.tag(BlockTags.MINEABLE_WITH_HOE)
+                .add(BlockRegistry.WORK_MAT.get());
 
         this.tag(BlockTags.NEEDS_STONE_TOOL)
                 .add(BlockRegistry.BRASS_BLOCK.get());

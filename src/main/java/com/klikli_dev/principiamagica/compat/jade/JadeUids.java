@@ -29,11 +29,18 @@ public final class JadeUids {
     public static final Identifier HIDDEN_ITEM_STORAGE = PrincipiaMagica.loc("hidden_item_storage");
 
     /**
-     * The seal's summary, shown in Jade. Listed in {@link #ALL}, so Jade's config screen has a title for it.
+     * The golem automation blocks and clay seals, shown in Jade from the same snapshot as the crosshair HUD. Listed in {@link #ALL}, so Jade's
+     * config screen has a title for it.
      */
-    public static final Identifier SEAL = PrincipiaMagica.loc("seal");
+    public static final Identifier WORKSHOP = PrincipiaMagica.loc("workshop");
 
-    public static final List<Identifier> ALL = List.of(LIBATION, SEAL);
+    /**
+     * Marked machines of any block kind, shown in Jade from the same snapshot as the crosshair HUD. Listed in {@link #ALL}, so Jade's
+     * config screen has a title for it.
+     */
+    public static final Identifier WORKSHOP_MACHINE = PrincipiaMagica.loc("workshop_machine");
+
+    public static final List<Identifier> ALL = List.of(LIBATION, WORKSHOP, WORKSHOP_MACHINE);
 
     private JadeUids() {
     }

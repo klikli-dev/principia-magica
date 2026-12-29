@@ -211,8 +211,8 @@ public class AxiomGameTests {
     public static void compoundCountsForBothPrimals(GameTestHelper helper) {
         Imbuement imbuement = new Imbuement(List.of(new Link(PrincipleRegistry.LOAM, 2), new Link(PrincipleRegistry.SAP, 1)));
 
-        helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.SILT) == 2, "LoamÂ² should give Silt strength 2");
-        helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.SAP) == 3, "LoamÂ² and Sap should give Sap strength 3");
+        helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.SILT) == 2, "Loam² should give Silt strength 2");
+        helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.SAP) == 3, "Loam² and Sap should give Sap strength 3");
         helper.assertTrue(AxiomEffects.strength(imbuement, AxiomEffects.ASH) == 0, "Loam should not give Ash strength");
         helper.succeed();
     }

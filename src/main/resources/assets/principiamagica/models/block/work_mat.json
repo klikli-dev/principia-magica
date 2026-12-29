@@ -1,0 +1,60 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/work_mat",
+    "mat": "principiamagica:block/work_mat"
+  },
+  "display": {
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [0, 3, 0],
+      "scale": [0.625, 0.625, 0.625]
+    },
+    "fixed": {
+      "rotation": [-90, 0, 0],
+      "translation": [0, 0, -4],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3, 0],
+      "scale": [0.25, 0.25, 0.25]
+    }
+  },
+  "elements": [
+    {
+      "name": "mat",
+      "from": [0, 0, 1],
+      "to": [16, 1, 15],
+      "faces": {
+        "north": {
+          "uv": [0, 1, 16, 2],
+          "texture": "#mat"
+        },
+        "south": {
+          "uv": [0, 14, 16, 15],
+          "texture": "#mat"
+        },
+        "east": {
+          "uv": [1, 0, 15, 1],
+          "texture": "#mat",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [1, 0, 15, 1],
+          "texture": "#mat",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [0, 1, 16, 15],
+          "texture": "#mat"
+        },
+        "down": {
+          "uv": [0, 1, 16, 15],
+          "texture": "#mat",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

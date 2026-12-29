@@ -44,10 +44,11 @@ abstract class SealPage {
      *
      * @param x      the left edge
      * @param y      the top edge
-     * @param drop   the action an item dropped on the empty cell becomes, or null if the cell takes no items
-     * @param select the action a click on the cell runs with an empty cursor, or null if the click does nothing
+     * @param drop      the action an item dropped on the empty cell becomes, or null if the cell takes no items
+     * @param select    the action a click on the cell runs with an empty cursor, or null if the click does nothing
+     * @param alternate the action a right click on the cell runs, or null if the right click does nothing
      */
-    record Cell(int x, int y, Function<ItemStack, SealAction> drop, Runnable select) {
+    record Cell(int x, int y, Function<ItemStack, SealAction> drop, Runnable select, Runnable alternate) {
     }
 
     protected final SealScreen screen;
@@ -154,7 +155,14 @@ abstract class SealPage {
      * Adds a cell at the content-relative position, of the size of a slot.
      */
     protected Cell cell(int relativeX, int relativeY, Function<ItemStack, SealAction> drop, Runnable select) {
-        return new Cell(this.x(relativeX), this.y(relativeY), drop, select);
+        return this.cell(relativeX, relativeY, drop, select, null);
+    }
+
+    /**
+     * Adds a cell with a right click action too, see {@link Cell#alternate}.
+     */
+    protected Cell cell(int relativeX, int relativeY, Function<ItemStack, SealAction> drop, Runnable select, Runnable alternate) {
+        return new Cell(this.x(relativeX), this.y(relativeY), drop, select, alternate);
     }
 
     /**

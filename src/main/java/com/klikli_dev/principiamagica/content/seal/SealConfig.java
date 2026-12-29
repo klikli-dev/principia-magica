@@ -151,6 +151,8 @@ public sealed interface SealConfig permits SealConfig.ItemsSettings, SealConfig.
     /**
      * The settings of an item seal: its Items filter, the library's list filter. Its entries, its allow or deny mode (Invert Filter), and whether
      * entries match the item's data components (Match item data). A filter with no entries does not filter.
+     * <p>
+     * Any legacy {@code stock} field present in old saves is ignored on load.
      *
      * @param items the Items filter
      */
@@ -162,8 +164,11 @@ public sealed interface SealConfig permits SealConfig.ItemsSettings, SealConfig.
                 ListFilterState.CODEC.optionalFieldOf("items", ListFilterState.EMPTY).forGetter(ItemsSettings::items)
         ).apply(instance, ItemsSettings::new));
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, ItemsSettings> STREAM_CODEC =
-                ListFilterState.STREAM_CODEC.map(ItemsSettings::new, ItemsSettings::items);
+        public static final StreamCodec<RegistryFriendlyByteBuf, ItemsSettings> STREAM_CODEC = StreamCodec.composite(
+                ListFilterState.STREAM_CODEC,
+                ItemsSettings::items,
+                ItemsSettings::new
+        );
 
         @Override
         public SealKind kind() {

@@ -1,0 +1,32 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:glaze"
+    },
+    {
+      "principle": "principiamagica:sap"
+    },
+    {
+      "principle": "principiamagica:silt"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 333
+  },
+  "input": "principiamagica:axiom_tablet",
+  "result": {
+    "components": {
+      "principiamagica:imbuement": {
+        "links": [
+          {
+            "principle": "principiamagica:silt"
+          }
+        ]
+      }
+    },
+    "id": "principiamagica:wet_axiom_of_crafting"
+  },
+  "time": 200
+}

@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -61,6 +62,10 @@ public final class SharedStorageActions {
             return refuse(player, target, "message.principiamagica.stylus.shared_not_storage");
         }
 
+        if (!selected.groupKind().equals(target.groupKind())) {
+            return refuse(player, target, "message.principiamagica.stylus.shared_other_kind");
+        }
+
         join(player, selected, target);
         return InteractionResult.SUCCESS;
     }
@@ -93,7 +98,7 @@ public final class SharedStorageActions {
      * The links of the winning list, then the links of the other list whose container is not already linked. A container is one position, so
      * when both lists link it, the winning list's link stays, which keeps its mode.
      */
-    static List<ContainerLink> merge(List<ContainerLink> winning, List<ContainerLink> other) {
+    public static List<ContainerLink> merge(List<ContainerLink> winning, List<ContainerLink> other) {
         List<ContainerLink> merged = new ArrayList<>(winning);
         Set<BlockPos> linked = new HashSet<>();
         winning.forEach(link -> linked.add(link.pos()));

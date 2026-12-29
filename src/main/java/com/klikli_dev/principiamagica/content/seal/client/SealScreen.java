@@ -12,7 +12,10 @@ import com.klikli_dev.codedefinedgui.api.style.StyleContext;
 import com.klikli_dev.codedefinedgui.api.texture.GuiSprite;
 import com.klikli_dev.codedefinedgui.api.widget.GuiSpriteWidget;
 import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
+import com.klikli_dev.principiamagica.client.gui.AmountField;
+import com.klikli_dev.principiamagica.client.gui.AmountInput;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
+import com.klikli_dev.principiamagica.client.gui.SealSearchField;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemSlotWidgets;
 import com.klikli_dev.principiamagica.content.seal.SealAction;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
@@ -63,6 +66,8 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
      * The time the display chooser's matching may spend per tick, in nanoseconds.
      */
     private static final long MATCH_BUDGET_NANOS = 2_000_000L;
+    private static final int LEFT_BUTTON = 0;
+    private static final int RIGHT_BUTTON = 1;
 
     /**
      * What the player has open on the screen, kept across rebuilds. Client side only.
@@ -193,15 +198,15 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
-     * Opens the display chooser with its search focused, at the end of the search text.
-     */
-    /**
      * @return whether the seal is in the player's hand, which has no container until the seal is placed
      */
     boolean isHeld() {
         return this.menu.target() instanceof SealTarget.Held;
     }
 
+    /**
+     * Opens the display chooser with its search focused, at the end of the search text.
+     */
     void openDisplayChooser() {
         this.update(state -> {
             state.displayChooser = true;
@@ -426,23 +431,55 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
     }
 
     /**
+     * Commits the typed amounts of the amount fields the click is not on. A button, a tab or a cell takes the click before the focus moves away
+     * from a field, so it would otherwise act on the amount the field held before the typing.
+     */
+    private void commitAmountsBesides(MouseButtonEvent event) {
+        for (GuiEventListener child : this.children()) {
+            if (child instanceof AmountInput input && !child.isMouseOver(event.x(), event.y())) {
+                input.commitPending();
+            }
+        }
+    }
+
+    /**
+     * Closing the screen, with Escape or the inventory key, commits the typed amounts first, so nothing typed is lost.
+     */
+    @Override
+    public void onClose() {
+        for (GuiEventListener child : this.children()) {
+            if (child instanceof AmountInput input) {
+                input.commitPending();
+            }
+        }
+        super.onClose();
+    }
+
+    /**
      * A click on a cell: with an item on the cursor, an empty cell takes it; otherwise the cell's selection runs. Every other click is handled as
      * usual.
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
-            for (SealPage.Cell cell : this.cells()) {
-                if (event.x() >= cell.x() && event.x() < cell.x() + SealLayout.SLOT
-                        && event.y() >= cell.y() && event.y() < cell.y() + SealLayout.SLOT) {
-                    ItemStack cursor = this.cursorStack();
-                    if (cell.drop() != null && !cursor.isEmpty()) {
-                        this.send(cell.drop().apply(cursor));
-                    } else if (cell.select() != null) {
-                        cell.select().run();
-                    }
-                    return true;
+        this.commitAmountsBesides(event);
+        for (SealPage.Cell cell : this.cells()) {
+            if (!cellContains(cell, event)) {
+                continue;
+            }
+
+            if (event.button() == LEFT_BUTTON) {
+                ItemStack cursor = this.cursorStack();
+                if (cell.drop() != null && !cursor.isEmpty()) {
+                    this.send(cell.drop().apply(cursor));
+                } else if (cell.select() != null) {
+                    cell.select().run();
                 }
+                return true;
+            }
+
+            if (event.button() == RIGHT_BUTTON && cell.alternate() != null) {
+                cell.alternate().run();
+                return true;
             }
         }
 
@@ -452,6 +489,11 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
             this.setFocused(this.searchField);
         }
         return handled;
+    }
+
+    private static boolean cellContains(SealPage.Cell cell, MouseButtonEvent event) {
+        return event.x() >= cell.x() && event.x() < cell.x() + SealLayout.SLOT
+                && event.y() >= cell.y() && event.y() < cell.y() + SealLayout.SLOT;
     }
 
     /**
@@ -502,6 +544,9 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> implements Gui
                 return true;
             }
             if (child instanceof SealItemGrid grid && grid.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+                return true;
+            }
+            if (child instanceof AmountField field && field.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
                 return true;
             }
         }

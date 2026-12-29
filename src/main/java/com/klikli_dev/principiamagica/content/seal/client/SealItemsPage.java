@@ -36,10 +36,11 @@ final class SealItemsPage extends SealPage {
 
     SealItemsPage(SealScreen screen, ContentRect bounds, StyleContext style) {
         super(screen, bounds, style);
-        ListFilterState items = ((SealConfig.ItemsSettings) this.config()).items();
+        SealConfig.ItemsSettings settings = (SealConfig.ItemsSettings) this.config();
+        ListFilterState items = settings.items();
 
-        this.addTitle(SealKind.ITEMS.displayName(), SealLayout.TITLE_WIDTH);
-        this.addGrid(SealConfig.itemSlots(items));
+        this.addTitle(SealKind.ITEMS.displayName(), SealLayout.CONTENT_WIDTH);
+        this.addGrid(settings);
         this.addOptions(items);
     }
 
@@ -80,16 +81,18 @@ final class SealItemsPage extends SealPage {
     /**
      * The entry grid: each slot shows its item. A drop sets the slot, and a click with an empty cursor clears a filled slot.
      */
-    private void addGrid(List<ItemStack> slots) {
+    private void addGrid(SealConfig.ItemsSettings settings) {
+        List<ItemStack> slots = SealConfig.itemSlots(settings.items());
         this.addFrame(SealLayout.GRID_INSET);
 
         for (int index = 0; index < SealLayout.GRID_CAPACITY; index++) {
             int slot = index;
             int cellX = SealLayout.gridCellX(index);
             int cellY = SealLayout.gridCellY(index);
-            Runnable clear = slots.get(index).isEmpty() ? null
-                    : () -> this.send(new SealAction(SealAction.Kind.SET_ITEM, slot, 0, ItemStack.EMPTY));
-            this.addSlot(this.cell(cellX, cellY, stack -> new SealAction(SealAction.Kind.SET_ITEM, slot, 0, stack), clear), () -> slots.get(slot));
+            boolean filled = !slots.get(index).isEmpty();
+            Runnable clear = filled ? () -> this.send(new SealAction(SealAction.Kind.SET_ITEM, slot, 0, ItemStack.EMPTY)) : null;
+            SealPage.Cell cell = this.cell(cellX, cellY, stack -> new SealAction(SealAction.Kind.SET_ITEM, slot, 0, stack), clear, null);
+            this.addSlot(cell, () -> slots.get(slot));
         }
     }
 }

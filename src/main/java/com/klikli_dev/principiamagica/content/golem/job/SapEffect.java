@@ -16,5 +16,9 @@ public enum SapEffect {
     /**
      * The golem carries one more item stack per strength, see {@link com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects#extraCarrySlots}.
      */
-    CARRY_STACKS
+    CARRY_STACKS,
+    /**
+     * Sap has no effect for the job yet, e.g. the crafting job.
+     */
+    NONE
 }

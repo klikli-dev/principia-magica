@@ -44,7 +44,8 @@ public class PrincipiaMagicaItemTagsProvider extends ItemTagsProvider {
         this.tag(AxiomItem.AXIOMS)
                 .add(ItemRegistry.AXIOM_OF_HARVEST.get())
                 .add(ItemRegistry.AXIOM_OF_FELLING.get())
-                .add(ItemRegistry.AXIOM_OF_STORAGE.get());
+                .add(ItemRegistry.AXIOM_OF_STORAGE.get())
+                .add(ItemRegistry.AXIOM_OF_CRAFTING.get());
 
         // The gauge joins the spouts here only so that a container lets its placement through its item use, like a spout.
         this.tag(LibationUtils.SPOUTS)

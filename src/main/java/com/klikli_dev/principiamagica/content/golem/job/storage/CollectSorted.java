@@ -136,8 +136,8 @@ public class CollectSorted extends MoveToAndInteract {
                 continue;
             }
 
-            int amount = Math.min(room, container.handler().getAmountAsInt(slot));
-            if (destinationRoom(level, golem, workplace, container, stack, amount) > 0) {
+            int amount = Math.min(Math.min(room, container.handler().getAmountAsInt(slot)), StorageItems.takeable(level, container, stack));
+            if (amount > 0 && destinationRoom(level, golem, workplace, container, stack, amount) > 0) {
                 return true;
             }
         }
@@ -229,8 +229,9 @@ public class CollectSorted extends MoveToAndInteract {
                 continue;
             }
 
-            // The amount is capped by the carry and by the room of the destination, so everything taken has a place to go.
-            int amount = Math.min(room, handler.getAmountAsInt(slot));
+            // The amount is capped by the carry, by what the container may give and by the room of the destination, so everything taken has a
+            // place to go.
+            int amount = Math.min(Math.min(room, handler.getAmountAsInt(slot)), StorageItems.takeable(level, container, template));
             amount = Math.min(amount, destinationRoom(level, golem, workplace, container, template, amount));
             if (amount <= 0) {
                 continue;

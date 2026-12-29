@@ -33,7 +33,7 @@ import java.util.Optional;
 /**
  * A stylus click on a block for the golem selected on the stylus. What it does depends on the block and on sneaking:
  * <ul>
- *     <li>container or linked position, plain: cycles the container link (supply, deposit, both, removed)</li>
+ *     <li>container or linked position, plain: cycles the container link (both, supply, deposit, removed)</li>
  *     <li>container or linked position, sneaking: removes the container link. A linked position whose block is gone counts, so stale links can be removed</li>
  *     <li>other block, sneaking: nothing, the boundary is erased on its corner glyph or box instead</li>
  *     <li>other block, plain: sets or finishes the pending work-area corner</li>

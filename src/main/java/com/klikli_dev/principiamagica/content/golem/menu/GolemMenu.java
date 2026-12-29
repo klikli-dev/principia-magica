@@ -10,7 +10,11 @@ import com.klikli_dev.codedefinedgui.api.layout.MenuBindingRegistry;
 import com.klikli_dev.codedefinedgui.api.layout.MenuLayoutController;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.item.AxiomItem;
+import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingChecklist;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.MissingItem;
 import com.klikli_dev.principiamagica.registry.MenuRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,15 +35,17 @@ import java.util.UUID;
 
 /**
  * Golem GUI. Slots: the axiom (the golem's job), the hand (the tool while working, or the carried item), the back (the tool while the
- * golem carries something), then the player inventory. The golem-side slots are only active on the golem tab. The player inventory is always active.
- * The slot classes are in this package: {@link AxiomSlot}, {@link GolemCarrySlot}.
+ * golem carries something), the Recipe Tablet (only on the job tab of a crafting golem), then the player inventory. The golem-side slots are
+ * only active on the golem tab. The player inventory is always active. The slot classes are in this package: {@link AxiomSlot},
+ * {@link GolemCarrySlot}, {@link GolemTabletSlot}.
  */
 public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
 
     private static final int AXIOM_SLOT = 0;
     private static final int HAND_SLOT = 1;
     private static final int BACK_SLOT = 2;
-    private static final int PLAYER_SLOT_START = 3;
+    private static final int TABLET_SLOT = 3;
+    private static final int PLAYER_SLOT_START = 4;
     private static final int HOTBAR_SLOT_START = PLAYER_SLOT_START + GolemMenuLayout.PLAYER_MAIN_ROWS * GolemMenuLayout.PLAYER_COLUMNS;
     private static final int PLAYER_SLOT_END = HOTBAR_SLOT_START + GolemMenuLayout.PLAYER_COLUMNS;
 
@@ -49,9 +55,12 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
     private final Inventory playerInventory;
     private final Container axiomContainer;
     private final Container carryContainer;
+    private final Container tabletContainer;
     private final MenuLayoutController layoutController = new MenuLayoutController(this);
     private GolemMenuTab activeTab = GolemMenuTab.GOLEM;
     private @Nullable SharedSnapshot sharedSent;
+    private @Nullable Optional<CraftingChecklist> checklistSent;
+    private @Nullable List<MissingItem> missingSent;
 
     public GolemMenu(int containerId, Inventory playerInventory, int golemId) {
         super(MenuRegistry.GOLEM.get(), containerId);
@@ -63,6 +72,7 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
         this.golem = entity instanceof GolemEntity found ? found : null;
         this.axiomContainer = this.golem != null ? new AxiomContainer(this.golem, this.player) : new SimpleContainer(1);
         this.carryContainer = this.golem != null ? new GolemCarryContainer(this.golem) : new SimpleContainer(2);
+        this.tabletContainer = this.golem != null ? new GolemTabletContainer(this.golem) : new SimpleContainer(1);
 
         this.layoutController.bind();
     }
@@ -105,8 +115,28 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
         super.broadcastChanges();
         if (this.golem != null && this.player instanceof ServerPlayer serverPlayer && this.golem.level() instanceof ServerLevel level) {
             SharedSnapshot now = sharedSnapshot(this.golem, level);
-            if (sharedSyncNeeded(this.sharedSent, now)) {
+            boolean needSync = sharedSyncNeeded(this.sharedSent, now);
+            Optional<CraftingChecklist> checklistNow = null;
+            List<MissingItem> missingNow = null;
+            if (needSync || serverPlayer.tickCount % 10 == 0 || this.checklistSent == null) {
+                checklistNow = this.golem.getJob().filter(job -> job instanceof CraftingJob)
+                        .map(job -> CraftingChecklist.evaluate(level, this.golem));
+                missingNow = this.golem.getMissingItems();
+                if (!checklistNow.equals(this.checklistSent) || !MissingItem.sameList(missingNow, this.missingSent)) {
+                    needSync = true;
+                }
+            }
+            if (needSync) {
                 this.sharedSent = now;
+                if (checklistNow == null) {
+                    checklistNow = this.golem.getJob().filter(job -> job instanceof CraftingJob)
+                            .map(job -> CraftingChecklist.evaluate(level, this.golem));
+                }
+                if (missingNow == null) {
+                    missingNow = this.golem.getMissingItems();
+                }
+                this.checklistSent = checklistNow;
+                this.missingSent = missingNow;
                 StylusItem.syncWorkplace(serverPlayer, this.golem);
             }
         }
@@ -117,7 +147,10 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
      * when the axiom was taken is closed without waiting for the client.
      */
     public GolemMenuTab activeTab() {
-        return this.activeTab == GolemMenuTab.JOB && !this.hasAxiom() ? GolemMenuTab.GOLEM : this.activeTab;
+        if (this.activeTab == GolemMenuTab.JOB && !this.hasAxiom()) {
+            this.activeTab = GolemMenuTab.GOLEM;
+        }
+        return this.activeTab;
     }
 
     /**
@@ -165,6 +198,20 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
         return this.activeTab() == GolemMenuTab.GOLEM;
     }
 
+    /**
+     * @return true if the golem has the crafting job. The job is part of the golem's synced spec, so client and server agree.
+     */
+    public boolean isCraftingJob() {
+        return this.golem != null && this.golem.getSpec().job().map(job -> job.value() instanceof CraftingJob).orElse(false);
+    }
+
+    /**
+     * @return true if the Recipe Tablet slot is shown and usable: only on the job tab of a crafting golem.
+     */
+    public boolean isTabletSlotActive() {
+        return this.activeTab() == GolemMenuTab.JOB && this.isCraftingJob();
+    }
+
     @Override
     public LayoutSpec layoutSpec() {
         return GolemMenuLayout.LAYOUT;
@@ -175,6 +222,7 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
         registry.bind("main.axiom", ctx -> this.addSlot(new AxiomSlot(this, this.axiomContainer, 0, ctx.node().x(), ctx.node().y())));
         registry.bind("main.hand", ctx -> this.addSlot(new GolemCarrySlot(this, this.carryContainer, GolemCarryContainer.HAND, ctx.node().x(), ctx.node().y())));
         registry.bind("main.back", ctx -> this.addSlot(new GolemCarrySlot(this, this.carryContainer, GolemCarryContainer.BACK, ctx.node().x(), ctx.node().y())));
+        registry.bind("main.tablet", ctx -> this.addSlot(new GolemTabletSlot(this, this.tabletContainer, ctx.node().x(), ctx.node().y())));
 
         for (int i = 0; i < GolemMenuLayout.PLAYER_MAIN_ROWS * GolemMenuLayout.PLAYER_COLUMNS; i++) {
             int slot = i + GolemMenuLayout.PLAYER_COLUMNS;
@@ -206,6 +254,24 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
      */
     public Slot backSlot() {
         return this.slots.get(BACK_SLOT);
+    }
+
+    /**
+     * @return the golem's Recipe Tablet slot, active only on the job tab of a crafting golem
+     */
+    public Slot tabletSlot() {
+        return this.slots.get(TABLET_SLOT);
+    }
+
+    /**
+     * @return true if the player may give the golem this tablet: the golem is theirs, it has the crafting job, and the stack is a Recipe Tablet
+     */
+    boolean canPlaceTablet(ItemStack stack) {
+        return this.golem != null
+                && this.golem.isAlive()
+                && this.player.getUUID().equals(this.golem.getOwnerUUID())
+                && this.isCraftingJob()
+                && stack.getItem() instanceof RecipeTabletItem;
     }
 
     /**
@@ -283,11 +349,19 @@ public class GolemMenu extends AbstractContainerMenu implements LayoutMenuView {
 
     /**
      * Moves a stack from the player inventory to the golem side. Vanilla merges into matching stacks without checking the target, so every
-     * target is gated here: nothing moves while the golem side is inactive. Axioms go to the axiom slot. The job's tool goes to the hand if
-     * the hand is free, otherwise to the back. Another tool goes to the back if it is free, otherwise to the hand. Other items go to the hand.
+     * target is gated here: on the crafting job tab only a Recipe Tablet may move to the tablet slot; on the golem tab axioms go to the axiom
+     * slot, tools to hand/back, and other items (not Recipe Tablets) to the hand.
      */
     private boolean moveToGolemSide(ItemStack stack) {
+        if (this.isTabletSlotActive()) {
+            return this.canPlaceTablet(stack) && this.moveItemStackTo(stack, TABLET_SLOT, TABLET_SLOT + 1, false);
+        }
+
         if (!this.isGolemSideActive()) {
+            return false;
+        }
+
+        if (stack.getItem() instanceof RecipeTabletItem) {
             return false;
         }
 

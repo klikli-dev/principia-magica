@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "waiting",
+  "show_title_separator": true,
+  "sort_number": 5,
+  "text": "book.principiamagica.principia.golems.machines.waiting.text",
+  "title": "book.principiamagica.principia.golems.machines.waiting.title"
+}

@@ -5,9 +5,12 @@
 package com.klikli_dev.principiamagica.content.golem.workplace;
 
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.mojang.serialization.Codec;
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -15,11 +18,12 @@ import java.util.function.UnaryOperator;
 /**
  * Indirection through which jobs and the golem resolve their workplace.
  * <p>
- * {@link Inline} is the workplace of a golem on its own. {@link Shared} is a golem that is a member of a shared storage: its container links
- * are the storage's links, while everything else is its own. Jobs must only access the workplace via the golem's getWorkplace, which applies
- * the rules of the variant.
+ * {@link Inline} is the workplace of a golem on its own. {@link Shared} is a storage golem that is a member of a shared storage: its container
+ * links are the storage's links, while everything else is its own. {@link Board} is a crafting golem that belongs to a board's workshop: its
+ * container links are the workshop's links, and its own copy holds no links. Jobs must only access the workplace via the golem's getWorkplace,
+ * which applies the rules of the variant.
  */
-public sealed interface WorkplaceSource permits WorkplaceSource.Inline, WorkplaceSource.Shared {
+public sealed interface WorkplaceSource permits WorkplaceSource.Inline, WorkplaceSource.Shared, WorkplaceSource.Board {
 
     /**
      * Saves the own workplace. A shared source saves its own copy, the membership is saved separately, see the golem.
@@ -81,6 +85,37 @@ public sealed interface WorkplaceSource permits WorkplaceSource.Inline, Workplac
         @Override
         public WorkplaceSource update(UnaryOperator<Workplace> operator) {
             return new Shared(this.storage, operator.apply(this.workplace));
+        }
+    }
+
+    /**
+     * A crafting golem attached to a board's workshop. Container links are owned by the workshop; the golem's own copy never holds links.
+     * If the workshop is gone (broken while the golem was unloaded), this resolves to empty links.
+     *
+     * @param workshop  the id of the workshop
+     * @param workplace the golem's own copy (zones, options, memory; links always empty)
+     */
+    record Board(UUID workshop, Workplace workplace) implements WorkplaceSource {
+
+        @Override
+        public Workplace own() {
+            return this.workplace;
+        }
+
+        @Override
+        public Optional<Workplace> resolve(ServerLevel level) {
+            List<ContainerLink> links = Workshops.of(level).get(this.workshop)
+                    .map(Workshop::links)
+                    .orElse(List.of());
+            return Optional.of(this.workplace.withLinks(links));
+        }
+
+        /**
+         * Updates the own copy only. The golem applies container link edits to the workshop itself, see GolemEntity.updateWorkplace.
+         */
+        @Override
+        public WorkplaceSource update(UnaryOperator<Workplace> operator) {
+            return new Board(this.workshop, operator.apply(this.workplace).withLinks(List.of()));
         }
     }
 }

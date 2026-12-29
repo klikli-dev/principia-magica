@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "trouble",
+  "show_title_separator": true,
+  "sort_number": 6,
+  "text": "book.principiamagica.principia.golems.tablet_shelves.trouble.text",
+  "title": "book.principiamagica.principia.golems.tablet_shelves.trouble.title"
+}

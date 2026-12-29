@@ -17,6 +17,7 @@ import com.klikli_dev.codedefinedgui.api.widget.LabelWidget;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.HorizontalAlignment;
 import com.klikli_dev.codedefinedgui.api.widget.LabelWidget.VerticalAlignment;
 import com.klikli_dev.codedefinedgui.api.widget.ScrollListWidget;
+import com.klikli_dev.principiamagica.client.gui.AmountField;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache.Entry;
@@ -36,6 +37,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -99,7 +101,7 @@ public class GolemScreen extends AbstractContainerScreen<GolemMenu> implements G
         Supplier<GolemView> views = () -> this.view;
         List<Tab> tabs = List.of(
                 new GolemMainTab(views, this.menu, screen),
-                new JobTab(views)
+                new JobTab(views, this.menu, screen)
         );
         this.tabs = new TabHost(this, panel, tabs, index -> this.selectTab(GolemMenuTab.values()[index]), style);
         this.tabs.setUnavailableTooltip(GolemMenuTab.JOB.ordinal(), Component.translatable("gui.principiamagica.golem.tab.job.disabled"));
@@ -130,13 +132,16 @@ public class GolemScreen extends AbstractContainerScreen<GolemMenu> implements G
     }
 
     /**
-     * The wheel scrolls the scroll list under the cursor first. Vanilla's container screen only routes the wheel to slots, so the list
-     * would never see it otherwise.
+     * The wheel scrolls the scroll list under the cursor first, then steps an amount field under the cursor. Vanilla's container
+     * screen only routes the wheel to slots, so neither would see it otherwise.
      */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         for (GuiEventListener child : this.children()) {
             if (child instanceof ScrollListWidget<?> list && list.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+                return true;
+            }
+            if (child instanceof AmountField field && field.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
                 return true;
             }
         }
@@ -199,7 +204,13 @@ public class GolemScreen extends AbstractContainerScreen<GolemMenu> implements G
                 golem != null ? golem.getSpec().job() : Optional.empty(),
                 golem != null ? golem.getStatus() : GolemStatus.OK,
                 entry.flatMap(Entry::sharedStorage),
-                entry.map(Entry::sharedMembers).orElse(List.of())
+                entry.map(Entry::sharedMembers).orElse(List.of()),
+                golem != null ? golem.getMissing() : ItemStack.EMPTY,
+                golem != null ? golem.getMissingAmount() : 0,
+                entry.map(Entry::missingItems).orElse(List.of()),
+                golem != null ? golem.getTabletResult() : ItemStack.EMPTY,
+                entry.map(Entry::inWorkshop).orElse(false),
+                entry.flatMap(Entry::checklist)
         );
     }
 

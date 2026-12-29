@@ -136,9 +136,52 @@ public class ShapedRecipeProvider implements DataProvider {
                 Map.of('T', Items.TERRACOTTA));
 
         // A ring of fired clay around a plank centre. The ring is eight bricks, so no jar recipe matches it.
+        // The board is gated by iron, the shelf is planks only
+        this.shapedIngredients(consumer, ItemRegistry.ORDER_BOARD.get(),
+                List.of("PPP", "PIP", "PPP"),
+                Map.of('P', Ingredient.of(this.items.getOrThrow(ItemTags.PLANKS)), 'I', Ingredient.of(Items.IRON_INGOT)));
+
+        // The handheld board: the board's planks and iron, as a ring, so it is gated by the same iron
+        this.shapedIngredients(consumer, ItemRegistry.PORTABLE_ORDER_BOARD.get(),
+                List.of("PIP", "I I", "PIP"),
+                Map.of('P', Ingredient.of(this.items.getOrThrow(ItemTags.PLANKS)), 'I', Ingredient.of(Items.IRON_INGOT)));
+
+        this.shapedIngredients(consumer, ItemRegistry.TABLET_SHELF.get(),
+                List.of("PPP", " P ", "PPP"),
+                Map.of('P', Ingredient.of(this.items.getOrThrow(ItemTags.PLANKS))));
+
         this.shapedIngredients(consumer, ItemRegistry.CLAY_COFFER.get(),
                 List.of("BBB", "BPB", "BBB"),
                 Map.of('B', Ingredient.of(Items.BRICK), 'P', Ingredient.of(this.items.getOrThrow(ItemTags.PLANKS))));
+
+        // The silos: a ring of bricks for clay, a ring of pitch around a clay silo for pitch-lined, and a ring of terracotta, the glaze, around a
+        // pitch-lined silo for glazed. Each tier is made from the one before it, as the coffers are imbued from one another.
+        this.shapedIngredients(consumer, ItemRegistry.CLAY_SILO.get(),
+                List.of("BBB", "B B", "BBB"),
+                Map.of('B', Ingredient.of(Items.BRICK)));
+
+        this.shapedIngredients(consumer, ItemRegistry.PITCH_SILO.get(),
+                List.of("PPP", "PSP", "PPP"),
+                Map.of('P', Ingredient.of(ItemRegistry.PITCH.get()), 'S', Ingredient.of(ItemRegistry.CLAY_SILO.get())));
+
+        this.shapedIngredients(consumer, ItemRegistry.GLAZED_SILO.get(),
+                List.of("TTT", "TST", "TTT"),
+                Map.of('T', Ingredient.of(Items.TERRACOTTA), 'S', Ingredient.of(ItemRegistry.PITCH_SILO.get())));
+
+        // Bricks laid on two sticks: a low desk, as the plans are laid out on fired clay
+        this.shaped(consumer, ItemRegistry.PLANNING_DESK.get(),
+                List.of("BBB", "S S"),
+                Map.of('B', Items.BRICK, 'S', Items.STICK));
+
+        // Four stone bricks in a square lay one stretch of courtyard paving
+        this.shaped(consumer, ItemRegistry.COURTYARD_PAVING.get(),
+                List.of("SS", "SS"),
+                Map.of('S', Items.STONE_BRICKS));
+
+        // Woven wheat, four stalks in a square: a mat for one golem to stand on
+        this.shaped(consumer, ItemRegistry.WORK_MAT.get(),
+                List.of("WW", "WW"),
+                Map.of('W', Items.WHEAT));
 
         this.shaped(consumer, ItemRegistry.DREGS_JAR.get(),
                 List.of("TCT", "T T", "TTT"),

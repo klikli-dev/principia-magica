@@ -20,8 +20,10 @@ import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabCl
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabEntityRenderer;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.client.ScarabInput;
 import com.klikli_dev.principiamagica.content.golem.client.ClientGolemWorkplaceCache;
+import com.klikli_dev.principiamagica.content.golem.client.CourierDoubleRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.GolemRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
+import com.klikli_dev.principiamagica.content.golem.item.client.RecipeTabletScreen;
 import com.klikli_dev.principiamagica.content.coffer.client.CofferScreen;
 import com.klikli_dev.principiamagica.content.research.desk.client.ScribesDeskScreen;
 import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
@@ -36,6 +38,13 @@ import com.klikli_dev.principiamagica.content.sight.client.EyeScreenMode;
 import com.klikli_dev.principiamagica.content.sight.client.EyeSlotHud;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceInput;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceOverlayRenderer;
+import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopInfoClient;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.ClientOrderBoard;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.OrderBoardScreen;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.WorldPickMode;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.client.TabletShelfRenderer;
+import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopHighlights;
+import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopRenderer;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
 import com.klikli_dev.principiamagica.content.item.client.SandalsArmor;
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
@@ -107,13 +116,21 @@ public class PrincipiaMagicaClient {
         modEventBus.addListener(EyeSlotHud::onRegisterGuiLayers);
         LibationClientEffects.install(new LibationEffects());
         WorkplaceOverlayRenderer workplaceOverlay = new WorkplaceOverlayRenderer();
+        WorkshopRenderer workshopRenderer = new WorkshopRenderer();
         CrosshairHud crosshairHud = new CrosshairHud();
         modEventBus.addListener(crosshairHud::onRegisterGuiLayers);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(workshopRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(CenserRangeRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onClientTick);
+        NeoForge.EVENT_BUS.addListener(WorkshopInfoClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onInteractionKeyMapping);
+        NeoForge.EVENT_BUS.addListener(WorldPickMode::onClientTick);
+        NeoForge.EVENT_BUS.addListener(WorldPickMode::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, WorldPickMode::onInteractionKeyMapping);
+        NeoForge.EVENT_BUS.addListener(WorldPickMode::onScreenOpening);
+        NeoForge.EVENT_BUS.addListener(WorldPickMode::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, EyeSlot::onInteractionKeyMapping);
         NeoForge.EVENT_BUS.addListener(EyeSlot::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(EyeSlot::onKeyInput);
@@ -141,11 +158,14 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(ScarabInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onClientTick);
         NeoForge.EVENT_BUS.addListener(ScarabClientState::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(WorkshopHighlights::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(ClientOrderBoard::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(TooltipHandler::onItemTooltip);
     }
 
     public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EntityTypeRegistry.GOLEM.get(), GolemRenderer::new);
+        event.registerEntityRenderer(EntityTypeRegistry.COURIER_DOUBLE.get(), CourierDoubleRenderer::new);
         event.registerEntityRenderer(EntityTypeRegistry.SEEKING_SCARAB.get(), ScarabEntityRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SLAB.get(), LibationSlabRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_SPOUT.get(), LibationSpoutRenderer::new);
@@ -166,6 +186,7 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FIRE_LIFT.get(), FireLiftRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FIRE_RISER.get(), FireRiserRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SEEP_JAR.get(), SeepJarRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.TABLET_SHELF.get(), TabletShelfRenderer::new);
     }
 
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
@@ -173,6 +194,8 @@ public class PrincipiaMagicaClient {
         event.register(MenuRegistry.SCRIBES_DESK.get(), ScribesDeskScreen::new);
         event.register(MenuRegistry.COFFER.get(), CofferScreen::new);
         event.register(MenuRegistry.SEAL.get(), SealScreen::new);
+        event.register(MenuRegistry.ORDER_BOARD.get(), OrderBoardScreen::new);
+        event.register(MenuRegistry.RECIPE_TABLET.get(), RecipeTabletScreen::new);
     }
 
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {

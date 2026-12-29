@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.golem.ai.JobBehaviours;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.GroupKind;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import net.minecraft.server.level.ServerLevel;
 import com.mojang.datafixers.util.Pair;
@@ -60,11 +61,11 @@ public interface GolemJob {
     }
 
     /**
-     * Whether the golem's container links are read from and written to its shared storage, when it is a member of one. Only a job that
-     * works on the container links as a storage does. Other jobs keep their own links, even when the golem is a member.
+     * The kind of link group a golem of this job shares its container links in: its links are then read from and written to its shared storage,
+     * when it is a member of one. Empty for the jobs that keep their own links, even when the golem is a member.
      */
-    default boolean sharesStorage() {
-        return false;
+    default Optional<GroupKind> groupKind() {
+        return Optional.empty();
     }
 
     /**

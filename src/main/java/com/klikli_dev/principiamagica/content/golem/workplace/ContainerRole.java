@@ -28,9 +28,9 @@ public enum ContainerRole implements StringRepresentable {
     INTAKE;
 
     /**
-     * The roles a stylus click cycles through when the job declares no roles of its own: none, supply, deposit, both, removed.
+     * The roles a stylus click cycles through when the job declares no roles of its own: both, supply, deposit, removed.
      */
-    public static final List<ContainerRole> DEFAULT_CYCLE = List.of(SUPPLY, DEPOSIT, BOTH);
+    public static final List<ContainerRole> DEFAULT_CYCLE = List.of(BOTH, SUPPLY, DEPOSIT);
 
     public static final Codec<ContainerRole> CODEC = StringRepresentable.fromEnum(ContainerRole::values);
 

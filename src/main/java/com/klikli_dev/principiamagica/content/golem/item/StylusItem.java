@@ -5,7 +5,16 @@
 package com.klikli_dev.principiamagica.content.golem.item;
 
 import com.klikli_dev.principiamagica.content.KeyCombo;
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingChecklist;
+import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftingJob;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.GlyphTargeting;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
@@ -46,6 +55,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -111,6 +121,29 @@ public class StylusItem extends Item {
         // A seal is the container behind it: a stylus click on it acts on that container, with a golem selected or not
         boolean onSeal = serverLevel.getBlockState(clicked).getBlock() instanceof SealBlock;
         boolean golemSelected = stack.get(DataComponentRegistry.STYLUS_SELECTION.get()) != null;
+
+        // A board with no golem selected selects its workshop, so the parts of the workshop glow for the holder
+        if (!golemSelected && serverLevel.getBlockState(clicked).getBlock() instanceof OrderBoardBlock && WorkshopBoards.at(serverLevel, clicked).isPresent()) {
+            WorkshopSelection.toggle(serverLevel, player, stack, clicked);
+            return InteractionResult.SUCCESS;
+        }
+        // A workshop part with no golem selected acts for the workshop the stylus has selected, see StylusWorkshopInteraction
+        if (!golemSelected && StylusWorkshopInteraction.partWithoutGolem(serverLevel, player, stack, clicked, context.getClickedFace(), player.isShiftKeyDown())) {
+            return InteractionResult.SUCCESS;
+        }
+        // A container clicked with a workshop selected (and no golem) cycles or removes its link for the workshop
+        if (!golemSelected && stack.has(DataComponentRegistry.STYLUS_WORKSHOP.get())) {
+            BlockPos containerPos = clicked;
+            Direction containerFace = context.getClickedFace();
+            if (onSeal) {
+                containerFace = serverLevel.getBlockState(clicked).getValue(BlockStateProperties.HORIZONTAL_FACING);
+                containerPos = SealClicks.supportOf(clicked, containerFace);
+            }
+            if (StylusWorkshopInteraction.containerWithoutGolem(serverLevel, player, stack, containerPos, containerFace, player.isShiftKeyDown())) {
+                return InteractionResult.SUCCESS;
+            }
+        }
+
         if (!golemSelected) {
             serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.no_golem_selected"));
@@ -152,6 +185,11 @@ public class StylusItem extends Item {
             showSealHint(stack, player);
         }
 
+        // A board connects the golem's group to its workshop, a workshop part is linked or unlinked; both come before the corner and container logic
+        if (!onSeal && StylusWorkshopInteraction.interact(serverLevel, player, golem, clicked, context.getClickedFace(), player.isShiftKeyDown())) {
+            return InteractionResult.SUCCESS;
+        }
+
         StylusBlockInteraction.interact(serverLevel, player, stack, golem, target, face);
         return InteractionResult.SUCCESS;
     }
@@ -190,6 +228,7 @@ public class StylusItem extends Item {
             }
             case NONE -> {
                 if (player.isShiftKeyDown() && stack.remove(DataComponentRegistry.STYLUS_SELECTION.get()) != null) {
+                    WorkshopSelection.onPlayerTick(serverPlayer);
                     level.playSound(null, player.blockPosition(), SoundRegistry.STYLUS_DESELECT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                     serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.cleared"));
                 }
@@ -247,13 +286,47 @@ public class StylusItem extends Item {
 
     /**
      * Suppresses block interaction (e.g. opening chests) when right-clicking a block with a stylus that has a golem selected,
-     * so container linking works with a plain right-click.
+     * so container linking works with a plain right-click. A board with a workshop is the same: a plain right-click selects its workshop,
+     * and the board's screen only opens with an empty hand (or sneaking).
      */
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        if (stack.getItem() instanceof StylusItem && stack.has(DataComponentRegistry.STYLUS_SELECTION.get())) {
+        if (!(stack.getItem() instanceof StylusItem)) {
+            return;
+        }
+        boolean golemSelected = stack.has(DataComponentRegistry.STYLUS_SELECTION.get());
+        boolean boardWithWorkshop = event.getLevel().getBlockEntity(event.getPos()) instanceof OrderBoardBlockEntity board
+                && board.workshop().isPresent();
+        boolean workshopSelected = stack.has(DataComponentRegistry.STYLUS_WORKSHOP.get());
+        if (suppressesBlockUse(event.getLevel(), event.getPos(), golemSelected, boardWithWorkshop, workshopSelected)) {
             event.setUseBlock(TriState.FALSE);
         }
+    }
+
+    /**
+     * Whether a right-click with a stylus on the block is the stylus's click, so the block's own use does not happen: a golem or a workshop board
+     * with a selection always is; a tablet shelf is always a part; a linked machine is a part, and so is an unlinked machine that the selected workshop
+     * would mark. Any other block, such as an unmarked furnace with nothing selected, keeps its own use.
+     * <p>
+     * Only the server knows the links and the capability, so on the client a linked machine is left to the server, which cancels the use there.
+     *
+     * @return true if the block's use is suppressed
+     */
+    public static boolean suppressesBlockUse(Level level, BlockPos pos, boolean golemSelected, boolean boardWithWorkshop, boolean workshopSelected) {
+        if (golemSelected || boardWithWorkshop) {
+            return true;
+        }
+
+        if (WorkshopParts.isBuiltPart(level.getBlockState(pos))) {
+            return true;
+        }
+
+        if (!(level instanceof ServerLevel server)) {
+            return false;
+        }
+
+        return Workshops.of(server).isLinkedPart(server.dimension(), pos)
+                || (workshopSelected && (WorkshopParts.canMark(server, pos, true) || ContainerAccess.hasItemCapability(server, pos)));
     }
 
     /**
@@ -302,6 +375,11 @@ public class StylusItem extends Item {
 
         if (!GlyphTargeting.isInReach(player.getEyePosition(), pos) || !isLinkVisible(player, level, pos)) {
             return false;
+        }
+
+        // The client sends a machine or a board as a targeted container, so it takes the workshop's click here, as useOn does
+        if (StylusWorkshopInteraction.interact(level, player, golem, pos, face, remove)) {
+            return true;
         }
 
         return StylusBlockInteraction.targetLink(level, player, golem, pos, face, remove);
@@ -372,12 +450,19 @@ public class StylusItem extends Item {
         ServerLevel level = (ServerLevel) golem.level();
         // The full workplace is carried along, so links that are inactive in this dimension are not lost by the pickup
         Workplace workplace = golem.resolvedWorkplace(level).orElse(Workplace.EMPTY);
+        if (golem.workshop().isPresent()) {
+            // A board golem's container links belong to the board, not the golem item
+            workplace = workplace.withLinks(List.of());
+        }
 
+        // The golem's load becomes leftovers before its pouch goes into the item: see GolemEntity#releaseFromProduction
+        golem.releaseFromProduction();
         ItemStack stack = golem.toItemStack();
         stack.set(DataComponentRegistry.GOLEM_WORKPLACE.get(), StylusActions.stampDimension(workplace, level.dimension()));
         if (golem.linkDimension() != null) {
             stack.set(DataComponentRegistry.GOLEM_LINK_DIMENSION.get(), golem.linkDimension());
         }
+        golem.workshop().ifPresent(workshop -> stack.set(DataComponentRegistry.GOLEM_WORKSHOP.get(), new SharedMembership(workshop, golem.getUUID())));
         golem.sharedStorage().ifPresent(storage -> stack.set(DataComponentRegistry.GOLEM_SHARED_STORAGE.get(), new SharedMembership(storage, golem.getUUID())));
 
         level.playSound(null, golem.blockPosition(), golem.getSpec().material().value().sounds().pickUp().value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -447,8 +532,11 @@ public class StylusItem extends Item {
         ServerLevel level = (ServerLevel) golem.level();
         Workplace workplace = golem.getWorkplace(level).orElse(Workplace.EMPTY);
         Optional<BlockPos> target = golem.getBrain().getMemory(MemoryModuleTypeRegistry.WORK_TARGET.value());
+        Optional<CraftingChecklist> checklist = golem.getJob().filter(job -> job instanceof CraftingJob)
+                .map(job -> CraftingChecklist.evaluate(level, golem));
         Networking.sendTo(player, new MessageSyncGolemWorkplace(golem.getId(), workplace, golem.getAnchor(), target,
-                golem.sharedStorage(), golem.sharedMembers(level)));
+                golem.sharedStorage(), golem.sharedMembers(level), Optional.ofNullable(golem.getWorkstation()),
+                WorkshopBoards.boardWorkshopOf(level, golem).isPresent(), checklist, golem.getMissingItems()));
     }
 
     /**

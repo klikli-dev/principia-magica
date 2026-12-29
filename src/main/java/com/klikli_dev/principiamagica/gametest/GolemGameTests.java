@@ -159,10 +159,10 @@ public class GolemGameTests {
 
     public static void containerRoleCycles(GameTestHelper helper) {
         List<ContainerRole> cycle = ContainerRole.DEFAULT_CYCLE;
-        helper.assertTrue(ContainerRole.cycleNext(cycle, null) == ContainerRole.SUPPLY, "No link should start at SUPPLY");
+        helper.assertTrue(ContainerRole.cycleNext(cycle, null) == ContainerRole.BOTH, "No link should start at BOTH");
+        helper.assertTrue(ContainerRole.cycleNext(cycle, ContainerRole.BOTH) == ContainerRole.SUPPLY, "BOTH should cycle to SUPPLY");
         helper.assertTrue(ContainerRole.cycleNext(cycle, ContainerRole.SUPPLY) == ContainerRole.DEPOSIT, "SUPPLY should cycle to DEPOSIT");
-        helper.assertTrue(ContainerRole.cycleNext(cycle, ContainerRole.DEPOSIT) == ContainerRole.BOTH, "DEPOSIT should cycle to BOTH");
-        helper.assertTrue(ContainerRole.cycleNext(cycle, ContainerRole.BOTH) == null, "BOTH should unlink");
+        helper.assertTrue(ContainerRole.cycleNext(cycle, ContainerRole.DEPOSIT) == null, "DEPOSIT should unlink");
         helper.assertTrue(ContainerRole.cycleNext(List.of(ContainerRole.SORTED, ContainerRole.CATCH_ALL), ContainerRole.SUPPLY) == ContainerRole.SORTED,
                 "A role outside the job's cycle should move to the first role of the cycle");
         helper.assertTrue(ContainerRole.SUPPLY.canSupply() && !ContainerRole.SUPPLY.canDeposit(), "SUPPLY should only supply");

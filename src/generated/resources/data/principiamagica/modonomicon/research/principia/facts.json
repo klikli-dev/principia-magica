@@ -31,6 +31,75 @@
   },
   {
     "display": {
+      "action": {
+        "cost": [
+          {
+            "type": "modonomicon:item",
+            "count": 4,
+            "item": {
+              "id": "principiamagica:recipe_tablet"
+            }
+          },
+          {
+            "type": "modonomicon:levels",
+            "amount": 5
+          }
+        ],
+        "grants_fact": true
+      },
+      "description": {
+        "translate": "research_fact.principiamagica.golem_planning.description"
+      },
+      "group": "modonomicon:knowledge",
+      "icon": {
+        "id": "principiamagica:planning_desk"
+      },
+      "title": {
+        "translate": "research_fact.principiamagica.golem_planning"
+      }
+    },
+    "id": "principiamagica:golem_planning"
+  },
+  {
+    "display": {
+      "action": {
+        "cost": [
+          {
+            "type": "modonomicon:item",
+            "count": 8,
+            "item": {
+              "id": "principiamagica:recipe_tablet"
+            }
+          },
+          {
+            "type": "modonomicon:item",
+            "count": 8,
+            "item": {
+              "id": "principiamagica:quickened_clay"
+            }
+          },
+          {
+            "type": "modonomicon:levels",
+            "amount": 15
+          }
+        ],
+        "grants_fact": true
+      },
+      "description": {
+        "translate": "research_fact.principiamagica.golem_long_planning.description"
+      },
+      "group": "modonomicon:knowledge",
+      "icon": {
+        "id": "principiamagica:recipe_tablet"
+      },
+      "title": {
+        "translate": "research_fact.principiamagica.golem_long_planning"
+      }
+    },
+    "id": "principiamagica:golem_long_planning"
+  },
+  {
+    "display": {
       "description": {
         "translate": "research_fact.principiamagica.seshta_natron.description"
       },

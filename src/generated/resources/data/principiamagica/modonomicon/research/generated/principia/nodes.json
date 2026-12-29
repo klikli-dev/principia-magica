@@ -543,6 +543,50 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_research/golems_planning",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_planning"
+    ],
+    "stages": [
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:planning_desk"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.golems.planning.stage.planning.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/golems_planning/stages/planning",
+        "required_facts": [
+          "principiamagica:golem_planning"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/golems_long_planning",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_long_planning"
+    ],
+    "stages": [
+      {
+        "display": {
+          "icon": {
+            "id": "principiamagica:recipe_tablet"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.golems.long_planning.stage.long_planning.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/golems_long_planning/stages/long_planning",
+        "required_facts": [
+          "principiamagica:golem_long_planning"
+        ]
+      }
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/first_principles_the_stylus",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principia"
@@ -916,6 +960,24 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_of_crafting",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_recipe_tablet",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_of_crafting"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_machines",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_axiom_of_crafting"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_axiom_of_gathering",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/golems_axioms"
@@ -961,6 +1023,33 @@
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_clay_seal",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/golems_coffer"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_tablet_shelves",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_recipe_tablet"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_order_board",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_tablet_shelves"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_planning",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/golems_tablet_shelves"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_long_planning",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/golems_planning",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/golems_planning/stages/planning"
+      }
     ]
   },
   {

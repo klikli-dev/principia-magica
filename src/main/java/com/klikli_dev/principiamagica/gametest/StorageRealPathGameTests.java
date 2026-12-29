@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import java.util.Map;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
@@ -215,7 +216,8 @@ public class StorageRealPathGameTests {
         click(helper, player, catchAll, ContainerRole.CATCH_ALL);
 
         if (variant.blockedFor() > 0) {
-            golem[0].getBrain().setMemoryWithExpiry(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value(), Set.of(helper.absolutePos(catchAll)), variant.blockedFor());
+            golem[0].getBrain().setMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value(),
+                    Map.of(helper.absolutePos(catchAll), helper.getLevel().getGameTime() + variant.blockedFor()));
         }
 
         helper.runAfterDelay(variant.idleTicks(), () -> {
@@ -316,7 +318,7 @@ public class StorageRealPathGameTests {
                 + " collect cooldown " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value()).orElse(-1)
                 + " deliver cooldown " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value()).orElse(-1)
                 + " pause " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_PAUSE.value()).orElse(-1)
-                + " unreachable " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).map(Set::size).orElse(0)
+                + " unreachable " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).map(Map::size).orElse(0)
                 + " work target " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.WORK_TARGET.value()).map(Object::toString).orElse("none")
                 + " at " + golem.blockPosition() + " nav done " + golem.getNavigation().isDone()
                 + " links "+ golem.getWorkplace(helper.getLevel()).map(w -> w.links().stream().map(ContainerLink::role).toList()).orElse(List.of())

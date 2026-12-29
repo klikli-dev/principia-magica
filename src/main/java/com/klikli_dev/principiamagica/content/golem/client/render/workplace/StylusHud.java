@@ -19,6 +19,12 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkFootprint;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopHighlights;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.WorldPickMode;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -35,6 +41,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -57,7 +64,7 @@ public final class StylusHud {
     public static List<InfoRow> rows(Minecraft minecraft) {
         Player player = minecraft.player;
         ClientLevel level = minecraft.level;
-        if (player == null || level == null) {
+        if (player == null || level == null || WorldPickMode.isActive()) {
             return List.of();
         }
 
@@ -84,7 +91,8 @@ public final class StylusHud {
         }
 
         List<InfoRow> rows = new ArrayList<>();
-        if (container != null) {
+        // A linked machine is no storage container: its face is not "not linked", the role of the face is shown by the hint
+        if (container != null && !onLinkedPart(minecraft, level)) {
             Component status = container.role() == null
                     ? Component.translatable("hud.principiamagica.stylus.not_linked")
                     : roleName(container.role());
@@ -103,6 +111,38 @@ public final class StylusHud {
     }
 
     /**
+     * @return the hint row of a board or a part, with the key the click's hint names
+     */
+    private static InfoRow workshopHint(StylusClick.TargetHint hint, boolean machine, boolean linked) {
+        String key = switch (hint) {
+            case SELECT_GOLEM -> "hud.principiamagica.stylus.hint.select_golem";
+            case SELECT_WORKSHOP -> "hud.principiamagica.stylus.hint.select_workshop";
+            case CLEAR_WORKSHOP -> "hud.principiamagica.stylus.hint.clear_workshop";
+            case CONNECT_BOARD -> "hud.principiamagica.stylus.hint.connect_board";
+            case TOGGLE_PART -> machine ? machineToggleKey(linked) : "hud.principiamagica.stylus.hint.toggle_part";
+            case TOGGLE_PART_OF_WORKSHOP -> machine
+                    ? machineToggleKey(linked)
+                    : "hud.principiamagica.stylus.hint.toggle_part_of_workshop";
+        };
+        return neutral(Component.translatable(key, KeyCombo.RIGHT_CLICK.component(), KeyCombo.CROUCH_RIGHT_CLICK.component()));
+    }
+
+    /**
+     * @return the hint of a machine's click. Only a linked machine mentions the sneak-click: it cycles the role of a linked machine's face, so an
+     * unlinked machine does not promise it.
+     */
+    private static String machineToggleKey(boolean linked) {
+        return linked ? "hud.principiamagica.stylus.hint.toggle_machine" : "hud.principiamagica.stylus.hint.link_machine";
+    }
+
+    /**
+     * @return true if the crosshair is on a part of the selected workshop, as the server last sent it
+     */
+    private static boolean onLinkedPart(Minecraft minecraft, ClientLevel level) {
+        return minecraft.hitResult instanceof BlockHitResult aimed && WorkshopHighlights.parts(level.dimension()).contains(aimed.getBlockPos());
+    }
+
+    /**
      * Context hints for the crosshair target while the stylus has a golem selected. They describe what the click does, in the order the
      * click resolves: the pending corner, a locked corner, a container, a corner, then the targeted zone box.
      */
@@ -110,6 +150,30 @@ public final class StylusHud {
         List<InfoRow> hints = new ArrayList<>();
         UUID selected = stylus.get(DataComponentRegistry.STYLUS_SELECTION.get());
         GolemEntity golem = WorkplaceTargeting.findGolem(level, selected);
+
+        // A board or a part is a workshop click, resolved before any corner or container, see StylusWorkshopInteraction
+        if (minecraft.hitResult instanceof BlockHitResult aimed) {
+            BlockState state = level.getBlockState(aimed.getBlockPos());
+            // A face of a machine marked in the selected workshop, with a golem or a workshop selected: the sneak-click cycles its role, and a plain
+            // click unlinks it, see StylusWorkshopInteraction
+            Optional<MachineSide> role = WorkshopHighlights.role(level.dimension(), aimed.getBlockPos(), aimed.getDirection());
+            if (role.isPresent()) {
+                return List.of(neutral(Component.translatable("hud.principiamagica.machine_side.hint", MachineSide.faceName(aimed.getDirection()),
+                                role.get().displayName(), KeyCombo.CROUCH_RIGHT_CLICK.component(), role.get().next().displayName())),
+                        neutral(Component.translatable("hud.principiamagica.stylus.hint.unlink", KeyCombo.RIGHT_CLICK.component())));
+            }
+            if (state.getBlock() instanceof OrderBoardBlock) {
+                Optional<UUID> workshop = level.getBlockEntity(aimed.getBlockPos()) instanceof OrderBoardBlockEntity board ? board.workshop() : Optional.empty();
+                boolean selectedHere = workshop.isPresent() && workshop.equals(Optional.ofNullable(stylus.get(DataComponentRegistry.STYLUS_WORKSHOP.get())));
+                return List.of(workshopHint(StylusClick.boardHint(golem != null, workshop.isPresent(), selectedHere), false, false));
+            }
+            if (WorkshopParts.isLinkableType(state)) {
+                // The linked positions are the server's copy of the selected workshop, see WorkshopHighlights
+                boolean linked = onLinkedPart(minecraft, level);
+                return List.of(workshopHint(StylusClick.partHint(golem != null, stylus.has(DataComponentRegistry.STYLUS_WORKSHOP.get())),
+                        WorkshopParts.isAllowed(state), linked));
+            }
+        }
 
         PendingGlyph pending = WorkplaceTargeting.pendingGlyph(stylus, level);
         if (pending != null) {
@@ -178,7 +242,7 @@ public final class StylusHud {
 
     /**
      * The hints of a container under the crosshair, in the order of the click: the missing warning if it is gone, the plain click
-     * (sets the next role, or unlinks after both), and the sneak-click that unlinks if it is linked.
+     * (sets the next role, or unlinks after deposit), and the sneak-click that unlinks if it is linked.
      */
     private static List<InfoRow> containerHints(TargetedContainer container, List<ContainerRole> roles) {
         List<InfoRow> hints = new ArrayList<>();
@@ -216,7 +280,11 @@ public final class StylusHud {
         GolemStatus status = golem.getStatus();
         List<InfoRow> rows = new ArrayList<>();
         rows.add(InfoRow.plain(golem.getName()).marked(statusColor(status)));
-        if (status != GolemStatus.OK) {
+        if (status == GolemStatus.WAITING_MACHINE) {
+            rows.add(InfoRow.plain(status.title(golem.getMissing())));
+        } else if (status.namesItem(golem.getMissing())) {
+            rows.add(InfoRow.plain(status.description(golem.getMissing(), golem.getMissingAmount(), golem.getTabletResult())));
+        } else if (status != GolemStatus.OK) {
             rows.add(InfoRow.plain(hintOf(status)));
         }
         String hintKey = selected ? "hud.principiamagica.stylus.hint.deselect" : "hud.principiamagica.stylus.hint.select";

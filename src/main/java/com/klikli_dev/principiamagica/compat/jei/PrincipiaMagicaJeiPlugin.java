@@ -9,6 +9,8 @@ import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.coffer.client.CofferScreen;
 import com.klikli_dev.principiamagica.content.golem.client.gui.GolemScreen;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenuLayout;
+import com.klikli_dev.principiamagica.content.golem.item.client.RecipeTabletScreen;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.OrderBoardScreen;
 import com.klikli_dev.principiamagica.content.seal.client.SealScreen;
 import com.klikli_dev.principiamagica.content.kernel.OreKernels;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -36,12 +38,14 @@ import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.registration.IAdvancedRegistration;
 import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.renderer.Rect2i;
@@ -53,6 +57,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -61,6 +66,9 @@ import java.util.Optional;
 
 @JeiPlugin
 public class PrincipiaMagicaJeiPlugin implements IModPlugin {
+
+    /** The runtime JEI gave the plugin, while JEI runs: see {@link #runtime()}. */
+    private static @Nullable IJeiRuntime jeiRuntimeHolder;
 
     @Override
     public Identifier getPluginUid() {
@@ -79,6 +87,7 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_HARVEST.get(), DataComponentRegistry.IMBUEMENT.get());
         registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_FELLING.get(), DataComponentRegistry.IMBUEMENT.get());
         registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_STORAGE.get(), DataComponentRegistry.IMBUEMENT.get());
+        registration.registerFromDataComponentTypes(ItemRegistry.AXIOM_OF_CRAFTING.get(), DataComponentRegistry.IMBUEMENT.get());
         // The other component-carrying stacks of the creative tab, each variant its own ingredient: a filled phial per
         // libation, a seal per attunement, and the finds and papyruses per payload, item, chain and seshta.
         registration.registerFromDataComponentTypes(ItemRegistry.CLAY_PHIAL.get(), DataComponentRegistry.STORED_LIBATION.get());
@@ -166,9 +175,22 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
      */
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        jeiRuntimeHolder = jeiRuntime;
         var recipes = jeiRuntime.getRecipeManager();
         recipes.hideRecipes(RecipeTypes.SMELTING, inactiveKernelCooking(RecipeType.SMELTING));
         recipes.hideRecipes(RecipeTypes.BLASTING, inactiveKernelCooking(RecipeType.BLASTING));
+    }
+
+    @Override
+    public void onRuntimeUnavailable() {
+        jeiRuntimeHolder = null;
+    }
+
+    /**
+     * @return the JEI runtime while JEI runs, so a recipe button can ask JEI's recipe view for the screen it was opened from
+     */
+    public static Optional<IJeiRuntime> runtime() {
+        return Optional.ofNullable(jeiRuntimeHolder);
     }
 
     /**
@@ -199,8 +221,39 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
                 return screen.jeiExtraAreas();
             }
         });
+        registration.addGuiContainerHandler(OrderBoardScreen.class, new IGuiContainerHandler<OrderBoardScreen>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(OrderBoardScreen screen) {
+                return screen.jeiExtraAreas();
+            }
+        });
         registration.addGlobalGuiHandler(new EyeSlotGuiHandler());
+        registration.addGhostIngredientHandler(OrderBoardScreen.class, new OrderBoardGhostHandler());
         registration.addGhostIngredientHandler(SealScreen.class, new SealGhostHandler());
+        registration.addGuiContainerHandler(RecipeTabletScreen.class, new IGuiContainerHandler<RecipeTabletScreen>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(RecipeTabletScreen screen) {
+                RecipeTabletScreen.Rect bounds = screen.bounds();
+                return List.of(new Rect2i(bounds.x(), bounds.y(), bounds.width(), bounds.height()));
+            }
+        });
+        registration.addGhostIngredientHandler(RecipeTabletScreen.class, new RecipeTabletGhostHandler());
+    }
+
+    /**
+     * The order board's button on a recipe, shown only while a bound portable board is held, see {@link OrderBoardRecipeButton}.
+     */
+    @Override
+    public void registerAdvanced(IAdvancedRegistration registration) {
+        registration.addRecipeButtonFactory(new OrderBoardRecipeButton.Factory());
+    }
+
+    /**
+     * The transfer button of a recipe writes an open Recipe Tablet, see {@link RecipeTabletTransferHandlers}.
+     */
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        RecipeTabletTransferHandlers.register(registration);
     }
 
     @Override

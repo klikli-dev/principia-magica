@@ -45,6 +45,13 @@ public class GameTestRegistry {
 
     // --- Golem ---
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNTS_FOLLOW_THE_BOARDS_DIMENSION =
+            TEST_FUNCTIONS.register("counts_follow_the_boards_dimension", () -> WorkshopCountsGameTests::countsFollowTheBoardsDimension);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> OPEN_NETHER_BOARD_IS_COUNTED =
+            TEST_FUNCTIONS.register("open_nether_board_is_counted", () -> WorkshopCountsGameTests::openNetherBoardIsCounted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SWING_REACHES_TRACKING_MOCK_PLAYER =
+            TEST_FUNCTIONS.register("golem_swing_reaches_tracking_mock_player", () -> GolemAnimationGameTests::swingReachesTrackingMockPlayer);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SPAWNS_WITH_BRAIN =
             TEST_FUNCTIONS.register("golem_spawns_with_brain", () -> GolemGameTests::spawnsWithBrain);
 
@@ -660,6 +667,12 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_SPRITES_ARE_REGISTERED_AND_EXIST =
             TEST_FUNCTIONS.register("seal_sprites_are_registered_and_exist", () -> SealLayoutGameTests::sealSpritesAreRegisteredAndExist);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AMOUNT_FIELD_STEPS_AND_CLAMPS =
+            TEST_FUNCTIONS.register("amount_field_steps_and_clamps", () -> AmountFieldGameTests::amountFieldStepsAndClamps);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AMOUNT_FIELD_TYPED_RANGE =
+            TEST_FUNCTIONS.register("amount_field_typed_range", () -> AmountFieldGameTests::amountFieldTypedRange);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_COFFER_IS_FORWARD_TARGET =
             TEST_FUNCTIONS.register("seal_coffer_is_forward_target", () -> SealClickGameTests::cofferBehindSealIsTheForwardTarget);
 
@@ -671,6 +684,158 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING =
             TEST_FUNCTIONS.register("seal_stylus_redirect_denied_links_nothing", () -> SealSettingsGameTests::stylusRedirectDeniedByProtectionLinksNothing);
+
+    // --- Crafting ---
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_KEEP_TORCHES_ONE_GOLEM_ONE_CHEST =
+            TEST_FUNCTIONS.register("craft_keep_torches_one_golem_one_chest", () -> CraftingGameTests::keepTorchesOneGolemOneChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_KEEP_TORCHES_ONE_GOLEM_TWO_CHESTS =
+            TEST_FUNCTIONS.register("craft_keep_torches_one_golem_two_chests", () -> CraftingGameTests::keepTorchesOneGolemTwoChests);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TAG_INGREDIENT_ACCEPTS_ANY_PLANKS =
+            TEST_FUNCTIONS.register("craft_tag_ingredient_accepts_any_planks", () -> CraftingGameTests::tagIngredientAcceptsAnyPlanks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_BUCKET_REMAINDERS_RETURN_TO_STORAGE =
+            TEST_FUNCTIONS.register("craft_bucket_remainders_return_to_storage", () -> CraftingGameTests::bucketRemaindersReturnToStorage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TWO_SHARING_GOLEMS_NEVER_OVERSHOOT =
+            TEST_FUNCTIONS.register("craft_two_sharing_golems_never_overshoot", () -> CraftingGameTests::twoSharingGolemsNeverOvershoot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SURPLUS_INGOT_BLOCK_SETTLES =
+            TEST_FUNCTIONS.register("craft_surplus_ingot_block_settles", () -> CraftingGameTests::surplusIngotBlockSettles);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SURPLUS_NEVER_TAKES_BELOW_STOCK =
+            TEST_FUNCTIONS.register("craft_surplus_never_takes_below_stock", () -> CraftingGameTests::surplusNeverTakesBelowStock);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DENY_LIST_KEEPS_NOTHING =
+            TEST_FUNCTIONS.register("craft_deny_list_keeps_nothing", () -> CraftingGameTests::denyListKeepsNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SUPPLY_TARGET_IS_IGNORED =
+            TEST_FUNCTIONS.register("craft_supply_target_is_ignored", () -> CraftingGameTests::supplyTargetIsIgnored);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_NO_RECIPE =
+            TEST_FUNCTIONS.register("craft_stuck_no_recipe", () -> CraftingGameTests::stuckNoRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_RECIPE_GONE =
+            TEST_FUNCTIONS.register("craft_stuck_recipe_gone", () -> CraftingGameTests::stuckRecipeGone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_NO_TARGET =
+            TEST_FUNCTIONS.register("craft_stuck_no_target", () -> CraftingGameTests::stuckNoTarget);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_MISSING_INGREDIENT =
+            TEST_FUNCTIONS.register("craft_stuck_missing_ingredient", () -> CraftingGameTests::stuckMissingIngredient);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_MISSING_INGREDIENT_NAMES_THE_ITEM =
+            TEST_FUNCTIONS.register("craft_stuck_missing_ingredient_names_the_item", () -> CraftingGameTests::stuckMissingIngredientNamesTheItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_RESULT_FOLLOWS_THE_TABLET =
+            TEST_FUNCTIONS.register("craft_tablet_result_follows_the_tablet", () -> CraftingGameTests::tabletResultFollowsTheTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_SLOT_GOLEM_CONSERVES_TABLETS =
+            TEST_FUNCTIONS.register("tablet_slot_golem_conserves_tablets", () -> TabletSlotGameTests::golemTabletSlotConservesTablets);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_SLOT_LOCKED_CONSERVES_TABLETS =
+            TEST_FUNCTIONS.register("tablet_slot_locked_conserves_tablets", () -> TabletSlotGameTests::lockedTabletSlotConservesTablets);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MISSING_INGREDIENT_DESCRIPTION_NAMES_ITEMS =
+            TEST_FUNCTIONS.register("craft_missing_ingredient_description_names_items", () -> CraftingGameTests::missingIngredientDescriptionNamesItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STUCK_NO_ROOM =
+            TEST_FUNCTIONS.register("craft_stuck_no_room", () -> CraftingGameTests::stuckNoRoom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CONTAINER_BROKEN_MID_RUN_CONSERVES =
+            TEST_FUNCTIONS.register("craft_container_broken_mid_run_conserves", () -> CraftingGameTests::containerBrokenMidRunConserves);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STORAGE_GOLEM_DOES_NOT_CARRY_STOCK_OUT =
+            TEST_FUNCTIONS.register("craft_storage_golem_does_not_carry_stock_out", () -> CraftingGameTests::storageGolemDoesNotCarryStockOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SAVE_LOAD_KEEPS_RUN_IN_EVERY_STAGE =
+            TEST_FUNCTIONS.register("craft_save_load_keeps_run_in_every_stage", () -> CraftingGameTests::saveLoadKeepsRunInEveryStage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICKUP_RESTORE_CARRIES_STATE =
+            TEST_FUNCTIONS.register("craft_pickup_restore_carries_state", () -> CraftingGameTests::pickupRestoreCarriesState);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DEATH_DROPS_TABLET_AND_POUCH =
+            TEST_FUNCTIONS.register("craft_death_drops_tablet_and_pouch", () -> CraftingGameTests::deathDropsTabletAndPouch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SWAP_KEEPS_POUCH_UNTIL_WALKED_BACK =
+            TEST_FUNCTIONS.register("craft_tablet_swap_keeps_pouch_until_walked_back", () -> CraftingGameTests::tabletSwapKeepsPouchUntilWalkedBack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SWAP_ACCEPTED_WITHOUT_STORAGE =
+            TEST_FUNCTIONS.register("craft_tablet_swap_accepted_without_storage", () -> CraftingGameTests::tabletSwapAcceptedWithoutStorage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CAKE_STOCK_OF_FOUR_FINISHES =
+            TEST_FUNCTIONS.register("craft_cake_stock_of_four_finishes", () -> CraftingGameTests::cakeStockOfFourFinishes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_IRON_BLOCK_STOCK_OF_SIXTY_FOUR_FINISHES =
+            TEST_FUNCTIONS.register("craft_iron_block_stock_of_sixty_four_finishes", () -> CraftingGameTests::ironBlockStockOfSixtyFourFinishes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_NO_WALKING_WITHOUT_COAL =
+            TEST_FUNCTIONS.register("craft_no_walking_without_coal", () -> CraftingGameTests::noWalkingWithoutCoal);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND =
+            TEST_FUNCTIONS.register("craft_crafting_golem_at_chest_does_not_block_second", () -> CraftingGameTests::craftingGolemAtChestDoesNotBlockSecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_SHARED_STORAGE_WITH_CLAIM_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_shared_storage_with_claim_round_trips", () -> CodecGameTests::sharedStorageWithClaimRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_CLAIM_WITH_EMPTY_RESULT_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_craft_claim_with_empty_result_round_trips", () -> CodecGameTests::craftClaimWithEmptyResultRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_CLAIM_REMAINING_BEYOND_RANGE_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_craft_claim_remaining_beyond_range_round_trips", () -> CodecGameTests::craftClaimRemainingBeyondRangeRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_POUCH_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_craft_pouch_round_trips", () -> CodecGameTests::craftPouchRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_RUN_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_craft_run_round_trips", () -> CodecGameTests::craftRunRoundTrips);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_RUN_LOADS_PRINCIPIA4 =
+            TEST_FUNCTIONS.register("codec_craft_run_loads_principia4", () -> CodecGameTests::craftRunLoadsPrincipia4Form);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_PURPOSE_KEEPS_CONTAINER =
+            TEST_FUNCTIONS.register("codec_craft_purpose_keeps_container", () -> CodecGameTests::craftPurposeKeepsItsContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_RUN_ROUND_TRIPS_EXTREMES =
+            TEST_FUNCTIONS.register("codec_craft_run_round_trips_extremes", () -> CodecGameTests::craftRunRoundTripsExtremes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_CRAFT_CLAIM_LOADS_PRINCIPIA4 =
+            TEST_FUNCTIONS.register("codec_craft_claim_loads_principia4", () -> CodecGameTests::craftClaimLoadsPrincipia4Form);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_ORDER_PURPOSE_AND_CLAIM =
+            TEST_FUNCTIONS.register("codec_order_purpose_and_claim", () -> CodecGameTests::orderPurposeAndClaimRoundTrip);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_TABLET_RECIPE_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_tablet_recipe_round_trips", () -> CodecGameTests::tabletRecipeRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_GOLEM_STORAGE_WITH_BLANK_TABLET_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_golem_storage_with_blank_tablet_round_trips", () -> CodecGameTests::golemStorageWithBlankTabletRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CODEC_SEAL_CONFIG_WITH_STOCK_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("codec_seal_config_with_stock_round_trips", () -> CodecGameTests::sealConfigWithStockRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_NEEDS_STYLUS =
+            TEST_FUNCTIONS.register("tablet_write_needs_stylus", () -> RecipeTabletGameTests::tabletWriteNeedsStylus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_RESOLVES_THE_RECIPE =
+            TEST_FUNCTIONS.register("tablet_write_resolves_the_recipe", () -> RecipeTabletGameTests::tabletWriteResolvesTheRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_CLEAR_BLANKS_AND_STACKS =
+            TEST_FUNCTIONS.register("tablet_clear_blanks_and_stacks", () -> RecipeTabletGameTests::tabletClearBlanksAndStacks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_CHANGES_ONE_OF_A_STACK =
+            TEST_FUNCTIONS.register("tablet_write_changes_one_of_a_stack", () -> RecipeTabletGameTests::tabletWriteChangesOneOfAStack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_KEEPS_THE_WRITTEN_TABLET_BOUND =
+            TEST_FUNCTIONS.register("tablet_write_keeps_the_written_tablet_bound", () -> RecipeTabletGameTests::tabletWriteKeepsTheWrittenTabletBound);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_KEEPS_THE_TABLET_WITH_A_FULL_INVENTORY =
+            TEST_FUNCTIONS.register("tablet_write_keeps_the_tablet_with_a_full_inventory", () -> RecipeTabletGameTests::tabletWriteKeepsTheTabletWithAFullInventory);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_LOCK_REFUSES_MOVES_OF_THE_TABLET =
+            TEST_FUNCTIONS.register("tablet_lock_refuses_moves_of_the_tablet", () -> RecipeTabletGameTests::tabletLockRefusesMovesOfTheTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_STATUS_TELLS_BLANK_FROM_MAKES_NOTHING =
+            TEST_FUNCTIONS.register("tablet_status_tells_blank_from_makes_nothing", () -> RecipeTabletGameTests::tabletStatusTellsBlankFromMakesNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_LAYOUT_FITS_THE_SCREEN =
+            TEST_FUNCTIONS.register("tablet_layout_fits_the_screen", () -> RecipeTabletGameTests::tabletLayoutFitsTheScreen);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TABLET_WRITE_IGNORES_A_STALE_SLOT =
+            TEST_FUNCTIONS.register("tablet_write_ignores_a_stale_slot", () -> RecipeTabletGameTests::tabletWriteIgnoresAStaleSlot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SLOT_TAKES_OUT_AND_ENDS_RUN =
+            TEST_FUNCTIONS.register("craft_tablet_slot_takes_out_and_ends_run", () -> CraftingGameTests::tabletSlotTakesTheTabletOutAndEndsTheRun);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_SLOT_PUT_IN_REPLACES =
+            TEST_FUNCTIONS.register("craft_tablet_slot_put_in_replaces", () -> CraftingGameTests::tabletSlotPutInReplacesWithoutDuplicating);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_TABLET_RETRIEVABLE_WITHOUT_AXIOM =
+            TEST_FUNCTIONS.register("craft_tablet_retrievable_without_axiom", () -> CraftingGameTests::tabletRetrievableWithoutCraftingAxiom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE =
+            TEST_FUNCTIONS.register("craft_count_mismatch_pick_is_missing_not_gone", () -> CraftingGameTests::countMismatchPickIsMissingNotGone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_SPECIAL_RECIPE_CELL_MATCHES_COMPONENTS =
+            TEST_FUNCTIONS.register("craft_special_recipe_cell_matches_components", () -> CraftingGameTests::specialRecipeCellMatchesComponents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS =
+            TEST_FUNCTIONS.register("craft_pick_backtracks_overlapping_cells", () -> CraftingGameTests::pickBacktracksOverlappingCells);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PICK_FAILURE_LEAVES_POOL_UNCHANGED =
+            TEST_FUNCTIONS.register("craft_pick_failure_leaves_pool_unchanged", () -> CraftingGameTests::pickFailureLeavesPoolUnchanged);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_POOL_LEAVES_OUT_THE_RUNS_RESULTS =
+            TEST_FUNCTIONS.register("craft_pool_leaves_out_the_runs_results", () -> CraftingGameTests::poolLeavesOutTheRunsResults);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STOCK_STATE_DISTINGUISHES_PAUSED_FROM_GONE =
+            TEST_FUNCTIONS.register("craft_stock_state_distinguishes_paused_from_gone", () -> CraftingGameTests::stockStateDistinguishesPausedFromGone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE =
+            TEST_FUNCTIONS.register("craft_deliver_without_container_reports_unreachable", () -> CraftingGameTests::deliverWithoutContainerReportsUnreachable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_LEGACY_RUN_TAKES_PATTERN =
+            TEST_FUNCTIONS.register("craft_legacy_run_takes_pattern", () -> CraftingGameTests::legacyRunTakesItsPatternFromTheGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS =
+            TEST_FUNCTIONS.register("craft_axiom_removal_ends_run_keeps_items", () -> CraftingGameTests::axiomRemovalEndsRunDropsThePouch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_CLAIMS_FOLLOW_RUN_AND_MEMBERSHIP =
+            TEST_FUNCTIONS.register("craft_claims_follow_run_and_membership", () -> CraftingGameTests::claimsFollowTheRunAndTheMembership);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_OLD_GOLEM_STORAGE_DECODES =
+            TEST_FUNCTIONS.register("craft_old_golem_storage_decodes", () -> CraftingGameTests::oldGolemStorageDecodes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_OLD_SHARED_STORAGE_DECODES_WITHOUT_CLAIMS =
+            TEST_FUNCTIONS.register("craft_old_shared_storage_decodes_without_claims", () -> CraftingGameTests::oldSharedStorageDecodesWithoutClaims);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STOCK_LIST_IS_BOUNDED_ON_DECODE =
+            TEST_FUNCTIONS.register("craft_stock_list_is_bounded_on_decode", () -> CraftingGameTests::stockListIsBoundedOnDecode);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_STOCK_FOLLOWS_ITS_ENTRY =
+            TEST_FUNCTIONS.register("craft_stock_follows_its_entry", () -> CraftingGameTests::stockFollowsItsEntry);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_POUCH_MERGES_AND_HOLDS_NINE_STACKS =
+            TEST_FUNCTIONS.register("craft_pouch_merges_and_holds_nine_stacks", () -> CraftingGameTests::pouchMergesAndHoldsNineStacks);
 
     // --- Storage ---
 
@@ -1309,6 +1474,1403 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CENSER_LIT_WITH_ASH_CUTS_HARMFUL_EFFECT =
             TEST_FUNCTIONS.register("censer_lit_with_ash_cuts_harmful_effect", () -> CenserGameTests::litCenserWithAshCutsHarmfulEffect);
 
+    // --- Workshop ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_ROUND_TRIP_KEEPS_EVERYTHING =
+            TEST_FUNCTIONS.register("workshop_round_trip_keeps_everything", () -> WorkshopGameTests::workshopRoundTripKeepsEverything);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_ORDER_ROUND_TRIP_KEEPS_ITEM_AND_AMOUNT =
+            TEST_FUNCTIONS.register("workshop_order_round_trip_keeps_item_and_amount", () -> WorkshopGameTests::orderRoundTripKeepsItemAndAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_PARTS_ARE_BOUNDED_ON_DECODE =
+            TEST_FUNCTIONS.register("workshop_parts_are_bounded_on_decode", () -> WorkshopGameTests::partsAreBoundedOnDecode);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_OLD_SAVE_LOADS_WITH_DEFAULTS =
+            TEST_FUNCTIONS.register("workshop_old_save_loads_with_defaults", () -> WorkshopGameTests::oldWorkshopSaveLoadsWithDefaults);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_EMPTY_WORLD_AND_DUPLICATE_IDS_LOAD =
+            TEST_FUNCTIONS.register("workshop_empty_world_and_duplicate_ids_load", () -> WorkshopGameTests::emptyWorldAndDuplicateIdsLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_ORDER_LIST_KEEPS_PRIORITY =
+            TEST_FUNCTIONS.register("workshop_order_list_keeps_priority", () -> WorkshopGameTests::orderListKeepsPriority);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_ORDER_DELIVERED_NEVER_EXCEEDS_AMOUNT =
+            TEST_FUNCTIONS.register("workshop_order_delivered_never_exceeds_amount", () -> WorkshopGameTests::orderDeliveredNeverExceedsAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_FAVOURITES_KEEP_COMPONENTS =
+            TEST_FUNCTIONS.register("workshop_favourites_keep_components", () -> WorkshopGameTests::favouritesKeepComponents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_FAVOURITES_PIN_AND_UNPIN =
+            TEST_FUNCTIONS.register("workshop_favourites_pin_and_unpin", () -> WorkshopGameTests::favouritesPinAndUnpin);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_AMOUNT_ROUNDS_TO_CRAFTS =
+            TEST_FUNCTIONS.register("order_amount_rounds_to_crafts", () -> WorkshopOrderGameTests::amountRoundsToWholeCrafts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_PLACING_NEEDS_RECIPE_AND_ROOM =
+            TEST_FUNCTIONS.register("order_placing_needs_recipe_and_room", () -> WorkshopOrderGameTests::placingNeedsARecipeAndRoom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_MOVE_TO_TOP_AND_CANCEL =
+            TEST_FUNCTIONS.register("order_move_to_top_and_cancel", () -> WorkshopOrderGameTests::moveToTopAndCancelKeepTheOthers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_CLAIMS_TAKE_THEIR_SHARE =
+            TEST_FUNCTIONS.register("order_claims_take_their_share", () -> WorkshopOrderGameTests::claimsTakeTheirShareOfTheFreeAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_DISCONNECT_RELEASES_CLAIM =
+            TEST_FUNCTIONS.register("order_disconnect_releases_claim", () -> WorkshopOrderGameTests::disconnectingReleasesTheClaim);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_FINISHED_LEAVE_OPEN_LIST =
+            TEST_FUNCTIONS.register("order_finished_leave_open_list", () -> WorkshopOrderGameTests::finishedOrdersLeaveTheOpenList);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_STATE_NAMES_THE_REASON =
+            TEST_FUNCTIONS.register("order_state_names_the_reason", () -> WorkshopOrderGameTests::stateNamesTheReason);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_CANCEL_RETURNS_THE_POUCH =
+            TEST_FUNCTIONS.register("order_cancel_returns_the_pouch", () -> WorkshopOrderGameTests::cancelReturnsThePouchToStorage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_RUN_DELIVERS_EXACTLY =
+            TEST_FUNCTIONS.register("order_run_delivers_exactly", () -> WorkshopOrderGameTests::orderRunDeliversExactlyTheAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> QUERY_CRAFTABLE_COUNTS_STEP =
+            TEST_FUNCTIONS.register("query_craftable_counts_step", () -> WorkshopQueryGameTests::craftableCountsStepWithinBudget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> QUERY_ACTIVE_ORDERS_AND_PREVIEW =
+            TEST_FUNCTIONS.register("query_active_orders_and_preview", () -> WorkshopQueryGameTests::activeOrdersNameTheirStateAndPreview);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> QUERY_STANDING_ORDERS =
+            TEST_FUNCTIONS.register("query_standing_orders", () -> WorkshopQueryGameTests::standingOrdersListTheSealTargets);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANDIDATE_TABLETLESS_SECOND_AND_FIFTH =
+            TEST_FUNCTIONS.register("candidate_tabletless_second_and_fifth", () -> WorkshopCandidateGameTests::tabletlessGolemCraftsSecondAndFifthShelfRecipe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANDIDATE_OWN_TABLET_ORDERS_SHELF =
+            TEST_FUNCTIONS.register("candidate_own_tablet_orders_shelf", () -> WorkshopCandidateGameTests::ownTabletGolemDoesOrderFromShelf);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANDIDATE_FIRST_ORDER_DOES_NOT_BLOCK =
+            TEST_FUNCTIONS.register("candidate_first_order_does_not_block", () -> WorkshopCandidateGameTests::orderWithoutIngredientsDoesNotBlockTheNext);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_DISCONNECT_KEEPS_GROUP =
+            TEST_FUNCTIONS.register("storage_disconnect_keeps_group", () -> WorkshopStorageGameTests::disconnectKeepsTheSharingGroup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STORAGE_BOARD_BREAK_KEEPS_GROUP =
+            TEST_FUNCTIONS.register("storage_board_break_keeps_group", () -> WorkshopStorageGameTests::boardBreakKeepsTheSharingGroup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_ORDER_RUN_TRIMMED =
+            TEST_FUNCTIONS.register("pickup_order_run_trimmed", () -> WorkshopStorageGameTests::pickedUpOrderRunIsTrimmedWhenPlacedAgain);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_STOCK_RUN_ENDS =
+            TEST_FUNCTIONS.register("pickup_stock_run_ends", () -> WorkshopStorageGameTests::pickedUpStockRunEndsWhenTheTargetIsMet);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_DELIVERS_INTO_CATCH_ALL =
+            TEST_FUNCTIONS.register("order_delivers_into_catch_all", () -> WorkshopCandidateGameTests::orderDeliversIntoCatchAllChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_INGREDIENTS_SURPLUS =
+            TEST_FUNCTIONS.register("preview_ingredients_surplus", () -> WorkshopCandidateGameTests::previewListsIngredientsRespectingSurplus);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_WAITING_INGREDIENTS =
+            TEST_FUNCTIONS.register("order_waiting_ingredients", () -> WorkshopCandidateGameTests::orderWaitingForIngredientsNamesTheMissingItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_FULL_NO_ROOM =
+            TEST_FUNCTIONS.register("order_full_no_room", () -> WorkshopCandidateGameTests::fullDeliveryContainerSaysNoRoom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNTS_ANY_VIEWER =
+            TEST_FUNCTIONS.register("counts_any_viewer", () -> WorkshopQueryGameTests::countedWhileAnyViewerHasItOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONSERVE_BOARD_BREAK =
+            TEST_FUNCTIONS.register("conserve_board_break", () -> WorkshopConservationGameTests::boardBreakKeepsBalanceAndItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONSERVE_SAVE_LOAD =
+            TEST_FUNCTIONS.register("conserve_save_load", () -> WorkshopConservationGameTests::saveAndLoadMidOrderKeepsBalance);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_BREAK_NINE_TABLETS =
+            TEST_FUNCTIONS.register("shelf_break_nine_tablets", () -> WorkshopCandidateGameTests::shelfBreakDropsItsNineTablets);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_UPDATE_TAG_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("shelf_update_tag_round_trips", () -> TabletShelfGameTests::shelfUpdateTagRoundTripsSlotContents);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_SAME_COUNT_SWAP_SENDS_UPDATE =
+            TEST_FUNCTIONS.register("shelf_same_count_swap_sends_update", () -> TabletShelfGameTests::shelfSameCountSwapSendsUpdate);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_TABLETS_FILL_THEIR_SLOTS =
+            TEST_FUNCTIONS.register("shelf_tablets_fill_their_slots", () -> TabletShelfGameTests::shelfTabletsFillTheirSlots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_TABLETS_FACE_OUT =
+            TEST_FUNCTIONS.register("shelf_tablets_face_out", () -> TabletShelfGameTests::shelfTabletsFaceOutOnEveryFacing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELEASE_JOB_CHANGE =
+            TEST_FUNCTIONS.register("release_job_change", () -> WorkshopConservationGameTests::jobChangeReleasesThePouchOnTheGround);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RELEASE_AXIOM_REMOVAL =
+            TEST_FUNCTIONS.register("release_axiom_removal", () -> WorkshopConservationGameTests::axiomRemovalReleasesThePouchOnTheGround);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_CREATIVE_KEEPS_HAND =
+            TEST_FUNCTIONS.register("shelf_creative_keeps_hand", () -> WorkshopGapGameTests::shelfCreativeKeepsTheHandsTablet);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_PASSES_ON_STACK =
+            TEST_FUNCTIONS.register("shelf_passes_on_stack_in_hand", () -> WorkshopGapGameTests::shelfPassesOnAStackInHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_FULL_INVENTORY_DROPS =
+            TEST_FUNCTIONS.register("shelf_full_inventory_drops_tablet", () -> WorkshopGapGameTests::shelfDropsTheLastTabletWithAFullInventory);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_WAITS_FOR_ROOM =
+            TEST_FUNCTIONS.register("delivery_waits_for_room_then_finishes", () -> WorkshopGapGameTests::deliveryWaitsForRoomThenFinishes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_ONLY_STORAGE_GOLEM =
+            TEST_FUNCTIONS.register("order_waits_with_only_storage_golem", () -> WorkshopGapGameTests::orderWaitsWithOnlyAStorageGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SECOND_RECIPE_INGREDIENTS =
+            TEST_FUNCTIONS.register("second_recipe_with_ingredients_crafts", () -> WorkshopGapGameTests::secondRecipeWithIngredientsCraftsWhenTheFirstHasNone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNTS_PAUSE_THEN_RESCAN =
+            TEST_FUNCTIONS.register("counts_pause_then_rescan", () -> WorkshopGapGameTests::countsPauseAfterAScanThenRescan);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNTS_UNREACHABLE =
+            TEST_FUNCTIONS.register("counts_unloaded_container_unreachable", () -> WorkshopGapGameTests::unloadedContainerIsCountedUnreachable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONSERVATION_GOLEM_DEATH =
+            TEST_FUNCTIONS.register("conservation_golem_death", () -> WorkshopConservationGameTests::golemDeathKeepsBalanceAndItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_CLICK =
+            TEST_FUNCTIONS.register("selection_board_click", () -> WorkshopSelectionGameTests::boardClickSelectsAndClears);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_ORDER_TARGET =
+            TEST_FUNCTIONS.register("action_order_target_linked", () -> WorkshopActionGameTests::orderTargetMustBeLinked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_OWNER_ONLY =
+            TEST_FUNCTIONS.register("action_delivery_owner_only", () -> WorkshopActionGameTests::deliveryAndPriorityAreOwnerOnly);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_FAVOURITES =
+            TEST_FUNCTIONS.register("action_favourites_bounded", () -> WorkshopActionGameTests::favouritesAreBoundedAndCraftable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STALE_AND_REACH =
+            TEST_FUNCTIONS.register("action_stale_ids_and_reach", () -> WorkshopActionGameTests::staleIdsAndReachAreRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_AMOUNT =
+            TEST_FUNCTIONS.register("action_standing_amount_checked", () -> WorkshopActionGameTests::standingAmountIsCheckedAgainstTheSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_FULL_TARGET =
+            TEST_FUNCTIONS.register("state_full_target_waits", () -> WorkshopStateGameTests::fullExplicitTargetWaitsEvenWithRoomElsewhere);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_SHOWS_CACHED =
+            TEST_FUNCTIONS.register("asleep_shows_cached", () -> WorkshopAsleepGameTests::asleepBoardShowsCachedCounts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CACHE_SAVED =
+            TEST_FUNCTIONS.register("asleep_cache_bounded_saved", () -> WorkshopAsleepGameTests::cacheIsBoundedAndSaved);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_KEEPER_COUNTS =
+            TEST_FUNCTIONS.register("asleep_keeper_counts_unopened", () -> WorkshopAsleepGameTests::keeperCountsAnUnopenedWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_KEEPER_QUIET =
+            TEST_FUNCTIONS.register("asleep_keeper_quiet_unchanged", () -> WorkshopAsleepGameTests::keeperWritesNothingWhenUnchanged);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_KEEPER_FULL =
+            TEST_FUNCTIONS.register("asleep_keeper_keeps_full", () -> WorkshopAsleepGameTests::keeperKeepsFullListWhenAsleep);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_ORDER_CALM =
+            TEST_FUNCTIONS.register("asleep_order_accepted_calm", () -> WorkshopAsleepGameTests::asleepOrderIsAcceptedAndCalm);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_BLOCK_REFUSED =
+            TEST_FUNCTIONS.register("asleep_block_action_refused", () -> WorkshopAsleepGameTests::blockActionRefusedWhileUnloaded);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_MENU_OPEN =
+            TEST_FUNCTIONS.register("asleep_menu_stays_open", () -> WorkshopAsleepGameTests::menuOfSleepingBoardStaysOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_OPEN_SHOWS_NEW_ORDER =
+            TEST_FUNCTIONS.register("asleep_open_board_shows_new_order", () -> WorkshopAsleepGameTests::asleepOpenBoardShowsNewOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> JEI_DROP_SELECTS =
+            TEST_FUNCTIONS.register("jei_drop_selects_made", () -> WorkshopAsleepGameTests::jeiDropSelectsOnlyMadeCraftables);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_PLURALS =
+            TEST_FUNCTIONS.register("message_digest_plurals", () -> WorkshopMessageGameTests::digestLinesPickTheCountedForm);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_STUCK_ONCE =
+            TEST_FUNCTIONS.register("message_stuck_once", () -> WorkshopMessageGameTests::stuckReportsOnceAfterHold);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_PASSING_STATE =
+            TEST_FUNCTIONS.register("message_passing_state", () -> WorkshopMessageGameTests::passingStateDoesNotReport);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUTTON_GATE =
+            TEST_FUNCTIONS.register("button_gate", () -> WorkshopButtonGameTests::buttonShownOnlyWhileHeldAndDisabledOnlyOnARefusal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_SPREAD =
+            TEST_FUNCTIONS.register("message_checks_spread", () -> WorkshopMessageGameTests::checksAreSpreadByWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_WAITING_NAMES =
+            TEST_FUNCTIONS.register("message_waiting_names_missing", () -> WorkshopMessageGameTests::waitingForIngredientsNamesTheMissing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_ONCE_PER_ORDER =
+            TEST_FUNCTIONS.register("message_once_per_order", () -> WorkshopMessageGameTests::stuckStateReportsOncePerOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_CANCEL_SILENT =
+            TEST_FUNCTIONS.register("message_cancel_silent", () -> WorkshopMessageGameTests::cancelledOrderIsSilent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_FINISH_QUEUED =
+            TEST_FUNCTIONS.register("message_finish_queued", () -> WorkshopMessageGameTests::finishedOrderIsQueuedWhereItFinishes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_PLACER_ONLY =
+            TEST_FUNCTIONS.register("message_placer_only", () -> WorkshopMessageGameTests::messageGoesOnlyToPlacer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_BOUNDED =
+            TEST_FUNCTIONS.register("message_digest_bounded", () -> WorkshopMessageGameTests::digestIsSummedBoundedAndTakenOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_SAVED =
+            TEST_FUNCTIONS.register("message_digest_saved", () -> WorkshopMessageGameTests::digestIsSaved);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_BROKEN_CLOSES =
+            TEST_FUNCTIONS.register("board_broken_closes_screen", () -> WorkshopAsleepGameTests::brokenBoardClosesOpenScreen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MISSING_MEMBERS_SLEEP =
+            TEST_FUNCTIONS.register("missing_members_sleep", () -> WorkshopAsleepGameTests::missingMembersSleepOnlyWhenTheyMayBeUnloaded);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOADED_NOT_TICKING_SLEEPS =
+            TEST_FUNCTIONS.register("loaded_not_ticking_sleeps", () -> WorkshopAsleepGameTests::loadedButNotTickingIsAsleep);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SLEEP_EXPLAINS =
+            TEST_FUNCTIONS.register("sleep_explains_only_part_causes", () -> WorkshopAsleepGameTests::sleepExplainsOnlyWhatAPartCanCause);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> UNCHANGED_COUNTS_CLEAN =
+            TEST_FUNCTIONS.register("unchanged_counts_not_dirty", () -> WorkshopAsleepGameTests::unchangedCountsDoNotDirtyTheSave);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COPIED_ORDER_CLEAN =
+            TEST_FUNCTIONS.register("copied_order_not_dirty", () -> WorkshopAsleepGameTests::copiedOrderDoesNotDirtyTheSave);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_CLICK_GAME_MODE =
+            TEST_FUNCTIONS.register("portable_click_game_mode", () -> WorkshopPortableGameTests::clickBindsThroughGameMode);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_GROUND_PLAIN =
+            TEST_FUNCTIONS.register("portable_ground_plain_use", () -> WorkshopPortableGameTests::groundClickPassesToPlainUse);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_NAMES_PLAYER =
+            TEST_FUNCTIONS.register("to_player_names_player", () -> WorkshopToPlayerGameTests::toPlayerOrderNamesThePlayerAndNoContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_FLAG_NEEDS_PLAYER =
+            TEST_FUNCTIONS.register("to_player_flag_needs_player", () -> WorkshopToPlayerGameTests::toPlayerFlagNeedsAPlayerAndNoContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_STOCK_FETCHED =
+            TEST_FUNCTIONS.register("to_player_stock_fetched", () -> WorkshopToPlayerGameTests::stockIsFetchedNotCrafted);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_STOCK_TARGET =
+            TEST_FUNCTIONS.register("to_player_stock_target_protected", () -> WorkshopToPlayerGameTests::stockTargetIsProtected);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_MIXED =
+            TEST_FUNCTIONS.register("to_player_mixed_stock_craft", () -> WorkshopToPlayerGameTests::mixedStockAndCraftFinishes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_SAVES =
+            TEST_FUNCTIONS.register("to_player_saves_and_loads", () -> WorkshopToPlayerGameTests::toPlayerOrderSavesAndLoads);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_NOT_CRAFTED =
+            TEST_FUNCTIONS.register("to_player_not_crafted_into_container", () -> WorkshopToPlayerGameTests::toPlayerOrderIsCraftedIntoTheRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_WAITS_FOR_PICKUP =
+            TEST_FUNCTIONS.register("to_player_record_waits_for_pickup", () -> WorkshopToPlayerGameTests::collectedRecordWaitsForPickup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TO_PLAYER_JOIN_ONE_RECORD =
+            TEST_FUNCTIONS.register("to_player_complete_orders_join", () -> WorkshopToPlayerGameTests::completeOrdersOfOnePlayerJoinOneRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_CHEST_TAKES =
+            TEST_FUNCTIONS.register("pickup_chest_takes_record", () -> WorkshopPickupGameTests::pickupChestTakesWaitingRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_CHEST_FULL =
+            TEST_FUNCTIONS.register("pickup_chest_full_then_room", () -> WorkshopPickupGameTests::pickupChestFullKeepsItemsThenRoom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_NO_CHEST_TAKE =
+            TEST_FUNCTIONS.register("pickup_no_chest_take", () -> WorkshopPickupGameTests::noChestTakeGivesItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_TAKE_FULL =
+            TEST_FUNCTIONS.register("pickup_take_full_inventory", () -> WorkshopPickupGameTests::takeWithFullInventoryKeepsRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_OWNER_LINKED =
+            TEST_FUNCTIONS.register("pickup_setting_owner_linked", () -> WorkshopPickupGameTests::pickupChestIsOwnerOnlyAndLinked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_CANCEL_STORAGE =
+            TEST_FUNCTIONS.register("pickup_cancel_to_storage", () -> WorkshopPickupGameTests::cancelReturnsCollectedToStorage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_CANCEL_NO_ROOM =
+            TEST_FUNCTIONS.register("pickup_cancel_no_room_waits", () -> WorkshopPickupGameTests::cancelKeepsWhatHasNoRoomAsWaiting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PICKUP_BOARD_BROKEN =
+            TEST_FUNCTIONS.register("pickup_board_broken_keeps", () -> WorkshopPickupGameTests::boardBrokenKeepsRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_COLLECTING =
+            TEST_FUNCTIONS.register("state_to_player_collecting", () -> WorkshopPickupNoticeGameTests::orderToPlayerIsCollecting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_WAITING_PICKUP =
+            TEST_FUNCTIONS.register("state_waiting_for_pickup", () -> WorkshopPickupNoticeGameTests::waitingForPickupIsItsOwnState);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTICE_ONCE =
+            TEST_FUNCTIONS.register("pickup_notice_once", () -> WorkshopPickupNoticeGameTests::pickupNoticeIsSentOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NOTICE_NONE =
+            TEST_FUNCTIONS.register("pickup_notice_none_when_taken", () -> WorkshopPickupNoticeGameTests::pickupNoticeNotSentWhenChestTakesAll);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROMISED_CHEST_TAKES_ALL =
+            TEST_FUNCTIONS.register("promised_chest_takes_all", () -> WorkshopPickupNoticeGameTests::promisedRecordGoesToChestWhenCourierGivesUp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROMISED_CHEST_PARTLY_FULL =
+            TEST_FUNCTIONS.register("promised_chest_partly_full", () -> WorkshopPickupNoticeGameTests::promisedRecordPartlyFitsChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PROMISED_NO_CHEST =
+            TEST_FUNCTIONS.register("promised_no_chest", () -> WorkshopPickupNoticeGameTests::promisedRecordWaitsWithoutChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_SNAPSHOT_PICKUP_RECORDS =
+            TEST_FUNCTIONS.register("board_snapshot_carries_pickup_and_records", () -> WorkshopRecordsOnBoardGameTests::snapshotCarriesPickupAndRecords);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_RECORDS_OWNER_AND_PLAYER =
+            TEST_FUNCTIONS.register("board_records_for_player_and_owner", () -> WorkshopRecordsOnBoardGameTests::recordsShowOnlyToTheirPlayerAndTheOwner);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PLACE_TO_PLAYER =
+            TEST_FUNCTIONS.register("board_place_to_player_flag", () -> WorkshopRecordsOnBoardGameTests::placeToPlayerFlagMakesAnOrderToThePlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_STOCK_ONLY =
+            TEST_FUNCTIONS.register("ledger_stock_only", () -> WorkshopLedgerGameTests::stockOnlyDeliversWithoutCrafting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_MIXED =
+            TEST_FUNCTIONS.register("ledger_mixed_stock_then_craft", () -> WorkshopLedgerGameTests::mixedUsesStockThenCraftsOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_TWO_PLAYERS =
+            TEST_FUNCTIONS.register("ledger_two_players", () -> WorkshopLedgerGameTests::twoPlayersGetTheirOwnRecords);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_TWO_ORDERS =
+            TEST_FUNCTIONS.register("ledger_two_orders_one_record", () -> WorkshopLedgerGameTests::twoOrdersOfOnePlayerShareOneRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_CANCEL_CRAFTING =
+            TEST_FUNCTIONS.register("ledger_cancel_crafting", () -> WorkshopLedgerGameTests::cancelWhileCraftingReturnsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_CANCEL_WAITING =
+            TEST_FUNCTIONS.register("ledger_cancel_waiting", () -> WorkshopLedgerGameTests::cancelWhileWaitingForIngredients);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_SAVE_LOAD =
+            TEST_FUNCTIONS.register("ledger_save_load_record", () -> WorkshopLedgerGameTests::saveAndLoadWhileRecordWaits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_BOARD_BREAK =
+            TEST_FUNCTIONS.register("ledger_board_break_record", () -> WorkshopLedgerGameTests::boardBreakKeepsWaitingRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_TWO_GOLEMS =
+            TEST_FUNCTIONS.register("ledger_two_golems", () -> WorkshopLedgerGameTests::twoGolemsOneOrderConserve);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_BREAK_COLLECTING =
+            TEST_FUNCTIONS.register("orphan_break_collecting", () -> WorkshopOrphanGameTests::breakWhileCollectingTakenAtAnotherBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_BREAK_WAITING =
+            TEST_FUNCTIONS.register("orphan_break_waiting", () -> WorkshopOrphanGameTests::breakWhileWaitingTakenAtAnotherBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_DIGEST =
+            TEST_FUNCTIONS.register("orphan_offline_digest", () -> WorkshopOrphanGameTests::offlinePlayerIsToldInDigest);
+
+    // --- Courier ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NEAR_HANDS_OVER =
+            TEST_FUNCTIONS.register("courier_near_hands_over", () -> CourierGameTests::nearCourierHandsOver);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_WAITS_FOR_ROOM =
+            TEST_FUNCTIONS.register("courier_waits_for_room", () -> CourierGameTests::courierWaitsForRoomThenHandsOver);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NO_ROOM_PICKUP =
+            TEST_FUNCTIONS.register("courier_no_room_pickup", () -> CourierGameTests::courierGivesUpWhenNoRoomThenPickup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_OFFLINE_NOT_SENT =
+            TEST_FUNCTIONS.register("courier_offline_not_sent", () -> CourierGameTests::offlinePlayersRecordIsNeverSent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_LOGOUT =
+            TEST_FUNCTIONS.register("courier_logout", () -> CourierGameTests::courierGivesUpWhenPlayerLogsOut);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_DIMENSION =
+            TEST_FUNCTIONS.register("courier_dimension", () -> CourierGameTests::courierGivesUpWhenPlayerChangesDimension);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_WALKS_AWAY =
+            TEST_FUNCTIONS.register("courier_walks_away", () -> CourierGameTests::courierStopsWhenPlayerWalksAway);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_GOLEM_KILLED =
+            TEST_FUNCTIONS.register("courier_golem_killed", () -> CourierGameTests::courierGolemKilledLeavesRecordWaiting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_JOB_TAKEN =
+            TEST_FUNCTIONS.register("courier_job_taken", () -> CourierGameTests::courierJobTakenAwayLeavesRecordWaiting);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_DOUBLE_SHOWS_GOLEM =
+            TEST_FUNCTIONS.register("courier_double_shows_the_golem", () -> CourierGameTests::courierDoubleShowsTheGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_TWO_PLAYERS =
+            TEST_FUNCTIONS.register("courier_two_players_each_get_their_order", () -> CourierGameTests::courierTwoPlayersEachGetTheirOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_TWO_GOLEMS =
+            TEST_FUNCTIONS.register("courier_two_golems_one_run_per_order", () -> CourierGameTests::courierTwoGolemsOneRunPerOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_STYLUS_HIDDEN =
+            TEST_FUNCTIONS.register("courier_stylus_passes_on_hidden_golem", () -> CourierGameTests::courierStylusPassesOnHiddenGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_HANDS_OVER =
+            TEST_FUNCTIONS.register("courier_far_hands_over", () -> CourierGameTests::courierFarDoubleHandsOver);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_UNTOUCHABLE =
+            TEST_FUNCTIONS.register("courier_far_untouchable", () -> CourierGameTests::courierFarHiddenGolemIsUntouchable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_NEVER_SAVED =
+            TEST_FUNCTIONS.register("courier_far_never_saved", () -> CourierGameTests::courierFarDoubleIsNeverSaved);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_LOGOUT =
+            TEST_FUNCTIONS.register("courier_far_logout", () -> CourierGameTests::courierFarLogoutRestoresGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_NO_ROOM =
+            TEST_FUNCTIONS.register("courier_far_no_room", () -> CourierGameTests::courierFarNoRoomGivesUpAfterTenSeconds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_RETRY_WITHIN_LIFE =
+            TEST_FUNCTIONS.register("courier_far_retry_within_life", () -> CourierGameTests::courierFarRetryWithinLifeHandsOver);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_DOUBLE_STAYS =
+            TEST_FUNCTIONS.register("courier_far_double_stays", () -> CourierGameTests::courierFarDoubleStaysAfterHandOver);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_DOUBLE_READS_LIKE_GOLEM =
+            TEST_FUNCTIONS.register("courier_double_reads_like_golem", () -> CourierGameTests::courierDoubleReadsLikeTheGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_DOUBLE_KEEPS_NAME =
+            TEST_FUNCTIONS.register("courier_double_keeps_name", () -> CourierGameTests::courierDoubleKeepsTheGolemsName);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NEAR_NO_PATH =
+            TEST_FUNCTIONS.register("courier_near_without_path_uses_double", () -> CourierGameTests::courierNearWithoutPathUsesDouble);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_STUCK_WALK =
+            TEST_FUNCTIONS.register("courier_stuck_walk_switches_to_double", () -> CourierGameTests::courierStuckWalkSwitchesToDouble);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_STEP =
+            TEST_FUNCTIONS.register("courier_far_on_a_step_gets_a_double", () -> CourierGameTests::courierFarOnAStepGetsADouble);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_SAFE_SPOT_HARMFUL =
+            TEST_FUNCTIONS.register("courier_safe_spot_avoids_harmful_ground", () -> CourierGameTests::courierSafeSpotAvoidsHarmfulGround);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_SAFE_SPOT_SIDE =
+            TEST_FUNCTIONS.register("courier_safe_spot_at_the_side_of_view", () -> CourierGameTests::courierSafeSpotIsAtTheSideOfView);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_NO_SPOT_GRACE =
+            TEST_FUNCTIONS.register("courier_no_spot_keeps_record_ten_seconds", () -> CourierGameTests::courierNoSpotKeepsRecordTenSeconds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_MOVING =
+            TEST_FUNCTIONS.register("courier_moving_player_gets_no_double", () -> CourierGameTests::courierMovingPlayerGetsNoDouble);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_THREE_RELEASES =
+            TEST_FUNCTIONS.register("courier_three_releases_give_up", () -> CourierGameTests::courierThreeReleasesGiveUp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_JOINED_FRESH_TRY =
+            TEST_FUNCTIONS.register("courier_joined_order_gets_a_fresh_try", () -> CourierGameTests::courierJoinedOrderGetsAFreshTry);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_COST =
+            TEST_FUNCTIONS.register("courier_cost_stays_small", () -> CourierGameTests::courierCostStaysSmall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_NO_SAFE_SPOT =
+            TEST_FUNCTIONS.register("courier_far_no_safe_spot", () -> CourierGameTests::courierFarNoSafeSpotHasNoCourier);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_ASLEEP =
+            TEST_FUNCTIONS.register("courier_asleep", () -> CourierGameTests::courierWaitsWhileWorkshopAsleep);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_CONFIG_OFF =
+            TEST_FUNCTIONS.register("courier_config_off", () -> CourierGameTests::courierConfigOffKeepsRecordForPickup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_FAR_DEATH =
+            TEST_FUNCTIONS.register("courier_far_death", () -> CourierGameTests::courierFarDeathGivesUp);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COURIER_SAVE_LOAD =
+            TEST_FUNCTIONS.register("courier_save_load", () -> CourierGameTests::courierSaveAndLoadOnTheWay);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_SPECTATOR =
+            TEST_FUNCTIONS.register("orphan_spectator_take", () -> WorkshopOrphanGameTests::spectatorTakeIsRefusedAsSpectator);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_CREATIVE =
+            TEST_FUNCTIONS.register("ledger_creative_take", () -> WorkshopLedgerMoreGameTests::creativePlayerTakesRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_STOCK_TARGET =
+            TEST_FUNCTIONS.register("ledger_stock_target_untouched", () -> WorkshopLedgerMoreGameTests::keepInStockTargetIsUntouchedByOrderToPlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_CANCEL_COLLECTING =
+            TEST_FUNCTIONS.register("ledger_cancel_collecting", () -> WorkshopLedgerMoreGameTests::cancelWhileCollectingLeavesNoRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_DEATH_RESULTS =
+            TEST_FUNCTIONS.register("ledger_death_with_results", () -> WorkshopLedgerMoreGameTests::deathWithResultsKeepsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_DEATH_INGREDIENTS =
+            TEST_FUNCTIONS.register("ledger_death_with_ingredients", () -> WorkshopLedgerMoreGameTests::deathWithIngredientsKeepsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_PICKUP_RESULTS =
+            TEST_FUNCTIONS.register("ledger_pickup_with_results", () -> WorkshopLedgerMoreGameTests::pickUpWithResultsKeepsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LEDGER_FURNACE_GLASS =
+            TEST_FUNCTIONS.register("ledger_furnace_glass_to_player", () -> WorkshopLedgerMoreGameTests::furnaceGlassToPlayerConserves);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_DEPOSIT_ONE_PER_PLAYER =
+            TEST_FUNCTIONS.register("record_deposit_one_per_player", () -> WorkshopRecordGameTests::depositKeepsOneRecordPerOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_HAND_OVER_PART =
+            TEST_FUNCTIONS.register("record_hand_over_part", () -> WorkshopRecordGameTests::handOverGivesWhatFitsAndKeepsTheRest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_HAND_OVER_ALL =
+            TEST_FUNCTIONS.register("record_hand_over_all", () -> WorkshopRecordGameTests::handOverGivesAllAndRemovesTheRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_STRANGER =
+            TEST_FUNCTIONS.register("record_stranger_refused", () -> WorkshopRecordGameTests::strangerCannotTakeTheRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_OWNER_TAKES =
+            TEST_FUNCTIONS.register("record_owner_takes", () -> WorkshopRecordGameTests::workshopOwnerMayTakeAnothersRecord);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_CREATIVE =
+            TEST_FUNCTIONS.register("record_creative_never_loses", () -> WorkshopRecordGameTests::creativeHandOverNeverLoses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_CREATIVE_EMPTY_OFFHAND =
+            TEST_FUNCTIONS.register("record_creative_empty_offhand_never_loses", () -> WorkshopRecordGameTests::creativeHandOverWithEmptyOffhandNeverLoses);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_SPECTATOR =
+            TEST_FUNCTIONS.register("record_spectator_unavailable", () -> WorkshopRecordGameTests::spectatorIsUnavailable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_STACKS_BOUNDED =
+            TEST_FUNCTIONS.register("record_stacks_bounded", () -> WorkshopRecordGameTests::recordStacksAreBounded);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_SERVER_BOUNDED =
+            TEST_FUNCTIONS.register("record_server_bounded", () -> WorkshopRecordGameTests::recordsAreBoundedPerServer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECORD_SAVES =
+            TEST_FUNCTIONS.register("record_saves_and_loads", () -> WorkshopRecordGameTests::recordSavesAndLoads);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ASLEEP_CARRIED_OUT =
+            TEST_FUNCTIONS.register("asleep_order_carried_out", () -> WorkshopAsleepGameTests::asleepOrderIsCarriedOutOnLoad);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WAKE_NO_DELIVERY =
+            TEST_FUNCTIONS.register("wake_no_delivery_place", () -> WorkshopWakeGameTests::wakeWithNoDeliveryPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WAKE_BOTH_DELIVERY =
+            TEST_FUNCTIONS.register("wake_both_delivery_place", () -> WorkshopWakeGameTests::wakeWithBothDeliveryPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WAKE_SORTED_DELIVERY =
+            TEST_FUNCTIONS.register("wake_sorted_delivery_place", () -> WorkshopWakeGameTests::wakeWithSortedDeliveryPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WAKE_DEPOSIT_DELIVERY =
+            TEST_FUNCTIONS.register("wake_deposit_delivery_place", () -> WorkshopWakeGameTests::wakeWithDepositDeliveryPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AWAKE_BOTH_DELIVERY =
+            TEST_FUNCTIONS.register("awake_both_delivery_place", () -> WorkshopWakeGameTests::awakeBothDeliveryPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TAKE_ASLEEP_CARRIED =
+            TEST_FUNCTIONS.register("take_asleep_from_carried_board", () -> WorkshopWakeGameTests::takeWhileAsleepFromCarriedBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_FAR_PLACES =
+            TEST_FUNCTIONS.register("remote_far_places_order", () -> WorkshopRemoteGameTests::carriedFarPlacesOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_STRANGER_NOT_OWNER =
+            TEST_FUNCTIONS.register("remote_stranger_orders_not_owns", () -> WorkshopRemoteGameTests::strangerWithItemOrdersButNotOwns);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_DROPPED_REFUSES =
+            TEST_FUNCTIONS.register("remote_dropped_refuses", () -> WorkshopRemoteGameTests::droppedItemRefusesActions);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_REBOUND_REFUSES =
+            TEST_FUNCTIONS.register("remote_rebound_refuses", () -> WorkshopRemoteGameTests::reboundItemRefusesOldAccess);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_OTHER_DIMENSION_REFUSES =
+            TEST_FUNCTIONS.register("remote_other_dimension_refuses", () -> WorkshopRemoteGameTests::otherDimensionRefusesActions);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_FORGED_REFUSED =
+            TEST_FUNCTIONS.register("remote_forged_order_refused", () -> WorkshopRemoteGameTests::forgedOrderIdRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REMOTE_PREVIEW_REACHES =
+            TEST_FUNCTIONS.register("remote_preview_reaches_carried", () -> WorkshopRemoteGameTests::previewReachesCarriedBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_CLICK_BINDS =
+            TEST_FUNCTIONS.register("portable_click_binds", () -> WorkshopPortableGameTests::clickBindsToBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_OPENS_IN_AIR =
+            TEST_FUNCTIONS.register("portable_opens_in_air", () -> WorkshopPortableGameTests::useInAirOpensBoundBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_UNBOUND_OPENS_NOTHING =
+            TEST_FUNCTIONS.register("portable_unbound_opens_nothing", () -> WorkshopPortableGameTests::unboundUseOpensNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_DROP_CLOSES =
+            TEST_FUNCTIONS.register("portable_drop_closes", () -> WorkshopPortableGameTests::screenClosesWhenItemIsDropped);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_GONE_BOARD_CLEARS =
+            TEST_FUNCTIONS.register("portable_gone_board_clears", () -> WorkshopPortableGameTests::goneBoardClearsBinding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_OTHER_DIMENSION_KEEPS =
+            TEST_FUNCTIONS.register("portable_other_dimension_keeps", () -> WorkshopPortableGameTests::otherDimensionKeepsBinding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PORTABLE_REPLACED_WORKSHOP_CLEARS =
+            TEST_FUNCTIONS.register("portable_replaced_workshop_clears", () -> WorkshopPortableGameTests::replacedWorkshopClearsBinding);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_VIEWER =
+            TEST_FUNCTIONS.register("menu_counts_while_open", () -> WorkshopMenuGameTests::menuCountsTheWorkshopWhileOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_REACH =
+            TEST_FUNCTIONS.register("menu_ends_out_of_reach", () -> WorkshopMenuGameTests::menuEndsOutOfReach);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_SNAPSHOT =
+            TEST_FUNCTIONS.register("menu_snapshot_bounded_round_trip", () -> WorkshopMenuGameTests::snapshotIsBoundedAndSurvivesTheNetwork);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_UNCHANGED_SENT_ONCE =
+            TEST_FUNCTIONS.register("menu_unchanged_board_sent_once", () -> WorkshopMenuGameTests::unchangedBoardIsSentOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_NEW_AND_CANCELLED_SHOW_AT_ONCE =
+            TEST_FUNCTIONS.register("menu_new_and_cancelled_show_at_once", () -> WorkshopMenuGameTests::newAndCancelledOrdersShowAtOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_ROWS_MARK_TO_PLAYER =
+            TEST_FUNCTIONS.register("menu_rows_mark_to_player", () -> WorkshopMenuGameTests::rowsMarkOrdersToPlayer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_CACHED_SHOWS_NEW_ORDER =
+            TEST_FUNCTIONS.register("menu_cached_shows_new_order", () -> WorkshopMenuGameTests::cachedSnapshotShowsNewOrderWithinInterval);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_FINISHED_ORDER_NOT_LISTED =
+            TEST_FUNCTIONS.register("menu_finished_order_is_not_listed", () -> WorkshopMenuGameTests::finishedOrderIsNotListed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_MOVE_TO_TOP_REORDERS_THE_LIST =
+            TEST_FUNCTIONS.register("menu_move_to_top_reorders_the_list", () -> WorkshopMenuGameTests::moveToTopReordersTheList);
+
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GIVE_UP_SAYS_FULL_INVENTORY =
+            TEST_FUNCTIONS.register("give_up_says_full_inventory", () -> WorkshopRecordGameTests::giveUpSaysFullInventory);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_NEEDS_A_HAND =
+            TEST_FUNCTIONS.register("selection_shows_only_for_a_stylus_in_a_hand", () -> WorkshopMenuGameTests::selectionShowsOnlyForAStylusInAHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_CONTENT =
+            TEST_FUNCTIONS.register("board_layout_content", () -> WorkshopBoardLayoutGameTests::pageBoxesLieInsideTheContent);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_OVERLAP =
+            TEST_FUNCTIONS.register("board_layout_overlap", () -> WorkshopBoardLayoutGameTests::gridSearchAndQueueDoNotOverlap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_CELLS =
+            TEST_FUNCTIONS.register("board_layout_cells", () -> WorkshopBoardLayoutGameTests::gridCellsFitTheGrid);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_SCROLL =
+            TEST_FUNCTIONS.register("board_layout_scroll", () -> WorkshopBoardLayoutGameTests::scrollsStayInTheirRange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_GRID_ROWS =
+            TEST_FUNCTIONS.register("board_layout_grid_rows", () -> WorkshopBoardLayoutGameTests::gridScrollsByWholeRows);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_ROW_CONTENTS =
+            TEST_FUNCTIONS.register("board_layout_row_contents", () -> WorkshopBoardLayoutGameTests::rowContentsFitTheirRows);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_SCROLL_BARS =
+            TEST_FUNCTIONS.register("board_layout_scroll_bars", () -> WorkshopBoardLayoutGameTests::scrollBarsLieBesideTheirViews);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_STATUS =
+            TEST_FUNCTIONS.register("board_layout_status", () -> WorkshopBoardLayoutGameTests::statusLineLiesBelowTheViews);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_PREVIEW =
+            TEST_FUNCTIONS.register("board_layout_preview", () -> WorkshopBoardLayoutGameTests::previewLiesBetweenGridAndStatus);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_PREVIEW_REQUESTS =
+            TEST_FUNCTIONS.register("board_layout_preview_requests", () -> WorkshopBoardLayoutGameTests::previewRequestsAskAfterDebounceAndAgainAfterEmpty);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_ACCEPTANCE_OLDER_IDENTICAL =
+            TEST_FUNCTIONS.register("board_layout_acceptance_older_identical", () -> WorkshopBoardLayoutGameTests::olderIdenticalOrderIsNotAcceptance);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_ACCEPTANCE_NEW =
+            TEST_FUNCTIONS.register("board_layout_acceptance_new", () -> WorkshopBoardLayoutGameTests::newOrderIsAcceptance);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_QUEUE_SCROLL_NO_RECORDS =
+            TEST_FUNCTIONS.register("board_layout_queue_scroll_no_records", () -> WorkshopBoardLayoutGameTests::queueScrollShowsRowsWithoutRecords);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_QUEUE_SCROLL_WITH_RECORDS =
+            TEST_FUNCTIONS.register("board_layout_queue_scroll_with_records", () -> WorkshopBoardLayoutGameTests::queueScrollShowsRowsWithRecords);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_PAGE_STATES =
+            TEST_FUNCTIONS.register("board_layout_page_states", () -> WorkshopBoardLayoutGameTests::pageStatesDoNotOverlap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_CHOICE_SWITCH =
+            TEST_FUNCTIONS.register("board_layout_choice_switch", () -> WorkshopBoardLayoutGameTests::choiceSwitchZonesAndClicks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LAYOUT_INGREDIENT_OVERFLOW =
+            TEST_FUNCTIONS.register("board_layout_ingredient_overflow", () -> WorkshopBoardLayoutGameTests::ingredientOverflowCounts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_SERVER_CHECKS =
+            TEST_FUNCTIONS.register("board_pick_server_checks", () -> WorkshopPlacePickGameTests::serverChecksAndOrdinaryReach);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_AIMING =
+            TEST_FUNCTIONS.register("board_pick_aiming", () -> WorkshopPlacePickGameTests::pureAimingFunction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_MARKER_ROW =
+            TEST_FUNCTIONS.register("board_pick_marker_row", () -> WorkshopPlacePickGameTests::markerRowLayout);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_HIGHLIGHTS =
+            TEST_FUNCTIONS.register("board_pick_highlights", () -> WorkshopPlacePickGameTests::highlightsCarryPlaces);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_CODECS =
+            TEST_FUNCTIONS.register("board_pick_codecs", () -> WorkshopPlacePickGameTests::codecRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_FEEDBACK =
+            TEST_FUNCTIONS.register("board_pick_feedback", () -> WorkshopPlacePickGameTests::pickFeedbackDecisions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_DOUBLE_CHEST =
+            TEST_FUNCTIONS.register("board_pick_double_chest", () -> WorkshopPlacePickGameTests::doubleChestSameContainer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_DOUBLE_CHEST_BOX =
+            TEST_FUNCTIONS.register("board_pick_double_chest_box", () -> WorkshopPlacePickGameTests::doubleChestContainerBox);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_FAR_UNLOADED_BOARD =
+            TEST_FUNCTIONS.register("board_pick_far_unloaded_board", () -> WorkshopPlacePickGameTests::farUnloadedBoardStaysUnloaded);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_FRESH_TIME =
+            TEST_FUNCTIONS.register("board_pick_fresh_time", () -> WorkshopPlacePickGameTests::requestFreshnessChecks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_CLEAR_SNAPSHOT =
+            TEST_FUNCTIONS.register("board_pick_clear_snapshot", () -> WorkshopPlacePickGameTests::clearByWorldPickUpdatesSnapshot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICK_APPLY_ACCEPTED =
+            TEST_FUNCTIONS.register("board_pick_apply_accepted", () -> WorkshopPlacePickGameTests::applyAcceptedPlaceUpdatesSnapshot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_INSET_CONTRAST =
+            TEST_FUNCTIONS.register("board_inset_contrast", () -> WorkshopBoardLayoutGameTests::insetTextContrastMeetsMinimum);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_PLAN =
+            TEST_FUNCTIONS.register("production_preview_plan", () -> ProductionPreviewGameTests::previewShowsThePlanAndReservesNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_MISSING =
+            TEST_FUNCTIONS.register("production_preview_missing", () -> ProductionPreviewGameTests::previewMarksWhatIsMissing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_HINT =
+            TEST_FUNCTIONS.register("production_preview_hint", () -> ProductionPreviewGameTests::previewWithoutPartsOnlyHints);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_ONE_STEP =
+            TEST_FUNCTIONS.register("production_preview_one_step", () -> ProductionPreviewGameTests::previewIsEmptyWhenOneStepCovers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_BLOCKERS =
+            TEST_FUNCTIONS.register("production_preview_blockers", () -> ProductionPreviewGameTests::previewNamesWhyItCannotStart);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_DEPTH =
+            TEST_FUNCTIONS.register("production_start_depth", () -> ProductionStartGameTests::depthFollowsDesksAndResearch);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_ON_BY_DEFAULT =
+            TEST_FUNCTIONS.register("production_start_on_by_default", () -> ProductionStartGameTests::isOnByDefault);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SWITCH_OFF =
+            TEST_FUNCTIONS.register("production_start_switch_off_returns", () -> ProductionStartGameTests::switchingOffReturnsTheItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SAYS_WHY =
+            TEST_FUNCTIONS.register("production_start_refused_says_why", () -> ProductionStartGameTests::refusedOrdersSayWhy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_NEEDS_MAT =
+            TEST_FUNCTIONS.register("production_start_order_needs_mat", () -> ProductionStartGameTests::orderWithoutAMatSaysSo);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_NEEDS_SILO =
+            TEST_FUNCTIONS.register("production_start_broken_silo_says_so", () -> ProductionStartGameTests::brokenSiloIsNamedUntilANewOneIsLinked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_LOST_SILO =
+            TEST_FUNCTIONS.register("production_start_lost_silo_keeps_missing", () -> ProductionStartGameTests::lostSiloDoesNotHideWhatElseIsMissing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_ALL_CELLS =
+            TEST_FUNCTIONS.register("production_preview_all_cells", () -> ProductionPreviewGameTests::previewCountsWhatAllCellsLack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PREVIEW_IN_DEPOSIT =
+            TEST_FUNCTIONS.register("production_preview_in_deposit", () -> ProductionPreviewGameTests::previewCountsMissingInDepositChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_TRANSLATION_KEYS_PRESENT =
+            TEST_FUNCTIONS.register("golem_translation_keys_present", () -> BoardFontGameTests::golemTranslationKeysPresent);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_FONT_LABELS =
+            TEST_FUNCTIONS.register("board_font_labels", () -> BoardFontGameTests::boardLabelsFitTheirBoxesInEnglish);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STATE_SHELF_CACHE =
+            TEST_FUNCTIONS.register("state_shelf_cache_decision", () -> WorkshopStateGameTests::shelfCacheAnswersOnlyForTheShelvesItWasResolvedWith);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_ONLY_HOLDERS =
+            TEST_FUNCTIONS.register("selection_only_holders", () -> WorkshopSelectionGameTests::onlyHoldersGetTheSelection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_WITHOUT_WORKSHOP =
+            TEST_FUNCTIONS.register("selection_board_without_workshop", () -> WorkshopSelectionGameTests::boardWithoutWorkshopSelectsNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_HIGHLIGHT_CONTENTS =
+            TEST_FUNCTIONS.register("selection_highlight_contents", () -> WorkshopSelectionGameTests::highlightCarriesBoardAndParts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_SHOWN_WHEN_STYLUS_COMES_INTO_HAND =
+            TEST_FUNCTIONS.register("selection_shown_when_stylus_comes_into_hand", () -> WorkshopSelectionGameTests::selectionShownWhenStylusComesIntoHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_FOLLOWS_THE_STYLUS_IN_HAND =
+            TEST_FUNCTIONS.register("selection_follows_the_stylus_in_hand", () -> WorkshopSelectionGameTests::selectionFollowsTheStylusInHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_SENT_AGAIN_AFTER_RELOG =
+            TEST_FUNCTIONS.register("selection_sent_again_after_relog", () -> WorkshopSelectionGameTests::selectionIsSentAgainAfterRelog);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_CLEARS_WHEN_WORKSHOP_IS_GONE =
+            TEST_FUNCTIONS.register("selection_clears_when_workshop_is_gone", () -> WorkshopSelectionGameTests::selectionClearsWhenWorkshopIsGone);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_HIGHLIGHT_ONLY_IN_BOARD_DIMENSION =
+            TEST_FUNCTIONS.register("selection_highlight_only_in_board_dimension", () -> WorkshopSelectionGameTests::highlightShowsOnlyInTheBoardsDimension);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_BOARD_HINTS_MATCH_CLICK =
+            TEST_FUNCTIONS.register("selection_board_hints_match_click", () -> WorkshopSelectionGameTests::boardHintsMatchTheClick);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_GOLEM_SHOWS_WORKSHOP =
+            TEST_FUNCTIONS.register("selection_golem_shows_its_workshop", () -> WorkshopSelectionGameTests::golemSelectionShowsItsWorkshop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_NON_OWNER_DENIED =
+            TEST_FUNCTIONS.register("selection_non_owner_denied", () -> WorkshopSelectionGameTests::nonOwnerCannotSelectOrSeeWorkshop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_GOLEM_OVERRIDES_STALE_BOARD =
+            TEST_FUNCTIONS.register("selection_golem_overrides_stale_board", () -> WorkshopSelectionGameTests::golemSelectionOverridesStaleWorkshop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_CHANGES_UPDATE_HIGHLIGHT =
+            TEST_FUNCTIONS.register("selection_changes_update_highlight", () -> WorkshopSelectionGameTests::workshopChangesUpdateHighlightData);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_SNEAK_CYCLES =
+            TEST_FUNCTIONS.register("side_sneak_cycles_and_keeps_link", () -> WorkshopSideGameTests::sneakCyclesTheClickedFaceAndKeepsTheLink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_PLAIN_UNLINKS =
+            TEST_FUNCTIONS.register("side_plain_click_unlinks_sneak_links", () -> WorkshopSideGameTests::plainClickStillUnlinksAndSneakLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_GOLEM_SNEAK =
+            TEST_FUNCTIONS.register("side_golem_sneak_cycles_and_plain_unlinks", () -> WorkshopSideGameTests::golemSelectedSneakCyclesAndPlainClickUnlinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_TARGETED_CLICK =
+            TEST_FUNCTIONS.register("side_targeted_click_is_workshop_click", () -> WorkshopSideGameTests::targetedClickOnMachineIsTheWorkshopsClick);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_NON_OWNER =
+            TEST_FUNCTIONS.register("side_non_owner_sneak_changes_nothing", () -> WorkshopSideGameTests::nonOwnerSneakChangesNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_BOARD_SENT =
+            TEST_FUNCTIONS.register("side_board_set_is_sent_to_holders", () -> WorkshopSideGameTests::boardSetSideIsSentToTheHolders);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_CLIENT_LOOKUP =
+            TEST_FUNCTIONS.register("side_client_looks_up_roles", () -> WorkshopSideGameTests::clientLooksUpFaceRoles);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_MACHINE_ROW =
+            TEST_FUNCTIONS.register("board_machine_row_carries_block_and_sides", () -> BoardMachinesGameTests::machineRowCarriesBlockAndSides);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_HINT_FONT =
+            TEST_FUNCTIONS.register("side_hint_wraps_in_english", () -> SideHintFontGameTests::machineSideHintWrapsInEnglish);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SIDE_TOGGLE_HINT_FONT =
+            TEST_FUNCTIONS.register("side_toggle_hint_wraps_in_english", () -> SideHintFontGameTests::machineToggleHintWrapsInEnglish);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_CLEAR_WITHOUT_BATCH =
+            TEST_FUNCTIONS.register("board_clear_without_batch_changes_nothing", () -> BoardMachinesGameTests::clearWithoutBatchChangesNothing);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_BOARD_CONNECTS_AND_DISCONNECTS =
+            TEST_FUNCTIONS.register("workshop_link_board_connects_and_disconnects", () -> WorkshopLinkGameTests::boardConnectsAndDisconnectsAGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_TWO_BOARDS_NEVER_MERGE =
+            TEST_FUNCTIONS.register("workshop_link_two_boards_never_merge", () -> WorkshopLinkGameTests::twoBoardsNeverMerge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_GROUP_WITHOUT_BOARD_JOINS =
+            TEST_FUNCTIONS.register("workshop_link_group_without_board_joins", () -> WorkshopLinkGameTests::groupWithoutBoardJoinsTheBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_PARTS_RANGE_AND_DIMENSION =
+            TEST_FUNCTIONS.register("workshop_link_parts_range_and_dimension", () -> WorkshopLinkGameTests::partsLinkWithinRangeAndDimension);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_MARKS_FURNACE_REFUSES_CHEST =
+            TEST_FUNCTIONS.register("workshop_machine_marks_furnace_refuses_chest", () -> WorkshopMachineGameTests::furnaceMarksAsMachineAndChestIsRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_NO_STORAGE_CONTAINER =
+            TEST_FUNCTIONS.register("workshop_machine_no_storage_container", () -> WorkshopMachineGameTests::markedMachineIsNoStorageContainer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_UNMARKED_FURNACE_ORDINARY =
+            TEST_FUNCTIONS.register("workshop_machine_unmarked_furnace_ordinary", () -> WorkshopMachineGameTests::unmarkedFurnaceStaysAnOrdinaryContainer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_MARKING_REMOVES_CONTAINER_LINK =
+            TEST_FUNCTIONS.register("workshop_machine_marking_removes_container_link", () -> WorkshopMachineGameTests::markingRemovesTheContainerLink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_PART_OLD_LOADS_AS_SHELF =
+            TEST_FUNCTIONS.register("workshop_part_old_loads_as_shelf", () -> WorkshopMachineGameTests::oldWorkshopPartLoadsAsShelf);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("machine_recipe_round_trips", () -> MachineRecipeGameTests::machineRecipeRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_REJECTS_BROKEN_FORMS =
+            TEST_FUNCTIONS.register("machine_recipe_rejects_broken_forms", () -> MachineRecipeGameTests::machineRecipeRejectsBrokenForms);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_ONLY_MACHINE_BLOCKS =
+            TEST_FUNCTIONS.register("machine_recipe_only_machine_blocks", () -> MachineRecipeGameTests::onlyAMachineBlockIsAMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_CARRIES_FORM =
+            TEST_FUNCTIONS.register("machine_tablet_carries_form", () -> MachineRecipeGameTests::tabletCarriesTheMachineForm);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_SHELF_HOLDS_TABLET =
+            TEST_FUNCTIONS.register("machine_shelf_holds_tablet", () -> MachineRecipeGameTests::shelfHoldsMachineTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_EXTREMES =
+            TEST_FUNCTIONS.register("machine_recipe_extremes", () -> MachineRecipeGameTests::extremesEncodeAndLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_RECIPE_NETWORK_VALUES =
+            TEST_FUNCTIONS.register("machine_recipe_network_values", () -> MachineRecipeGameTests::networkValuesAreRefusedWhenUsed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_FORM_BUILT =
+            TEST_FUNCTIONS.register("machine_tablet_form_built", () -> MachineTabletGameTests::machineFormIsBuiltFromEdits);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_BAD_VALUES =
+            TEST_FUNCTIONS.register("machine_tablet_bad_values", () -> MachineTabletGameTests::badMachineValuesAreRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_NEEDS_STYLUS =
+            TEST_FUNCTIONS.register("machine_tablet_needs_stylus", () -> MachineTabletGameTests::machineEditNeedsStylus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_DRAFT_KEPT =
+            TEST_FUNCTIONS.register("machine_tablet_draft_kept", () -> MachineTabletGameTests::draftWithoutInputsIsKept);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_VANILLA_FILL =
+            TEST_FUNCTIONS.register("machine_tablet_vanilla_fill", () -> MachineTabletGameTests::vanillaOutputFillsOnlyWhenEmpty);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_TIE_DROPS =
+            TEST_FUNCTIONS.register("machine_tablet_tie_drops", () -> MachineTabletGameTests::changingTheMachineDropsTheTie);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_ONE_FORM =
+            TEST_FUNCTIONS.register("machine_tablet_one_form", () -> MachineTabletGameTests::aTabletHoldsOneForm);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_CLEAR =
+            TEST_FUNCTIONS.register("machine_tablet_clear", () -> MachineTabletGameTests::clearingTheMachineFormBlanksTheTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_REFUSED_CURRENT =
+            TEST_FUNCTIONS.register("machine_tablet_refused_current", () -> MachineTabletGameTests::editsReturnTheCurrentFormWhenRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_PROBLEM_WORDS =
+            TEST_FUNCTIONS.register("machine_tablet_problem_words", () -> MachineTabletGameTests::everyProblemHasItsWords);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_BLOCK_ITEM =
+            TEST_FUNCTIONS.register("machine_tablet_block_item", () -> MachineTabletGameTests::blockItemNamesItsBlock);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_SHORTCUT_WRITES =
+            TEST_FUNCTIONS.register("machine_tablet_shortcut_writes", () -> MachineTabletGameTests::tabletShortcutWritesTheMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_SHORTCUT_SPARES =
+            TEST_FUNCTIONS.register("machine_tablet_shortcut_spares", () -> MachineTabletGameTests::tabletShortcutSparesWhatIsNotAMachine);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_USE_RULE =
+            TEST_FUNCTIONS.register("machine_tablet_use_rule", () -> MachineTabletGameTests::tabletUseTakesABlockOnlyForAMachineWithAStylus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_GRID =
+            TEST_FUNCTIONS.register("recipe_tablet_transfer_grid", () -> RecipeTabletTransferGameTests::transferGridPlacesEachShownSlotInItsCell);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_MACHINE_REQUIRES =
+            TEST_FUNCTIONS.register("recipe_tablet_transfer_machine_requires", () -> RecipeTabletTransferGameTests::transferMachineNeedsAnInputAndAnOutput);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_MACHINE_WRITES =
+            TEST_FUNCTIONS.register("recipe_tablet_transfer_machine_writes", () -> RecipeTabletTransferGameTests::transferMachineIsWrittenAsTheScreenSendsIt);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> RECIPE_TABLET_TRANSFER_CRAFTING =
+            TEST_FUNCTIONS.register("recipe_tablet_transfer_crafting", () -> RecipeTabletTransferGameTests::transferCraftingSetsEveryCell);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_LAYOUT =
+            TEST_FUNCTIONS.register("machine_tablet_layout", () -> RecipeTabletMachineLayoutGameTests::machineFormFitsItsBoxes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TABLET_LABELS =
+            TEST_FUNCTIONS.register("machine_tablet_labels", () -> RecipeTabletMachineLayoutGameTests::machineLabelsFitTheirBoxesInEnglish);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_EXTREMES =
+            TEST_FUNCTIONS.register("batch_extremes", () -> WorkshopBatchGameTests::batchExtremesSaveAndClamp);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_NOTHING_SELECTED =
+            TEST_FUNCTIONS.register("mark_nothing_selected", () -> WorkshopMarkingGameTests::nothingSelectedLeavesAnUnmarkedFurnaceUsable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_LINKED_IS_CLICK =
+            TEST_FUNCTIONS.register("mark_linked_is_click", () -> WorkshopMarkingGameTests::linkedMachineIsTheStylusClick);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_BOARD_UNNAMED =
+            TEST_FUNCTIONS.register("mark_board_unnamed", () -> WorkshopMarkingGameTests::boardMarksAnUnnamedBlockButGolemDoesNot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_DENIED_NEVER =
+            TEST_FUNCTIONS.register("mark_denied_never", () -> WorkshopMarkingGameTests::deniedBlocksAreNeverMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_TROUGH_ALLOWED =
+            TEST_FUNCTIONS.register("mark_trough_allowed", () -> WorkshopMarkingGameTests::imbuingTroughIsAnAllowedMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MARK_ALLOWED_GOLEM_BOARD =
+            TEST_FUNCTIONS.register("mark_allowed_golem_board", () -> WorkshopMarkingGameTests::allowedMachineIsMarkedWithGolemOrBoard);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOAD_WORKSHOPS_LENIENT =
+            TEST_FUNCTIONS.register("load_workshops_lenient", () -> WorkshopLoadingGameTests::workshopsDropOnlyTheUnreadableEntries);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> LOAD_STORAGES_LENIENT =
+            TEST_FUNCTIONS.register("load_storages_lenient", () -> WorkshopLoadingGameTests::sharedStoragesDropOnlyTheUnreadableEntries);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_FROZEN_NO_POLL =
+            TEST_FUNCTIONS.register("batch_frozen_no_poll", () -> WorkshopBatchGameTests::frozenTickDoesNotPollBatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_TICKS_QUIET =
+            TEST_FUNCTIONS.register("batch_ticks_quiet", () -> WorkshopBatchGameTests::ticksDoNotNotifyAndPartIndexStaysPut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_GOLEMS_NEVER_FUEL =
+            TEST_FUNCTIONS.register("no_fuel_golems_never_fuel", () -> WorkshopNoFuelGameTests::golemsNeverFuelAFurnace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_LOGS_NOT_IN_FUEL_SLOT =
+            TEST_FUNCTIONS.register("no_fuel_logs_not_in_fuel_slot", () -> WorkshopNoFuelGameTests::logsAsIngredientNeverEnterTheFuelSlot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_WAITS_AND_RESUMES =
+            TEST_FUNCTIONS.register("no_fuel_waits_and_resumes", () -> WorkshopNoFuelGameTests::unfuelledFurnaceWaitsAndResumes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_OTHER_KEEPS_WORKING =
+            TEST_FUNCTIONS.register("no_fuel_other_keeps_working", () -> WorkshopNoFuelGameTests::otherMachineKeepsWorkingWhileOneWaitsForFuel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_HOPPER_ENDS_WAIT =
+            TEST_FUNCTIONS.register("no_fuel_hopper_ends_wait", () -> WorkshopNoFuelGameTests::hopperFedFuelEndsTheWait);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_RUNS_OUT_MIDBATCH =
+            TEST_FUNCTIONS.register("no_fuel_runs_out_midbatch", () -> WorkshopNoFuelGameTests::fuelRunningOutMidBatchWaitsAndResumes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_LEGACY_DATA_LOADS =
+            TEST_FUNCTIONS.register("no_fuel_legacy_data_loads", () -> WorkshopNoFuelGameTests::legacyFuelDataLoads);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_CANCEL_KEEPS_ITEMS =
+            TEST_FUNCTIONS.register("no_fuel_cancel_keeps_items", () -> WorkshopNoFuelGameTests::cancelWhileWaitingKeepsEveryItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_STOCK_WAITS =
+            TEST_FUNCTIONS.register("no_fuel_stock_waits", () -> WorkshopNoFuelGameTests::stockTargetWaitsForFuelAndResumes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_BUCKET_IN_FUEL_SLOT =
+            TEST_FUNCTIONS.register("no_fuel_bucket_in_fuel_slot", () -> WorkshopNoFuelGameTests::bucketInFuelSlotWaitsAndIsUntouched);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_LEGACY_POUCH_COAL =
+            TEST_FUNCTIONS.register("no_fuel_legacy_pouch_coal", () -> WorkshopNoFuelGameTests::legacyPouchCoalReturnsAndGolemTakesNewWork);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_LEGACY_OLD_SAVE =
+            TEST_FUNCTIONS.register("machine_legacy_old_save", () -> MachineLegacySaveGameTests::oldWorkshopSaveLoadsAndShowsOldFormats);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_LEGACY_OLD_TABLET =
+            TEST_FUNCTIONS.register("machine_legacy_old_tablet", () -> MachineLegacySaveGameTests::oldTabletItemKeepsItsTimeLimit);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_LEGACY_OLD_FURNACE_MARKS =
+            TEST_FUNCTIONS.register("machine_legacy_old_furnace_marks", () -> MachineLegacySaveGameTests::oldFurnacePresetMarksKeepLogsOutOfFuelSlot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_LEGACY_OLD_OWN_BATCH =
+            TEST_FUNCTIONS.register("machine_legacy_old_own_batch", () -> MachineLegacySaveGameTests::oldOwnBatchReleasesWhenMachineDiffersOrIsGone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_CANCEL_THEN_CLEAR =
+            TEST_FUNCTIONS.register("no_fuel_cancel_then_clear", () -> WorkshopNoFuelGameTests::cancelLeavesBatchThenClearFreesMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_LONG_WAIT_NOT_RESTARTED =
+            TEST_FUNCTIONS.register("no_fuel_long_wait_not_restarted", () -> WorkshopNoFuelGameTests::longWaitingBatchIsNotStartedAgain);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_OTHER_ORDERS_CONTINUE =
+            TEST_FUNCTIONS.register("no_fuel_other_orders_continue", () -> WorkshopNoFuelGameTests::golemDoesOtherOrdersWhileOneMachineWaits);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_ORDER_INTERRUPTED =
+            TEST_FUNCTIONS.register("no_fuel_order_interrupted", () -> WorkshopNoFuelGameTests::orderInterruptedByTimeLimit);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_PARTIAL_KEPT =
+            TEST_FUNCTIONS.register("no_fuel_partial_kept", () -> WorkshopNoFuelGameTests::timeLimitInterruptionKeepsPartialResults);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_STOCK_BACKOFF =
+            TEST_FUNCTIONS.register("no_fuel_stock_backoff", () -> WorkshopNoFuelGameTests::stockTargetBacksOffAndUsesOtherMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_FULL_STORAGE =
+            TEST_FUNCTIONS.register("no_fuel_full_storage", () -> WorkshopNoFuelGameTests::timeLimitInterruptionWithFullStorageKeepsIngredients);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_SLOW_WITHIN_LIMIT =
+            TEST_FUNCTIONS.register("no_fuel_slow_within_limit", () -> WorkshopNoFuelGameTests::slowMachineWithinTimeLimitIsNotInterrupted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_UNLOADED_NOT_COUNTED =
+            TEST_FUNCTIONS.register("no_fuel_unloaded_not_counted", () -> WorkshopNoFuelGameTests::unloadedMachineDoesNotCountTowardTimeLimit);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_UNREADABLE_DROPPED =
+            TEST_FUNCTIONS.register("batch_unreadable_dropped", () -> WorkshopBatchGameTests::unreadableBatchIsDroppedAloneYetOthersLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_SAVES_WITH_WORKSHOP =
+            TEST_FUNCTIONS.register("batch_saves_with_workshop", () -> WorkshopBatchGameTests::batchSavesWithItsWorkshop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_WORKSHOP_LIST_LOADS =
+            TEST_FUNCTIONS.register("batch_workshop_list_loads", () -> WorkshopBatchGameTests::workshopListFromBeforeBatchesLoads);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BATCH_CLAIM_COUNTED_ONCE =
+            TEST_FUNCTIONS.register("batch_claim_counted_once", () -> WorkshopBatchGameTests::batchClaimIsCountedOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_ONLY_OWNER_CONNECTS =
+            TEST_FUNCTIONS.register("workshop_link_only_owner_connects", () -> WorkshopLinkGameTests::onlyTheOwnerConnectsAndLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_OTHER_DIMENSION_LINKS_REFUSED =
+            TEST_FUNCTIONS.register("workshop_link_other_dimension_links_refused", () -> WorkshopLinkGameTests::linksFromAnotherDimensionAreRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SHELF_IS_NEVER_A_CONTAINER =
+            TEST_FUNCTIONS.register("workshop_link_shelf_is_never_a_container", () -> WorkshopLinkGameTests::shelfIsNeverAStorageContainer);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SHELF_TAKES_WRITTEN_TABLETS =
+            TEST_FUNCTIONS.register("workshop_link_shelf_takes_written_tablets", () -> WorkshopLinkGameTests::shelfTakesWrittenTabletsThroughUse);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SHELF_DROPS_TABLETS =
+            TEST_FUNCTIONS.register("workshop_link_shelf_drops_tablets", () -> WorkshopLinkGameTests::shelfDropsItsTabletsWhenBroken);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_BOARD_BREAK_ENDS =
+            TEST_FUNCTIONS.register("workshop_link_board_break_ends", () -> WorkshopLinkGameTests::boardBreakEndsTheWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_ALL_GONE_THEN_NEW_CONNECTS =
+            TEST_FUNCTIONS.register("workshop_link_all_gone_then_new_connects", () -> WorkshopLinkGameTests::allGolemsGoneThenNewOneConnects);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_SAVE_KEEPS_LINKS =
+            TEST_FUNCTIONS.register("workshop_link_save_keeps_links", () -> WorkshopLinkGameTests::workshopSaveKeepsItsLinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_OWN_THEN_SHELF =
+            TEST_FUNCTIONS.register("workshop_recipe_own_then_shelf", () -> WorkshopRecipeGameTests::ownTabletThenShelf);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_WITHOUT_TABLET_CRAFTS_FROM_SHELF =
+            TEST_FUNCTIONS.register("workshop_recipe_without_tablet_crafts_from_shelf", () -> WorkshopRecipeGameTests::golemWithoutTabletCraftsFromItsShelf);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_NO_TABLET_IS_NO_RECIPE =
+            TEST_FUNCTIONS.register("workshop_recipe_no_tablet_is_no_recipe", () -> WorkshopRecipeGameTests::noTabletIsNoRecipe);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_SHELF_TAKEN_MID_RUN =
+            TEST_FUNCTIONS.register("workshop_recipe_shelf_taken_mid_run", () -> WorkshopRecipeGameTests::shelfTabletTakenMidRunKeepsTheRun);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_RECIPE_CACHE_FOLLOWS =
+            TEST_FUNCTIONS.register("workshop_recipe_cache_follows", () -> WorkshopRecipeGameTests::cacheFollowsShelfAndLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RECIPE_ORDERABLE_AND_PREVIEWED =
+            TEST_FUNCTIONS.register("workshop_machine_recipe_orderable_and_previewed", () -> WorkshopMachineRecipeGameTests::machineOnlyItemIsOrderableAndPreviewed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RECIPE_OWN_TABLET_COUNTS =
+            TEST_FUNCTIONS.register("workshop_machine_recipe_own_tablet_counts", () -> WorkshopMachineRecipeGameTests::machineTabletInTheGolemCountsLikeAShelf);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RECIPE_RUN_ROUND_TRIP =
+            TEST_FUNCTIONS.register("workshop_machine_recipe_run_round_trip", () -> WorkshopMachineRecipeGameTests::craftRunKeepsItsRecipeFormThroughSaveAndNetwork);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_END_TO_END =
+            TEST_FUNCTIONS.register("workshop_machine_run_end_to_end", () -> WorkshopMachineRunGameTests::machineRunDeliversAnOrderEndToEnd);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_WAITING_CLEARED =
+            TEST_FUNCTIONS.register("workshop_machine_run_waiting_cleared", () -> WorkshopMachineRunGameTests::waitingBatchIsClearedAndFreesItsClaim);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_CLEARED_RUNNING =
+            TEST_FUNCTIONS.register("workshop_machine_run_cleared_running", () -> WorkshopMachineRunGameTests::runningBatchIsClearedThroughTheBoardAndConserved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_CLEAR_RELEASES =
+            TEST_FUNCTIONS.register("workshop_machine_run_clear_releases", () -> WorkshopMachineRunGameTests::clearRemovesReservationAndInterruptionBackoff);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_BATCH_SAVED =
+            TEST_FUNCTIONS.register("workshop_machine_run_batch_saved", () -> WorkshopMachineRunGameTests::batchKeepsItsProgressThroughSave);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_TIMER_SAVED =
+            TEST_FUNCTIONS.register("workshop_machine_run_timer_saved", () -> WorkshopMachineRunGameTests::timerKeepsItsProgressThroughSave);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_MACHINE_RUN_LEGACY_STUCK =
+            TEST_FUNCTIONS.register("workshop_machine_run_legacy_stuck", () -> WorkshopMachineRunGameTests::legacyStuckBatchLoadsAsWaitingWithFreshTimer);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FEED_COUNTS_ENTRIES =
+            TEST_FUNCTIONS.register("machine_feed_counts_entries", () -> WorkshopMachineFeedGameTests::feedCountsEveryIngredientEntryOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FEED_TRIES_SIDES =
+            TEST_FUNCTIONS.register("machine_feed_tries_sides", () -> WorkshopMachineFeedGameTests::feedTriesEverySideOfTheInputRole);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COLLECT_IS_PROGRESS =
+            TEST_FUNCTIONS.register("machine_collect_is_progress", () -> WorkshopMachineFeedGameTests::collectingMoreThanSeenIsProgress);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_PARTIAL_WAIT_FIXED =
+            TEST_FUNCTIONS.register("machine_partial_wait_fixed", () -> WorkshopMachineFeedGameTests::partialWaitIsFixedAndRestartsOnNewOutput);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACCESS_FACE_ORDER =
+            TEST_FUNCTIONS.register("machine_access_face_order", () -> MachineAccessGameTests::faceOrderPicksTopForInputAndBottomForOutput);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACCESS_FULL_NO_SPILL =
+            TEST_FUNCTIONS.register("machine_access_full_no_spill", () -> MachineAccessGameTests::fullChosenFaceDoesNotSpillToAnotherFace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACCESS_MARKS_OVERRIDE =
+            TEST_FUNCTIONS.register("machine_access_marks_override", () -> MachineAccessGameTests::markedSidesOverrideTheFaceOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACCESS_TWO_INGREDIENTS =
+            TEST_FUNCTIONS.register("machine_access_two_ingredients", () -> MachineAccessGameTests::differentIngredientsUseDifferentFaces);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACCESS_SIDE_ONLY =
+            TEST_FUNCTIONS.register("machine_access_side_only", () -> MachineAccessGameTests::machineWithOnlySideFacesWorks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACCESS_EMPTY_BOTTOM =
+            TEST_FUNCTIONS.register("machine_access_empty_bottom", () -> MachineAccessGameTests::emptyBottomFaceDoesNotFallThroughToSide);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_CHARCOAL_FUEL_BOARD =
+            TEST_FUNCTIONS.register("machine_capability_charcoal_fuel_board", () -> MachineCapabilityGameTests::charcoalFuelOnBoardIsNotCollected);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_CHARCOAL_FUEL_LONE =
+            TEST_FUNCTIONS.register("machine_capability_charcoal_fuel_lone", () -> MachineCapabilityGameTests::charcoalFuelWithoutBoardIsNotCollected);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_CHARCOAL_FUEL_FREE =
+            TEST_FUNCTIONS.register("machine_capability_charcoal_fuel_free", () -> MachineCapabilityGameTests::idleFurnaceWithCharcoalFuelIsFreeForCharcoalRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_CLEAR_FUEL_LOGS =
+            TEST_FUNCTIONS.register("machine_capability_clear_fuel_logs", () -> MachineCapabilityGameTests::clearNeverTakesFuelLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_CHARCOAL_RELOAD =
+            TEST_FUNCTIONS.register("machine_capability_charcoal_reload", () -> MachineCapabilityGameTests::charcoalLogsStayInInputAcrossReload);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_CHARCOAL_FULL =
+            TEST_FUNCTIONS.register("machine_capability_charcoal_full", () -> MachineCapabilityGameTests::charcoalLogsDoNotEnterFuelWhenInputIsFull);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_NOT_COLLECTED =
+            TEST_FUNCTIONS.register("machine_capability_not_collected", () -> MachineCapabilityGameTests::emptyBucketAndForeignItemsAreNotCollected);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_MARKS_OVERRIDE =
+            TEST_FUNCTIONS.register("machine_capability_marks_override", () -> MachineCapabilityGameTests::marksOverrideFurnaceFaceOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_NON_FURNACE =
+            TEST_FUNCTIONS.register("machine_capability_non_furnace", () -> MachineCapabilityGameTests::nonFurnaceMachineThroughCapabilities);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CAPABILITY_PLAYER_EMPTIES =
+            TEST_FUNCTIONS.register("machine_capability_player_empties", () -> MachineCapabilityGameTests::playerEmptyingFurnaceKeepsBatchAndConserves);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_KNOWN_OUTPUT_SLAB_FINISHED =
+            TEST_FUNCTIONS.register("machine_known_output_slab_finished", () -> MachineKnownOutputGameTests::dryingSlabFinishedOutputCollectedBeforeFeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_KNOWN_OUTPUT_SLAB_OTHER =
+            TEST_FUNCTIONS.register("machine_known_output_slab_other", () -> MachineKnownOutputGameTests::dryingSlabOutputOfAnotherKnownRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_KNOWN_OUTPUT_TROUGH_OTHER =
+            TEST_FUNCTIONS.register("machine_known_output_trough_other", () -> MachineKnownOutputGameTests::troughOutputOfAnotherKnownRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_KNOWN_OUTPUT_EMPTY_BUCKET =
+            TEST_FUNCTIONS.register("machine_known_output_empty_bucket", () -> MachineKnownOutputGameTests::emptyBucketInFuelSlotDoesNotBlockNewBatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_KNOWN_OUTPUT_UNKNOWN_ITEM =
+            TEST_FUNCTIONS.register("machine_known_output_unknown_item", () -> MachineKnownOutputGameTests::unknownItemInOutputIsFreeAndNotTaken);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_KNOWN_OUTPUT_LONE_LEFTOVER =
+            TEST_FUNCTIONS.register("machine_known_output_lone_leftover", () -> MachineKnownOutputGameTests::loneGolemCollectsOwnLeftoverBeforeFeeding);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_KNOWN_OUTPUT_LONE_TABLET =
+            TEST_FUNCTIONS.register("machine_known_output_lone_tablet", () -> MachineKnownOutputGameTests::loneGolemTabletChangedLeavesOldResultUntouched);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_KNOWN_OUTPUT_FULL_STORAGE =
+            TEST_FUNCTIONS.register("machine_known_output_full_storage", () -> MachineKnownOutputGameTests::fullStorageContinuesOnceRoomAppears);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_OLD_OUTPUT_EMPTIED =
+            TEST_FUNCTIONS.register("machine_old_output_emptied", () -> WorkshopMachineRunGameTests::oldOutputIsEmptiedBeforeAnyBatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FREE_SKIPS_BLOCKED =
+            TEST_FUNCTIONS.register("machine_free_skips_blocked", () -> WorkshopMachineRunGameTests::freeMachineSkipsAMachineThatTakesNoCraft);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COLLECT_PARTIAL =
+            TEST_FUNCTIONS.register("machine_collect_partial", () -> WorkshopMachineRunGameTests::partlyFinishedBatchIsCollectedWhenNothingElseStarts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COLLECT_FINISHED_FIRST =
+            TEST_FUNCTIONS.register("machine_collect_finished_first", () -> WorkshopMachineRunGameTests::finishedBatchIsCollectedBeforeAnotherRunStarts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_SURPLUS_TO_STORAGE =
+            TEST_FUNCTIONS.register("machine_surplus_to_storage", () -> WorkshopMachineRunGameTests::orderGetsExactlyItsGlassWhenTheFurnaceMakesMore);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TWO_FURNACES =
+            TEST_FUNCTIONS.register("machine_two_furnaces", () -> WorkshopMachineRunGameTests::oneGolemTwoFurnacesRunBothAtOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_TWO_GOLEMS =
+            TEST_FUNCTIONS.register("machine_two_golems", () -> WorkshopMachineRunGameTests::twoGolemsShareOneFurnace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GOLEM_DIES =
+            TEST_FUNCTIONS.register("machine_golem_dies", () -> WorkshopMachineRunGameTests::anotherGolemCollectsAfterOneDies);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_WAITS_FUEL_RECOVERS =
+            TEST_FUNCTIONS.register("machine_waits_fuel_recovers", () -> WorkshopMachineRunGameTests::waitsForFuelAndRecoversWhenFuelIsAdded);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_COUNTS_ONE_GROUP =
+            TEST_FUNCTIONS.register("machine_counts_one_group_each", () -> WorkshopMachineRunGameTests::machineCountsPutEachMachineInOneGroup);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CANCEL_RUNS =
+            TEST_FUNCTIONS.register("machine_cancel_runs", () -> WorkshopMachineRunGameTests::orderCancelledWhileTheBatchRuns);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CANCEL_GATHERING =
+            TEST_FUNCTIONS.register("machine_cancel_gathering", () -> WorkshopMachineRunGameTests::orderCancelledWhileGathering);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CANCEL_CARRYING =
+            TEST_FUNCTIONS.register("machine_cancel_carrying", () -> WorkshopMachineRunGameTests::orderCancelledWhileCarryingResults);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_CLEAR_BY_PLAYER =
+            TEST_FUNCTIONS.register("machine_clear_by_player", () -> WorkshopMachineRunGameTests::clearIsAPlayersActionWithReach);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_BLOCKED_GIVES_UP =
+            TEST_FUNCTIONS.register("machine_blocked_gives_up", () -> WorkshopMachineRunGameTests::blockedMachineEndsTheRunAfterTenSeconds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_STOCK_SURPLUS =
+            TEST_FUNCTIONS.register("machine_flow_stock_surplus", () -> WorkshopMachineFlowGameTests::stockSurplusFromTheFurnaceStartsNoNewRun);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_PICKUP_MID_BATCH =
+            TEST_FUNCTIONS.register("machine_flow_pickup_mid_batch", () -> WorkshopMachineFlowGameTests::pickedUpGolemMidBatchIsPlacedAgain);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_SAVE_MID_BATCH =
+            TEST_FUNCTIONS.register("machine_flow_save_mid_batch", () -> WorkshopMachineFlowGameTests::savedAndLoadedMidBatchKeepsBatchAndGolem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_FULL_CHEST =
+            TEST_FUNCTIONS.register("machine_flow_full_chest", () -> WorkshopMachineFlowGameTests::fullOutputChestKeepsGlassThenTakesItWhenRoomAppears);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_FLOW_DRYING_SLAB =
+            TEST_FUNCTIONS.register("machine_flow_drying_slab", () -> WorkshopMachineFlowGameTests::dryingSlabWithLightFromOrderToDelivery);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_UNMARK_RUNNING =
+            TEST_FUNCTIONS.register("machine_gone_unmark_running", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.UNMARK, WorkshopMachineGoneGameTests.Moment.RUNNING));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_UNMARK_INGREDIENTS =
+            TEST_FUNCTIONS.register("machine_gone_unmark_ingredients", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.UNMARK, WorkshopMachineGoneGameTests.Moment.WITH_INGREDIENTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_UNMARK_CARRYING =
+            TEST_FUNCTIONS.register("machine_gone_unmark_carrying", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.UNMARK, WorkshopMachineGoneGameTests.Moment.CARRYING_RESULTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BREAK_RUNNING =
+            TEST_FUNCTIONS.register("machine_gone_break_running", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BREAK, WorkshopMachineGoneGameTests.Moment.RUNNING));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BREAK_INGREDIENTS =
+            TEST_FUNCTIONS.register("machine_gone_break_ingredients", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BREAK, WorkshopMachineGoneGameTests.Moment.WITH_INGREDIENTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BREAK_CARRYING =
+            TEST_FUNCTIONS.register("machine_gone_break_carrying", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BREAK, WorkshopMachineGoneGameTests.Moment.CARRYING_RESULTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_REPLACE_RUNNING =
+            TEST_FUNCTIONS.register("machine_gone_replace_running", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.REPLACE, WorkshopMachineGoneGameTests.Moment.RUNNING));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_REPLACE_INGREDIENTS =
+            TEST_FUNCTIONS.register("machine_gone_replace_ingredients", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.REPLACE, WorkshopMachineGoneGameTests.Moment.WITH_INGREDIENTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_REPLACE_CARRYING =
+            TEST_FUNCTIONS.register("machine_gone_replace_carrying", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.REPLACE, WorkshopMachineGoneGameTests.Moment.CARRYING_RESULTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BOARD_RUNNING =
+            TEST_FUNCTIONS.register("machine_gone_board_running", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BOARD_BREAK, WorkshopMachineGoneGameTests.Moment.RUNNING));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BOARD_INGREDIENTS =
+            TEST_FUNCTIONS.register("machine_gone_board_ingredients", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BOARD_BREAK, WorkshopMachineGoneGameTests.Moment.WITH_INGREDIENTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_BOARD_CARRYING =
+            TEST_FUNCTIONS.register("machine_gone_board_carrying", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.BOARD_BREAK, WorkshopMachineGoneGameTests.Moment.CARRYING_RESULTS));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NO_FUEL_DOES_NOT_BLOCK_OTHER_WORK =
+            TEST_FUNCTIONS.register("no_fuel_does_not_block_other_work", () -> WorkshopNoFuelGameTests::unfuelledMachineDoesNotBlockOtherWork);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_SAYS_NO_MACHINE_UNTIL_MARKED =
+            TEST_FUNCTIONS.register("order_says_no_machine_until_marked", () -> WorkshopOrderStateGameTests::orderSaysNoMachineUntilOneIsMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_WAITS_FOR_FREE_MARKED_MACHINE =
+            TEST_FUNCTIONS.register("order_waits_for_free_marked_machine", () -> WorkshopOrderStateGameTests::orderWaitsForAFreeMarkedMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_WAITS_WITHOUT_FUEL =
+            TEST_FUNCTIONS.register("order_waits_without_fuel", () -> WorkshopOrderStateGameTests::orderWaitsWithoutFuelThenFinishes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_WITH_RESULTS_MADE_FINISHES =
+            TEST_FUNCTIONS.register("order_with_results_made_finishes", () -> WorkshopOrderStateGameTests::orderWithResultsMadeFinishes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_NAMES_MACHINE_AND_MARKED =
+            TEST_FUNCTIONS.register("preview_names_machine_and_marked", () -> WorkshopOrderStateGameTests::previewNamesTheMachineAndWhetherItIsMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ROW_SHOWS_BATCH =
+            TEST_FUNCTIONS.register("machine_row_shows_batch", () -> WorkshopMachineRowsGameTests::machineRowShowsItsBatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_LIST_BOUNDED_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("machine_list_bounded_round_trips", () -> WorkshopMachineRowsGameTests::machineListIsBoundedAndTheSnapshotRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_NOT_RESENT_WHILE_BATCH_RUNS =
+            TEST_FUNCTIONS.register("machine_not_resent_while_batch_runs", () -> WorkshopMachineRowsGameTests::machineIsNotResentWhileItsBatchOnlyRuns);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SHOWS_NO_MACHINE =
+            TEST_FUNCTIONS.register("golem_shows_no_machine", () -> GolemMachineStatusGameTests::golemShowsNoMachineUntilOneIsMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SHOWS_NO_FREE_MACHINE =
+            TEST_FUNCTIONS.register("golem_shows_no_free_machine", () -> GolemMachineStatusGameTests::golemShowsNoFreeMachineWhileItsMachineIsBusy);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> UNKNOWN_STATES_REJECTED =
+            TEST_FUNCTIONS.register("unknown_states_rejected", () -> WorkshopOrderStateGameTests::unknownStatesAreRejectedOnTheWire);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_SHOWS_PROCESSING =
+            TEST_FUNCTIONS.register("order_shows_processing", () -> WorkshopOrderStateGameTests::orderShowsProcessingWhileTheFurnaceSmelts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_NOT_FED_WHILE_GATHERED =
+            TEST_FUNCTIONS.register("machine_gone_not_fed_while_gathered", () -> WorkshopMachineGoneGameTests::goneMachineIsNotFedWhileTheIngredientsAreGathered);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_ACTION_OWNER_ONLY =
+            TEST_FUNCTIONS.register("machine_action_owner_only", () -> WorkshopMachineActionGameTests::sidesAreTheOwnersAndValidated);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_LIT_KEEPS_BATCH =
+            TEST_FUNCTIONS.register("machine_gone_lit_keeps_batch", () -> helper -> WorkshopMachineGoneGameTests.machineGoes(helper, WorkshopMachineGoneGameTests.Gone.LIT, WorkshopMachineGoneGameTests.Moment.RUNNING));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_WAITING_UNMARKED =
+            TEST_FUNCTIONS.register("machine_gone_waiting_unmarked", () -> WorkshopMachineGoneGameTests::waitingUnfuelledMachineUnmarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_WAITING_BROKEN =
+            TEST_FUNCTIONS.register("machine_gone_waiting_broken", () -> WorkshopMachineGoneGameTests::waitingUnfuelledMachineBroken);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MACHINE_GONE_WAITING_REPLACED =
+            TEST_FUNCTIONS.register("machine_gone_waiting_replaced", () -> WorkshopMachineGoneGameTests::waitingUnfuelledMachineReplaced);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_LINK_STYLUS_CLICKS =
+            TEST_FUNCTIONS.register("workshop_link_stylus_clicks", () -> WorkshopLinkGameTests::stylusClicksConnectBoardAndLinkParts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_ZERO_REMOVES_TARGET =
+            TEST_FUNCTIONS.register("action_standing_zero_removes_target", () -> WorkshopActionGameTests::standingZeroRemovesTheTarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_STANDING_REFUSED_FOR_STRANGER =
+            TEST_FUNCTIONS.register("action_standing_refused_for_stranger", () -> WorkshopActionGameTests::standingAmountRefusedForStranger);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNT_STANDING_STOCK_BOTH_HALVES =
+            TEST_FUNCTIONS.register("count_standing_stock_both_halves", () -> WorkshopCountGameTests::standingStockCountsBothHalves);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNT_DOUBLE_CHEST_BOTH_LINKED_ONCE =
+            TEST_FUNCTIONS.register("count_double_chest_both_linked_once", () -> WorkshopCountGameTests::doubleChestBothHalvesLinkedCountOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> COUNT_DOUBLE_CHEST_TWO_RANKS_ONCE =
+            TEST_FUNCTIONS.register("count_double_chest_two_ranks_once", () -> WorkshopCountGameTests::doubleChestHalvesInTwoRanksCountOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_NO_ACCEPTOR =
+            TEST_FUNCTIONS.register("order_no_acceptor", () -> WorkshopCountGameTests::orderWithNoAcceptorIsNoAcceptor);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_NO_TARGET =
+            TEST_FUNCTIONS.register("order_no_target", () -> WorkshopCountGameTests::orderWithUnusableChosenPlaceIsNoTarget);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_FOLLOWS_CONNECT =
+            TEST_FUNCTIONS.register("menu_follows_connect_while_open", () -> WorkshopMenuFollowGameTests::menuFollowsConnectWhileOpen);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_STOPS_COUNTING_REMOVED =
+            TEST_FUNCTIONS.register("menu_stops_counting_removed", () -> WorkshopMenuFollowGameTests::menuStopsCountingRemovedWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MENU_MOVES_COUNT_TO_REPLACED =
+            TEST_FUNCTIONS.register("menu_moves_count_to_replaced", () -> WorkshopMenuFollowGameTests::menuMovesCountToReplacedWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_CLOSE =
+            TEST_FUNCTIONS.register("viewers_end_on_close", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnClose);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_REPLACE =
+            TEST_FUNCTIONS.register("viewers_end_on_replace", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnReplaceByAnotherMenu);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_LOGOUT =
+            TEST_FUNCTIONS.register("viewers_end_on_logout", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnLogout);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_DEATH =
+            TEST_FUNCTIONS.register("viewers_end_on_death", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnDeath);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> VIEWERS_END_ON_DIMENSION =
+            TEST_FUNCTIONS.register("viewers_end_on_dimension", () -> WorkshopMenuFollowGameTests::viewerCountEndsOnDimensionChange);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_BUILD_SCANS_BOUNDED =
+            TEST_FUNCTIONS.register("board_build_scans_bounded", () -> WorkshopBoundedWorkGameTests::buildScansDoNotGrowWithOrders);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_IDLE_WAITS =
+            TEST_FUNCTIONS.register("choose_idle_waits", () -> WorkshopChooseGameTests::idleGolemWaitsBeforeNextScan);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_WAKES_ON_ORDER =
+            TEST_FUNCTIONS.register("choose_wakes_on_order", () -> WorkshopChooseGameTests::placedOrderWakesIdleGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_64TH_REACHED =
+            TEST_FUNCTIONS.register("choose_64th_reached", () -> WorkshopChooseGameTests::sixtyFourthOrderIsReachedWhileFirstBlocked);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SCANS_BOUNDED =
+            TEST_FUNCTIONS.register("choose_scans_bounded", () -> WorkshopChooseGameTests::choiceScansDoNotGrowWithOrders);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_FIRST_ORDER_FIRST =
+            TEST_FUNCTIONS.register("choose_first_order_first", () -> WorkshopChooseGameTests::firstOrderIsServedBeforeSecond);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_MOVED_NEXT =
+            TEST_FUNCTIONS.register("choose_moved_order_next", () -> WorkshopChooseGameTests::movedOrderIsChosenNext);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_ORDER_SETTING =
+            TEST_FUNCTIONS.register("choose_order_setting_decides", () -> WorkshopChooseGameTests::orderSettingDecidesTheFirstGroup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_WAKES_NO_STARVE =
+            TEST_FUNCTIONS.register("choose_wakes_do_not_starve", () -> WorkshopChooseGameTests::wakesDoNotStarveLaterPlaces);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SECOND_HELPS =
+            TEST_FUNCTIONS.register("choose_second_golem_helps", () -> WorkshopChooseGameTests::secondGolemHelpsWithFirstOrder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SECOND_TAKES =
+            TEST_FUNCTIONS.register("choose_second_golem_takes_second", () -> WorkshopChooseGameTests::secondGolemTakesSecondOrderWhenFirstIsClaimed);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_WAKE_SCOPE =
+            TEST_FUNCTIONS.register("choose_wake_reaches_only_its_scope", () -> WorkshopChooseGameTests::wakeReachesOnlyItsScope);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_STATE_REMOVED =
+            TEST_FUNCTIONS.register("choose_state_removed", () -> WorkshopChooseGameTests::stateIsRemovedWithItsGolemAndWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_SORTED_WITHOUT_ITEM =
+            TEST_FUNCTIONS.register("stall_sorted_chest_without_item", () -> WorkshopChooseGameTests::stallSortedChestWithoutItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_SORTED_REFUSING_SEAL =
+            TEST_FUNCTIONS.register("stall_sorted_chest_refusing_seal", () -> WorkshopChooseGameTests::stallSortedChestRefusingSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_SORTED_HOLDING_ITEM =
+            TEST_FUNCTIONS.register("stall_sorted_chest_holding_item", () -> WorkshopChooseGameTests::stallSortedChestHoldingItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_FULL_CHEST =
+            TEST_FUNCTIONS.register("stall_full_chest_says_no_room", () -> WorkshopChooseGameTests::stallFullChestSaysNoRoomThenDelivers);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STALL_DOUBLE_CHEST =
+            TEST_FUNCTIONS.register("stall_double_chest_other_half", () -> WorkshopChooseGameTests::stallDoubleChestOtherHalf);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_LINKS =
+            TEST_FUNCTIONS.register("stylus_part_links_through_workshop", () -> StylusPartGameTests::partLinksAndUnlinksThroughSelectedWorkshop);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_STRANGER =
+            TEST_FUNCTIONS.register("stylus_part_stranger_refused", () -> StylusPartGameTests::strangerIsRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_FAR =
+            TEST_FUNCTIONS.register("stylus_part_far_and_other_dimension", () -> StylusPartGameTests::farPartAndOtherDimensionAreRefused);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_GONE =
+            TEST_FUNCTIONS.register("stylus_part_gone_workshop_clears", () -> StylusPartGameTests::goneWorkshopClearsTheSelection);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_SHELF =
+            TEST_FUNCTIONS.register("stylus_part_shelf_not_used", () -> StylusPartGameTests::shelfIsNotUsedByTheClick);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_HINTS =
+            TEST_FUNCTIONS.register("stylus_part_hint_table", () -> StylusPartGameTests::partHintTable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PART_SHARED =
+            TEST_FUNCTIONS.register("stylus_part_golem_and_workshop_share", () -> StylusPartGameTests::golemAndWorkshopShareTheRule);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AUTO_SEAL_MOVES_DELIVERY =
+            TEST_FUNCTIONS.register("auto_seal_change_moves_delivery", () -> AutomaticDeliveryGameTests::sealChangeMidRunMovesDeliveryToAnotherPlace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> AUTO_SEAL_RETURNS_TO_STORAGE =
+            TEST_FUNCTIONS.register("auto_seal_change_returns_to_storage", () -> AutomaticDeliveryGameTests::sealChangeMidRunWithNoPlaceReturnsToStorage);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CLAIMS_BALANCED_WHILE_FULL =
+            TEST_FUNCTIONS.register("claims_balanced_while_full", () -> WorkshopClaimGameTests::claimsStayBalancedWhileFull);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CLAIMS_BALANCED_AFTER_RESTORE =
+            TEST_FUNCTIONS.register("claims_balanced_after_pickup_restore", () -> WorkshopClaimGameTests::claimsStayBalancedAfterPickupAndRestore);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_OUTSIDE_WORKSHOP =
+            TEST_FUNCTIONS.register("delivery_outside_workshop_ends_run", () -> CraftDeliveryGameTests::deliveryOutsideWorkshopEndsTheRun);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_OVERSHOOT =
+            TEST_FUNCTIONS.register("delivery_overshoot_delivers_owed_first", () -> CraftDeliveryGameTests::overshootDeliversOwedBeforeRunEnds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_FINISHED_ORDER =
+            TEST_FUNCTIONS.register("delivery_finished_order_ends_run", () -> CraftDeliveryGameTests::deliveryToFinishedOrderEndsTheRun);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_SETTLING =
+            TEST_FUNCTIONS.register("delivery_settling_waits", () -> CraftDeliveryGameTests::deliveryWhileMembershipSettlesWaits);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_WITH_ROOM =
+            TEST_FUNCTIONS.register("delivery_with_room_moves", () -> CraftDeliveryGameTests::deliveryWithRoomMoves);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DELIVERY_FULL_NO_ROOM =
+            TEST_FUNCTIONS.register("delivery_full_container_no_room", () -> CraftDeliveryGameTests::deliveryIntoFullContainerIsNoRoom);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_SCOPE_CHANGE_WAKES =
+            TEST_FUNCTIONS.register("choose_scope_change_wakes", () -> WorkshopChooseGameTests::scopeChangeCountsAsAWake);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CANCEL_RETURNS_EVERYTHING =
+            TEST_FUNCTIONS.register("cancel_returns_everything", () -> WorkshopChooseGameTests::cancelReturnsEverythingExactly);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHOOSE_INCOMPLETE_PASS =
+            TEST_FUNCTIONS.register("choose_incomplete_pass", () -> WorkshopChooseGameTests::incompletePassLooksAgainNextTick);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_TYPED_AMOUNT_CLAMPED =
+            TEST_FUNCTIONS.register("board_typed_amount_clamped", () -> BoardAmountRulesGameTests::typedAmountIsClampedAndEmptyIsNoAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_CLIENT_SERVER_MAXIMUMS =
+            TEST_FUNCTIONS.register("board_client_server_maximums", () -> BoardAmountRulesGameTests::clientAndServerShareTheMaximums);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ACTION_COMPONENTS_DECIDE_THE_ITEM =
+            TEST_FUNCTIONS.register("action_components_decide_the_item", () -> WorkshopActionGameTests::componentsDecideTheItem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT =
+            TEST_FUNCTIONS.register("preview_validates_reach_item_and_amount", () -> WorkshopPreviewGameTests::previewValidatesReachItemAndAmount);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_ANSWER_REPEATS_THE_REQUEST =
+            TEST_FUNCTIONS.register("preview_answer_repeats_the_request", () -> WorkshopPreviewGameTests::previewAnswerRepeatsTheRequest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_IS_RATE_LIMITED =
+            TEST_FUNCTIONS.register("preview_is_rate_limited", () -> WorkshopPreviewGameTests::previewIsRateLimited);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_WITHOUT_CRAFTING_GOLEM_SAYS_SO =
+            TEST_FUNCTIONS.register("preview_without_crafting_golem_says_so", () -> WorkshopPreviewGameTests::previewWithoutCraftingGolemSaysSo);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_LISTS_MISSING_INGREDIENTS =
+            TEST_FUNCTIONS.register("preview_lists_missing_ingredients", () -> WorkshopPreviewGameTests::previewListsMissingIngredients);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_MERGES_REPEATED_INGREDIENTS =
+            TEST_FUNCTIONS.register("preview_merges_repeated_ingredients", () -> WorkshopPreviewGameTests::previewMergesRepeatedIngredients);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_MERGED_INGREDIENT_SUMS_AVAILABLE =
+            TEST_FUNCTIONS.register("preview_merged_ingredient_sums_available", () -> WorkshopPreviewGameTests::previewMergedIngredientSumsAvailable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_COUNTS_PLANKS_IN_DEPOSIT =
+            TEST_FUNCTIONS.register("preview_counts_planks_in_deposit", () -> WorkshopPreviewGameTests::previewCountsPlanksOnlyInDepositChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_BOTH_CHEST_IS_NOT_DEPOSIT_ONLY =
+            TEST_FUNCTIONS.register("preview_both_chest_is_not_deposit_only", () -> WorkshopPreviewGameTests::previewBothChestIsNotDepositOnly);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PREVIEW_DEPOSIT_STOCK_TARGET_SURPLUS =
+            TEST_FUNCTIONS.register("preview_deposit_stock_target_surplus", () -> WorkshopPreviewGameTests::previewDepositStockTargetLeavesOnlySurplus);
+
     // --- Test environments ---
 
     public static final DeferredHolder<MapCodec<? extends TestEnvironmentDefinition<?>>, MapCodec<? extends TestEnvironmentDefinition<?>>> GLAZED_LAMP_MIDNIGHT_ENVIRONMENT =
@@ -1866,6 +3428,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FORMULA_OSTRACON_FILLS_A_FITTING_GAP =
             TEST_FUNCTIONS.register("formula_ostracon_fills_a_fitting_gap", () -> RelicGameTests::formulaOstraconFillsAFittingGap);
+
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FORMULA_OSTRACON_THAT_DOES_NOT_FIT_PROBES =
             TEST_FUNCTIONS.register("formula_ostracon_that_does_not_fit_probes", () -> RelicGameTests::formulaOstraconThatDoesNotFitProbes);
@@ -2428,6 +3991,892 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> READINGS_RESET_CLEARS_READINGS_AND_SESHTAS =
             TEST_FUNCTIONS.register("readings_reset_clears_readings_and_seshta", () -> SeshtaCommandGameTests::readingsResetClearsReadingsAndSeshtas);
 
+    // --- Production planning (pure) ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STICKS_AND_TORCHES_FROM_LOGS_AND_COAL =
+            TEST_FUNCTIONS.register("production_sticks_and_torches_from_logs_and_coal", () -> ProductionPlannerGameTests::productionSticksAndTorchesFromLogsAndCoal);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STICKS_FROM_LOGS =
+            TEST_FUNCTIONS.register("production_sticks_from_logs", () -> ProductionPlannerGameTests::productionSticksFromLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_TORCH_NEEDS_THREE_LEVELS =
+            TEST_FUNCTIONS.register("production_torch_needs_three_levels", () -> ProductionPlannerGameTests::productionTorchNeedsThreeLevels);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CHEST_FROM_LOGS =
+            TEST_FUNCTIONS.register("production_chest_from_logs", () -> ProductionPlannerGameTests::productionChestFromLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_IRON_CIRCLE_BOTH_DIRECTIONS =
+            TEST_FUNCTIONS.register("production_iron_circle_both_directions", () -> ProductionPlannerGameTests::productionIronCircleBothDirections);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FIRST_RECIPE_IMPOSSIBLE_IS_SKIPPED =
+            TEST_FUNCTIONS.register("production_first_recipe_impossible_is_skipped", () -> ProductionPlannerGameTests::productionFirstRecipeImpossibleIsSkipped);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LEAST_MISSING_RECIPE_IS_REPORTED =
+            TEST_FUNCTIONS.register("production_least_missing_recipe_is_reported", () -> ProductionPlannerGameTests::productionLeastMissingRecipeIsReported);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_TAG_PLANKS_FROM_LOGS_WITH_MIXED_STOCK =
+            TEST_FUNCTIONS.register("production_tag_planks_from_logs_with_mixed_stock", () -> ProductionPlannerGameTests::productionTagPlanksFromLogsWithMixedStock);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SHARED_INTERMEDIATE_IS_ONE_STEP =
+            TEST_FUNCTIONS.register("production_shared_intermediate_is_one_step", () -> ProductionPlannerGameTests::productionSharedIntermediateIsOneStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ROUNDING_LEAVES_SURPLUS =
+            TEST_FUNCTIONS.register("production_rounding_leaves_surplus", () -> ProductionPlannerGameTests::productionRoundingLeavesSurplus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_BUCKETS_NEED_REFILL_RECIPE =
+            TEST_FUNCTIONS.register("production_buckets_need_refill_recipe", () -> ProductionPlannerGameTests::productionBucketsNeedRefillRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_REMAINDERS_COUNT_AFTER_THEIR_STEP =
+            TEST_FUNCTIONS.register("production_remainders_count_after_their_step", () -> ProductionPlannerGameTests::productionRemaindersCountAfterTheirStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_REMAINDERS_REUSED_BY_LATER_STEP =
+            TEST_FUNCTIONS.register("production_remainders_reused_by_later_step", () -> ProductionPlannerGameTests::productionRemaindersReusedByLaterStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SMELTING_IS_A_STEP =
+            TEST_FUNCTIONS.register("production_smelting_is_a_step", () -> ProductionPlannerGameTests::productionSmeltingIsAStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_NOTHING_IN_STOCK_IS_MISSING =
+            TEST_FUNCTIONS.register("production_nothing_in_stock_is_missing", () -> ProductionPlannerGameTests::productionNothingInStockIsMissing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_NO_RECIPE_IS_MISSING =
+            TEST_FUNCTIONS.register("production_no_recipe_is_missing", () -> ProductionPlannerGameTests::productionNoRecipeIsMissing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HUGE_AMOUNT_IS_TOO_LARGE =
+            TEST_FUNCTIONS.register("production_huge_amount_is_too_large", () -> ProductionPlannerGameTests::productionHugeAmountIsTooLarge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORK_BOUND_IS_TOO_LARGE =
+            TEST_FUNCTIONS.register("production_work_bound_is_too_large", () -> ProductionPlannerGameTests::productionWorkBoundIsTooLarge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HUNDRED_RECIPES_WITHIN_WORK_BOUND =
+            TEST_FUNCTIONS.register("production_hundred_recipes_within_work_bound", () -> ProductionPlannerGameTests::productionHundredRecipesWithinWorkBound);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_IS_DETERMINISTIC =
+            TEST_FUNCTIONS.register("production_is_deterministic", () -> ProductionPlannerGameTests::productionIsDeterministic);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CODEC_ROUND_TRIP =
+            TEST_FUNCTIONS.register("production_codec_round_trip", () -> ProductionPlannerGameTests::productionCodecRoundTrip);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_DAMAGED_PLANS_ARE_REFUSED =
+            TEST_FUNCTIONS.register("production_damaged_plans_are_refused", () -> ProductionPlannerGameTests::productionDamagedPlansAreRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SUMMARY_MATCHES_PLAN =
+            TEST_FUNCTIONS.register("production_summary_matches_plan", () -> ProductionPlannerGameTests::productionSummaryMatchesPlan);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RANDOM_PLANS_HOLD_THEIR_RULES =
+            TEST_FUNCTIONS.register("production_random_plans_hold_their_rules", () -> ProductionPropertyGameTests::randomPlansHoldTheirRules);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS =
+            TEST_FUNCTIONS.register("production_workshop_single_step_matches_ingredients", () -> WorkshopProductionGameTests::workshopSingleStepMatchesIngredients);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFTING_MATCHES_CRAFT_PLANNER =
+            TEST_FUNCTIONS.register("production_crafting_matches_craft_planner", () -> ProductionCraftingGameTests::craftingMatchesCraftPlanner);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_REMAINDERS_FOLLOW_THE_PICK =
+            TEST_FUNCTIONS.register("production_remainders_follow_the_pick", () -> ProductionCraftingGameTests::productionRemaindersFollowThePick);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MISSING_NAMES_THE_LOWEST_ITEMS =
+            TEST_FUNCTIONS.register("production_missing_names_the_lowest_items", () -> ProductionPlannerGameTests::productionMissingNamesTheLowestItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORK_UNITS_OF_TYPICAL_PLANS =
+            TEST_FUNCTIONS.register("production_work_units_of_typical_plans", () -> ProductionPlannerGameTests::productionWorkUnitsOfTypicalPlans);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_TWO_STEPS_FROM_LOGS_TO_CHEST =
+            TEST_FUNCTIONS.register("production_workshop_two_steps_from_logs_to_chest", () -> WorkshopProductionGameTests::workshopTwoStepsFromLogsToChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_TAG_CELL_TAKES_ANY_PLANKS =
+            TEST_FUNCTIONS.register("production_workshop_tag_cell_takes_any_planks", () -> WorkshopProductionGameTests::workshopTagCellTakesAnyPlanks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_MACHINE_NEEDS_MARKED_FURNACE =
+            TEST_FUNCTIONS.register("production_workshop_machine_needs_marked_furnace", () -> WorkshopProductionGameTests::workshopMachineRecipeNeedsMarkedFurnace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_UNLOADED_SHELF_IS_NOT_READ =
+            TEST_FUNCTIONS.register("production_workshop_unloaded_shelf_is_not_read", () -> WorkshopProductionGameTests::workshopUnloadedShelfIsNotRead);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED =
+            TEST_FUNCTIONS.register("production_workshop_missing_item_is_named", () -> WorkshopProductionGameTests::workshopMissingItemIsNamed);
+
+    // --- Productions: the saved form and the record operations ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_CODEC_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("production_record_codec_round_trips", () -> ProductionRecordGameTests::productionCodecRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_OLD_SAVE_LOADS =
+            TEST_FUNCTIONS.register("production_record_old_save_loads", () -> ProductionRecordGameTests::oldSaveLoadsWithoutProductions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_DAMAGED_IS_DROPPED =
+            TEST_FUNCTIONS.register("production_record_damaged_is_dropped", () -> ProductionRecordGameTests::damagedProductionIsDroppedAlone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN =
+            TEST_FUNCTIONS.register("production_record_collect_stops_at_plan", () -> ProductionRecordGameTests::collectStopsAtThePlanAndEndKeepsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PROGRESS_CODEC_ROUND_TRIPS =
+            TEST_FUNCTIONS.register("production_progress_codec_round_trips", () -> ProductionProgressGameTests::progressCodecRoundTrips);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_PROGRESS_KEEPS_ITS_RULES =
+            TEST_FUNCTIONS.register("production_progress_keeps_its_rules", () -> ProductionProgressGameTests::progressKeepsItsRules);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_CLAIM_AT_A_MAT =
+            TEST_FUNCTIONS.register("production_craft_claim_at_a_mat", () -> ProductionCraftClaimGameTests::golemClaimsReadyCraftsAtAMat);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_PLANKS_INTO_SILO =
+            TEST_FUNCTIONS.register("production_craft_planks_into_silo", () -> ProductionCraftClaimGameTests::golemCraftsThePlanksIntoTheSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_TARGET_TO_CHEST =
+            TEST_FUNCTIONS.register("production_craft_target_to_chest", () -> ProductionCraftFlowGameTests::craftedTargetGoesToTheOrdersChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_SEATED_AT_MAT =
+            TEST_FUNCTIONS.register("production_craft_seated_at_mat", () -> ProductionCraftFlowGameTests::seatedOnlyWhileCraftingAtMat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_UNREACHABLE_MAT =
+            TEST_FUNCTIONS.register("production_craft_unreachable_mat", () -> ProductionCraftFlowGameTests::unreachableMatMarksUnreachable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_FLOATING_MAT =
+            TEST_FUNCTIONS.register("production_craft_floating_mat", () -> ProductionCraftFlowGameTests::floatingMatCraftsBesideIt);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_POUCH_FULL =
+            TEST_FUNCTIONS.register("production_craft_pouch_full", () -> ProductionCraftFlowGameTests::pouchFullStoresMidBatch);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_CANCEL_MID_BATCH =
+            TEST_FUNCTIONS.register("production_craft_cancel_mid_batch", () -> ProductionCraftFlowGameTests::cancelMidBatchConservesItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_BROKEN_MAT_MID_BATCH =
+            TEST_FUNCTIONS.register("production_craft_broken_mat_mid_batch", () -> ProductionCraftFlowGameTests::brokenMatMidBatchConservesItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_TWO_GOLEMS_BATCH =
+            TEST_FUNCTIONS.register("production_craft_two_golems_batch", () -> ProductionCraftFlowGameTests::twoGolemsWaitForBatchResults);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_TARGET_TO_SEALED =
+            TEST_FUNCTIONS.register("production_craft_target_to_sealed", () -> ProductionCraftFlowGameTests::craftedTargetGoesToASealedTarget);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_GOLEM_KILLED =
+            TEST_FUNCTIONS.register("production_craft_golem_killed", () -> ProductionCraftFlowGameTests::golemKilledWithInputsLosesItsWork);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_CANCEL =
+            TEST_FUNCTIONS.register("production_craft_cancel", () -> ProductionCraftFlowGameTests::cancelWhileCrafting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_SAVE_LOAD =
+            TEST_FUNCTIONS.register("production_craft_save_load", () -> ProductionCraftFlowGameTests::saveAndLoadWhileCrafting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_RECIPE_GONE =
+            TEST_FUNCTIONS.register("production_craft_recipe_gone", () -> ProductionCraftFlowGameTests::recipeGoneEndsTheWork);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_WAITS_IN_SILO =
+            TEST_FUNCTIONS.register("production_craft_waits_in_silo", () -> ProductionCraftFlowGameTests::targetWaitsInSiloForAPlace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_TWO_MATS =
+            TEST_FUNCTIONS.register("production_craft_two_mats", () -> ProductionCraftFlowGameTests::threeGolemsTwoMatsCraftTogether);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_MAT_TAKEN_AWAY =
+            TEST_FUNCTIONS.register("production_craft_mat_taken_away", () -> ProductionCraftFlowGameTests::matTakenAwayThenPlacedAgain);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CRAFT_FULL_PLACE_AND_SILO =
+            TEST_FUNCTIONS.register("production_craft_full_place_and_silo", () -> ProductionCraftFlowGameTests::fullPlaceAndSiloEndTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_UNION_OTHER_TABLET =
+            TEST_FUNCTIONS.register("production_union_other_tablet", () -> ProductionUnionGameTests::anotherGolemsTabletIsCraftedFrom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_UNION_ONE_STEP =
+            TEST_FUNCTIONS.register("production_union_one_step", () -> ProductionUnionGameTests::anyGolemCoversOneStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_UNION_TABLET_GONE =
+            TEST_FUNCTIONS.register("production_union_tablet_gone", () -> ProductionUnionGameTests::tabletGoneEndsTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_UNION_LARGE_STEP =
+            TEST_FUNCTIONS.register("production_union_large_step", () -> ProductionUnionGameTests::largeStepGetsItsPicks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_PICKAXE =
+            TEST_FUNCTIONS.register("production_machine_pickaxe", () -> ProductionMachineGameTests::pickaxeFromRawIronAndLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_FINAL_SMELTING =
+            TEST_FUNCTIONS.register("production_machine_final_smelting", () -> ProductionMachineGameTests::finalStepSmelts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_TWO_FURNACES =
+            TEST_FUNCTIONS.register("production_machine_two_furnaces", () -> ProductionMachineGameTests::twoFurnacesInParallel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_SMOKER =
+            TEST_FUNCTIONS.register("production_machine_smoker", () -> ProductionMachineGameTests::smokerStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_BLAST_FURNACE =
+            TEST_FUNCTIONS.register("production_machine_blast_furnace", () -> ProductionMachineGameTests::blastFurnaceStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_MARKED_LATER =
+            TEST_FUNCTIONS.register("production_machine_marked_later", () -> ProductionMachineGameTests::noFurnaceThenOneMarked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_BROKEN =
+            TEST_FUNCTIONS.register("production_machine_broken", () -> ProductionMachineGameTests::furnaceBrokenWhileSmelting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RESULT_TAKEN =
+            TEST_FUNCTIONS.register("production_machine_result_taken", () -> ProductionMachineGameTests::playerTakesTheResult);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_ALL_RESULTS_TAKEN =
+            TEST_FUNCTIONS.register("production_machine_all_results_taken", () -> ProductionMachineGameTests::playerTakesAllResultsReleasesTheSpentBatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_CANCEL =
+            TEST_FUNCTIONS.register("production_machine_cancel", () -> ProductionMachineGameTests::cancelWhileSmelting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_SAVED_ASLEEP =
+            TEST_FUNCTIONS.register("production_machine_saved_asleep", () -> ProductionMachineGameTests::savedAndAsleepWhileSmelting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_WAITS_FOR_FUEL =
+            TEST_FUNCTIONS.register("production_waits_for_fuel_then_finishes", () -> ProductionMachineGameTests::waitsForFuelThenFinishes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_TIME_LIMIT_IGNORED =
+            TEST_FUNCTIONS.register("production_machine_time_limit_ignored", () -> ProductionMachineGameTests::timeLimitDoesNotInterruptProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_FOREIGN_OUTPUT =
+            TEST_FUNCTIONS.register("production_machine_foreign_output", () -> ProductionMachineGameTests::foreignOutputDoesNotBlockTheOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_0 =
+            TEST_FUNCTIONS.register("production_machine_random_0", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 0L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_1 =
+            TEST_FUNCTIONS.register("production_machine_random_1", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 1L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_2 =
+            TEST_FUNCTIONS.register("production_machine_random_2", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 2L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_3 =
+            TEST_FUNCTIONS.register("production_machine_random_3", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 3L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_4 =
+            TEST_FUNCTIONS.register("production_machine_random_4", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 4L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_5 =
+            TEST_FUNCTIONS.register("production_machine_random_5", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 5L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_6 =
+            TEST_FUNCTIONS.register("production_machine_random_6", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 6L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_7 =
+            TEST_FUNCTIONS.register("production_machine_random_7", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 7L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_8 =
+            TEST_FUNCTIONS.register("production_machine_random_8", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 8L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_RANDOM_9 =
+            TEST_FUNCTIONS.register("production_machine_random_9", () -> (Consumer<GameTestHelper>) helper -> ProductionMachineGameTests.randomRun(helper, 9L));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_JOB_TAKEN =
+            TEST_FUNCTIONS.register("production_machine_job_taken", () -> ProductionMachineGameTests::jobTakenWhileWorking);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_UNLOADED_SILO =
+            TEST_FUNCTIONS.register("production_machine_unloaded_silo", () -> ProductionMachineGameTests::endWithUnloadedSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_WALLED_IN =
+            TEST_FUNCTIONS.register("production_stall_walled_in", () -> ProductionStallGameTests::walledInWhileCarrying);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_STAY =
+            TEST_FUNCTIONS.register("production_stall_stay", () -> ProductionStallGameTests::stayWithAMachineClaimed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_FINISHED_MACHINE =
+            TEST_FUNCTIONS.register("production_stall_finished_machine", () -> ProductionStallGameTests::finishedMachineIsNotKeptForAGolemThatCannotCome);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_MAT_WALLED =
+            TEST_FUNCTIONS.register("production_stall_mat_walled", () -> ProductionStallGameTests::walledOffMatIsNamed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_MAT_ONE =
+            TEST_FUNCTIONS.register("production_stall_mat_one", () -> ProductionStallGameTests::matUnreachableForOneGolem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_UNLOADED =
+            TEST_FUNCTIONS.register("production_stall_unloaded", () -> ProductionStallGameTests::unloadedWithInputs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STALL_PIT =
+            TEST_FUNCTIONS.register("production_stall_pit", () -> ProductionStallGameTests::noStandingSpotWithoutAWayBack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_MACHINE_INNER_STEP_UNMARKED =
+            TEST_FUNCTIONS.register("production_machine_inner_step_unmarked", () -> ProductionMachineGameTests::noFurnaceForAnInnerStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_TICK_COST =
+            TEST_FUNCTIONS.register("production_tick_cost", () -> ProductionTickCostGameTests::aFullWorkshopCostsLittle);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_SHARED_PLANKS =
+            TEST_FUNCTIONS.register("production_recipe_shared_planks", () -> ProductionRecipeGameTests::sharedPlanksMakeThePickaxeAndSurplusReturns);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_CAKE_BUCKETS =
+            TEST_FUNCTIONS.register("production_recipe_cake_buckets", () -> ProductionRecipeGameTests::cakeReturnsItsBuckets);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_STOCK_INTERMEDIATE =
+            TEST_FUNCTIONS.register("production_recipe_stock_intermediate", () -> ProductionRecipeGameTests::stockOfAnIntermediateStaysUntouched);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_PLANKS_PARTLY_STOCK =
+            TEST_FUNCTIONS.register("production_recipe_planks_partly_stock", () -> ProductionRecipeGameTests::planksPartlyInStockPartlyCrafted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_TWO_INDEPENDENT_STEPS =
+            TEST_FUNCTIONS.register("production_recipe_two_independent_steps", () -> ProductionRecipeGameTests::twoIndependentStepsRunInParallel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_ORDER_TO_PLAYER =
+            TEST_FUNCTIONS.register("production_recipe_order_to_player", () -> ProductionRecipeGameTests::orderToThePlayerGoesThroughTheRecord);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RECIPE_SLEEP_WHILE_DELIVERING =
+            TEST_FUNCTIONS.register("production_recipe_sleep_while_delivering", () -> ProductionRecipeGameTests::sleepWhileDeliveringKeepsTheLedger);
+
+    // --- Productions: the loads of the golems and the items they carry for a production ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_CARRIED_NOT_RESERVED =
+            TEST_FUNCTIONS.register("production_load_carried_not_reserved", () -> ProductionLoadGameTests::carriedItemsAreNotReserved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_CARRY_WITHIN_PLAN =
+            TEST_FUNCTIONS.register("production_load_carry_within_plan", () -> ProductionLoadGameTests::carryStaysWithinThePlan);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_SAVES_WITH_GOLEM =
+            TEST_FUNCTIONS.register("production_load_saves_with_golem", () -> ProductionLoadGameTests::loadSavesWithTheGolem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LOAD_CARRY_CODEC =
+            TEST_FUNCTIONS.register("production_load_carry_codec", () -> ProductionLoadGameTests::carriedItemsSaveAndOldSaveLoads);
+
+    // --- Productions: the golems' claims on the raw items, in memory ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_NEVER_EXCEEDS =
+            TEST_FUNCTIONS.register("production_claim_never_exceeds", () -> ProductionClaimGameTests::claimNeverExceedsOutstanding);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_EXPIRES =
+            TEST_FUNCTIONS.register("production_claim_expires_without_progress", () -> ProductionClaimGameTests::claimExpiresWithoutProgress);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_DROPPED =
+            TEST_FUNCTIONS.register("production_claim_dropped_releases", () -> ProductionClaimGameTests::droppedClaimReleasesItsLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_INTO_SILO =
+            TEST_FUNCTIONS.register("production_collect_into_silo", () -> ProductionCollectGameTests::golemCollectsTheReservedLogsIntoTheSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SCENE_THREE_GOLEMS =
+            TEST_FUNCTIONS.register("production_scene_three_golems", () -> ProductionScenesGameTests::threeGolemsCollectTheLogsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SCENE_PLAYER_TAKES_LOGS =
+            TEST_FUNCTIONS.register("production_scene_player_takes_logs", () -> ProductionScenesGameTests::playerTakesReservedLogsAndPutsThemBack);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_SCENE_TWO_ORDERS_TWO_SILOS =
+            TEST_FUNCTIONS.register("production_scene_two_orders_two_silos", () -> ProductionScenesGameTests::twoOrdersShareTheSilosOfTwoDesks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_ORDER_IS_HIDDEN =
+            TEST_FUNCTIONS.register("production_stock_order_is_hidden", () -> ProductionStockSavingGameTests::isFoundAndInNoList);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_ORDER_SAVES =
+            TEST_FUNCTIONS.register("production_stock_order_saves", () -> ProductionStockSavingGameTests::savesWithItsProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_KEEPS_STICKS =
+            TEST_FUNCTIONS.register("production_stock_keeps_sticks", () -> ProductionStockGameTests::keepsSticksFromLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_TWO_TARGETS =
+            TEST_FUNCTIONS.register("production_stock_two_targets", () -> ProductionStockGameTests::twoTargetsOneAtATime);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_SINGLE_STEP =
+            TEST_FUNCTIONS.register("production_stock_single_step", () -> ProductionStockGameTests::singleStepMakesNoProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_GAP_ONCE =
+            TEST_FUNCTIONS.register("production_stock_gap_once", () -> ProductionStockGameTests::stockRunAndProductionFillTheGapOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_MISSING_RAW =
+            TEST_FUNCTIONS.register("production_stock_missing_raw", () -> ProductionStockGameTests::missingRawMaterialDoesNotLoop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_FEATURE_OFF =
+            TEST_FUNCTIONS.register("production_stock_feature_off", () -> ProductionStockGameTests::featureOffDoesNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_ORDER_COLLECTING =
+            TEST_FUNCTIONS.register("production_stock_order_collecting", () -> ProductionStockEndGameTests::orderTakesThePlaceWhileCollecting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_ORDER_CRAFTING =
+            TEST_FUNCTIONS.register("production_stock_order_crafting", () -> ProductionStockEndGameTests::orderWaitsForACraftingProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_LOWERED =
+            TEST_FUNCTIONS.register("production_stock_lowered", () -> ProductionStockEndGameTests::loweredTargetEndsTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_SEAL_REMOVED =
+            TEST_FUNCTIONS.register("production_stock_seal_removed", () -> ProductionStockEndGameTests::removedSealEndsTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_CHEST_BROKEN =
+            TEST_FUNCTIONS.register("production_stock_chest_broken", () -> ProductionStockEndGameTests::brokenContainerEndsTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_BOARD =
+            TEST_FUNCTIONS.register("production_stock_board", () -> ProductionStockGameTests::boardShowsTheProductionInItsRow);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_RELOAD_STAGES =
+            TEST_FUNCTIONS.register("production_stock_reload_stages", () -> ProductionStockLifeGameTests::savedAndLoadedInEveryStage);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_RELOAD_RETURNING =
+            TEST_FUNCTIONS.register("production_stock_reload_returning", () -> ProductionStockLifeGameTests::savedAndLoadedWhileReturning);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_KILLED_COLLECTING =
+            TEST_FUNCTIONS.register("production_stock_killed_collecting", () -> ProductionStockLifeGameTests::golemKilledWhileCollecting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_STOCK_KILLED_CRAFTING =
+            TEST_FUNCTIONS.register("production_stock_killed_crafting", () -> ProductionStockLifeGameTests::golemKilledWhileCrafting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_PROGRESS =
+            TEST_FUNCTIONS.register("production_collect_progress", () -> ProductionCollectGameTests::progressCountsCollectedAndNeeded);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_DEATH =
+            TEST_FUNCTIONS.register("production_life_death_releases", () -> ProductionLifeGameTests::deathReleasesTheLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_JOB_CHANGE =
+            TEST_FUNCTIONS.register("production_life_job_change_releases", () -> ProductionLifeGameTests::jobChangeReleasesTheLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_PICKUP =
+            TEST_FUNCTIONS.register("production_life_pickup_leftovers", () -> ProductionLifeGameTests::pickupMakesTheLoadLeftovers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_UNLOAD =
+            TEST_FUNCTIONS.register("production_life_unload_drops_claim", () -> ProductionLifeGameTests::unloadDropsTheClaimAndKeepsTheLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_NO_RECORD =
+            TEST_FUNCTIONS.register("production_life_load_without_record", () -> ProductionLifeGameTests::loadWithoutRecordBecomesLeftovers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_LIFE_ORPHAN =
+            TEST_FUNCTIONS.register("production_life_orphan_forgotten", () -> ProductionLifeGameTests::orphanEntryIsForgottenAfterAMinute);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_CLAIM_SERVER_STOP =
+            TEST_FUNCTIONS.register("production_claim_server_stop_forgets", () -> ProductionClaimGameTests::serverStopForgetsEveryClaim);
+
+    // --- Productions: the start, its checks in order, the silos and the places ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_OFF_WITHOUT_FEATURE =
+            TEST_FUNCTIONS.register("production_start_off_without_feature", () -> ProductionStartGameTests::startIsOffWithoutTheFeature);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_NEEDS_SILO_AND_MAT =
+            TEST_FUNCTIONS.register("production_start_needs_silo_and_mat", () -> ProductionStartGameTests::startNeedsASiloAndAMat);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SINGLE_STEP_NOT_NEEDED =
+            TEST_FUNCTIONS.register("production_start_single_step_not_needed", () -> ProductionStartGameTests::singleStepCoveredIsNotNeeded);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_MISSING =
+            TEST_FUNCTIONS.register("production_start_missing", () -> ProductionStartGameTests::missingItemsAreMissing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_HUGE_IS_TOO_LARGE =
+            TEST_FUNCTIONS.register("production_start_huge_is_too_large", () -> ProductionStartGameTests::hugeAmountIsTooLarge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_PLACES_FOLLOW_DESKS =
+            TEST_FUNCTIONS.register("production_start_places_follow_desks", () -> ProductionStartGameTests::placesFollowTheDesks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SECOND_NO_PLACE =
+            TEST_FUNCTIONS.register("production_start_second_order_no_place", () -> ProductionStartGameTests::secondOrderWithoutAPlaceIsNoPlace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SAVES_AND_OWNS =
+            TEST_FUNCTIONS.register("production_start_saves_and_owns_silos", () -> ProductionStartGameTests::startSavesAndOwnsSilos);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_NO_SILO_TWO_OWNERS =
+            TEST_FUNCTIONS.register("production_start_no_silo_two_owners", () -> ProductionStartGameTests::noSiloHasTwoOwners);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SILO_CHOICE =
+            TEST_FUNCTIONS.register("production_start_silo_choice", () -> ProductionStartGameTests::siloChoiceTakesTheFewest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_START_SINGLE_CLICK_STICKS =
+            TEST_FUNCTIONS.register("production_start_single_click_sticks", () -> ProductionStartGameTests::singleStylusClickLinksChestForSticksOrder);
+
+    // --- Productions: the reservation of raw materials in the storage ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_NOT_TAKEABLE =
+            TEST_FUNCTIONS.register("production_reserved_not_takeable", () -> ProductionReservationGameTests::reservedLogsAreNotTakeable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_NOT_IN_POOL =
+            TEST_FUNCTIONS.register("production_reserved_not_in_pool", () -> ProductionReservationGameTests::reservedLogsAreNotInThePool);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_PLAYER_TAKES =
+            TEST_FUNCTIONS.register("production_reserved_player_takes", () -> ProductionReservationGameTests::playerTakesAndPutsBackReservedLogs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_IS_OUTSTANDING =
+            TEST_FUNCTIONS.register("production_reserved_is_outstanding", () -> ProductionReservationGameTests::reservedIsTheOutstanding);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESERVED_SECOND_WAITS =
+            TEST_FUNCTIONS.register("production_reserved_second_waits", () -> ProductionReservationGameTests::secondOrderWaitsForTheReservedLogs);
+
+    // --- Productions: the accounting and the state of an order with a production ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ACCOUNTING_BUSY_COLLECTING =
+            TEST_FUNCTIONS.register("production_accounting_busy_collecting", () -> ProductionAccountingGameTests::startedOrderIsBusyAndCollecting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ACCOUNTING_MISSING_WAITS =
+            TEST_FUNCTIONS.register("production_accounting_missing_waits", () -> ProductionAccountingGameTests::missingReservedItemsAreWaiting);
+
+    // --- Productions: resolving each second, and the planning cost ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_ORDER_GONE =
+            TEST_FUNCTIONS.register("production_resolve_order_gone", () -> ProductionResolveGameTests::orderGoneEndsAnEmptyProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_SILO_GONE_FORGETS =
+            TEST_FUNCTIONS.register("production_resolve_silo_gone_forgets", () -> ProductionResolveGameTests::goneSiloWithItemsEndsAndForgetsThem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_SILO_GONE_ENDS =
+            TEST_FUNCTIONS.register("production_resolve_silo_gone_ends", () -> ProductionResolveGameTests::goneSiloWithoutItemsEnds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_OWNER_RELEASED =
+            TEST_FUNCTIONS.register("production_resolve_owner_released", () -> ProductionResolveGameTests::ownerWithoutProductionIsReleased);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_UNLOADED_SILO =
+            TEST_FUNCTIONS.register("production_resolve_unloaded_silo", () -> ProductionResolveGameTests::unloadedSiloIsLeftAlone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_UNLOADED_BOARD =
+            TEST_FUNCTIONS.register("production_resolve_unloaded_board", () -> ProductionResolveGameTests::unloadedBoardIsLeftAlone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_RESOLVE_STAGGERED =
+            TEST_FUNCTIONS.register("production_resolve_staggered", () -> ProductionResolveGameTests::resolvingIsStaggeredOverASecond);
+    // --- Production ending: cancel, silo broken, storage full, order again at once, golem killed while returning ---
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_EARLY =
+            TEST_FUNCTIONS.register("production_end_cancel_early", () -> ProductionEndingGameTests::cancelEarlyReturnsAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_MID =
+            TEST_FUNCTIONS.register("production_end_cancel_mid", () -> ProductionEndingGameTests::cancelMidReturnsAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_LATE =
+            TEST_FUNCTIONS.register("production_end_cancel_late", () -> ProductionEndingGameTests::cancelLateReturnsAll);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_AT_60 =
+            TEST_FUNCTIONS.register("production_end_cancel_at_60", () -> (GameTestHelper helper) -> ProductionEndingGameTests.cancelAt(helper, 60));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_AT_100 =
+            TEST_FUNCTIONS.register("production_end_cancel_at_100", () -> (GameTestHelper helper) -> ProductionEndingGameTests.cancelAt(helper, 100));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_AT_200 =
+            TEST_FUNCTIONS.register("production_end_cancel_at_200", () -> (GameTestHelper helper) -> ProductionEndingGameTests.cancelAt(helper, 200));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_CANCEL_AT_250 =
+            TEST_FUNCTIONS.register("production_end_cancel_at_250", () -> (GameTestHelper helper) -> ProductionEndingGameTests.cancelAt(helper, 250));
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_SILO_BROKEN =
+            TEST_FUNCTIONS.register("production_end_silo_broken", () -> ProductionEndingGameTests::siloBrokenWhileCollectingEndsTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_SILO_BREAK_DROPS_CLAIM =
+            TEST_FUNCTIONS.register("production_end_silo_break_drops_claim", () -> ProductionEndingGameTests::siloBreakDropsTheClaim);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_STORAGE_FULL =
+            TEST_FUNCTIONS.register("production_end_storage_full", () -> ProductionEndingGameTests::storageFullKeepsTheSiloUntilRoom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_ORDER_AGAIN =
+            TEST_FUNCTIONS.register("production_end_order_again", () -> ProductionEndingGameTests::cancelAndOrderAgainAtOnceWaitsForTheSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_END_GOLEM_KILLED =
+            TEST_FUNCTIONS.register("production_end_golem_killed", () -> ProductionEndingGameTests::golemKilledWhileReturningKeepsTheSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ASK_ONCE_PER_SECOND =
+            TEST_FUNCTIONS.register("production_ask_once_per_second", () -> ProductionResolveGameTests::planningIsAskedOncePerSecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ASK_NO_SILO_NEVER_PLANS =
+            TEST_FUNCTIONS.register("production_ask_no_silo_never_plans", () -> ProductionResolveGameTests::workshopWithoutSiloNeverPlans);
+
+    // --- Productions: the faults of the collecting slice (dimensions, refusals, places, reservation cost and kinds) ---
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_OTHER_DIMENSION =
+            TEST_FUNCTIONS.register("production_fault_other_dimension", () -> ProductionFaultGameTests::otherDimensionDoesNotEndTheProduction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_PLACES_LEVEL =
+            TEST_FUNCTIONS.register("production_fault_places_level", () -> ProductionFaultGameTests::placesAreTheDesksOfTheWorkshopsLevel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_RESERVATION_DIMENSION =
+            TEST_FUNCTIONS.register("production_fault_reservation_dimension", () -> ProductionFaultGameTests::reservationIsOnlyForTheStoragesDimension);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_NO_PLACE =
+            TEST_FUNCTIONS.register("production_fault_ask_no_place", () -> ProductionFaultGameTests::noPlaceIsAskedAgainAfterTheProductionEnds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_MISSING =
+            TEST_FUNCTIONS.register("production_fault_ask_missing", () -> ProductionFaultGameTests::missingIsAskedAgainWhenTheItemsArrive);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_NO_PARTS =
+            TEST_FUNCTIONS.register("production_fault_ask_no_parts", () -> ProductionFaultGameTests::noPartsIsAskedAgainAfterTheSiloIsLinked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_NO_SILO_SPACE =
+            TEST_FUNCTIONS.register("production_fault_ask_no_silo_space", () -> ProductionFaultGameTests::noSiloSpaceIsAskedAgainAfterTheOwnerEnds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_BUSY =
+            TEST_FUNCTIONS.register("production_fault_ask_busy", () -> ProductionFaultGameTests::busyIsAskedAgainAfterTheClaimEnds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_ASK_CAP =
+            TEST_FUNCTIONS.register("production_fault_ask_cap", () -> ProductionFaultGameTests::changesAreSeenAtMostOncePerSecond);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_CRAFTING_PLACE =
+            TEST_FUNCTIONS.register("production_fault_crafting_place", () -> ProductionFaultGameTests::craftingProductionTakesThePlace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_RETURNING_PLACE =
+            TEST_FUNCTIONS.register("production_fault_returning_place", () -> ProductionFaultGameTests::returningProductionTakesNoPlace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_INDEX_ONCE =
+            TEST_FUNCTIONS.register("production_fault_index_once", () -> ProductionFaultGameTests::reservationIndexesTheStorageOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_EXACT_COMPONENTS =
+            TEST_FUNCTIONS.register("production_fault_exact_components", () -> ProductionFaultGameTests::reservationUsesTheExactComponents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_COLLECT_STARTS_ON_SCAN =
+            TEST_FUNCTIONS.register("production_collect_starts_on_scan", () -> ProductionCollectGameTests::productionStartsByItselfOnTheScan);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_FAULT_NAMED_STACK =
+            TEST_FUNCTIONS.register("production_fault_named_stack", () -> ProductionFaultGameTests::namedStackIsNotThePlainOne);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_KILLED_TAKING =
+            TEST_FUNCTIONS.register("production_handover_killed_taking", () -> ProductionHandoverGameTests::killedWhenTakingFromAChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_KILLED_HANDING_OVER =
+            TEST_FUNCTIONS.register("production_handover_killed_handing_over", () -> ProductionHandoverGameTests::killedWhenHandingOverToASilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_KILLED_FROM_SILO =
+            TEST_FUNCTIONS.register("production_handover_killed_from_silo", () -> ProductionHandoverGameTests::killedWhenTakingFromASilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_KILLED_RETURNING =
+            TEST_FUNCTIONS.register("production_handover_killed_returning", () -> ProductionHandoverGameTests::killedWhenReturningToAChest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_DOUBLE_CHEST =
+            TEST_FUNCTIONS.register("production_handover_double_chest", () -> ProductionHandoverGameTests::doubleChestCollectsFromBothHalves);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_SORTED_TARGET =
+            TEST_FUNCTIONS.register("production_handover_sorted_target", () -> ProductionHandoverGameTests::sortedContainerKeepsItsStockTarget);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_SAVE_RETURNING =
+            TEST_FUNCTIONS.register("production_handover_save_returning", () -> ProductionHandoverGameTests::saveAndLoadWhileReturning);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_HANDOVER_THREE_RETURN =
+            TEST_FUNCTIONS.register("production_handover_three_return", () -> ProductionHandoverGameTests::threeGolemsReturnAtOnce);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_REHOME_ITEMS =
+            TEST_FUNCTIONS.register("production_rehome_items", () -> ProductionRehomingGameTests::siloWithItemsIsNotChosenUntilEmpty);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_DISSOLVE_COLLECTING =
+            TEST_FUNCTIONS.register("production_dissolve_collecting", () -> ProductionDissolveGameTests::dissolvedWhileCollectingEndsAndFreesTheSilo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_DISSOLVE_RETURNING =
+            TEST_FUNCTIONS.register("production_dissolve_returning", () -> ProductionDissolveGameTests::dissolvedWhileReturningEndsAndKeepsItsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_ROW_RETURNING =
+            TEST_FUNCTIONS.register("production_row_returning", () -> ProductionOrderRowGameTests::returningRowKeepsItsCountAndReorderAddsARow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PRODUCTION_IDLE_COSTS_NO_PLAN =
+            TEST_FUNCTIONS.register("production_idle_costs_no_plan", () -> ProductionResolveGameTests::idleWorkshopCostsNoPlan);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_CODEC =
+            TEST_FUNCTIONS.register("workshop_info_codec", () -> WorkshopInfoGameTests::codecRoundTripsEveryVariant);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_SLOT_AT =
+            TEST_FUNCTIONS.register("workshop_info_slot_at", () -> WorkshopInfoGameTests::slotAtFollowsTheFacing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_PROJECTION_ABOVE =
+            TEST_FUNCTIONS.register("shelf_projection_from_above", () -> WorkshopInfoGameTests::shelfProjectionFromAbove);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHELF_PROJECTION_FACINGS =
+            TEST_FUNCTIONS.register("shelf_projection_all_facings", () -> WorkshopInfoGameTests::shelfProjectionForAllFacings);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_ROWS =
+            TEST_FUNCTIONS.register("workshop_info_rows", () -> WorkshopInfoGameTests::rowsOfAnUnlinkedBlock);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_TIMING =
+            TEST_FUNCTIONS.register("workshop_info_timing", () -> WorkshopInfoGameTests::timingRules);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_CACHE =
+            TEST_FUNCTIONS.register("workshop_info_cache", () -> WorkshopInfoGameTests::cacheRules);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_REQUEST_GUARDS =
+            TEST_FUNCTIONS.register("workshop_info_request_guards", () -> WorkshopInfoGameTests::requestGuards);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_REQUEST_HANDLER =
+            TEST_FUNCTIONS.register("workshop_info_request_handler", () -> WorkshopInfoGameTests::requestHandlerGuards);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_STATE_LABELS =
+            TEST_FUNCTIONS.register("workshop_info_state_labels", () -> WorkshopInfoGameTests::orderStateLabelsAndNeedsAction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_ROW_COLOURS =
+            TEST_FUNCTIONS.register("workshop_info_row_colours", () -> WorkshopInfoGameTests::rowsColourFirstOrderByNeed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_UNMARKED =
+            TEST_FUNCTIONS.register("workshop_info_unmarked", () -> WorkshopInfoGameTests::builderUnmarkedMachineAndUnlinkedBoard);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_SEAL =
+            TEST_FUNCTIONS.register("workshop_info_seal", () -> WorkshopInfoGameTests::builderSeal);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_SHELF =
+            TEST_FUNCTIONS.register("workshop_info_shelf", () -> WorkshopInfoGameTests::builderLinkedShelfAimedSlot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_DESK_AND_MAT =
+            TEST_FUNCTIONS.register("workshop_info_desk_and_mat", () -> WorkshopInfoGameTests::builderLinkedDeskAndMat);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_SILO_ORDER =
+            TEST_FUNCTIONS.register("workshop_info_silo_order", () -> WorkshopInfoGameTests::builderSiloHalvesWithOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_SILO_NO_ORDER =
+            TEST_FUNCTIONS.register("workshop_info_silo_no_order", () -> WorkshopInfoGameTests::builderSiloWithoutOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_SILO_UNLINKED =
+            TEST_FUNCTIONS.register("workshop_info_silo_unlinked", () -> WorkshopInfoGameTests::builderSiloNotLinked);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_MACHINE_IDLE =
+            TEST_FUNCTIONS.register("workshop_info_machine_idle", () -> WorkshopInfoGameTests::builderMachineIdle);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_MACHINE_RUNNING =
+            TEST_FUNCTIONS.register("workshop_info_machine_running", () -> WorkshopInfoGameTests::builderMachineRunningBatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_MACHINE_UNMARKED =
+            TEST_FUNCTIONS.register("workshop_info_machine_unmarked", () -> WorkshopInfoGameTests::builderMachineAfterUnmarking);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_BOARD_FIRST_ACTIVE =
+            TEST_FUNCTIONS.register("workshop_info_board_first_active", () -> WorkshopInfoGameTests::builderBoardFirstActiveOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_MAT_PRODUCTION_STEP =
+            TEST_FUNCTIONS.register("workshop_info_mat_production_step", () -> WorkshopInfoGameTests::builderMatOnProductionStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_INFO_FIRST_ORDER_CACHE =
+            TEST_FUNCTIONS.register("workshop_info_first_order_cache", () -> WorkshopInfoGameTests::builderFirstOrderCacheTtl);
+
+    /** The random runs of machine batches outside productions, one test for each seed, see {@link MachineRandomGameTests}. */
+    public static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> MACHINE_RANDOM = randomMachineRuns();
+
+    private static List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> randomMachineRuns() {
+        List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> runs = new ArrayList<>();
+        for (int seed = 0; seed < MachineRandomGameTests.RUNS; seed++) {
+            long value = seed;
+            runs.add(TEST_FUNCTIONS.register("machine_random_" + String.format("%02d", seed),
+                    () -> (Consumer<GameTestHelper>) helper -> MachineRandomGameTests.randomRun(helper, value)));
+        }
+        return runs;
+    }
+
+    /** The random runs of the production, one test for each seed, see {@link ProductionRandomGameTests}. */
+    public static final List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> PRODUCTION_RANDOM = randomProductionRuns();
+
+    private static List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> randomProductionRuns() {
+        List<DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>>> runs = new ArrayList<>();
+        for (int seed = 0; seed < ProductionRandomGameTests.RUNS; seed++) {
+            long value = seed;
+            runs.add(TEST_FUNCTIONS.register("production_random_" + String.format("%02d", seed),
+                    () -> (Consumer<GameTestHelper>) helper -> ProductionRandomGameTests.run(helper, value)));
+        }
+        // The same seeds with the golems crafting: the ledger and the settled checks hold with the crafts in the counts
+        for (int seed = 0; seed < ProductionRandomGameTests.CRAFT_RUNS; seed++) {
+            long value = seed;
+            runs.add(TEST_FUNCTIONS.register("production_random_craft_" + String.format("%02d", seed),
+                    () -> (Consumer<GameTestHelper>) helper -> ProductionRandomGameTests.runCrafting(helper, value)));
+        }
+        return runs;
+    }
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_HAVE_THEIR_CAPACITY =
+            TEST_FUNCTIONS.register("silo_tiers_have_their_capacity", () -> SiloContentsGameTests::siloTiersHaveTheirCapacity);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_INSERT_IS_BOUNDED =
+            TEST_FUNCTIONS.register("silo_insert_is_bounded_by_its_capacity", () -> SiloContentsGameTests::siloInsertIsBoundedByItsCapacity);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_EXTRACT_IS_EXACT =
+            TEST_FUNCTIONS.register("silo_extract_takes_exactly_what_is_there", () -> SiloContentsGameTests::siloExtractTakesExactlyWhatIsThere);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_KINDS_KEEP_COMPONENTS =
+            TEST_FUNCTIONS.register("silo_kinds_keep_their_components", () -> SiloContentsGameTests::siloKindsKeepTheirComponents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_DRAINS_IN_FULL_STACKS =
+            TEST_FUNCTIONS.register("silo_drains_in_full_stacks", () -> SiloContentsGameTests::siloDrainsInFullStacks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TRANSACTION_ROLLS_BACK =
+            TEST_FUNCTIONS.register("silo_transaction_rolls_back_unless_committed", () -> SiloContentsGameTests::siloTransactionRollsBackUnlessCommitted);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_LOAD_DROPS_ONLY_BAD_ENTRIES =
+            TEST_FUNCTIONS.register("silo_load_drops_only_the_bad_entries", () -> SiloContentsGameTests::siloLoadDropsOnlyTheBadEntries);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_FILL_STEP_SHOWS_STEPS =
+            TEST_FUNCTIONS.register("silo_fill_step_shows_the_steps", () -> SiloContentsGameTests::siloFillStepShowsTheSteps);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_COMPARATOR_READS_SHARE =
+            TEST_FUNCTIONS.register("silo_comparator_reads_the_share", () -> SiloContentsGameTests::siloComparatorReadsTheShare);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_PLACES_AS_TWO_HALVES =
+            TEST_FUNCTIONS.register("silo_places_as_two_halves", () -> SiloGameTests::siloPlacesAsTwoHalves);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_NEEDS_BOTH_SPACES =
+            TEST_FUNCTIONS.register("silo_needs_both_spaces_to_place", () -> SiloGameTests::siloNeedsBothSpacesToPlace);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_BREAK_LOWER =
+            TEST_FUNCTIONS.register("silo_breaking_lower_drops_contents_once", () -> SiloGameTests::siloBreakingLowerDropsContentsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_BREAK_UPPER =
+            TEST_FUNCTIONS.register("silo_breaking_upper_drops_contents_once", () -> SiloGameTests::siloBreakingUpperDropsContentsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_BROKEN_IN_CREATIVE =
+            TEST_FUNCTIONS.register("silo_broken_in_creative_still_drops_contents", () -> SiloGameTests::siloBrokenInCreativeStillDropsContents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_EXPLOSION =
+            TEST_FUNCTIONS.register("silo_explosion_drops_contents_once", () -> SiloGameTests::siloExplosionDropsContentsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_PISTON =
+            TEST_FUNCTIONS.register("silo_pushed_by_piston_keeps_its_contents", () -> SiloGameTests::siloPushedByPistonKeepsItsContents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_UNREACHABLE =
+            TEST_FUNCTIONS.register("silo_cannot_be_reached_by_items_or_golems", () -> SiloGameTests::siloCannotBeReachedByItemsOrGolems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_SAVES =
+            TEST_FUNCTIONS.register("silo_saves_contents_and_owner", () -> SiloGameTests::siloSavesContentsAndOwner);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_DAMAGED_ENTRY =
+            TEST_FUNCTIONS.register("silo_damaged_entry_is_dropped_alone", () -> SiloGameTests::siloDamagedEntryIsDroppedAlone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_CAPACITY_EDGE =
+            TEST_FUNCTIONS.register("silo_capacity_edge", () -> SiloGameTests::siloCapacityEdge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_FILL_AND_COMPARATOR =
+            TEST_FUNCTIONS.register("silo_fill_step_and_comparator_follow_the_contents", () -> SiloGameTests::siloFillStepAndComparatorFollowTheContents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_RIGHT_CLICK =
+            TEST_FUNCTIONS.register("silo_right_click_tells_tier_used_and_order", () -> SiloGameTests::siloRightClickTellsTierUsedAndOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_TIERS_DROP_OWN_ITEM =
+            TEST_FUNCTIONS.register("silo_tiers_drop_their_own_item", () -> SiloGameTests::siloTiersDropTheirOwnItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SILO_BLOCK_CAPACITY =
+            TEST_FUNCTIONS.register("silo_blocks_hold_their_tier_capacity", () -> SiloGameTests::siloBlocksHoldTheirTierCapacity);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MAT_FLAT_AND_WALKABLE =
+            TEST_FUNCTIONS.register("work_mat_is_flat_and_walkable", () -> WorkMatGameTests::workMatIsFlatAndWalkable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MAT_LONG_SIDE =
+            TEST_FUNCTIONS.register("work_mat_long_side_follows_its_facing", () -> WorkMatGameTests::workMatLongSideFollowsItsFacing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MAT_SEAT_HELD =
+            TEST_FUNCTIONS.register("work_mat_seat_is_held_by_one_golem", () -> WorkMatGameTests::workMatSeatIsHeldByOneGolem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_NO_BLOCK_ENTITY =
+            TEST_FUNCTIONS.register("planning_desk_has_no_block_entity", () -> PlanningDeskGameTests::planningDeskHasNoBlockEntity);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_IS_LOW =
+            TEST_FUNCTIONS.register("planning_desk_is_low", () -> PlanningDeskGameTests::planningDeskIsLow);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DESK_TURNS =
+            TEST_FUNCTIONS.register("planning_desk_turns_with_its_facing", () -> PlanningDeskGameTests::planningDeskTurnsWithItsFacing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_SILO_LINKS =
+            TEST_FUNCTIONS.register("silo_links_and_unlinks_by_either_half", () -> WorkshopBuiltPartsGameTests::siloLinksAndUnlinksByEitherHalf);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_MAT_DESK_LINK =
+            TEST_FUNCTIONS.register("mat_and_desk_link_as_their_own_kinds", () -> WorkshopBuiltPartsGameTests::matAndDeskLinkAsTheirOwnKinds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_KIND_NAMES =
+            TEST_FUNCTIONS.register("part_kinds_keep_their_saved_names", () -> WorkshopBuiltPartsGameTests::partKindsKeepTheirSavedNames);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_LINK_RULES =
+            TEST_FUNCTIONS.register("built_parts_follow_the_link_rules", () -> WorkshopBuiltPartsGameTests::builtPartsFollowTheLinkRules);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_BROKEN_LEAVE =
+            TEST_FUNCTIONS.register("broken_built_parts_leave_the_workshop", () -> WorkshopBuiltPartsGameTests::brokenBuiltPartsLeaveTheWorkshop);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUILT_BOARD_COUNTS =
+            TEST_FUNCTIONS.register("board_counts_every_built_part_kind", () -> WorkshopBuiltPartsGameTests::boardCountsEveryBuiltPartKind);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PAVING_FULL_CUBE =
+            TEST_FUNCTIONS.register("courtyard_paving_is_a_full_cube", () -> CourtyardPavingGameTests::courtyardPavingIsAFullCube);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_SUPPLY_TO_DEPOSIT =
+            TEST_FUNCTIONS.register("craft_role_supply_to_deposit", () -> CraftRoleGameTests::resultsGoFromSupplyToDeposit);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_DEPOSIT_IS_NO_SOURCE =
+            TEST_FUNCTIONS.register("craft_role_deposit_is_no_source", () -> CraftRoleGameTests::depositIsNoSource);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_STATUS =
+            TEST_FUNCTIONS.register("craft_role_status", () -> CraftRoleGameTests::statusNamesTheMissingRole);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_AUTOMATIC_PLACES =
+            TEST_FUNCTIONS.register("craft_role_automatic_places", () -> CraftRoleGameTests::automaticPlacesFollowRolesAndSeals);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_STOCK_COUNT =
+            TEST_FUNCTIONS.register("craft_role_stock_count", () -> CraftRoleGameTests::stockCountLeavesTargets);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_ROLE_LEFTOVERS =
+            TEST_FUNCTIONS.register("craft_role_leftovers", () -> CraftRoleGameTests::leftoversGoBackDespiteTheSeal);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_GROUP_NO_MIXING =
+            TEST_FUNCTIONS.register("craft_group_no_mixing", () -> GroupKindGameTests::storageAndCraftingGolemsDoNotShare);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_GROUP_AXIOM_CHANGE =
+            TEST_FUNCTIONS.register("craft_group_axiom_change", () -> GroupKindGameTests::axiomChangeLeavesTheGroup);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_GROUP_OLD_MIXED_SPLITS =
+            TEST_FUNCTIONS.register("craft_group_old_mixed_splits", () -> GroupKindGameTests::oldMixedGroupSplits);
+
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_SINGLE =
+            TEST_FUNCTIONS.register("craft_mat_single", () -> SingleCraftMatGameTests::singleCraftAtTheMat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_NONE =
+            TEST_FUNCTIONS.register("craft_mat_none", () -> SingleCraftMatGameTests::singleCraftWithoutAMat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_TWO_GOLEMS =
+            TEST_FUNCTIONS.register("craft_mat_two_golems", () -> SingleCraftMatGameTests::twoGolemsShareOneMat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_BROKEN =
+            TEST_FUNCTIONS.register("craft_mat_broken", () -> SingleCraftMatGameTests::brokenMatMovesTheCraft);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_PRODUCTION =
+            TEST_FUNCTIONS.register("craft_mat_production", () -> SingleCraftMatGameTests::productionAndSingleCraftShareTheMat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_SEATED_CONTINUOUS =
+            TEST_FUNCTIONS.register("craft_mat_seated_continuous", () -> SingleCraftMatGameTests::seatedWithoutBreakOverThreeCrafts);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_NOT_SEATED_WALKING =
+            TEST_FUNCTIONS.register("craft_mat_not_seated_walking", () -> SingleCraftMatGameTests::notSeatedWhileWalkingToMat);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_UNREACHABLE =
+            TEST_FUNCTIONS.register("craft_mat_unreachable", () -> SingleCraftMatGameTests::unreachableMatFallsBackToChest);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_STANDS_AFTER_FINISH =
+            TEST_FUNCTIONS.register("craft_mat_stands_after_finish", () -> SingleCraftMatGameTests::standsUpAfterLastCraft);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_MAT_STANDS_AFTER_CANCEL =
+            TEST_FUNCTIONS.register("craft_mat_stands_after_cancel", () -> SingleCraftMatGameTests::standsUpAfterCancel);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CRAFT_PART_HINTS =
+            TEST_FUNCTIONS.register("craft_part_hints", () -> WorkshopPartHintGameTests::deskAndMatSayWhatTheyDo);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_JOB_TAB_LAYOUT =
+            TEST_FUNCTIONS.register("golem_job_tab_layout", () -> JobTabLayoutGameTests::headerControlsDoNotOverlap);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SAVE_RELOAD =
+            TEST_FUNCTIONS.register("workshop_stock_save_reload", () -> WorkshopStockGameTests::stockTargetsSaveAndReload);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_CONFLICTS =
+            TEST_FUNCTIONS.register("workshop_stock_conflicts", () -> WorkshopStockGameTests::conflictDetectionDirectMultiStepAndOneWay);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_TOTAL_CHESTS =
+            TEST_FUNCTIONS.register("workshop_stock_total_chests", () -> WorkshopStockGameTests::totalCountsAcrossSeveralChestsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_NO_FLOOR =
+            TEST_FUNCTIONS.register("workshop_stock_no_floor", () -> WorkshopStockGameTests::takeableHasNoPerContainerStockFloor);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_DESTINATION =
+            TEST_FUNCTIONS.register("workshop_stock_destination", () -> WorkshopStockGameTests::destinationUsesDeliveryOrAutomaticDeposit);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_NO_RECIPE =
+            TEST_FUNCTIONS.register("workshop_stock_no_recipe", () -> WorkshopStockGameTests::targetWithoutRecipeShowsNoRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_PAUSED_UNLOADED =
+            TEST_FUNCTIONS.register("workshop_stock_paused_unloaded", () -> WorkshopStockGameTests::stockPausesWhileLinkUnloaded);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_TWO_GOLEMS =
+            TEST_FUNCTIONS.register("workshop_stock_sim_two_golems", () -> WorkshopStockSimGameTests::twoGolemsRefillOneTarget);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_THREE_GOLEMS =
+            TEST_FUNCTIONS.register("workshop_stock_sim_three_golems", () -> WorkshopStockSimGameTests::threeGolemsRefillOneTarget);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_INGREDIENT_REFILL =
+            TEST_FUNCTIONS.register("workshop_stock_sim_ingredient_refill", () -> WorkshopStockSimGameTests::keptItemUsedAsIngredientAndRefilled);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_DOUBLE_CHEST =
+            TEST_FUNCTIONS.register("workshop_stock_sim_double_chest", () -> WorkshopStockSimGameTests::realDoubleChestCountsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_UNLOADED_RESUME =
+            TEST_FUNCTIONS.register("workshop_stock_sim_unloaded_resume", () -> WorkshopStockSimGameTests::unloadedChestPausesThenResumes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_ORDERS_FIRST_ON =
+            TEST_FUNCTIONS.register("workshop_stock_sim_orders_first_on", () -> WorkshopStockSimGameTests::ordersBeforeStockOn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_ORDERS_FIRST_OFF =
+            TEST_FUNCTIONS.register("workshop_stock_sim_orders_first_off", () -> WorkshopStockSimGameTests::ordersBeforeStockOff);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_DEST_FULL =
+            TEST_FUNCTIONS.register("workshop_stock_sim_dest_full", () -> WorkshopStockSimGameTests::destinationFullWaitsThenResumes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_BAD_DELIVERY =
+            TEST_FUNCTIONS.register("workshop_stock_sim_bad_delivery", () -> WorkshopStockSimGameTests::unlinkedDeliveryPlaceStopsAndShowsStatus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_TABLET_REMOVED =
+            TEST_FUNCTIONS.register("workshop_stock_sim_tablet_removed", () -> WorkshopStockSimGameTests::tabletRemovedThenRestored);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_PERMS_LIMITS =
+            TEST_FUNCTIONS.register("workshop_stock_sim_perms_limits", () -> WorkshopStockSimGameTests::permissionsLimitsAndUnmakeableAlsoPortable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_CONFLICT_CONSERVED =
+            TEST_FUNCTIONS.register("workshop_stock_sim_conflict_conserved", () -> WorkshopStockSimGameTests::conflictingTargetsWarnConserveAndOrdersFinish);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WORKSHOP_STOCK_SIM_LOWER_MID_CRAFT =
+            TEST_FUNCTIONS.register("workshop_stock_sim_lower_mid_craft", () -> WorkshopStockSimGameTests::lowerOrRemoveTargetMidCraft);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_CRAFTS_OTHER_TABLET =
+            TEST_FUNCTIONS.register("shared_pool_crafts_other_tablet", () -> WorkshopSharedPoolGameTests::golemACraftsGolemBTablet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_MACHINE_RECIPE =
+            TEST_FUNCTIONS.register("shared_pool_machine_recipe", () -> WorkshopSharedPoolGameTests::golemACraftsGolemBMachineRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_INTERMEDIATE_STEP =
+            TEST_FUNCTIONS.register("shared_pool_intermediate_step", () -> WorkshopSharedPoolGameTests::golemBTabletAsIntermediateStep);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_REMOVAL_EVENTS =
+            TEST_FUNCTIONS.register("shared_pool_removal_events", () -> WorkshopSharedPoolGameTests::removalEventsUpdatePoolAndResume);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_MID_CRAFT_CONSERVED =
+            TEST_FUNCTIONS.register("shared_pool_mid_craft_conserved", () -> WorkshopSharedPoolGameTests::removalMidCraftNoItemLoss);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_UNLOADED_MEMBER =
+            TEST_FUNCTIONS.register("shared_pool_unloaded_member", () -> WorkshopSharedPoolGameTests::unloadedMemberExcludedUntilLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_PRIORITY_AND_DEDUP =
+            TEST_FUNCTIONS.register("shared_pool_priority_and_dedup", () -> WorkshopSharedPoolGameTests::priorityShelfBeforeGolemAndStableOrder);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_STOCK_CONFLICT =
+            TEST_FUNCTIONS.register("shared_pool_stock_conflict", () -> WorkshopSharedPoolGameTests::stockConflictUpdatesWithPool);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_BOARDLESS_UNAFFECTED =
+            TEST_FUNCTIONS.register("shared_pool_boardless_unaffected", () -> WorkshopSharedPoolGameTests::boardlessGolemUnaffected);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_LIST_PREVIEW_AGREE =
+            TEST_FUNCTIONS.register("shared_pool_list_preview_agree", () -> WorkshopSharedPoolGameTests::boardPreviewAndCraftingAgree);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHARED_POOL_TWO_BOARDS_ISOLATED =
+            TEST_FUNCTIONS.register("shared_pool_two_boards_isolated", () -> WorkshopSharedPoolGameTests::twoBoardsIsolated);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_ALL_FIT =
+            TEST_FUNCTIONS.register("move_tablets_all_fit", () -> WorkshopMoveTabletsGameTests::allFit);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_PARTLY_FIT =
+            TEST_FUNCTIONS.register("move_tablets_partly_fit", () -> WorkshopMoveTabletsGameTests::partlyFit);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_SEVERAL_SHELVES =
+            TEST_FUNCTIONS.register("move_tablets_several_shelves", () -> WorkshopMoveTabletsGameTests::severalShelves);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_DUPLICATES_SKIPPED =
+            TEST_FUNCTIONS.register("move_tablets_duplicates_skipped", () -> WorkshopMoveTabletsGameTests::duplicatesSkipped);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_NO_SHELF =
+            TEST_FUNCTIONS.register("move_tablets_no_shelf", () -> WorkshopMoveTabletsGameTests::noShelf);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_NO_TABLETS =
+            TEST_FUNCTIONS.register("move_tablets_no_tablets", () -> WorkshopMoveTabletsGameTests::noTablets);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_UNLOADED_SKIPPED =
+            TEST_FUNCTIONS.register("move_tablets_unloaded_skipped", () -> WorkshopMoveTabletsGameTests::unloadedSkipped);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_ALL_SHELVES_UNLOADED =
+            TEST_FUNCTIONS.register("move_tablets_all_shelves_unloaded", () -> WorkshopMoveTabletsGameTests::allShelvesUnloadedNotFull);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHECKLIST_LONE_OPEN_AND_DONE =
+            TEST_FUNCTIONS.register("checklist_lone_open_and_done", () -> CraftingChecklistGameTests::loneEachItemOpenAndDone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHECKLIST_WRONG_WORKSTATION =
+            TEST_FUNCTIONS.register("checklist_wrong_workstation", () -> CraftingChecklistGameTests::wrongWorkstationKinds);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHECKLIST_BOARD_POOL_VARIANTS =
+            TEST_FUNCTIONS.register("checklist_board_pool_variants", () -> CraftingChecklistGameTests::boardRecipePoolVariants);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHECKLIST_UNLOADED =
+            TEST_FUNCTIONS.register("checklist_unloaded", () -> CraftingChecklistGameTests::unloadedNotClaimedMissing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHECKLIST_MISSING_AMOUNTS =
+            TEST_FUNCTIONS.register("checklist_missing_amounts", () -> CraftingChecklistGameTests::missingAmountsExact);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHECKLIST_SYNC_ROUND_TRIP =
+            TEST_FUNCTIONS.register("checklist_sync_round_trip", () -> CraftingChecklistGameTests::syncRoundTrip);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CHECKLIST_LAYOUT_AND_LANG =
+            TEST_FUNCTIONS.register("checklist_layout_and_lang", () -> CraftingChecklistGameTests::layoutAndLangChecks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_NON_OWNER_REFUSED =
+            TEST_FUNCTIONS.register("move_tablets_non_owner_refused", () -> WorkshopMoveTabletsGameTests::nonOwnerRefused);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_PORTABLE_BOARD =
+            TEST_FUNCTIONS.register("move_tablets_portable_board", () -> WorkshopMoveTabletsGameTests::portableBoard);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_ITEM_DATA_KEPT =
+            TEST_FUNCTIONS.register("move_tablets_item_data_kept", () -> WorkshopMoveTabletsGameTests::itemDataKept);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_MID_CRAFT =
+            TEST_FUNCTIONS.register("move_tablets_mid_craft", () -> WorkshopMoveTabletsGameTests::midCraftMove);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MOVE_TABLETS_ORDER_AND_STOCK =
+            TEST_FUNCTIONS.register("move_tablets_order_and_stock", () -> WorkshopMoveTabletsGameTests::waitingOrderAndStockContinue);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_JOIN_DISCARDS_AND_KEEPS_ITEMS =
+            TEST_FUNCTIONS.register("board_join_discards_and_keeps_items", () -> BoardStorageGameTests::joinDiscardsLinksAndKeepsItems);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LEAVE_NO_CHESTS_KEEPS_CARRIED =
+            TEST_FUNCTIONS.register("board_leave_no_chests_keeps_carried", () -> BoardStorageGameTests::leaveHasNoChestsAndKeepsCarried);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_AND_GOLEM_EDIT_LINKS =
+            TEST_FUNCTIONS.register("board_and_golem_edit_links", () -> BoardStorageGameTests::boardAndGolemEditWorkshopLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_BREAK_AND_RESTORE_LINKS =
+            TEST_FUNCTIONS.register("board_break_and_restore_links", () -> BoardStorageGameTests::boardBreakAndRestoreLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PICKUP_AND_REPLACE_GOLEM =
+            TEST_FUNCTIONS.register("board_pickup_and_replace_golem", () -> BoardStorageGameTests::pickupAndReplaceBoardGolem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LEGACY_MIGRATES_LINKS =
+            TEST_FUNCTIONS.register("board_legacy_migrates_links", () -> BoardStorageGameTests::legacyWorkshopMigratesLinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_SIMULATED_DROP_REFUSED =
+            TEST_FUNCTIONS.register("board_simulated_drop_refused", () -> BoardStorageGameTests::simulatedDropRefusedWhileBoardExists);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_RESTORE_DIM_AND_CONFLICT =
+            TEST_FUNCTIONS.register("board_restore_dim_and_conflict", () -> BoardStorageGameTests::restoreOtherDimensionAndConflictSkipped);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LEGACY_MIGRATION_ONCE =
+            TEST_FUNCTIONS.register("board_legacy_migration_once", () -> BoardStorageGameTests::legacyMigrationRunsOnce);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_LEGACY_CRAFTING_ITEM_MIGRATES =
+            TEST_FUNCTIONS.register("board_legacy_crafting_item_migrates", () -> BoardStorageGameTests::legacyCraftingGolemItemMigrates);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_STORAGE_GOLEM_REGRESSION =
+            TEST_FUNCTIONS.register("board_storage_golem_regression", () -> BoardStorageGameTests::storageGolemsUnchangedAndCannotJoinBoard);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_MEMBER_CAP_ENFORCED =
+            TEST_FUNCTIONS.register("board_member_cap_enforced", () -> BoardStorageGameTests::memberCapEnforced);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_REAL_PATH_ORDER =
+            TEST_FUNCTIONS.register("board_real_path_order", () -> BoardStorageGameTests::realPathOrderWithoutConnectForTest);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_PARALLEL_TWO_MATS =
+            TEST_FUNCTIONS.register("board_parallel_two_mats", () -> BoardStorageGameTests::parallelCraftingOnTwoMats);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_REFUSE_PLACE_NOTHING_RESTORABLE =
+            TEST_FUNCTIONS.register("board_refuse_place_nothing_restorable", () -> BoardStorageGameTests::refusePlaceWhenNothingRestorable);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_COUNTS_DOWN_TO_ZERO =
+            TEST_FUNCTIONS.register("self_craft_counts_down_to_zero", () -> SelfCraftingGameTests::countsDownToZero);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_UNLIMITED =
+            TEST_FUNCTIONS.register("self_craft_unlimited", () -> SelfCraftingGameTests::unlimitedCraftsUntilEmpty);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_WAITS_INGREDIENTS =
+            TEST_FUNCTIONS.register("self_craft_waits_ingredients", () -> SelfCraftingGameTests::waitsAndResumesOnIngredients);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_REQUIRES_MAT =
+            TEST_FUNCTIONS.register("self_craft_requires_mat", () -> SelfCraftingGameTests::requiresWorkMatWithoutBoard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_MAT_BUSY =
+            TEST_FUNCTIONS.register("self_craft_mat_busy", () -> SelfCraftingGameTests::waitsWhenMatBusy);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_CHEST_FULL =
+            TEST_FUNCTIONS.register("self_craft_chest_full", () -> SelfCraftingGameTests::waitsWhenChestFull);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_MACHINE_NO_FUEL =
+            TEST_FUNCTIONS.register("self_craft_machine_no_fuel", () -> SelfCraftingGameTests::machineWaitsForFuelThenCompletes);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_CLEARING_RULES =
+            TEST_FUNCTIONS.register("self_craft_clearing_rules", () -> SelfCraftingGameTests::clearingRules);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_SAVE_PICKUP =
+            TEST_FUNCTIONS.register("self_craft_save_pickup", () -> SelfCraftingGameTests::saveReloadAndPickupPreserveState);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_SERVER_VALIDATION =
+            TEST_FUNCTIONS.register("self_craft_server_validation", () -> SelfCraftingGameTests::serverValidationRejectsBadTargets);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_BEFORE_SEAL_STOCK =
+            TEST_FUNCTIONS.register("self_craft_before_seal_stock", () -> SelfCraftingGameTests::selfAmountRunsBeforeSealStock);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_OUTPUT_STEPS =
+            TEST_FUNCTIONS.register("self_craft_output_steps", () -> SelfCraftingGameTests::outputStepsAndBounds);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_FURNACE_HAPPY_PATH =
+            TEST_FUNCTIONS.register("self_craft_furnace_happy_path", () -> SelfCraftingGameTests::machineFurnaceHappyPath);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_DEATH_DROPS =
+            TEST_FUNCTIONS.register("self_craft_death_drops", () -> SelfCraftingGameTests::deathMidRunDropsItems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_TWO_LONE_FURNACE =
+            TEST_FUNCTIONS.register("self_craft_two_lone_furnace", () -> SelfCraftingGameTests::twoLoneGolemsDoNotShareActiveFurnace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_WORKSHOP_FURNACE =
+            TEST_FUNCTIONS.register("self_craft_workshop_furnace", () -> SelfCraftingGameTests::loneGolemRespectsWorkshopFurnace);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_EMPTIED_FURNACE =
+            TEST_FUNCTIONS.register("self_craft_emptied_furnace", () -> SelfCraftingGameTests::emptiedFurnaceClearsOwnBatch);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_STYLUS_LINKS =
+            TEST_FUNCTIONS.register("self_craft_stylus_links", () -> SelfCraftingGameTests::stylusLinksReplacesUnlinks);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_IDLE_ZERO =
+            TEST_FUNCTIONS.register("self_craft_idle_zero", () -> SelfCraftingGameTests::idleZeroWithWorkstation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_RELEASE_UNLINK =
+            TEST_FUNCTIONS.register("self_craft_release_unlink", () -> SelfCraftingGameTests::loneGolemWaitingNamesMachineAndReleasesOnUnlink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_RELEASE_RELINK =
+            TEST_FUNCTIONS.register("self_craft_release_relink", () -> SelfCraftingGameTests::loneGolemBatchReleasesOnRelink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_RELEASE_AMOUNT_ZERO =
+            TEST_FUNCTIONS.register("self_craft_release_amount_zero", () -> SelfCraftingGameTests::loneGolemBatchReleasesWhenPlayerSetsAmountZero);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_COUNTDOWN_KEEPS_BATCH =
+            TEST_FUNCTIONS.register("self_craft_countdown_keeps_batch", () -> SelfCraftingGameTests::loneGolemCountdownToZeroDoesNotReleaseBatch);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_PICKUP_NO_BLOCK =
+            TEST_FUNCTIONS.register("self_craft_pickup_no_block", () -> SelfCraftingGameTests::pickedUpLoneGolemDoesNotBlockMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_KILLED_RELEASE =
+            TEST_FUNCTIONS.register("self_craft_killed_release", () -> SelfCraftingGameTests::killedLoneGolemReleasesMachine);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_TIME_LIMIT =
+            TEST_FUNCTIONS.register("self_craft_time_limit", () -> SelfCraftingGameTests::loneGolemTimeLimitReturnsIngredientsAndBacksOff);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_RELEASED_NOT_COUNTED =
+            TEST_FUNCTIONS.register("self_craft_released_not_counted", () -> SelfCraftingGameTests::releasedBatchResultNotCountedAfterRelink);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
@@ -2439,7 +4888,351 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerSightTests(event);
         registerSeshtaTests(event);
         registerDeskTests(event);
+        registerProductionTests(event);
+        registerSiloTests(event);
+        registerMatTests(event);
+        registerSelfCraftingTests(event);
         assertEveryTestFunctionIsRegistered();
+    }
+
+    private static void registerSiloTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("silo"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, SILO_TIERS_HAVE_THEIR_CAPACITY, environment, structure, 40, 0);
+        registerTest(event, SILO_INSERT_IS_BOUNDED, environment, structure, 40, 0);
+        registerTest(event, SILO_EXTRACT_IS_EXACT, environment, structure, 40, 0);
+        registerTest(event, SILO_KINDS_KEEP_COMPONENTS, environment, structure, 40, 0);
+        registerTest(event, SILO_DRAINS_IN_FULL_STACKS, environment, structure, 40, 0);
+        registerTest(event, SILO_TRANSACTION_ROLLS_BACK, environment, structure, 40, 0);
+        registerTest(event, SILO_LOAD_DROPS_ONLY_BAD_ENTRIES, environment, structure, 40, 0);
+        registerTest(event, SILO_FILL_STEP_SHOWS_STEPS, environment, structure, 40, 0);
+        registerTest(event, SILO_COMPARATOR_READS_SHARE, environment, structure, 40, 0);
+        registerTest(event, SILO_PLACES_AS_TWO_HALVES, environment, structure, 40, 0);
+        registerTest(event, SILO_NEEDS_BOTH_SPACES, environment, structure, 40, 0);
+        registerTest(event, SILO_BREAK_LOWER, environment, structure, 40, 0);
+        registerTest(event, SILO_BREAK_UPPER, environment, structure, 40, 0);
+        registerTest(event, SILO_BROKEN_IN_CREATIVE, environment, structure, 40, 0);
+        registerTest(event, SILO_EXPLOSION, environment, structure, 40, 0);
+        registerTest(event, SILO_PISTON, environment, structure, 60, 0);
+        registerTest(event, SILO_UNREACHABLE, environment, structure, 100, 0);
+        registerTest(event, SILO_SAVES, environment, structure, 40, 0);
+        registerTest(event, SILO_DAMAGED_ENTRY, environment, structure, 40, 0);
+        registerTest(event, SILO_CAPACITY_EDGE, environment, structure, 40, 0);
+        registerTest(event, SILO_FILL_AND_COMPARATOR, environment, structure, 40, 0);
+        registerTest(event, SILO_RIGHT_CLICK, environment, structure, 40, 0);
+        registerTest(event, SILO_TIERS_DROP_OWN_ITEM, environment, structure, 40, 0);
+        registerTest(event, SILO_BLOCK_CAPACITY, environment, structure, 40, 0);
+    }
+
+    private static void registerMatTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("mat"));
+        var structure = PrincipiaMagica.loc("golem_test");
+        registerTest(event, MAT_FLAT_AND_WALKABLE, environment, structure, 40, 0);
+        registerTest(event, MAT_LONG_SIDE, environment, structure, 40, 0);
+        registerTest(event, MAT_SEAT_HELD, environment, structure, 40, 0);
+        var deskEnvironment = event.registerEnvironment(PrincipiaMagica.loc("planning_desk"));
+        registerTest(event, DESK_NO_BLOCK_ENTITY, deskEnvironment, structure, 40, 0);
+        registerTest(event, DESK_IS_LOW, deskEnvironment, structure, 40, 0);
+        registerTest(event, DESK_TURNS, deskEnvironment, structure, 40, 0);
+        var pavingEnvironment = event.registerEnvironment(PrincipiaMagica.loc("courtyard_paving"));
+        registerTest(event, PAVING_FULL_CUBE, pavingEnvironment, structure, 40, 0);
+        var builtPartsEnvironment = event.registerEnvironment(PrincipiaMagica.loc("built_parts"));
+        registerTest(event, BUILT_SILO_LINKS, builtPartsEnvironment, structure, 60, 0);
+        registerTest(event, BUILT_MAT_DESK_LINK, builtPartsEnvironment, structure, 60, 0);
+        registerTest(event, BUILT_KIND_NAMES, builtPartsEnvironment, structure, 40, 0);
+        registerTest(event, BUILT_LINK_RULES, builtPartsEnvironment, structure, 60, 0);
+        registerTest(event, BUILT_BROKEN_LEAVE, builtPartsEnvironment, structure, 60, 0);
+        registerTest(event, BUILT_BOARD_COUNTS, builtPartsEnvironment, structure, 40, 0);
+    }
+
+    private static void registerSelfCraftingTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("self_crafting"));
+        var structure = PrincipiaMagica.loc("golem_test");
+        registerTest(event, SELF_CRAFT_COUNTS_DOWN_TO_ZERO, environment, structure, 700, 0);
+        registerTest(event, SELF_CRAFT_UNLIMITED, environment, structure, 700, 0);
+        registerTest(event, SELF_CRAFT_WAITS_INGREDIENTS, environment, structure, 700, 0);
+        registerTest(event, SELF_CRAFT_REQUIRES_MAT, environment, structure, 200, 0);
+        registerTest(event, SELF_CRAFT_MAT_BUSY, environment, structure, 200, 0);
+        registerTest(event, SELF_CRAFT_CHEST_FULL, environment, structure, 700, 0);
+        registerTest(event, SELF_CRAFT_MACHINE_NO_FUEL, environment, structure, 800, 0);
+        registerTest(event, SELF_CRAFT_CLEARING_RULES, environment, structure, 60, 0);
+        registerTest(event, SELF_CRAFT_SAVE_PICKUP, environment, structure, 60, 0);
+        registerTest(event, SELF_CRAFT_SERVER_VALIDATION, environment, structure, 60, 0);
+        registerTest(event, SELF_CRAFT_BEFORE_SEAL_STOCK, environment, structure, 700, 0);
+        registerTest(event, SELF_CRAFT_OUTPUT_STEPS, environment, structure, 40, 0);
+        registerTest(event, SELF_CRAFT_FURNACE_HAPPY_PATH, environment, structure, 650, 0);
+        registerTest(event, SELF_CRAFT_DEATH_DROPS, environment, structure, 60, 0);
+        registerTest(event, SELF_CRAFT_TWO_LONE_FURNACE, environment, structure, 40, 0);
+        registerTest(event, SELF_CRAFT_WORKSHOP_FURNACE, environment, structure, 60, 0);
+        registerTest(event, SELF_CRAFT_EMPTIED_FURNACE, environment, structure, 60, 0);
+        registerTest(event, SELF_CRAFT_STYLUS_LINKS, environment, structure, 40, 0);
+        registerTest(event, SELF_CRAFT_IDLE_ZERO, environment, structure, 120, 0);
+        registerTest(event, SELF_CRAFT_RELEASE_UNLINK, environment, structure, 400, 0);
+        registerTest(event, SELF_CRAFT_RELEASE_RELINK, environment, structure, 400, 0);
+        registerTest(event, SELF_CRAFT_RELEASE_AMOUNT_ZERO, environment, structure, 500, 0);
+        registerTest(event, SELF_CRAFT_COUNTDOWN_KEEPS_BATCH, environment, structure, 500, 0);
+        registerTest(event, SELF_CRAFT_PICKUP_NO_BLOCK, environment, structure, 400, 0);
+        registerTest(event, SELF_CRAFT_KILLED_RELEASE, environment, structure, 400, 0);
+        registerTest(event, SELF_CRAFT_TIME_LIMIT, environment, structure, 800, 0);
+        registerTest(event, SELF_CRAFT_RELEASED_NOT_COUNTED, environment, structure, 1200, 0);
+    }
+
+    private static void registerProductionTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("production"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, PRODUCTION_STICKS_AND_TORCHES_FROM_LOGS_AND_COAL, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_STICKS_FROM_LOGS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_TORCH_NEEDS_THREE_LEVELS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CHEST_FROM_LOGS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_IRON_CIRCLE_BOTH_DIRECTIONS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_FIRST_RECIPE_IMPOSSIBLE_IS_SKIPPED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LEAST_MISSING_RECIPE_IS_REPORTED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_TAG_PLANKS_FROM_LOGS_WITH_MIXED_STOCK, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_SHARED_INTERMEDIATE_IS_ONE_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_ROUNDING_LEAVES_SURPLUS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_BUCKETS_NEED_REFILL_RECIPE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_REMAINDERS_COUNT_AFTER_THEIR_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_REMAINDERS_REUSED_BY_LATER_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_SMELTING_IS_A_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_NOTHING_IN_STOCK_IS_MISSING, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_NO_RECIPE_IS_MISSING, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_HUGE_AMOUNT_IS_TOO_LARGE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_WORK_BOUND_IS_TOO_LARGE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_HUNDRED_RECIPES_WITHIN_WORK_BOUND, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_IS_DETERMINISTIC, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CODEC_ROUND_TRIP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_DAMAGED_PLANS_ARE_REFUSED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_SUMMARY_MATCHES_PLAN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RANDOM_PLANS_HOLD_THEIR_RULES, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_CRAFTING_MATCHES_CRAFT_PLANNER, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_REMAINDERS_FOLLOW_THE_PICK, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_MISSING_NAMES_THE_LOWEST_ITEMS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_WORKSHOP_TWO_STEPS_FROM_LOGS_TO_CHEST, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_WORK_UNITS_OF_TYPICAL_PLANS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_WORKSHOP_TAG_CELL_TAKES_ANY_PLANKS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_WORKSHOP_MACHINE_NEEDS_MARKED_FURNACE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_WORKSHOP_UNLOADED_SHELF_IS_NOT_READ, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RECORD_CODEC_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RECORD_OLD_SAVE_LOADS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RECORD_DAMAGED_IS_DROPPED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_RECORD_COLLECT_STOPS_AT_PLAN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_PROGRESS_CODEC_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_PROGRESS_KEEPS_ITS_RULES, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CRAFT_CLAIM_AT_A_MAT, environment, structure, 520, 0);
+        registerTest(event, PRODUCTION_CRAFT_PLANKS_INTO_SILO, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_CRAFT_TARGET_TO_CHEST, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_SEATED_AT_MAT, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_UNREACHABLE_MAT, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_FLOATING_MAT, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_POUCH_FULL, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_CANCEL_MID_BATCH, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_BROKEN_MAT_MID_BATCH, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_TWO_GOLEMS_BATCH, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_TARGET_TO_SEALED, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_GOLEM_KILLED, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_CANCEL, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_SAVE_LOAD, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_RECIPE_GONE, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_WAITS_IN_SILO, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_TWO_MATS, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_MAT_TAKEN_AWAY, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_CRAFT_FULL_PLACE_AND_SILO, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_UNION_OTHER_TABLET, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_UNION_ONE_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_UNION_TABLET_GONE, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_UNION_LARGE_STEP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_MACHINE_PICKAXE, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_FINAL_SMELTING, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_TWO_FURNACES, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_SMOKER, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_BLAST_FURNACE, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_MARKED_LATER, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_BROKEN, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RESULT_TAKEN, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_ALL_RESULTS_TAKEN, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_CANCEL, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_SAVED_ASLEEP, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_WAITS_FOR_FUEL, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_TIME_LIMIT_IGNORED, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_FOREIGN_OUTPUT, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_0, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_1, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_2, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_3, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_4, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_5, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_6, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_7, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_8, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_RANDOM_9, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_JOB_TAKEN, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_MACHINE_UNLOADED_SILO, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_STALL_WALLED_IN, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_STAY, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_FINISHED_MACHINE, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_MAT_WALLED, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_MAT_ONE, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_UNLOADED, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_STALL_PIT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_MACHINE_INNER_STEP_UNMARKED, environment, structure, 3600, 0);
+        registerTest(event, PRODUCTION_TICK_COST, event.registerEnvironment(PrincipiaMagica.loc("production_tick_cost")), structure, 400, 0);
+        registerTest(event, PRODUCTION_RECIPE_SHARED_PLANKS, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_CAKE_BUCKETS, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_STOCK_INTERMEDIATE, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_PLANKS_PARTLY_STOCK, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_TWO_INDEPENDENT_STEPS, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_ORDER_TO_PLAYER, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_RECIPE_SLEEP_WHILE_DELIVERING, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_LOAD_CARRIED_NOT_RESERVED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LOAD_CARRY_WITHIN_PLAN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LOAD_SAVES_WITH_GOLEM, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LOAD_CARRY_CODEC, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CLAIM_NEVER_EXCEEDS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_CLAIM_EXPIRES, environment, structure, 700, 0);
+        registerTest(event, PRODUCTION_CLAIM_DROPPED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_COLLECT_INTO_SILO, environment, structure, 400, 0);
+        registerTest(event, PRODUCTION_STOCK_ORDER_IS_HIDDEN, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_STOCK_ORDER_SAVES, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_STOCK_KEEPS_STICKS, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_TWO_TARGETS, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_SINGLE_STEP, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_GAP_ONCE, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_MISSING_RAW, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_FEATURE_OFF, environment, structure, 400, 0);
+        registerTest(event, PRODUCTION_STOCK_ORDER_COLLECTING, environment, structure, 2400, 0);
+        registerTest(event, PRODUCTION_STOCK_ORDER_CRAFTING, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_LOWERED, environment, structure, 2400, 0);
+        registerTest(event, PRODUCTION_STOCK_SEAL_REMOVED, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_CHEST_BROKEN, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_BOARD, environment, structure, 1800, 0);
+        registerTest(event, PRODUCTION_STOCK_RELOAD_STAGES, environment, structure, 2800, 0);
+        registerTest(event, PRODUCTION_STOCK_RELOAD_RETURNING, environment, structure, 2800, 0);
+        registerTest(event, PRODUCTION_STOCK_KILLED_COLLECTING, environment, structure, 2800, 0);
+        registerTest(event, PRODUCTION_STOCK_KILLED_CRAFTING, environment, structure, 2800, 0);
+        registerTest(event, PRODUCTION_COLLECT_PROGRESS, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_SCENE_THREE_GOLEMS, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_SCENE_PLAYER_TAKES_LOGS, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_SCENE_TWO_ORDERS_TWO_SILOS, environment, structure, 1600, 0);
+        registerTest(event, PRODUCTION_LIFE_DEATH, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LIFE_JOB_CHANGE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LIFE_PICKUP, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LIFE_UNLOAD, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_LIFE_NO_RECORD, environment, structure, 120, 0);
+        registerTest(event, PRODUCTION_LIFE_ORPHAN, environment, structure, 1400, 0);
+        var claimForgetEnvironment = event.registerEnvironment(PrincipiaMagica.loc("production_claim_forget"));
+        registerTest(event, PRODUCTION_CLAIM_SERVER_STOP, claimForgetEnvironment, structure, 40, 0);
+        registerTest(event, PRODUCTION_START_OFF_WITHOUT_FEATURE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_NEEDS_SILO_AND_MAT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SINGLE_STEP_NOT_NEEDED, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_MISSING, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_HUGE_IS_TOO_LARGE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_PLACES_FOLLOW_DESKS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SECOND_NO_PLACE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SAVES_AND_OWNS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_NO_SILO_TWO_OWNERS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SILO_CHOICE, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_START_SINGLE_CLICK_STICKS, environment, structure, 3100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_ALL_CELLS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_IN_DEPOSIT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_DEPTH, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_ON_BY_DEFAULT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SWITCH_OFF, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_SAYS_WHY, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_NEEDS_MAT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_START_NEEDS_SILO, environment, structure, 2000, 0);
+        registerTest(event, PRODUCTION_START_LOST_SILO, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_PLAN, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_MISSING, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_HINT, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_ONE_STEP, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_PREVIEW_BLOCKERS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESERVED_NOT_TAKEABLE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESERVED_NOT_IN_POOL, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESERVED_PLAYER_TAKES, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESERVED_IS_OUTSTANDING, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESERVED_SECOND_WAITS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_ACCOUNTING_BUSY_COLLECTING, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_ACCOUNTING_MISSING_WAITS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_ORDER_GONE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_SILO_GONE_FORGETS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_SILO_GONE_ENDS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_OWNER_RELEASED, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_UNLOADED_SILO, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_UNLOADED_BOARD, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_RESOLVE_STAGGERED, environment, structure, 40, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_EARLY, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_MID, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_LATE, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_AT_60, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_AT_100, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_AT_200, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_CANCEL_AT_250, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_SILO_BROKEN, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_SILO_BREAK_DROPS_CLAIM, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_END_STORAGE_FULL, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_ORDER_AGAIN, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_END_GOLEM_KILLED, environment, structure, 1400, 0);
+        registerTest(event, PRODUCTION_ASK_ONCE_PER_SECOND, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_ASK_NO_SILO_NEVER_PLANS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_OTHER_DIMENSION, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_PLACES_LEVEL, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_RESERVATION_DIMENSION, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_NO_PLACE, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_MISSING, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_NO_PARTS, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_NO_SILO_SPACE, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_BUSY, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_ASK_CAP, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_FAULT_CRAFTING_PLACE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_RETURNING_PLACE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_EXACT_COMPONENTS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_NAMED_STACK, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_FAULT_INDEX_ONCE, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_COLLECT_STARTS_ON_SCAN, environment, structure, 200, 0);
+        for (var run : PRODUCTION_RANDOM) {
+            registerTest(event, run, environment, structure, ProductionRandomGameTests.FINISH + 100, 0);
+        }
+        for (var run : MACHINE_RANDOM) {
+            registerTest(event, run, environment, structure, MachineRandomGameTests.END + 200, 0);
+        }
+        registerTest(event, PRODUCTION_WORKSHOP_SINGLE_STEP_MATCHES_INGREDIENTS, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_WORKSHOP_MISSING_ITEM_IS_NAMED, environment, structure, 100, 0);
+        registerTest(event, PRODUCTION_REHOME_ITEMS, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_DISSOLVE_COLLECTING, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_DISSOLVE_RETURNING, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_ROW_RETURNING, environment, structure, 200, 0);
+        registerTest(event, PRODUCTION_IDLE_COSTS_NO_PLAN, environment, structure, 200, 0);
+        registerTest(event, WORKSHOP_INFO_CODEC, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_SLOT_AT, environment, structure, 100, 0);
+        registerTest(event, SHELF_PROJECTION_ABOVE, environment, structure, 100, 0);
+        registerTest(event, SHELF_PROJECTION_FACINGS, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_ROWS, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_TIMING, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_CACHE, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_REQUEST_GUARDS, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_REQUEST_HANDLER, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_STATE_LABELS, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_ROW_COLOURS, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_UNMARKED, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_SEAL, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_SHELF, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_DESK_AND_MAT, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_SILO_ORDER, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_SILO_NO_ORDER, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_SILO_UNLINKED, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_MACHINE_IDLE, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_MACHINE_RUNNING, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_MACHINE_UNMARKED, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_BOARD_FIRST_ACTIVE, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_MAT_PRODUCTION_STEP, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_INFO_FIRST_ORDER_CACHE, environment, structure, 100, 0);
+        for (var handover : List.of(PRODUCTION_HANDOVER_KILLED_TAKING, PRODUCTION_HANDOVER_KILLED_HANDING_OVER, PRODUCTION_HANDOVER_KILLED_FROM_SILO,
+                PRODUCTION_HANDOVER_KILLED_RETURNING, PRODUCTION_HANDOVER_DOUBLE_CHEST, PRODUCTION_HANDOVER_SORTED_TARGET,
+                PRODUCTION_HANDOVER_SAVE_RETURNING, PRODUCTION_HANDOVER_THREE_RETURN)) {
+            registerTest(event, handover, environment, structure, ProductionHandoverGameTests.FINISH + 100, 0);
+        }
     }
 
     /**
@@ -2713,6 +5506,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         var environment = event.registerEnvironment(PrincipiaMagica.loc("golem"));
         var structure = PrincipiaMagica.loc("golem_test");
 
+        registerOrphanDigestTest(event, structure);
+        registerCourierTests(event, structure);
         registerGolemCoreTests(event, environment, structure);
         registerStylusTests(event, environment, structure);
         registerMenuTests(event, environment, structure);
@@ -2721,6 +5516,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerFarmingTests(event, environment, structure);
         registerLumberjackTests(event, environment, structure);
         registerStorageTests(event, environment, structure);
+        registerCraftingTests(event, environment, structure);
         registerLibationTests(event, environment, structure);
         registerAlchemyTests(event, environment, structure);
         registerImbuingTests(event, environment, structure);
@@ -2728,7 +5524,376 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerScribesBrushTests(event, environment, structure);
         registerRelicTests(event, environment, structure);
         registerCofferTests(event, environment, structure);
+        registerWorkshopTests(event, environment, structure);
         registerHaulTests(event);
+    }
+
+    private static void registerWorkshopTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, WORKSHOP_ROUND_TRIP_KEEPS_EVERYTHING, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_ORDER_ROUND_TRIP_KEEPS_ITEM_AND_AMOUNT, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_PARTS_ARE_BOUNDED_ON_DECODE, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_OLD_SAVE_LOADS_WITH_DEFAULTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_EMPTY_WORLD_AND_DUPLICATE_IDS_LOAD, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_ORDER_LIST_KEEPS_PRIORITY, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_ORDER_DELIVERED_NEVER_EXCEEDS_AMOUNT, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_FAVOURITES_PIN_AND_UNPIN, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_FAVOURITES_KEEP_COMPONENTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_BOARD_CONNECTS_AND_DISCONNECTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_TWO_BOARDS_NEVER_MERGE, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_GROUP_WITHOUT_BOARD_JOINS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_PARTS_RANGE_AND_DIMENSION, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_MARKS_FURNACE_REFUSES_CHEST, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_NO_STORAGE_CONTAINER, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_UNMARKED_FURNACE_ORDINARY, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_MARKING_REMOVES_CONTAINER_LINK, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_PART_OLD_LOADS_AS_SHELF, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_REJECTS_BROKEN_FORMS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_ONLY_MACHINE_BLOCKS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_CARRIES_FORM, environment, structure, 40, 0);
+        registerTest(event, MACHINE_SHELF_HOLDS_TABLET, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_EXTREMES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_RECIPE_NETWORK_VALUES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_FORM_BUILT, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_BAD_VALUES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_NEEDS_STYLUS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_DRAFT_KEPT, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_VANILLA_FILL, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_TIE_DROPS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_ONE_FORM, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_CLEAR, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_REFUSED_CURRENT, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_PROBLEM_WORDS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_BLOCK_ITEM, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_SHORTCUT_WRITES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_SHORTCUT_SPARES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_USE_RULE, environment, structure, 40, 0);
+        registerTest(event, RECIPE_TABLET_TRANSFER_GRID, environment, structure, 40, 0);
+        registerTest(event, RECIPE_TABLET_TRANSFER_MACHINE_REQUIRES, environment, structure, 40, 0);
+        registerTest(event, RECIPE_TABLET_TRANSFER_MACHINE_WRITES, environment, structure, 40, 0);
+        registerTest(event, RECIPE_TABLET_TRANSFER_CRAFTING, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_LAYOUT, environment, structure, 40, 0);
+        registerTest(event, MACHINE_TABLET_LABELS, environment, structure, 40, 0);
+        registerTest(event, BATCH_EXTREMES, environment, structure, 40, 0);
+        registerTest(event, MARK_NOTHING_SELECTED, environment, structure, 40, 0);
+        registerTest(event, MARK_LINKED_IS_CLICK, environment, structure, 40, 0);
+        registerTest(event, MARK_BOARD_UNNAMED, environment, structure, 40, 0);
+        registerTest(event, MARK_DENIED_NEVER, environment, structure, 40, 0);
+        registerTest(event, MARK_TROUGH_ALLOWED, environment, structure, 40, 0);
+        registerTest(event, MARK_ALLOWED_GOLEM_BOARD, environment, structure, 40, 0);
+        registerTest(event, LOAD_WORKSHOPS_LENIENT, environment, structure, 40, 0);
+        registerTest(event, LOAD_STORAGES_LENIENT, environment, structure, 40, 0);
+        registerTest(event, BATCH_FROZEN_NO_POLL, environment, structure, 40, 0);
+        registerTest(event, BATCH_TICKS_QUIET, environment, structure, 40, 0);
+        registerTest(event, BATCH_UNREADABLE_DROPPED, environment, structure, 40, 0);
+        registerTest(event, NO_FUEL_GOLEMS_NEVER_FUEL, environment, structure, 900, 0);
+        registerTest(event, NO_FUEL_LOGS_NOT_IN_FUEL_SLOT, environment, structure, 2000, 0);
+        registerTest(event, NO_FUEL_WAITS_AND_RESUMES, environment, structure, 2000, 0);
+        registerTest(event, NO_FUEL_OTHER_KEEPS_WORKING, environment, structure, 3400, 0);
+        registerTest(event, NO_FUEL_HOPPER_ENDS_WAIT, environment, structure, 1500, 0);
+        registerTest(event, NO_FUEL_RUNS_OUT_MIDBATCH, environment, structure, 1500, 0);
+        registerTest(event, NO_FUEL_LEGACY_DATA_LOADS, environment, structure, 40, 0);
+        registerTest(event, NO_FUEL_CANCEL_KEEPS_ITEMS, environment, structure, 1500, 0);
+        registerTest(event, NO_FUEL_STOCK_WAITS, environment, structure, 1200, 0);
+        registerTest(event, NO_FUEL_BUCKET_IN_FUEL_SLOT, environment, structure, 2400, 0);
+        registerTest(event, NO_FUEL_LEGACY_POUCH_COAL, environment, structure, 1800, 0);
+        registerTest(event, MACHINE_LEGACY_OLD_SAVE, environment, structure, 100, 0);
+        registerTest(event, MACHINE_LEGACY_OLD_TABLET, environment, structure, 100, 0);
+        registerTest(event, MACHINE_LEGACY_OLD_FURNACE_MARKS, environment, structure, 2000, 0);
+        registerTest(event, MACHINE_LEGACY_OLD_OWN_BATCH, environment, structure, 200, 0);
+        registerTest(event, NO_FUEL_CANCEL_THEN_CLEAR, environment, structure, 500, 0);
+        registerTest(event, NO_FUEL_LONG_WAIT_NOT_RESTARTED, environment, structure, 2400, 0);
+        registerTest(event, NO_FUEL_OTHER_ORDERS_CONTINUE, environment, structure, 1800, 0);
+        registerTest(event, NO_FUEL_ORDER_INTERRUPTED, environment, structure, 1000, 0);
+        registerTest(event, NO_FUEL_PARTIAL_KEPT, environment, structure, 1200, 0);
+        registerTest(event, NO_FUEL_STOCK_BACKOFF, environment, structure, 900, 0);
+        registerTest(event, NO_FUEL_FULL_STORAGE, environment, structure, 700, 0);
+        registerTest(event, NO_FUEL_SLOW_WITHIN_LIMIT, environment, structure, 1600, 0);
+        registerTest(event, NO_FUEL_UNLOADED_NOT_COUNTED, environment, structure, 400, 0);
+        registerTest(event, BATCH_SAVES_WITH_WORKSHOP, environment, structure, 40, 0);
+        registerTest(event, BATCH_WORKSHOP_LIST_LOADS, environment, structure, 40, 0);
+        registerTest(event, BATCH_CLAIM_COUNTED_ONCE, environment, structure, 200, 0);
+        registerTest(event, WORKSHOP_LINK_ONLY_OWNER_CONNECTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_OTHER_DIMENSION_LINKS_REFUSED, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_SHELF_IS_NEVER_A_CONTAINER, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_SHELF_TAKES_WRITTEN_TABLETS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_SHELF_DROPS_TABLETS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_BOARD_BREAK_ENDS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_ALL_GONE_THEN_NEW_CONNECTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_SAVE_KEEPS_LINKS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_LINK_STYLUS_CLICKS, environment, structure, 40, 0);
+        registerTest(event, ACTION_COMPONENTS_DECIDE_THE_ITEM, environment, structure, 40, 0);
+        registerTest(event, ACTION_STANDING_ZERO_REMOVES_TARGET, environment, structure, 40, 0);
+        registerTest(event, ACTION_STANDING_REFUSED_FOR_STRANGER, environment, structure, 40, 0);
+        registerTest(event, COUNT_STANDING_STOCK_BOTH_HALVES, environment, structure, 40, 0);
+        registerTest(event, COUNT_DOUBLE_CHEST_BOTH_LINKED_ONCE, environment, structure, 40, 0);
+        registerTest(event, COUNT_DOUBLE_CHEST_TWO_RANKS_ONCE, environment, structure, 40, 0);
+        registerTest(event, ORDER_NO_ACCEPTOR, environment, structure, 40, 0);
+        registerTest(event, ORDER_NO_TARGET, environment, structure, 40, 0);
+        registerTest(event, MENU_FOLLOWS_CONNECT, environment, structure, 100, 0);
+        registerTest(event, MENU_STOPS_COUNTING_REMOVED, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_CLICK_BINDS, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_OPENS_IN_AIR, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_UNBOUND_OPENS_NOTHING, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_DROP_CLOSES, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_GONE_BOARD_CLEARS, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_OTHER_DIMENSION_KEEPS, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_REPLACED_WORKSHOP_CLEARS, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_SHOWS_CACHED, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_CACHE_SAVED, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_KEEPER_COUNTS, environment, structure, 300, 0);
+        registerTest(event, ASLEEP_KEEPER_QUIET, environment, structure, 300, 0);
+        registerTest(event, ASLEEP_KEEPER_FULL, environment, structure, 200, 0);
+        registerTest(event, ASLEEP_ORDER_CALM, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_BLOCK_REFUSED, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_MENU_OPEN, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_OPEN_SHOWS_NEW_ORDER, environment, structure, 100, 0);
+        registerTest(event, ASLEEP_CARRIED_OUT, environment, structure, 800, 0);
+        registerTest(event, WAKE_NO_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, WAKE_BOTH_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, WAKE_SORTED_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, WAKE_DEPOSIT_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, AWAKE_BOTH_DELIVERY, environment, structure, 3400, 0);
+        registerTest(event, TAKE_ASLEEP_CARRIED, environment, structure, 400, 0);
+        registerTest(event, JEI_DROP_SELECTS, environment, structure, 100, 0);
+        registerTest(event, BOARD_BROKEN_CLOSES, environment, structure, 100, 0);
+        registerTest(event, MISSING_MEMBERS_SLEEP, environment, structure, 100, 0);
+        registerTest(event, LOADED_NOT_TICKING_SLEEPS, environment, structure, 100, 0);
+        registerTest(event, SLEEP_EXPLAINS, environment, structure, 100, 0);
+        registerTest(event, UNCHANGED_COUNTS_CLEAN, environment, structure, 100, 0);
+        registerTest(event, COPIED_ORDER_CLEAN, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_CLICK_GAME_MODE, environment, structure, 100, 0);
+        registerTest(event, PORTABLE_GROUND_PLAIN, environment, structure, 100, 0);
+        registerTest(event, TO_PLAYER_NAMES_PLAYER, environment, structure, 100, 0);
+        registerTest(event, TO_PLAYER_FLAG_NEEDS_PLAYER, environment, structure, 100, 0);
+        registerTest(event, TO_PLAYER_STOCK_FETCHED, environment, structure, 500, 0);
+        registerTest(event, TO_PLAYER_STOCK_TARGET, environment, structure, 500, 0);
+        registerTest(event, TO_PLAYER_MIXED, environment, structure, 700, 0);
+        registerTest(event, TO_PLAYER_SAVES, environment, structure, 100, 0);
+        registerTest(event, TO_PLAYER_NOT_CRAFTED, environment, structure, 500, 0);
+        registerTest(event, TO_PLAYER_WAITS_FOR_PICKUP, environment, structure, 500, 0);
+        registerTest(event, TO_PLAYER_JOIN_ONE_RECORD, environment, structure, 1200, 0);
+        registerTest(event, PICKUP_CHEST_TAKES, environment, structure, 300, 0);
+        registerTest(event, PICKUP_CHEST_FULL, environment, structure, 300, 0);
+        registerTest(event, PICKUP_NO_CHEST_TAKE, environment, structure, 200, 0);
+        registerTest(event, PICKUP_TAKE_FULL, environment, structure, 200, 0);
+        registerTest(event, PICKUP_OWNER_LINKED, environment, structure, 200, 0);
+        registerTest(event, PROMISED_CHEST_TAKES_ALL, environment, structure, 400, 0);
+        registerTest(event, PROMISED_CHEST_PARTLY_FULL, environment, structure, 400, 0);
+        registerTest(event, PROMISED_NO_CHEST, environment, structure, 400, 0);
+        registerTest(event, PICKUP_CANCEL_STORAGE, environment, structure, 200, 0);
+        registerTest(event, PICKUP_CANCEL_NO_ROOM, environment, structure, 200, 0);
+        registerTest(event, PICKUP_BOARD_BROKEN, environment, structure, 200, 0);
+        registerTest(event, STATE_COLLECTING, environment, structure, 100, 0);
+        registerTest(event, STATE_WAITING_PICKUP, environment, structure, 100, 0);
+        registerTest(event, NOTICE_ONCE, environment, structure, 200, 0);
+        registerTest(event, NOTICE_NONE, environment, structure, 200, 0);
+        registerTest(event, BOARD_SNAPSHOT_PICKUP_RECORDS, environment, structure, 100, 0);
+        registerTest(event, BOARD_RECORDS_OWNER_AND_PLAYER, environment, structure, 200, 0);
+        registerTest(event, BOARD_PLACE_TO_PLAYER, environment, structure, 100, 0);
+        registerTest(event, LEDGER_STOCK_ONLY, environment, structure, 800, 0);
+        registerTest(event, LEDGER_MIXED, environment, structure, 800, 0);
+        registerTest(event, LEDGER_TWO_PLAYERS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_TWO_ORDERS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_CANCEL_CRAFTING, environment, structure, 800, 0);
+        registerTest(event, LEDGER_CANCEL_WAITING, environment, structure, 800, 0);
+        registerTest(event, LEDGER_SAVE_LOAD, environment, structure, 800, 0);
+        registerTest(event, LEDGER_BOARD_BREAK, environment, structure, 800, 0);
+        registerTest(event, LEDGER_TWO_GOLEMS, environment, structure, 800, 0);
+        registerTest(event, ORPHAN_BREAK_COLLECTING, environment, structure, 800, 0);
+        registerTest(event, ORPHAN_SPECTATOR, environment, structure, 800, 0);
+        registerTest(event, LEDGER_CREATIVE, environment, structure, 800, 0);
+        registerTest(event, LEDGER_STOCK_TARGET, environment, structure, 800, 0);
+        registerTest(event, LEDGER_CANCEL_COLLECTING, environment, structure, 800, 0);
+        registerTest(event, LEDGER_DEATH_RESULTS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_DEATH_INGREDIENTS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_PICKUP_RESULTS, environment, structure, 800, 0);
+        registerTest(event, LEDGER_FURNACE_GLASS, environment, structure, 1200, 0);
+        registerTest(event, RECORD_DEPOSIT_ONE_PER_PLAYER, environment, structure, 100, 0);
+        registerTest(event, RECORD_HAND_OVER_PART, environment, structure, 100, 0);
+        registerTest(event, RECORD_HAND_OVER_ALL, environment, structure, 100, 0);
+        registerTest(event, RECORD_STRANGER, environment, structure, 100, 0);
+        registerTest(event, RECORD_OWNER_TAKES, environment, structure, 100, 0);
+        registerTest(event, RECORD_CREATIVE, environment, structure, 100, 0);
+        registerTest(event, RECORD_CREATIVE_EMPTY_OFFHAND, environment, structure, 100, 0);
+        registerTest(event, RECORD_SPECTATOR, environment, structure, 100, 0);
+        registerTest(event, RECORD_STACKS_BOUNDED, environment, structure, 100, 0);
+        registerTest(event, RECORD_SERVER_BOUNDED, environment, structure, 100, 0);
+        registerTest(event, RECORD_SAVES, environment, structure, 100, 0);
+        registerTest(event, MSG_DIGEST_PLURALS, environment, structure, 40, 0);
+        registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);
+        registerTest(event, MSG_PASSING_STATE, environment, structure, 100, 0);
+        registerTest(event, BUTTON_GATE, environment, structure, 100, 0);
+        registerTest(event, MSG_SPREAD, environment, structure, 100, 0);
+        registerTest(event, MSG_WAITING_NAMES, environment, structure, 100, 0);
+        registerTest(event, MSG_ONCE_PER_ORDER, environment, structure, 100, 0);
+        registerTest(event, MSG_CANCEL_SILENT, environment, structure, 100, 0);
+        registerTest(event, MSG_FINISH_QUEUED, environment, structure, 100, 0);
+        registerTest(event, MSG_PLACER_ONLY, environment, structure, 100, 0);
+        registerTest(event, MSG_DIGEST_BOUNDED, environment, structure, 100, 0);
+        registerTest(event, MSG_DIGEST_SAVED, environment, structure, 100, 0);
+        registerTest(event, REMOTE_FAR_PLACES, environment, structure, 100, 0);
+        registerTest(event, REMOTE_STRANGER_NOT_OWNER, environment, structure, 100, 0);
+        registerTest(event, REMOTE_DROPPED_REFUSES, environment, structure, 100, 0);
+        registerTest(event, REMOTE_REBOUND_REFUSES, environment, structure, 100, 0);
+        registerTest(event, REMOTE_OTHER_DIMENSION_REFUSES, environment, structure, 100, 0);
+        registerTest(event, REMOTE_FORGED_REFUSED, environment, structure, 100, 0);
+        registerTest(event, REMOTE_PREVIEW_REACHES, environment, structure, 100, 0);
+        registerTest(event, MENU_MOVES_COUNT_TO_REPLACED, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_CLOSE, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_REPLACE, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_LOGOUT, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_DEATH, environment, structure, 100, 0);
+        registerTest(event, VIEWERS_END_ON_DIMENSION, environment, structure, 100, 0);
+        registerTest(event, BOARD_BUILD_SCANS_BOUNDED, environment, structure, 40, 0);
+        registerTest(event, CHOOSE_IDLE_WAITS, environment, structure, 200, 0);
+        registerTest(event, CHOOSE_WAKES_ON_ORDER, environment, structure, 200, 0);
+        registerTest(event, CHOOSE_64TH_REACHED, environment, structure, 600, 0);
+        registerTest(event, CHOOSE_SCANS_BOUNDED, environment, structure, 200, 0);
+        registerTest(event, CHOOSE_INCOMPLETE_PASS, environment, structure, 200, 0);
+        registerTest(event, CANCEL_RETURNS_EVERYTHING, environment, structure, 500, 0);
+        registerTest(event, CLAIMS_BALANCED_WHILE_FULL, environment, structure, 1000, 0);
+        registerTest(event, CLAIMS_BALANCED_AFTER_RESTORE, environment, structure, 1000, 0);
+        registerTest(event, DELIVERY_OUTSIDE_WORKSHOP, environment, structure, 40, 0);
+        registerTest(event, DELIVERY_OVERSHOOT, environment, structure, 800, 0);
+        registerTest(event, DELIVERY_FINISHED_ORDER, environment, structure, 40, 0);
+        registerTest(event, DELIVERY_SETTLING, environment, structure, 40, 0);
+        registerTest(event, DELIVERY_WITH_ROOM, environment, structure, 40, 0);
+        registerTest(event, DELIVERY_FULL_NO_ROOM, environment, structure, 40, 0);
+        registerTest(event, CHOOSE_SCOPE_CHANGE_WAKES, environment, structure, 200, 0);
+        registerTest(event, AUTO_SEAL_MOVES_DELIVERY, environment, structure, 900, 0);
+        registerTest(event, AUTO_SEAL_RETURNS_TO_STORAGE, environment, structure, 900, 0);
+        registerTest(event, STYLUS_PART_LINKS, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_STRANGER, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_FAR, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_GONE, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_SHELF, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_HINTS, environment, structure, 120, 0);
+        registerTest(event, STYLUS_PART_SHARED, environment, structure, 120, 0);
+        registerTest(event, STALL_SORTED_WITHOUT_ITEM, environment, structure, 600, 0);
+        registerTest(event, STALL_SORTED_REFUSING_SEAL, environment, structure, 600, 0);
+        registerTest(event, STALL_SORTED_HOLDING_ITEM, environment, structure, 600, 0);
+        registerTest(event, STALL_FULL_CHEST, environment, structure, 900, 0);
+        registerTest(event, STALL_DOUBLE_CHEST, environment, structure, 600, 0);
+        registerTest(event, CHOOSE_WAKE_SCOPE, environment, structure, 60, 0);
+        // It forgets the state of every golem and workshop on the server, so it has a batch of its own: beside another test it starts that test's
+        // golems over in the middle of a pass
+        registerTest(event, CHOOSE_STATE_REMOVED, event.registerEnvironment(PrincipiaMagica.loc("golem_forget_all")), structure, 60, 0);
+        registerTest(event, CHOOSE_FIRST_ORDER_FIRST, environment, structure, 700, 0);
+        registerTest(event, CHOOSE_MOVED_NEXT, environment, structure, 40, 0);
+        registerTest(event, CHOOSE_ORDER_SETTING, environment, structure, 40, 0);
+        registerTest(event, CHOOSE_WAKES_NO_STARVE, environment, structure, 60, 0);
+        registerTest(event, CHOOSE_SECOND_HELPS, environment, structure, 700, 0);
+        registerTest(event, CHOOSE_SECOND_TAKES, environment, structure, 700, 0);
+        registerTest(event, BOARD_TYPED_AMOUNT_CLAMPED, environment, structure, 40, 0);
+        registerTest(event, BOARD_CLIENT_SERVER_MAXIMUMS, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_VALIDATES_REACH_ITEM_AND_AMOUNT, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_ANSWER_REPEATS_THE_REQUEST, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_IS_RATE_LIMITED, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_WITHOUT_CRAFTING_GOLEM_SAYS_SO, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_LISTS_MISSING_INGREDIENTS, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_MERGES_REPEATED_INGREDIENTS, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_MERGED_INGREDIENT_SUMS_AVAILABLE, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_COUNTS_PLANKS_IN_DEPOSIT, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_BOTH_CHEST_IS_NOT_DEPOSIT_ONLY, environment, structure, 40, 0);
+        registerTest(event, PREVIEW_DEPOSIT_STOCK_TARGET_SURPLUS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_OWN_THEN_SHELF, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_WITHOUT_TABLET_CRAFTS_FROM_SHELF, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_NO_TABLET_IS_NO_RECIPE, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_SHELF_TAKEN_MID_RUN, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_RECIPE_CACHE_FOLLOWS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RECIPE_ORDERABLE_AND_PREVIEWED, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RECIPE_OWN_TABLET_COUNTS, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RECIPE_RUN_ROUND_TRIP, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RUN_END_TO_END, environment, structure, 1600, 0);
+        registerTest(event, WORKSHOP_MACHINE_RUN_WAITING_CLEARED, environment, structure, 1600, 0);
+        registerTest(event, WORKSHOP_MACHINE_RUN_CLEARED_RUNNING, environment, structure, 1200, 0);
+        registerTest(event, WORKSHOP_MACHINE_RUN_CLEAR_RELEASES, environment, structure, 200, 0);
+        registerTest(event, SIDE_GOLEM_SNEAK, environment, structure, 40, 0);
+        registerTest(event, SIDE_TARGETED_CLICK, environment, structure, 40, 0);
+        registerTest(event, SIDE_TOGGLE_HINT_FONT, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RUN_BATCH_SAVED, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RUN_TIMER_SAVED, environment, structure, 40, 0);
+        registerTest(event, WORKSHOP_MACHINE_RUN_LEGACY_STUCK, environment, structure, 40, 0);
+        registerTest(event, MACHINE_FEED_COUNTS_ENTRIES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_FEED_TRIES_SIDES, environment, structure, 40, 0);
+        registerTest(event, MACHINE_COLLECT_IS_PROGRESS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_PARTIAL_WAIT_FIXED, environment, structure, 40, 0);
+        registerTest(event, MACHINE_ACCESS_FACE_ORDER, environment, structure, 40, 0);
+        registerTest(event, MACHINE_ACCESS_FULL_NO_SPILL, environment, structure, 40, 0);
+        registerTest(event, MACHINE_ACCESS_MARKS_OVERRIDE, environment, structure, 40, 0);
+        registerTest(event, MACHINE_ACCESS_TWO_INGREDIENTS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_ACCESS_SIDE_ONLY, environment, structure, 40, 0);
+        registerTest(event, MACHINE_ACCESS_EMPTY_BOTTOM, environment, structure, 40, 0);
+        registerTest(event, MACHINE_CAPABILITY_CHARCOAL_FUEL_BOARD, environment, structure, 2000, 0);
+        registerTest(event, MACHINE_CAPABILITY_CHARCOAL_FUEL_LONE, environment, structure, 2000, 0);
+        registerTest(event, MACHINE_CAPABILITY_CHARCOAL_FUEL_FREE, environment, structure, 40, 0);
+        registerTest(event, MACHINE_CAPABILITY_CLEAR_FUEL_LOGS, environment, structure, 40, 0);
+        registerTest(event, MACHINE_CAPABILITY_CHARCOAL_RELOAD, environment, structure, 2000, 0);
+        registerTest(event, MACHINE_CAPABILITY_CHARCOAL_FULL, environment, structure, 40, 0);
+        registerTest(event, MACHINE_CAPABILITY_NOT_COLLECTED, environment, structure, 40, 0);
+        registerTest(event, MACHINE_CAPABILITY_MARKS_OVERRIDE, environment, structure, 40, 0);
+        registerTest(event, MACHINE_CAPABILITY_NON_FURNACE, environment, structure, 40, 0);
+        registerTest(event, MACHINE_CAPABILITY_PLAYER_EMPTIES, environment, structure, 1600, 0);
+        registerTest(event, MACHINE_KNOWN_OUTPUT_SLAB_FINISHED, environment, structure, 2000, 0);
+        registerTest(event, MACHINE_KNOWN_OUTPUT_SLAB_OTHER, environment, structure, 2000, 0);
+        registerTest(event, MACHINE_KNOWN_OUTPUT_TROUGH_OTHER, environment, structure, 2000, 0);
+        registerTest(event, MACHINE_KNOWN_OUTPUT_EMPTY_BUCKET, environment, structure, 40, 0);
+        registerTest(event, MACHINE_KNOWN_OUTPUT_UNKNOWN_ITEM, environment, structure, 40, 0);
+        registerTest(event, MACHINE_KNOWN_OUTPUT_LONE_LEFTOVER, environment, structure, 2500, 0);
+        registerTest(event, MACHINE_KNOWN_OUTPUT_LONE_TABLET, environment, structure, 800, 0);
+        registerTest(event, MACHINE_KNOWN_OUTPUT_FULL_STORAGE, environment, structure, 4000, 0);
+        registerTest(event, MACHINE_OLD_OUTPUT_EMPTIED, environment, structure, 1600, 0);
+        registerTest(event, MACHINE_FREE_SKIPS_BLOCKED, environment, structure, 40, 0);
+        registerTest(event, MACHINE_COLLECT_PARTIAL, environment, structure, 300, 0);
+        registerTest(event, MACHINE_COLLECT_FINISHED_FIRST, environment, structure, 600, 0);
+        registerTest(event, MACHINE_SURPLUS_TO_STORAGE, environment, structure, 900, 0);
+        registerTest(event, MACHINE_TWO_FURNACES, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_TWO_GOLEMS, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_GOLEM_DIES, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_WAITS_FUEL_RECOVERS, environment, structure, 2500, 0);
+        registerTest(event, MACHINE_COUNTS_ONE_GROUP, environment, structure, 600, 0);
+        registerTest(event, MACHINE_CANCEL_RUNS, environment, structure, 1000, 0);
+        registerTest(event, MACHINE_CANCEL_GATHERING, environment, structure, 1000, 0);
+        registerTest(event, MACHINE_CANCEL_CARRYING, environment, structure, 1000, 0);
+        registerTest(event, MACHINE_CLEAR_BY_PLAYER, environment, structure, 40, 0);
+        registerTest(event, MACHINE_BLOCKED_GIVES_UP, environment, structure, 600, 0);
+        registerTest(event, MACHINE_FLOW_STOCK_SURPLUS, environment, structure, 1600, 0);
+        registerTest(event, MACHINE_FLOW_PICKUP_MID_BATCH, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_FLOW_SAVE_MID_BATCH, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_FLOW_FULL_CHEST, environment, structure, 900, 0);
+        registerTest(event, MACHINE_FLOW_DRYING_SLAB, environment, structure, 1500, 0);
+        registerTest(event, MACHINE_GONE_UNMARK_RUNNING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_UNMARK_INGREDIENTS, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_UNMARK_CARRYING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BREAK_RUNNING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BREAK_INGREDIENTS, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BREAK_CARRYING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_REPLACE_RUNNING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_REPLACE_INGREDIENTS, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_REPLACE_CARRYING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BOARD_RUNNING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BOARD_INGREDIENTS, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_BOARD_CARRYING, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_LIT_KEEPS_BATCH, environment, structure, 600, 0);
+        registerTest(event, MACHINE_GONE_WAITING_UNMARKED, environment, structure, 400, 0);
+        registerTest(event, MACHINE_GONE_WAITING_BROKEN, environment, structure, 400, 0);
+        registerTest(event, MACHINE_GONE_WAITING_REPLACED, environment, structure, 400, 0);
+        registerTest(event, NO_FUEL_DOES_NOT_BLOCK_OTHER_WORK, environment, structure, 1600, 0);
+        registerTest(event, MACHINE_ACTION_OWNER_ONLY, environment, structure, 400, 0);
+        registerTest(event, MACHINE_GONE_NOT_FED_WHILE_GATHERED, environment, structure, 500, 0);
+        registerTest(event, ORDER_SAYS_NO_MACHINE_UNTIL_MARKED, environment, structure, 300, 0);
+        registerTest(event, ORDER_WAITS_FOR_FREE_MARKED_MACHINE, environment, structure, 300, 0);
+        registerTest(event, ORDER_WAITS_WITHOUT_FUEL, environment, structure, 2400, 0);
+        registerTest(event, ORDER_WITH_RESULTS_MADE_FINISHES, environment, structure, 400, 0);
+        registerTest(event, ORDER_SHOWS_PROCESSING, environment, structure, 1000, 0);
+        registerTest(event, PREVIEW_NAMES_MACHINE_AND_MARKED, environment, structure, 100, 0);
+        registerTest(event, UNKNOWN_STATES_REJECTED, environment, structure, 20, 0);
+        registerTest(event, MACHINE_ROW_SHOWS_BATCH, environment, structure, 600, 0);
+        registerTest(event, MACHINE_LIST_BOUNDED_ROUND_TRIPS, environment, structure, 100, 0);
+        registerTest(event, MACHINE_NOT_RESENT_WHILE_BATCH_RUNS, environment, structure, 300, 0);
+        registerTest(event, GOLEM_SHOWS_NO_MACHINE, environment, structure, 600, 0);
+        registerTest(event, GOLEM_SHOWS_NO_FREE_MACHINE, environment, structure, 600, 0);
     }
 
     /**
@@ -2758,8 +5923,76 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, PATHING_VANILLA_MOB_AROUND_LOTUS_VASE, environment, structure, 3000, 0);
     }
 
+    /**
+     * The offline digest is one save-wide store, which every test of a batch fills with the messages of its own mock placers. The test runs in an environment
+     * of its own, so its batch holds nothing else: no other test can push the offline player's digest out before it is taken.
+     */
+    private static void registerOrphanDigestTest(RegisterGameTestsEvent event, Identifier structure) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("orphan_digest"));
+        registerTest(event, ORPHAN_DIGEST, environment, structure, 800, 0);
+    }
+
+    /**
+     * The courier tests run in an environment of their own: the courier's shared state (the save and the courier runs) is then never shared with the
+     * golem tests of a batch.
+     */
+    private static void registerCourierTests(RegisterGameTestsEvent event, Identifier structure) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("courier"));
+        registerTest(event, COURIER_NEAR_HANDS_OVER, environment, structure, 800, 0);
+        registerTest(event, COURIER_WAITS_FOR_ROOM, environment, structure, 800, 0);
+        registerTest(event, COURIER_NO_ROOM_PICKUP, environment, structure, 800, 0);
+        registerTest(event, COURIER_OFFLINE_NOT_SENT, environment, structure, 800, 0);
+        registerTest(event, COURIER_LOGOUT, environment, structure, 800, 0);
+        registerTest(event, COURIER_JOINED_FRESH_TRY, environment, structure, 800, 0);
+        registerTest(event, COURIER_DIMENSION, environment, structure, 800, 0);
+        registerIsolated(event, COURIER_WALKS_AWAY, "walks_away", structure);
+        registerTest(event, COURIER_GOLEM_KILLED, environment, structure, 800, 0);
+        registerTest(event, COURIER_JOB_TAKEN, environment, structure, 800, 0);
+        registerIsolated(event, COURIER_FAR_HANDS_OVER, "far_hands_over", structure);
+        registerIsolated(event, COURIER_DOUBLE_SHOWS_GOLEM, "double_shows_golem", structure);
+        registerIsolated(event, COURIER_TWO_PLAYERS, "two_players", structure);
+        registerIsolated(event, COURIER_TWO_GOLEMS, "two_golems", structure);
+        registerIsolated(event, ORPHAN_BREAK_WAITING, "orphan_break_waiting", structure);
+        registerIsolated(event, COURIER_STYLUS_HIDDEN, "stylus_hidden", structure);
+        registerIsolated(event, COURIER_FAR_UNTOUCHABLE, "far_untouchable", structure);
+        registerIsolated(event, COURIER_FAR_NEVER_SAVED, "far_never_saved", structure);
+        registerIsolated(event, COURIER_FAR_LOGOUT, "far_logout", structure);
+        registerIsolated(event, COURIER_FAR_NO_ROOM, "far_no_room", structure);
+        registerIsolated(event, COURIER_FAR_NO_SAFE_SPOT, "far_no_safe_spot", structure);
+        registerIsolated(event, COURIER_FAR_RETRY_WITHIN_LIFE, "far_retry_within_life", structure);
+        registerIsolated(event, COURIER_FAR_DOUBLE_STAYS, "far_double_stays", structure);
+        registerIsolated(event, COURIER_DOUBLE_READS_LIKE_GOLEM, "double_reads_like_golem", structure);
+        registerIsolated(event, COURIER_DOUBLE_KEEPS_NAME, "double_keeps_name", structure);
+        registerIsolated(event, COURIER_NEAR_NO_PATH, "near_no_path", structure);
+        registerIsolated(event, COURIER_STUCK_WALK, "stuck_walk", structure);
+        registerIsolated(event, COURIER_FAR_STEP, "far_step", structure);
+        registerIsolated(event, COURIER_SAFE_SPOT_HARMFUL, "safe_spot_harmful", structure);
+        registerIsolated(event, COURIER_SAFE_SPOT_SIDE, "safe_spot_side", structure);
+        registerIsolated(event, COURIER_NO_SPOT_GRACE, "no_spot_grace", structure);
+        registerIsolated(event, COURIER_MOVING, "moving", structure);
+        registerIsolated(event, COURIER_THREE_RELEASES, "three_releases", structure);
+        registerIsolated(event, COURIER_COST, "cost", structure);
+        registerIsolated(event, COURIER_FAR_DEATH, "far_death", structure);
+        registerIsolated(event, COURIER_CONFIG_OFF, "config_off", structure);
+        registerTest(event, COURIER_ASLEEP, environment, structure, 800, 0);
+        registerTest(event, COURIER_SAVE_LOAD, environment, structure, 800, 0);
+    }
+
+    /**
+     * A far scene moves its player 40 blocks away, where other scenes may stand: it runs alone, in an environment of its own, so no other scene shares
+     * its blocks or its couriers.
+     */
+    private static void registerIsolated(RegisterGameTestsEvent event, DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> test, String name,
+                                         Identifier structure) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("courier_" + name));
+        registerTest(event, test, environment, structure, 800, 0);
+    }
+
     private static void registerGolemCoreTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, GOLEM_SPAWNS_WITH_BRAIN, environment, structure, 40, 0);
+        registerTest(event, GOLEM_SWING_REACHES_TRACKING_MOCK_PLAYER, environment, structure, 200, 0);
+        registerTest(event, COUNTS_FOLLOW_THE_BOARDS_DIMENSION, environment, structure, 40, 0);
+        registerTest(event, OPEN_NETHER_BOARD_IS_COUNTED, environment, structure, 40, 0);
         registerTest(event, QUICKENED_CLAY_HEALS_GOLEM, environment, structure, 40, 0);
         registerTest(event, WOOD_GOLEM_REGENERATES, environment, structure, 300, 0);
         registerTest(event, WORK_ZONE_CONTAINS_AND_ITERATES, environment, structure, 40, 0);
@@ -2939,6 +6172,194 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, LUMBERJACK_STRAY_ITEMS_DO_NOT_INTERRUPT_FELLING, environment, structure, 800, 0);
     }
 
+    private static void registerCraftingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
+        registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_ONE_CHEST, environment, structure, 2400, 0);
+        registerTest(event, ORDER_AMOUNT_ROUNDS_TO_CRAFTS, environment, structure, 40, 0);
+        registerTest(event, ORDER_PLACING_NEEDS_RECIPE_AND_ROOM, environment, structure, 40, 0);
+        registerTest(event, ORDER_MOVE_TO_TOP_AND_CANCEL, environment, structure, 40, 0);
+        registerTest(event, ORDER_CLAIMS_TAKE_THEIR_SHARE, environment, structure, 40, 0);
+        registerTest(event, ORDER_STATE_NAMES_THE_REASON, environment, structure, 40, 0);
+        registerTest(event, ORDER_DISCONNECT_RELEASES_CLAIM, environment, structure, 40, 0);
+        registerTest(event, ORDER_FINISHED_LEAVE_OPEN_LIST, environment, structure, 40, 0);
+        registerTest(event, ORDER_CANCEL_RETURNS_THE_POUCH, environment, structure, 2400, 0);
+        registerTest(event, ORDER_RUN_DELIVERS_EXACTLY, environment, structure, 2400, 0);
+        registerTest(event, QUERY_CRAFTABLE_COUNTS_STEP, environment, structure, 40, 0);
+        registerTest(event, QUERY_ACTIVE_ORDERS_AND_PREVIEW, environment, structure, 40, 0);
+        registerTest(event, QUERY_STANDING_ORDERS, environment, structure, 40, 0);
+        registerTest(event, CANDIDATE_TABLETLESS_SECOND_AND_FIFTH, environment, structure, 2400, 0);
+        registerTest(event, CANDIDATE_OWN_TABLET_ORDERS_SHELF, environment, structure, 2400, 0);
+        registerTest(event, CANDIDATE_FIRST_ORDER_DOES_NOT_BLOCK, environment, structure, 2400, 0);
+        registerTest(event, STORAGE_DISCONNECT_KEEPS_GROUP, environment, structure, 40, 0);
+        registerTest(event, STORAGE_BOARD_BREAK_KEEPS_GROUP, environment, structure, 40, 0);
+        registerTest(event, PICKUP_ORDER_RUN_TRIMMED, environment, structure, 2400, 0);
+        registerTest(event, PICKUP_STOCK_RUN_ENDS, environment, structure, 2400, 0);
+        registerTest(event, ORDER_DELIVERS_INTO_CATCH_ALL, environment, structure, 2400, 0);
+        registerTest(event, PREVIEW_INGREDIENTS_SURPLUS, environment, structure, 40, 0);
+        registerTest(event, ORDER_WAITING_INGREDIENTS, environment, structure, 40, 0);
+        registerTest(event, ORDER_FULL_NO_ROOM, environment, structure, 40, 0);
+        registerTest(event, COUNTS_ANY_VIEWER, environment, structure, 400, 0);
+        registerTest(event, CONSERVE_BOARD_BREAK, environment, structure, 600, 0);
+        registerTest(event, CONSERVE_SAVE_LOAD, environment, structure, 600, 0);
+        registerTest(event, SHELF_BREAK_NINE_TABLETS, environment, structure, 200, 0);
+        registerTest(event, SHELF_UPDATE_TAG_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, SHELF_SAME_COUNT_SWAP_SENDS_UPDATE, environment, structure, 40, 0);
+        registerTest(event, SHELF_TABLETS_FILL_THEIR_SLOTS, environment, structure, 40, 0);
+        registerTest(event, SHELF_TABLETS_FACE_OUT, environment, structure, 40, 0);
+        registerTest(event, SHELF_CREATIVE_KEEPS_HAND, environment, structure, 200, 0);
+        registerTest(event, SHELF_PASSES_ON_STACK, environment, structure, 200, 0);
+        registerTest(event, SHELF_FULL_INVENTORY_DROPS, environment, structure, 200, 0);
+        registerTest(event, DELIVERY_WAITS_FOR_ROOM, environment, structure, 400, 0);
+        registerTest(event, ORDER_ONLY_STORAGE_GOLEM, environment, structure, 200, 0);
+        registerTest(event, SECOND_RECIPE_INGREDIENTS, environment, structure, 400, 0);
+        registerTest(event, COUNTS_PAUSE_THEN_RESCAN, environment, structure, 200, 0);
+        registerTest(event, COUNTS_UNREACHABLE, environment, structure, 200, 0);
+        registerTest(event, RELEASE_JOB_CHANGE, environment, structure, 500, 0);
+        registerTest(event, RELEASE_AXIOM_REMOVAL, environment, structure, 500, 0);
+        registerTest(event, CONSERVATION_GOLEM_DEATH, environment, structure, 500, 0);
+        registerTest(event, SELECTION_BOARD_CLICK, environment, structure, 40, 0);
+        registerTest(event, ACTION_ORDER_TARGET, environment, structure, 40, 0);
+        registerTest(event, ACTION_OWNER_ONLY, environment, structure, 40, 0);
+        registerTest(event, ACTION_FAVOURITES, environment, structure, 40, 0);
+        registerTest(event, ACTION_STALE_AND_REACH, environment, structure, 60, 0);
+        registerTest(event, ACTION_STANDING_AMOUNT, environment, structure, 40, 0);
+        registerTest(event, STATE_FULL_TARGET, environment, structure, 400, 0);
+        registerTest(event, STATE_SHELF_CACHE, environment, structure, 40, 0);
+        registerTest(event, MENU_VIEWER, environment, structure, 60, 0);
+        registerTest(event, MENU_REACH, environment, structure, 60, 0);
+        registerTest(event, MENU_SNAPSHOT, environment, structure, 60, 0);
+        registerTest(event, MENU_UNCHANGED_SENT_ONCE, environment, structure, 60, 0);
+        registerTest(event, MENU_NEW_AND_CANCELLED_SHOW_AT_ONCE, environment, structure, 60, 0);
+        registerTest(event, MENU_ROWS_MARK_TO_PLAYER, environment, structure, 60, 0);
+        registerTest(event, MENU_CACHED_SHOWS_NEW_ORDER, environment, structure, 60, 0);
+        registerTest(event, MENU_FINISHED_ORDER_NOT_LISTED, environment, structure, 60, 0);
+        registerTest(event, MENU_MOVE_TO_TOP_REORDERS_THE_LIST, environment, structure, 60, 0);
+        registerTest(event, GIVE_UP_SAYS_FULL_INVENTORY, environment, structure, 40, 0);
+        registerTest(event, SELECTION_NEEDS_A_HAND, environment, structure, 60, 0);
+        registerTest(event, BOARD_LAYOUT_CONTENT, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_OVERLAP, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_CELLS, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_SCROLL, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_GRID_ROWS, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_ROW_CONTENTS, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_SCROLL_BARS, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_STATUS, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_PREVIEW, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_PREVIEW_REQUESTS, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_ACCEPTANCE_OLDER_IDENTICAL, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_ACCEPTANCE_NEW, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_QUEUE_SCROLL_NO_RECORDS, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_QUEUE_SCROLL_WITH_RECORDS, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_PAGE_STATES, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_CHOICE_SWITCH, environment, structure, 20, 0);
+        registerTest(event, BOARD_LAYOUT_INGREDIENT_OVERFLOW, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_SERVER_CHECKS, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_AIMING, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_MARKER_ROW, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_HIGHLIGHTS, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_CODECS, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_FEEDBACK, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_DOUBLE_CHEST, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_DOUBLE_CHEST_BOX, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_FAR_UNLOADED_BOARD, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_FRESH_TIME, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_CLEAR_SNAPSHOT, environment, structure, 20, 0);
+        registerTest(event, BOARD_PICK_APPLY_ACCEPTED, environment, structure, 20, 0);
+        registerTest(event, BOARD_INSET_CONTRAST, environment, structure, 20, 0);
+        registerTest(event, GOLEM_TRANSLATION_KEYS_PRESENT, environment, structure, 20, 0);
+        registerTest(event, BOARD_FONT_LABELS, environment, structure, 20, 0);
+        registerTest(event, SELECTION_ONLY_HOLDERS, environment, structure, 40, 0);
+        registerTest(event, SELECTION_BOARD_WITHOUT_WORKSHOP, environment, structure, 40, 0);
+        registerTest(event, SELECTION_HIGHLIGHT_CONTENTS, environment, structure, 40, 0);
+        registerTest(event, SELECTION_SHOWN_WHEN_STYLUS_COMES_INTO_HAND, environment, structure, 40, 0);
+        registerTest(event, SELECTION_FOLLOWS_THE_STYLUS_IN_HAND, environment, structure, 40, 0);
+        registerTest(event, SELECTION_SENT_AGAIN_AFTER_RELOG, environment, structure, 40, 0);
+        registerTest(event, SELECTION_CLEARS_WHEN_WORKSHOP_IS_GONE, environment, structure, 40, 0);
+        registerTest(event, SELECTION_HIGHLIGHT_ONLY_IN_BOARD_DIMENSION, environment, structure, 40, 0);
+        registerTest(event, SELECTION_BOARD_HINTS_MATCH_CLICK, environment, structure, 40, 0);
+        registerTest(event, SELECTION_GOLEM_SHOWS_WORKSHOP, environment, structure, 40, 0);
+        registerTest(event, SELECTION_NON_OWNER_DENIED, environment, structure, 40, 0);
+        registerTest(event, SELECTION_GOLEM_OVERRIDES_STALE_BOARD, environment, structure, 40, 0);
+        registerTest(event, SELECTION_CHANGES_UPDATE_HIGHLIGHT, environment, structure, 40, 0);
+        registerTest(event, SIDE_SNEAK_CYCLES, environment, structure, 40, 0);
+        registerTest(event, SIDE_PLAIN_UNLINKS, environment, structure, 40, 0);
+        registerTest(event, SIDE_NON_OWNER, environment, structure, 40, 0);
+        registerTest(event, SIDE_BOARD_SENT, environment, structure, 40, 0);
+        registerTest(event, SIDE_CLIENT_LOOKUP, environment, structure, 40, 0);
+        registerTest(event, BOARD_MACHINE_ROW, environment, structure, 40, 0);
+        registerTest(event, BOARD_CLEAR_WITHOUT_BATCH, environment, structure, 40, 0);
+        registerTest(event, SIDE_HINT_FONT, environment, structure, 40, 0);
+        registerTest(event, CRAFT_KEEP_TORCHES_ONE_GOLEM_TWO_CHESTS, environment, structure, 2400, 0);
+        registerTest(event, CRAFT_TAG_INGREDIENT_ACCEPTS_ANY_PLANKS, environment, structure, 1200, 0);
+        registerTest(event, CRAFT_BUCKET_REMAINDERS_RETURN_TO_STORAGE, environment, structure, 2400, 0);
+        registerTest(event, CRAFT_TWO_SHARING_GOLEMS_NEVER_OVERSHOOT, environment, structure, 4600, 0);
+        registerTest(event, CRAFT_SURPLUS_INGOT_BLOCK_SETTLES, environment, structure, 4600, 0);
+        registerTest(event, CRAFT_SURPLUS_NEVER_TAKES_BELOW_STOCK, environment, structure, 4600, 0);
+        registerTest(event, CRAFT_DENY_LIST_KEEPS_NOTHING, environment, structure, 400, 0);
+        registerTest(event, CRAFT_SUPPLY_TARGET_IS_IGNORED, environment, structure, 400, 0);
+        registerTest(event, CRAFT_STUCK_NO_RECIPE, environment, structure, 400, 0);
+        registerTest(event, CRAFT_STUCK_RECIPE_GONE, environment, structure, 400, 0);
+        registerTest(event, CRAFT_STUCK_NO_TARGET, environment, structure, 400, 0);
+        registerTest(event, CRAFT_STUCK_MISSING_INGREDIENT, environment, structure, 600, 0);
+        registerTest(event, CRAFT_STUCK_MISSING_INGREDIENT_NAMES_THE_ITEM, environment, structure, 600, 0);
+        registerTest(event, CRAFT_TABLET_RESULT_FOLLOWS_THE_TABLET, environment, structure, 40, 0);
+        registerTest(event, CRAFT_MISSING_INGREDIENT_DESCRIPTION_NAMES_ITEMS, environment, structure, 40, 0);
+        registerTest(event, TABLET_SLOT_GOLEM_CONSERVES_TABLETS, environment, structure, 40, 0);
+        registerTest(event, TABLET_SLOT_LOCKED_CONSERVES_TABLETS, environment, structure, 40, 0);
+        registerTest(event, CRAFT_STUCK_NO_ROOM, environment, structure, 800, 0);
+        registerTest(event, CRAFT_CONTAINER_BROKEN_MID_RUN_CONSERVES, environment, structure, 800, 0);
+        registerTest(event, CRAFT_STORAGE_GOLEM_DOES_NOT_CARRY_STOCK_OUT, environment, structure, 1000, 0);
+        registerTest(event, CRAFT_SAVE_LOAD_KEEPS_RUN_IN_EVERY_STAGE, environment, structure, 200, 0);
+        registerTest(event, CRAFT_PICKUP_RESTORE_CARRIES_STATE, environment, structure, 100, 0);
+        registerTest(event, CRAFT_DEATH_DROPS_TABLET_AND_POUCH, environment, structure, 100, 0);
+        registerTest(event, CRAFT_TABLET_SWAP_KEEPS_POUCH_UNTIL_WALKED_BACK, environment, structure, 600, 0);
+        registerTest(event, CRAFT_TABLET_SWAP_ACCEPTED_WITHOUT_STORAGE, environment, structure, 100, 0);
+        registerTest(event, CRAFT_CAKE_STOCK_OF_FOUR_FINISHES, environment, structure, 6000, 0);
+        registerTest(event, CRAFT_IRON_BLOCK_STOCK_OF_SIXTY_FOUR_FINISHES, environment, structure, 12000, 0);
+        registerTest(event, CRAFT_NO_WALKING_WITHOUT_COAL, environment, structure, 500, 0);
+        registerTest(event, CRAFT_CRAFTING_GOLEM_AT_CHEST_DOES_NOT_BLOCK_SECOND, environment, structure, 4000, 0);
+        registerTest(event, TABLET_WRITE_NEEDS_STYLUS, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_RESOLVES_THE_RECIPE, environment, structure, 40, 0);
+        registerTest(event, TABLET_CLEAR_BLANKS_AND_STACKS, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_CHANGES_ONE_OF_A_STACK, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_KEEPS_THE_WRITTEN_TABLET_BOUND, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_KEEPS_THE_TABLET_WITH_A_FULL_INVENTORY, environment, structure, 40, 0);
+        registerTest(event, TABLET_LOCK_REFUSES_MOVES_OF_THE_TABLET, environment, structure, 40, 0);
+        registerTest(event, TABLET_LAYOUT_FITS_THE_SCREEN, environment, structure, 40, 0);
+        registerTest(event, TABLET_STATUS_TELLS_BLANK_FROM_MAKES_NOTHING, environment, structure, 40, 0);
+        registerTest(event, TABLET_WRITE_IGNORES_A_STALE_SLOT, environment, structure, 40, 0);
+        registerTest(event, CRAFT_TABLET_SLOT_TAKES_OUT_AND_ENDS_RUN, environment, structure, 40, 0);
+        registerTest(event, CRAFT_TABLET_SLOT_PUT_IN_REPLACES, environment, structure, 40, 0);
+        registerTest(event, CRAFT_TABLET_RETRIEVABLE_WITHOUT_AXIOM, environment, structure, 40, 0);
+        registerTest(event, CRAFT_COUNT_MISMATCH_PICK_IS_MISSING_NOT_GONE, environment, structure, 40, 0);
+        registerTest(event, CRAFT_SPECIAL_RECIPE_CELL_MATCHES_COMPONENTS, environment, structure, 40, 0);
+        registerTest(event, CRAFT_PICK_BACKTRACKS_OVERLAPPING_CELLS, environment, structure, 40, 0);
+        registerTest(event, CRAFT_PICK_FAILURE_LEAVES_POOL_UNCHANGED, environment, structure, 40, 0);
+        registerTest(event, CRAFT_POOL_LEAVES_OUT_THE_RUNS_RESULTS, environment, structure, 40, 0);
+        registerTest(event, CODEC_SHARED_STORAGE_WITH_CLAIM_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_CLAIM_WITH_EMPTY_RESULT_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_CLAIM_REMAINING_BEYOND_RANGE_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_POUCH_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_RUN_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_RUN_LOADS_PRINCIPIA4, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_PURPOSE_KEEPS_CONTAINER, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_RUN_ROUND_TRIPS_EXTREMES, environment, structure, 40, 0);
+        registerTest(event, CODEC_CRAFT_CLAIM_LOADS_PRINCIPIA4, environment, structure, 40, 0);
+        registerTest(event, CODEC_ORDER_PURPOSE_AND_CLAIM, environment, structure, 40, 0);
+        registerTest(event, CODEC_TABLET_RECIPE_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_GOLEM_STORAGE_WITH_BLANK_TABLET_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CODEC_SEAL_CONFIG_WITH_STOCK_ROUND_TRIPS, environment, structure, 40, 0);
+        registerTest(event, CRAFT_STOCK_STATE_DISTINGUISHES_PAUSED_FROM_GONE, environment, structure, 40, 0);
+        registerTest(event, CRAFT_DELIVER_WITHOUT_CONTAINER_REPORTS_UNREACHABLE, environment, structure, 200, 0);
+        registerTest(event, CRAFT_LEGACY_RUN_TAKES_PATTERN, environment, structure, 40, 0);
+        registerTest(event, CRAFT_AXIOM_REMOVAL_ENDS_RUN_KEEPS_ITEMS, environment, structure, 100, 0);
+        registerTest(event, CRAFT_CLAIMS_FOLLOW_RUN_AND_MEMBERSHIP, environment, structure, 100, 0);
+        registerTest(event, CRAFT_OLD_GOLEM_STORAGE_DECODES, environment, structure, 40, 0);
+        registerTest(event, CRAFT_OLD_SHARED_STORAGE_DECODES_WITHOUT_CLAIMS, environment, structure, 40, 0);
+        registerTest(event, CRAFT_STOCK_LIST_IS_BOUNDED_ON_DECODE, environment, structure, 40, 0);
+        registerTest(event, CRAFT_STOCK_FOLLOWS_ITS_ENTRY, environment, structure, 40, 0);
+        registerTest(event, CRAFT_POUCH_MERGES_AND_HOLDS_NINE_STACKS, environment, structure, 40, 0);
+    }
+
     private static void registerStorageTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, STORAGE_SORTS_INTO_SORTED_CONTAINER, environment, structure, 600, 0);
         registerTest(event, STORAGE_LEAVES_UNMATCHED_ITEMS, environment, structure, 600, 0);
@@ -2976,7 +6397,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_ICON_DEPTH_STAYS_IN_THE_RECESS, environment, structure, 100, 0);
         registerTest(event, SEAL_PHIAL_LAYERS_KEEP_THEIR_GAP_IN_THE_WORLD, environment, structure, 100, 0);
         registerTest(event, SEAL_SHIFT_VIEW_IS_OFF_ONLY_INSIDE_ITS_SCOPE, environment, structure, 100, 0);
-        registerTest(event, SEAL_KEY_ROUTING_KEEPS_TYPING_IN_THE_SEARCH, environment, structure, 100, 0);
+        registerTest(event, SEAL_KEY_ROUTING_KEEPS_TYPING_IN_THE_SEARCH, environment, structure, 100, 0);
         registerTest(event, SEAL_UNCONFIGURED_MODES_COUNT_AS_CONTENTS, environment, structure, 100, 0);
         registerTest(event, SEAL_DISPLAY_SHOWS_FIRST_KINDS_OF_CONTENTS, environment, structure, 200, 0);
         registerTest(event, SEAL_INVERTED_BADGE_FOLLOWS_DENY_MODE, environment, structure, 200, 0);
@@ -3057,6 +6478,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SEAL_BUTTONS_FIT_THEIR_BOXES, environment, structure, 100, 0);
         registerTest(event, TAB_ICONS_OF_ANY_KIND_CENTRE_ALIKE, environment, structure, 100, 0);
         registerTest(event, SEAL_SPRITES_ARE_REGISTERED_AND_EXIST, environment, structure, 100, 0);
+        registerTest(event, AMOUNT_FIELD_STEPS_AND_CLAMPS, environment, structure, 100, 0);
+        registerTest(event, AMOUNT_FIELD_TYPED_RANGE, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_WITH_GOLEM_ACTS_ON_CONTAINER, environment, structure, 100, 0);
         registerTest(event, SEAL_STYLUS_REDIRECT_DENIED_LINKS_NOTHING, environment, structure, 100, 0);
         registerTest(event, SEAL_TOOLTIP_SHOWS_CONFIGURATION, environment, structure, 100, 0);
@@ -3426,6 +6849,94 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SCARAB_WATER_TRIP_DISSOLVES_AT_LIFETIME_CAP, environment, structure, 1900, 0);
         registerTest(event, SCARAB_LAND_TURN_TO_WATER_TARGET_SWIMS, environment, structure, 100, 0);
         registerTest(event, SCARAB_SWIM_AHEAD_STAYS_BELOW_SURFACE, environment, structure, 80, 0);
+        registerTest(event, CRAFT_ROLE_SUPPLY_TO_DEPOSIT, environment, structure, 2400, 0);
+        registerTest(event, CRAFT_ROLE_DEPOSIT_IS_NO_SOURCE, environment, structure, 400, 0);
+        registerTest(event, CRAFT_ROLE_STATUS, environment, structure, 100, 0);
+        registerTest(event, CRAFT_ROLE_AUTOMATIC_PLACES, environment, structure, 100, 0);
+        registerTest(event, CRAFT_ROLE_STOCK_COUNT, environment, structure, 100, 0);
+        registerTest(event, CRAFT_ROLE_LEFTOVERS, environment, structure, 1200, 0);
+        registerTest(event, CRAFT_GROUP_NO_MIXING, environment, structure, 100, 0);
+        registerTest(event, CRAFT_GROUP_AXIOM_CHANGE, environment, structure, 100, 0);
+        registerTest(event, CRAFT_GROUP_OLD_MIXED_SPLITS, environment, structure, 100, 0);
+        registerTest(event, CRAFT_MAT_SINGLE, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_NONE, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_TWO_GOLEMS, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_BROKEN, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_PRODUCTION, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_SEATED_CONTINUOUS, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_NOT_SEATED_WALKING, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_UNREACHABLE, environment, structure, 900, 0);
+        registerTest(event, CRAFT_MAT_STANDS_AFTER_FINISH, environment, structure, 600, 0);
+        registerTest(event, CRAFT_MAT_STANDS_AFTER_CANCEL, environment, structure, 600, 0);
+        registerTest(event, CRAFT_PART_HINTS, environment, structure, 100, 0);
+        registerTest(event, GOLEM_JOB_TAB_LAYOUT, environment, structure, 100, 0);
+        registerTest(event, BOARD_JOIN_DISCARDS_AND_KEEPS_ITEMS, environment, structure, 100, 0);
+        registerTest(event, BOARD_LEAVE_NO_CHESTS_KEEPS_CARRIED, environment, structure, 100, 0);
+        registerTest(event, BOARD_AND_GOLEM_EDIT_LINKS, environment, structure, 100, 0);
+        registerTest(event, BOARD_BREAK_AND_RESTORE_LINKS, environment, structure, 100, 0);
+        registerTest(event, BOARD_PICKUP_AND_REPLACE_GOLEM, environment, structure, 100, 0);
+        registerTest(event, BOARD_LEGACY_MIGRATES_LINKS, environment, structure, 100, 0);
+        registerTest(event, BOARD_SIMULATED_DROP_REFUSED, environment, structure, 100, 0);
+        registerTest(event, BOARD_RESTORE_DIM_AND_CONFLICT, environment, structure, 100, 0);
+        registerTest(event, BOARD_LEGACY_MIGRATION_ONCE, environment, structure, 100, 0);
+        registerTest(event, BOARD_LEGACY_CRAFTING_ITEM_MIGRATES, environment, structure, 100, 0);
+        registerTest(event, BOARD_STORAGE_GOLEM_REGRESSION, environment, structure, 100, 0);
+        registerTest(event, BOARD_MEMBER_CAP_ENFORCED, environment, structure, 100, 0);
+        registerTest(event, BOARD_REAL_PATH_ORDER, environment, structure, 600, 0);
+        registerTest(event, BOARD_PARALLEL_TWO_MATS, environment, structure, 800, 0);
+        registerTest(event, BOARD_REFUSE_PLACE_NOTHING_RESTORABLE, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_STOCK_SAVE_RELOAD, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_STOCK_CONFLICTS, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_STOCK_TOTAL_CHESTS, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_STOCK_NO_FLOOR, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_STOCK_DESTINATION, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_STOCK_NO_RECIPE, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_STOCK_PAUSED_UNLOADED, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_TWO_GOLEMS, environment, structure, 700, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_THREE_GOLEMS, environment, structure, 700, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_INGREDIENT_REFILL, environment, structure, 800, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_DOUBLE_CHEST, environment, structure, 600, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_UNLOADED_RESUME, environment, structure, 700, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_ORDERS_FIRST_ON, environment, structure, 600, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_ORDERS_FIRST_OFF, environment, structure, 600, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_DEST_FULL, environment, structure, 700, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_BAD_DELIVERY, environment, structure, 750, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_TABLET_REMOVED, environment, structure, 700, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_PERMS_LIMITS, environment, structure, 100, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_CONFLICT_CONSERVED, environment, structure, 600, 0);
+        registerTest(event, WORKSHOP_STOCK_SIM_LOWER_MID_CRAFT, environment, structure, 700, 0);
+        registerTest(event, SHARED_POOL_CRAFTS_OTHER_TABLET, environment, structure, 600, 0);
+        registerTest(event, SHARED_POOL_MACHINE_RECIPE, environment, structure, 800, 0);
+        registerTest(event, SHARED_POOL_INTERMEDIATE_STEP, environment, structure, 800, 0);
+        registerTest(event, SHARED_POOL_REMOVAL_EVENTS, environment, structure, 100, 0);
+        registerTest(event, SHARED_POOL_MID_CRAFT_CONSERVED, environment, structure, 100, 0);
+        registerTest(event, SHARED_POOL_UNLOADED_MEMBER, environment, structure, 100, 0);
+        registerTest(event, SHARED_POOL_PRIORITY_AND_DEDUP, environment, structure, 100, 0);
+        registerTest(event, SHARED_POOL_STOCK_CONFLICT, environment, structure, 100, 0);
+        registerTest(event, SHARED_POOL_BOARDLESS_UNAFFECTED, environment, structure, 100, 0);
+        registerTest(event, SHARED_POOL_LIST_PREVIEW_AGREE, environment, structure, 100, 0);
+        registerTest(event, SHARED_POOL_TWO_BOARDS_ISOLATED, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_ALL_FIT, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_PARTLY_FIT, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_SEVERAL_SHELVES, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_DUPLICATES_SKIPPED, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_NO_SHELF, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_NO_TABLETS, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_UNLOADED_SKIPPED, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_ALL_SHELVES_UNLOADED, environment, structure, 100, 0);
+        registerTest(event, CHECKLIST_LONE_OPEN_AND_DONE, environment, structure, 100, 0);
+        registerTest(event, CHECKLIST_WRONG_WORKSTATION, environment, structure, 100, 0);
+        registerTest(event, CHECKLIST_BOARD_POOL_VARIANTS, environment, structure, 100, 0);
+        registerTest(event, CHECKLIST_UNLOADED, environment, structure, 100, 0);
+        registerTest(event, CHECKLIST_MISSING_AMOUNTS, environment, structure, 100, 0);
+        registerTest(event, CHECKLIST_SYNC_ROUND_TRIP, environment, structure, 100, 0);
+        registerTest(event, CHECKLIST_LAYOUT_AND_LANG, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_NON_OWNER_REFUSED, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_PORTABLE_BOARD, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_ITEM_DATA_KEPT, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_MID_CRAFT, environment, structure, 100, 0);
+        registerTest(event, MOVE_TABLETS_ORDER_AND_STOCK, environment, structure, 100, 0);
+        registerBoardConservationSuite(event, environment, structure);
     }
 
     private static void registerTest(
@@ -3439,5 +6950,45 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         var testData = new TestData<>(environment, structure, maxTicks, setupTicks, true);
         REGISTERED_TESTS.add(test.getId());
         event.registerTest(test.getId(), new FunctionGameTestInstance(test.getKey(), testData));
+    }
+
+    private record DynamicTest(DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> holder, int maxTicks) {
+    }
+
+    private static final List<DynamicTest> BOARD_CONSERVATION_TESTS = createBoardConservationTests();
+
+    private static List<DynamicTest> createBoardConservationTests() {
+        List<DynamicTest> list = new ArrayList<>();
+        for (BoardConservationGameTests.Action action : BoardConservationGameTests.Action.values()) {
+            for (BoardConservationGameTests.Stage stage : BoardConservationGameTests.Stage.values()) {
+                String name = "board_conserve_" + action.name().toLowerCase() + "_" + stage.name().toLowerCase();
+                list.add(new DynamicTest(TEST_FUNCTIONS.register(name, () -> helper -> BoardConservationGameTests.runMatrix(helper, action, stage)), 120));
+            }
+        }
+        for (BoardConservationGameTests.Action action : List.of(
+                BoardConservationGameTests.Action.LEAVE,
+                BoardConservationGameTests.Action.BOARD_BREAK,
+                BoardConservationGameTests.Action.GOLEM_DEATH,
+                BoardConservationGameTests.Action.PICKUP)) {
+            String prodName = "board_conserve_production_" + action.name().toLowerCase();
+            list.add(new DynamicTest(TEST_FUNCTIONS.register(prodName, () -> helper -> BoardConservationGameTests.multiStepProduction(helper, action)), 100));
+            String courierName = "board_conserve_courier_" + action.name().toLowerCase();
+            list.add(new DynamicTest(TEST_FUNCTIONS.register(courierName, () -> helper -> BoardConservationGameTests.courierDelivery(helper, action)), 100));
+        }
+        for (int breakTick : new int[]{10, 20, 40, 80, 100, 120, 150, 200}) {
+            String name = "conserve_board_break_t" + breakTick;
+            list.add(new DynamicTest(TEST_FUNCTIONS.register(name, () -> helper -> WorkshopConservationGameTests.boardBreakAt(helper, breakTick)), 600));
+        }
+        return list;
+    }
+
+    private static void registerBoardConservationSuite(
+            RegisterGameTestsEvent event,
+            Holder<TestEnvironmentDefinition<?>> environment,
+            Identifier structure
+    ) {
+        for (DynamicTest test : BOARD_CONSERVATION_TESTS) {
+            registerTest(event, test.holder(), environment, structure, test.maxTicks(), 0);
+        }
     }
 }

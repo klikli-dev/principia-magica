@@ -22,6 +22,12 @@ import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloTier;
+import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
@@ -150,6 +156,83 @@ public class BlockRegistry {
                     .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
                     .strength(HARDNESS)
                     .sound(SoundType.STONE));
+
+    /**
+     * The silos of a workshop, see {@link SiloBlock}: two blocks high, the contents in the lower half. The tiers share their look and hardness, clay-like
+     * as the coffers do, and differ in size.
+     */
+    public static final DeferredBlock<SiloBlock> CLAY_SILO = BLOCKS.registerBlock("clay_silo",
+            properties -> new SiloBlock(properties, SiloTier.CLAY),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SiloBlock> PITCH_SILO = BLOCKS.registerBlock("pitch_silo",
+            properties -> new SiloBlock(properties, SiloTier.PITCH_LINED),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SiloBlock> GLAZED_SILO = BLOCKS.registerBlock("glazed_silo",
+            properties -> new SiloBlock(properties, SiloTier.GLAZED),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
+                    .strength(HARDNESS)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    /**
+     * The work mat of a workshop, see {@link WorkMatBlock}: a flat mat, the seat of one golem.
+     */
+    public static final DeferredBlock<WorkMatBlock> WORK_MAT = BLOCKS.registerBlock("work_mat", WorkMatBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .strength(0.6F)
+                    .sound(SoundType.GRASS)
+                    .noOcclusion());
+
+    /**
+     * The planning desk of a workshop, see {@link PlanningDeskBlock}: a low desk, one block, with no logic.
+     */
+    public static final DeferredBlock<PlanningDeskBlock> PLANNING_DESK = BLOCKS.registerBlock("planning_desk", PlanningDeskBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_YELLOW)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
+
+    /**
+     * The courtyard paving of a workshop: a decorative stone cube, drawn in three looks, see the blockstate.
+     */
+    public static final DeferredBlock<Block> COURTYARD_PAVING = BLOCKS.registerBlock("courtyard_paving", Block::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F, 6.0F)
+                    .sound(SoundType.STONE));
+
+    /**
+     * The order board of a workshop, see {@link OrderBoardBlock}. A thin board on a wall: not a full cube, so it does not occlude.
+     */
+    public static final DeferredBlock<OrderBoardBlock> ORDER_BOARD = BLOCKS.registerBlock("order_board", OrderBoardBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
+
+    /**
+     * The tablet shelf of a workshop, holding nine Recipe Tablets, see {@link TabletShelfBlock}. A thin plate on a wall, not a full cube.
+     */
+    public static final DeferredBlock<TabletShelfBlock> TABLET_SHELF = BLOCKS.registerBlock("tablet_shelf", TabletShelfBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
 
     /**
      * The clay seal, a thin label mounted on a horizontal face of a container, see {@link SealBlock}. It is clay, so it breaks with the rest of the clay.

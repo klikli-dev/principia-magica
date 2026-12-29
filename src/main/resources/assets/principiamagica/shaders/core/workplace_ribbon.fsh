@@ -23,8 +23,14 @@ void main() {
     float pulse = smoothstep(0.75, 1.0, fract(texCoord0.x * 0.25 - ticks * 0.025));
     float shimmer = 0.85 + 0.15 * sin(6.2831853 * fract(ticks * 0.0375) + texCoord0.x * 2.0);
 
+#ifdef WORKSHOP_GLOW
+    // Keeps the hue: the glow is blended translucently, so a white core would wash the gold out on a bright sky
+    vec3 rgb = vertexColor.rgb * (1.0 + pulse * 0.25);
+    float alpha = (core * 0.7 + halo * 0.8 + pulse * edge * 0.5) * vertexColor.a * shimmer;
+#else
     vec3 rgb = mix(vertexColor.rgb, vec3(1.0), core * 0.6) * (1.0 + pulse);
     float alpha = (core * 0.9 + halo + pulse * edge * 0.8) * vertexColor.a * shimmer;
+#endif
 
 #ifdef DASHED
     float dash = step(fract(texCoord0.x * 0.5 - ticks * 0.05), 0.5);

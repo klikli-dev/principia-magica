@@ -90,7 +90,7 @@ final class AxiomContainer implements Container {
 
         this.invalidate();
         if (stack.isEmpty()) {
-            ItemStack taken = this.golem.takeJob();
+            ItemStack taken = this.golem.takeJob(this.player);
             if (!taken.isEmpty()) {
                 this.golem.level().playSound(null, this.golem.blockPosition(), SoundRegistry.GOLEM_AXIOM_REMOVE.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
             }
@@ -123,7 +123,7 @@ final class AxiomContainer implements Container {
         }
 
         this.invalidate();
-        ItemStack taken = this.golem.takeJob();
+        ItemStack taken = this.golem.takeJob(this.player);
         if (!taken.isEmpty()) {
             this.golem.level().playSound(null, this.golem.blockPosition(), SoundRegistry.GOLEM_AXIOM_REMOVE.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         }

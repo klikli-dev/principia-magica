@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.item;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.network.chat.Component;
@@ -24,6 +25,11 @@ final class StylusEntityInteraction {
     }
 
     static InteractionResult interact(ItemStack stack, ServerPlayer player, GolemEntity golem) {
+        // A golem on a courier run is hidden: the stylus does not reach it
+        if (golem.isCourierHidden()) {
+            return InteractionResult.PASS;
+        }
+
         UUID selected = stack.get(DataComponentRegistry.STYLUS_SELECTION.get());
         if (StylusItem.cancelPending(stack, player) == StylusItem.CancelOutcome.MOVE_KEPT) {
             // The pending move belongs to the currently selected golem, so the selection must not change until it is restored
@@ -42,6 +48,7 @@ final class StylusEntityInteraction {
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.selected"));
             StylusItem.syncWorkplace(player, golem);
         }
+        WorkshopSelection.onPlayerTick(player);
 
         return InteractionResult.SUCCESS;
     }

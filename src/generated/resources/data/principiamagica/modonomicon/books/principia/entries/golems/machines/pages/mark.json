@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "mark",
+  "show_title_separator": true,
+  "sort_number": 1,
+  "text": "book.principiamagica.principia.golems.machines.mark.text",
+  "title": "book.principiamagica.principia.golems.machines.mark.title"
+}

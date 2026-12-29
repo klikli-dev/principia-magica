@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "principiamagica:block/courtyard_paving",
+        "weight": 6
+      },
+      {
+        "model": "principiamagica:block/courtyard_paving_1"
+      },
+      {
+        "model": "principiamagica:block/courtyard_paving_2"
+      }
+    ]
+  }
+}

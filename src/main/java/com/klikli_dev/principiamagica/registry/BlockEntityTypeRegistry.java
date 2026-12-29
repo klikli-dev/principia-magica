@@ -21,6 +21,9 @@ import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import net.minecraft.core.registries.Registries;
@@ -67,9 +70,28 @@ public class BlockEntityTypeRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScribesDeskBlockEntity>> SCRIBES_DESK = BLOCK_ENTITY_TYPES.register("scribes_desk",
             () -> new BlockEntityType<>(ScribesDeskBlockEntity::new, BlockRegistry.SCRIBES_DESK.get()));
 
+    /**
+     * The order board: holds the id of its workshop, see {@link OrderBoardBlockEntity}.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OrderBoardBlockEntity>> ORDER_BOARD = BLOCK_ENTITY_TYPES.register("order_board",
+            () -> new BlockEntityType<>(OrderBoardBlockEntity::new, BlockRegistry.ORDER_BOARD.get()));
+
+    /**
+     * The tablet shelf: nine Recipe Tablets, see {@link TabletShelfBlockEntity}.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TabletShelfBlockEntity>> TABLET_SHELF = BLOCK_ENTITY_TYPES.register("tablet_shelf",
+            () -> new BlockEntityType<>(TabletShelfBlockEntity::new, BlockRegistry.TABLET_SHELF.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CofferBlockEntity>> COFFER = BLOCK_ENTITY_TYPES.register("coffer",
             () -> new BlockEntityType<>(CofferBlockEntity::new,
                     BlockRegistry.CLAY_COFFER.get(), BlockRegistry.PITCH_LINED_COFFER.get(), BlockRegistry.GLAZED_COFFER.get()));
+
+    /**
+     * The silos: the contents are in the lower half of each, see {@link SiloBlockEntity}.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SiloBlockEntity>> SILO = BLOCK_ENTITY_TYPES.register("silo",
+            () -> new BlockEntityType<>(SiloBlockEntity::new,
+                    BlockRegistry.CLAY_SILO.get(), BlockRegistry.PITCH_SILO.get(), BlockRegistry.GLAZED_SILO.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> ALEMBIC = BLOCK_ENTITY_TYPES.register("alembic",
             () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.ALEMBIC.get(), pos, state, VesselProperties.ALEMBIC),

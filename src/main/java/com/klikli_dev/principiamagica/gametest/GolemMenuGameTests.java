@@ -176,9 +176,11 @@ public class GolemMenuGameTests {
         Slot playerSlot = menu.playerSlots().getFirst();
 
         helper.assertTrue(menu.axiomSlot().isActive() && menu.handSlot().isActive(), "Golem-side slots should be active on the golem tab by default");
+        helper.assertTrue(!menu.tabletSlot().isActive(), "Tablet slot should be inactive on the golem tab");
 
         helper.assertTrue(menu.clickMenuButton(player, GolemMenuTab.JOB.ordinal()), "The job tab button should be accepted");
         helper.assertTrue(!menu.axiomSlot().isActive() && !menu.handSlot().isActive(), "Golem-side slots should be inactive on the job tab");
+        helper.assertTrue(!menu.tabletSlot().isActive(), "Tablet slot should be inactive on a harvest golem's job tab");
         helper.assertTrue(playerSlot.isActive(), "Player slots should stay active on the job tab");
 
         menu.clicked(indexOf(menu, menu.axiomSlot()), 0, ContainerInput.PICKUP, player);
@@ -227,6 +229,24 @@ public class GolemMenuGameTests {
         golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD));
         helper.assertTrue(menu.activeTab() == GolemMenuTab.GOLEM, "The job tab should fall back to the golem tab when the axiom is gone");
         helper.assertTrue(menu.axiomSlot().isActive() && menu.handSlot().isActive(), "Golem-side slots should be active after the fallback");
+
+        // Crafting golem: tablet slot is inactive on the golem tab and active only on the job tab.
+        golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD).withJob(AxiomItem.jobOf(ItemRegistry.AXIOM_OF_CRAFTING.get().getDefaultInstance()).orElseThrow()));
+        helper.assertTrue(!menu.tabletSlot().isActive(), "Tablet slot should be inactive on a crafting golem's golem tab");
+        helper.assertTrue(menu.clickMenuButton(player, GolemMenuTab.JOB.ordinal()), "The job tab should be accepted for a crafting golem");
+        helper.assertTrue(menu.tabletSlot().isActive(), "Tablet slot should be active on a crafting golem's job tab");
+
+        // Shift-clicking a tablet on the crafting job tab moves it into the slot.
+        ItemStack tablet = ItemRegistry.RECIPE_TABLET.get().getDefaultInstance();
+        player.getInventory().setItem(0, tablet);
+        Slot hotbar = menu.playerSlots().stream().filter(slot -> slot.getContainerSlot() == 0).findFirst().orElseThrow();
+        menu.clicked(indexOf(menu, hotbar), 0, ContainerInput.QUICK_MOVE, player);
+        helper.assertTrue(menu.tabletSlot().getItem().is(ItemRegistry.RECIPE_TABLET.get()),
+                "Shift-clicking a tablet on the crafting job tab should place it in the tablet slot");
+
+        // On a storage golem's job tab, the tablet slot stays inactive.
+        golem.setSpec(GolemSpec.of(GolemMaterialRegistry.WOOD).withJob(AxiomItem.jobOf(ItemRegistry.AXIOM_OF_STORAGE.get().getDefaultInstance()).orElseThrow()));
+        helper.assertTrue(!menu.tabletSlot().isActive(), "Tablet slot should be inactive on a storage golem's job tab");
 
         helper.succeed();
     }

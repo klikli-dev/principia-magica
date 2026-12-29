@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkReservations;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionStall;
 import com.klikli_dev.principiamagica.registry.AttributeRegistry;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
@@ -26,10 +27,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * Walks to a target block, then performs one interaction once the work delay has elapsed.
@@ -54,8 +54,17 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     private static final int TRAVEL_BASE_TICKS = 200;
     private static final int TRAVEL_TICKS_PER_BLOCK = 24;
     private static final int PATH_GRACE_TICKS = 20;
+    /**
+     * How often a golem looks for work that is costly to find, see {@link #looks}, and checks a costly target.
+     */
+    public static final int LOOK_TICKS = 10;
     private static final double HORIZONTAL_REACH = 1.5;
     private static final double VERTICAL_REACH = 2.5;
+    /** Horizontal radius around a block's centre within which a golem counts as standing on it when {@link #mustStandOn} is true. */
+    public static final double ON_BLOCK_RADIUS = 0.2;
+    private static final double ON_BLOCK_RADIUS_SQR = ON_BLOCK_RADIUS * ON_BLOCK_RADIUS;
+    private static final double ON_BLOCK_VERTICAL = 0.5;
+    private static final double SETTLE_SPEED_FACTOR = 0.6;
     private static final int BASE_WORK_TICKS = 20;
     private static final int HIT_SOUND_INTERVAL_TICKS = 5;
     private static final int SWING_INTERVAL_TICKS = 10;
@@ -65,6 +74,10 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     protected final float speed;
     private @Nullable BlockPos target;
     private @Nullable BlockPos approach;
+    private @Nullable Object checkedKey;
+    private long checkedAt;
+    private long lookedAt = -1;
+    private long nextLook;
     private @Nullable BlockPos reservedPos;
     private @Nullable BlockPos interactionPos;
     private @Nullable BlockPos breakPos;
@@ -131,6 +144,36 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     }
 
     /**
+     * @return whether the golem has to stand on target itself to interact with it, rather than within reach of it.
+     * Ash reach does not extend this.
+     */
+    protected boolean mustStandOn(ServerLevel level, GolemEntity golem, BlockPos target) {
+        return false;
+    }
+
+    /**
+     * @return a position for the golem to look toward while interacting with pos, or null to look at pos itself.
+     * Useful when the golem stands directly on pos, where looking at pos would point straight down beneath its feet.
+     */
+    protected @Nullable Vec3 seatLookPos(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        return null;
+    }
+
+    /**
+     * @return whether the golem sits down while interacting with target
+     */
+    protected boolean sitsAt(ServerLevel level, GolemEntity golem, BlockPos target) {
+        return false;
+    }
+
+    /**
+     * @return whether the golem keeps its seated pose after stopping, because the next craft starts at the same place right away
+     */
+    protected boolean keepsSeatOnStop(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        return false;
+    }
+
+    /**
      * @return whether the target block should be reserved so other golems do not target it
      */
     protected boolean reserveTarget() {
@@ -173,8 +216,15 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
      * @return true if the position is not blacklisted as unreachable for this golem and not reserved by another golem.
      */
     public static boolean isAvailable(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        Set<BlockPos> unreachable = golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Set.of());
-        return !unreachable.contains(pos) && !WorkReservations.isReservedByOther(level, pos, golem.getUUID());
+        return !isUnreachable(golem, pos) && !WorkReservations.isReservedByOther(level, pos, golem.getUUID());
+    }
+
+    /**
+     * @return whether the golem gave up the position and still leaves it alone
+     */
+    public static boolean isUnreachable(GolemEntity golem, BlockPos pos) {
+        Map<BlockPos, Long> until = golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Map.of());
+        return until.getOrDefault(pos, 0L) > golem.level().getGameTime();
     }
 
     /**
@@ -195,10 +245,15 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
                 .orElse(true);
     }
 
-    protected static void markUnreachable(GolemEntity golem, BlockPos pos) {
-        Set<BlockPos> unreachable = new HashSet<>(golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Set.of()));
-        unreachable.add(pos);
-        golem.getBrain().setMemoryWithExpiry(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value(), unreachable, UNREACHABLE_TICKS);
+    /**
+     * Leaves the position alone for {@link #UNREACHABLE_TICKS}. Each position has its own time.
+     */
+    public static void markUnreachable(GolemEntity golem, BlockPos pos) {
+        long now = golem.level().getGameTime();
+        Map<BlockPos, Long> until = new HashMap<>(golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Map.of()));
+        until.values().removeIf(end -> end <= now);
+        until.put(pos.immutable(), now + UNREACHABLE_TICKS);
+        golem.getBrain().setMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value(), until);
     }
 
     /**
@@ -213,6 +268,21 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
         double dy = pos.getY() + 0.5 - golem.getY();
         double dz = pos.getZ() + 0.5 - golem.getZ();
         return dx * dx + dz * dz <= horizontal * horizontal && Math.abs(dy) <= vertical;
+    }
+
+    /**
+     * @return whether the golem stands on the given block, near its centre horizontally and on the same vertical level.
+     * Not extended by Ash reach.
+     */
+    public static boolean isOnBlock(GolemEntity golem, BlockPos pos) {
+        double dx = pos.getX() + 0.5 - golem.getX();
+        double dz = pos.getZ() + 0.5 - golem.getZ();
+        double dy = golem.getY() - pos.getY();
+        return dx * dx + dz * dz <= ON_BLOCK_RADIUS_SQR && dy >= -ON_BLOCK_VERTICAL && dy <= ON_BLOCK_VERTICAL;
+    }
+
+    private boolean canInteract(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        return this.mustStandOn(level, golem, pos) ? isOnBlock(golem, pos) : isInReach(golem, pos);
     }
 
     @Override
@@ -231,6 +301,8 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
     protected void start(ServerLevel level, GolemEntity golem, long timestamp) {
         this.travelTicks = 0;
         this.stillTicks = 0;
+        this.checkedAt = timestamp;
+        this.checkedKey = this.checkKey(level, golem);
         this.progressPos = golem.position();
         this.workTicks = 0;
         this.interactionPos = null;
@@ -244,6 +316,11 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
         if (this.target != null) {
             golem.setTask(this.currentTask(level, golem, this.target));
             golem.getBrain().setMemory(MemoryModuleTypeRegistry.WORK_TARGET.value(), this.target);
+            if (this.sitsAt(level, golem, this.target) && this.canInteract(level, golem, this.target)) {
+                golem.keepSeated();
+            } else {
+                golem.standUp();
+            }
         }
     }
 
@@ -258,7 +335,52 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
 
     @Override
     protected boolean canStillUse(ServerLevel level, GolemEntity golem, long timestamp) {
-        return this.target != null && this.isTargetValid(level, golem, this.target);
+        if (this.target == null) {
+            return false;
+        }
+        if (this.checkTicks() <= 1) {
+            return this.isTargetValid(level, golem, this.target);
+        }
+
+        Object key = this.checkKey(level, golem);
+        if (key == this.checkedKey && timestamp - this.checkedAt < this.checkTicks()) {
+            return true;
+        }
+        this.checkedKey = key;
+        this.checkedAt = timestamp;
+        return this.isTargetValid(level, golem, this.target);
+    }
+
+    /**
+     * @return how often a walking or working golem asks whether its target is still valid, see {@link #isTargetValid}; one for every tick. A
+     * behaviour whose answer is costly asks less often, and is asked once more before it interacts
+     */
+    protected int checkTicks() {
+        return 1;
+    }
+
+    /**
+     * @return what the target depends on and is cheap to ask: a new object has the target checked at once
+     */
+    protected @Nullable Object checkKey(ServerLevel level, GolemEntity golem) {
+        return null;
+    }
+
+    /**
+     * Asked by a behaviour whose search is costly, when the golem is free for it. A golem that just finished something, or never looked, looks at
+     * once, so the search keeps its place before the behaviours that come after it. A golem that stays idle looks every {@link #LOOK_TICKS}, and
+     * golems take turns.
+     *
+     * @return whether the golem looks in this tick
+     */
+    protected boolean looks(ServerLevel level, GolemEntity golem) {
+        long now = level.getGameTime();
+        if (now < this.nextLook && golem.lastWorked() < this.lookedAt) {
+            return false;
+        }
+        this.lookedAt = now;
+        this.nextLook = now + LOOK_TICKS - Math.floorMod(now + golem.getId(), LOOK_TICKS);
+        return true;
     }
 
     @Override
@@ -272,10 +394,10 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
             WorkReservations.tryReserve(level, this.reservedPos, golem.getUUID(), RESERVATION_TICKS);
         }
 
-        if (isInReach(golem, pos)) {
+        if (this.canInteract(level, golem, pos)) {
             this.tickInteraction(level, golem, pos);
         } else {
-            this.tickTravel(golem, pos);
+            this.tickTravel(level, golem, pos);
         }
     }
 
@@ -284,7 +406,17 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
             this.beginInteraction(level, golem, pos);
         }
 
-        golem.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pos));
+        if (this.sitsAt(level, golem, pos)) {
+            golem.keepSeated();
+        } else {
+            golem.standUp();
+        }
+
+        Vec3 look = this.seatLookPos(level, golem, pos);
+        golem.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, look != null ? new BlockPosTracker(look) : new BlockPosTracker(pos));
+        if (look != null) {
+            golem.getLookControl().setLookAt(look);
+        }
         this.workTicks++;
         if (this.workTicks >= this.workDelay) {
             this.completeInteraction(level, golem, pos);
@@ -297,6 +429,10 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
         this.interactionPos = pos;
         golem.getNavigation().stop();
         golem.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        if (this.mustStandOn(level, golem, pos)) {
+            Vec3 delta = golem.getDeltaMovement();
+            golem.setDeltaMovement(0.0, delta.y, 0.0);
+        }
         this.startInteraction(level, golem, pos);
         this.breakPos = this.breakingPos(level, golem, pos);
         this.workDelay = this.workDelayTicks(level, golem, pos);
@@ -304,20 +440,35 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
 
     private void completeInteraction(ServerLevel level, GolemEntity golem, BlockPos pos) {
         this.clearBreakProgress(level, golem);
+        // What was last checked may be old: the target is asked once more before anything is done to it
+        if (this.checkTicks() > 1 && !this.isTargetValid(level, golem, pos)) {
+            this.target = null;
+            return;
+        }
         golem.swingWorkArm();
+        golem.worked();
+        ProductionStall.reached(golem, pos);
         this.interact(level, golem, pos);
         this.target = null;
     }
 
-    private void tickTravel(GolemEntity golem, BlockPos pos) {
+    private void tickTravel(ServerLevel level, GolemEntity golem, BlockPos pos) {
         this.travelTicks++;
         BlockPos stand = this.approach != null ? this.approach : pos;
-        if (this.hasRunOutOfTime(golem, stand) || this.hasStalled(golem)) {
+        boolean mustStandOn = this.mustStandOn(level, golem, pos);
+        boolean settling = mustStandOn && golem.blockPosition().equals(stand)
+                && Math.abs(golem.getY() - stand.getY()) <= ON_BLOCK_VERTICAL;
+        if ((settling ? this.travelTicks > this.travelLimit : this.hasRunOutOfTime(golem, stand)) || this.hasStalled(golem)) {
             this.giveUp(golem, stand);
             return;
         }
 
-        if (stand.equals(pos)) {
+        if (settling) {
+            // Navigation stops at the edge of a block once maxDistanceToWaypoint is reached: steer the last fraction directly to the centre
+            golem.getNavigation().stop();
+            golem.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+            golem.getMoveControl().setWantedPosition(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, this.speed * SETTLE_SPEED_FACTOR);
+        } else if (stand.equals(pos) && !mustStandOn) {
             BehaviorUtils.setWalkAndLookTargetMemories(golem, pos, this.speed, 1);
         } else {
             BehaviorUtils.setWalkAndLookTargetMemories(golem, stand, this.speed, 0);
@@ -362,6 +513,10 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
      */
     private void giveUp(GolemEntity golem, BlockPos stand) {
         markUnreachable(golem, stand);
+        // No free side was left to try: the target itself is out of reach
+        if (stand.equals(this.target)) {
+            ProductionStall.failed(golem, stand);
+        }
         this.target = null;
     }
 
@@ -398,8 +553,12 @@ public abstract class MoveToAndInteract extends Behavior<GolemEntity> {
 
     @Override
     protected void stop(ServerLevel level, GolemEntity golem, long timestamp) {
+        golem.worked();
         this.clearBreakProgress(level, golem);
         if (this.interactionPos != null) {
+            if (!this.keepsSeatOnStop(level, golem, this.interactionPos)) {
+                golem.standUp();
+            }
             this.stopInteraction(level, golem, this.interactionPos);
         }
 

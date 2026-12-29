@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "lone_controls",
+  "show_title_separator": true,
+  "sort_number": 10,
+  "text": "book.principiamagica.principia.golems.axiom_of_crafting.lone_controls.text",
+  "title": "book.principiamagica.principia.golems.axiom_of_crafting.lone_controls.title"
+}

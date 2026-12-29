@@ -21,11 +21,15 @@ public final class Plurals {
 
     /**
      * @param baseKey the lang key without the form suffix, e.g. {@code gui.principiamagica.golem.zones}
-     * @param count the count, the form is {@code zero} for 0, {@code one} for 1 and {@code other} for everything else
-     * @return the translatable text of the form, with the count in it
+     * @param count the count, the form is {@code zero} for 0, {@code one} for 1 and {@code other} for everything else; it is the first argument
+     * @param others the further arguments of the form, after the count, e.g. the amount next to the count of crafts
+     * @return the translatable text of the form, with the count and the others in it
      */
-    public static Component of(String baseKey, int count) {
+    public static Component of(String baseKey, int count, Object... others) {
         String form = count == 0 ? "zero" : count == 1 ? "one" : "other";
-        return Component.translatable(baseKey + "." + form, count);
+        Object[] args = new Object[others.length + 1];
+        args[0] = count;
+        System.arraycopy(others, 0, args, 1, others.length);
+        return Component.translatable(baseKey + "." + form, args);
     }
 }

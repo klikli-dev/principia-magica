@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.workplace;
 
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -52,7 +53,8 @@ public final class WorkplaceDefaults {
             BlockPos pos = anchor.relative(direction);
             Direction side = direction.getOpposite();
             boolean alreadyLinked = links.stream().anyMatch(link -> link.pos().equals(pos));
-            if (!alreadyLinked && level.getCapability(Capabilities.Item.BLOCK, pos, side) != null) {
+            // A workshop part (a tablet shelf) exposes an item capability for pipes, but it is never a golem's container
+            if (!alreadyLinked && !ContainerAccess.isWorkshopPart(level, pos) && level.getCapability(Capabilities.Item.BLOCK, pos, side) != null) {
                 links.add(new ContainerLink(pos, side, ContainerRole.BOTH));
             }
         }

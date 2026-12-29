@@ -74,8 +74,8 @@ public class StorageGameTests {
     private static final BlockPos INTAKE_POS = new BlockPos(2, 2, 2);
     private static final BlockPos SORTED_POS = new BlockPos(4, 2, 0);
     private static final BlockPos FAR_SORTED_POS = new BlockPos(6, 2, 0);
-    private static final BlockPos DOUBLE_LEFT = new BlockPos(2, 2, 4);
-    private static final BlockPos DOUBLE_RIGHT = new BlockPos(3, 2, 4);
+    static final BlockPos DOUBLE_LEFT = new BlockPos(2, 2, 4);
+    static final BlockPos DOUBLE_RIGHT = new BlockPos(3, 2, 4);
 
     /**
      * Stone under the whole area, so the golems walk on it.
@@ -93,13 +93,14 @@ public class StorageGameTests {
     }
 
     /**
-     * A chest with the given stacks in its first slots.
+     * A chest with the given stacks in its first slots. Each slot gets its own copy: a container never shares a stack between slots, so the
+     * caller may pass one stack several times.
      */
     static void chest(GameTestHelper helper, BlockPos rel, ItemStack... stacks) {
         helper.setBlock(rel, Blocks.CHEST);
         Container container = ContainerAccess.containerAt(helper.getLevel(), helper.absolutePos(rel));
         for (int i = 0; i < stacks.length; i++) {
-            container.setItem(i, stacks[i]);
+            container.setItem(i, stacks[i].copy());
         }
     }
 
@@ -507,7 +508,7 @@ public class StorageGameTests {
 
     /**
      * The stylus cycles a storage golem's links through intake, sorted and catch-all, then removes them, and a link of another role moves into
-     * the cycle. Other jobs keep their supply, deposit and both cycle.
+     * the cycle. Other jobs keep their both, supply and deposit cycle.
      */
     public static void storageStylusCyclesStorageRoles(GameTestHelper helper) {
         List<ContainerRole> roles = StorageJob.LINK_ROLES;
@@ -516,8 +517,8 @@ public class StorageGameTests {
         helper.assertTrue(StylusClick.nextRole(ContainerRole.SORTED, roles) == ContainerRole.CATCH_ALL, "Sorted should cycle to Catch-all");
         helper.assertTrue(StylusClick.nextRole(ContainerRole.CATCH_ALL, roles) == null, "Catch-all should unlink");
         helper.assertTrue(StylusClick.nextRole(ContainerRole.SUPPLY, roles) == ContainerRole.INTAKE, "A supply link should move into the storage cycle");
-        helper.assertTrue(StylusClick.nextRole(null, ContainerRole.DEFAULT_CYCLE) == ContainerRole.SUPPLY, "Other jobs should still start at Supply");
-        helper.assertTrue(StylusClick.nextRole(ContainerRole.BOTH, ContainerRole.DEFAULT_CYCLE) == null, "Other jobs should still unlink after Both");
+        helper.assertTrue(StylusClick.nextRole(null, ContainerRole.DEFAULT_CYCLE) == ContainerRole.BOTH, "Other jobs should still start at Both");
+        helper.assertTrue(StylusClick.nextRole(ContainerRole.DEPOSIT, ContainerRole.DEFAULT_CYCLE) == null, "Other jobs should still unlink after Deposit");
 
         BlockPos pos = new BlockPos(1, 1, 1);
         Workplace workplace = StylusActions.cycleLink(Workplace.EMPTY, pos, Direction.UP, roles);

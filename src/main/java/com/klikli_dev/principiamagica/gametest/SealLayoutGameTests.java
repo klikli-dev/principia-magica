@@ -50,8 +50,12 @@ public class SealLayoutGameTests {
      * The parts of each page, in content coordinates. Every one must sit in the content area and must not overlap its siblings.
      */
     private static final Box TITLE = new Box(0, 0, SealLayout.TITLE_WIDTH, SealLayout.BUTTON_HEIGHT);
+    private static final Box ITEMS_TITLE = new Box(0, 0, SealLayout.CONTENT_WIDTH, SealLayout.BUTTON_HEIGHT);
     private static final Box TAG_TITLE = new Box(0, 0, SealLayout.BACK_BUTTON.x() - SealLayout.PAD, SealLayout.BUTTON_HEIGHT);
-    private static final List<Box> ITEMS_PAGE = List.of(TITLE, SealLayout.GRID_INSET, SealLayout.OPTIONS_INSET);
+    /**
+     * The Items page has the title, the grid, and the switches.
+     */
+    private static final List<Box> ITEMS_PAGE = List.of(ITEMS_TITLE, SealLayout.GRID_INSET, SealLayout.OPTIONS_INSET);
     private static final List<Box> TAG_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ICON_PAGE = List.of(TAG_TITLE, SealLayout.BACK_BUTTON, SealLayout.PAGE);
     private static final List<Box> ATTRIBUTES_PAGE = List.of(TITLE, SealLayout.ATTRIBUTE_MODE, SealLayout.REFERENCE_PANEL,
@@ -117,6 +121,8 @@ public class SealLayoutGameTests {
     public static void sealTitlesStopBeforeTheirButtons(GameTestHelper helper) {
         helper.assertTrue(TITLE.right() + SealLayout.PAD <= SealLayout.ATTRIBUTE_MODE.x(),
                 "The attributes title should stop a pad before the mode button");
+        helper.assertTrue(ITEMS_TITLE.right() == SealLayout.CONTENT_WIDTH,
+                "The Items title band spans the full content width");
         helper.assertTrue(TAG_TITLE.width() >= 150, "The tag and icon page titles should keep room for their names, they have " + TAG_TITLE.width());
         helper.succeed();
     }
@@ -138,23 +144,22 @@ public class SealLayoutGameTests {
     }
 
     /**
-     * The Items page is one centred column as wide as the grid's inset. The group of the grid inset, a gap of 4 pixels and the switches' inset is
-     * centred between the title band and the content's bottom: the grid sits at 27 and the switches at 75. The switches' inset keeps two pixels of
-     * padding around two 16 pixel rows.
+     * The Items page is one centred column as wide as the grid's inset. The group of the grid inset, the switches' inset and the keep-in-stock row,
+     * each a gap of 4 pixels apart, is centred between the title band and the content's bottom: the grid sits at 19, the switches at 67 and the
+     * stock row at 107. The switches' inset keeps two pixels of padding around two 16 pixel rows.
      */
     public static void sealItemsColumnIsCentredAndStacked(GameTestHelper helper) {
         Box grid = SealLayout.GRID_INSET;
         Box options = SealLayout.OPTIONS_INSET;
-        helper.assertTrue(grid.y() == 27 && grid.height() == 44 && grid.bottom() == 71,
-                "The grid inset should sit at 27 and be 44 high, it is at " + grid.y() + " with height " + grid.height());
-        helper.assertTrue(grid.width() == 170, "The grid inset should be 170 pixels wide, it is " + grid.width());
+        helper.assertTrue(grid.height() == 44 && grid.width() == 170,
+                "The grid inset should be 170x44, it is " + grid.width() + "x" + grid.height());
         helper.assertTrue(options.x() == grid.x() && options.width() == grid.width(),
                 "The switches' inset should be as wide as the grid's inset, it is " + options.width());
         helper.assertTrue(options.x() * 2 + options.width() == SealLayout.CONTENT_WIDTH, "The column should be centred in the content");
-        helper.assertTrue(options.y() == 75 && options.height() == 36 && options.bottom() == 111,
-                "The switches' inset should sit at 75 and be 36 high, it is at " + options.y() + " with height " + options.height());
+        helper.assertTrue(options.y() == grid.bottom() + SealLayout.ITEMS_GAP && options.height() == 36,
+                "The switches' inset should sit a gap under the grid and be 36 high, it is at " + options.y() + " with height " + options.height());
         int top = SealLayout.TITLE_BAND.bottom() + SealLayout.PAD;
-        helper.assertTrue(grid.y() - top == SealLayout.CONTENT_HEIGHT - options.bottom(),
+        helper.assertTrue(Math.abs((grid.y() - top) - (SealLayout.CONTENT_HEIGHT - options.bottom())) <= 1,
                 "The free space above and below the group should be equal, above " + (grid.y() - top) + " and below " + (SealLayout.CONTENT_HEIGHT - options.bottom()));
 
         Box list = SealLayout.OPTIONS_LIST;

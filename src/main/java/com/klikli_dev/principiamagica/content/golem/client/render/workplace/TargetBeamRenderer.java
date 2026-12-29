@@ -20,6 +20,6 @@ public final class TargetBeamRenderer {
     public static void render(WorkplaceGeometry geometry, Vec3 from, BlockPos target, float alpha, double time) {
         Vec3 to = Vec3.atCenterOf(target);
         geometry.beam(from, to, WorkplaceGeometry.argb(COLOR, alpha * WorkplaceGeometry.pulse(time, 0.2, 0.6F)));
-        geometry.glyph(to, 0.35F, WorkplaceGeometry.Glyph.CROSS, WorkplaceGeometry.argb(COLOR, alpha));
+        geometry.glyph(to, 0.35F, WorkplaceGeometry.argb(COLOR, alpha));
     }
 }

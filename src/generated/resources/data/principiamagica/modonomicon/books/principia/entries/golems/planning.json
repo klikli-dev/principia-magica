@@ -1,0 +1,41 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:golems",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/golems_planning",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.golems.planning.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.golems.planning.description",
+  "icon": {
+    "id": "principiamagica:planning_desk"
+  },
+  "id": "principiamagica:golems/planning",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.golems.planning.name",
+  "parents": [
+    {
+      "entry": "principiamagica:golems/tablet_shelves"
+    }
+  ],
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/golems_planning"
+  },
+  "sort_number": 18,
+  "x": 10,
+  "y": 8
+}

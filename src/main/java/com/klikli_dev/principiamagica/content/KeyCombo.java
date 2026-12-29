@@ -18,7 +18,8 @@ public enum KeyCombo {
     RIGHT_CLICK,
     CROUCH_RIGHT_CLICK,
     CROUCH_LEFT_CLICK,
-    CROUCH_SCROLL;
+    CROUCH_SCROLL,
+    ESCAPE;
 
     /**
      * @return the gold, translated name of this combo, to pass as an argument to a hint

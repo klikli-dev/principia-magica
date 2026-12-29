@@ -116,13 +116,13 @@ public class StylusGameTests {
 
         Workplace workplace = StylusActions.cycleLink(Workplace.EMPTY, pos, Direction.UP, ContainerRole.DEFAULT_CYCLE);
         helper.assertTrue(workplace.links().size() == 1, "First cycle should add a link");
-        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.SUPPLY, "New link should start as SUPPLY");
+        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.BOTH, "New link should start as BOTH");
 
         workplace = StylusActions.cycleLink(workplace, pos, Direction.NORTH, ContainerRole.DEFAULT_CYCLE);
-        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.DEPOSIT, "Second cycle should be DEPOSIT");
+        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.SUPPLY, "Second cycle should be SUPPLY");
 
         workplace = StylusActions.cycleLink(workplace, pos, Direction.UP, ContainerRole.DEFAULT_CYCLE);
-        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.BOTH, "Third cycle should be BOTH");
+        helper.assertTrue(workplace.links().get(0).role() == ContainerRole.DEPOSIT, "Third cycle should be DEPOSIT");
 
         workplace = StylusActions.cycleLink(workplace, pos, Direction.UP, ContainerRole.DEFAULT_CYCLE);
         helper.assertTrue(workplace.links().isEmpty(), "Fourth cycle should remove the link");
@@ -550,7 +550,7 @@ public class StylusGameTests {
         stylus.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(chest), Direction.UP, chest, false)));
 
         List<ContainerLink> links = golem.getWorkplace(helper.getLevel()).orElseThrow().links();
-        helper.assertTrue(links.size() == 1 && links.get(0).pos().equals(chest) && links.get(0).role() == ContainerRole.SUPPLY,
+        helper.assertTrue(links.size() == 1 && links.get(0).pos().equals(chest) && links.get(0).role() == ContainerRole.BOTH,
                 "Linking a new container should drop the broken link and keep only the new one, got " + links);
 
         helper.succeed();
@@ -604,8 +604,8 @@ public class StylusGameTests {
 
         helper.assertTrue(StylusItem.targetLink(player, golem, chest, Direction.EAST, false), "Targeting a chest should act on it");
         List<ContainerLink> links = golem.getWorkplace(helper.getLevel()).orElseThrow().links();
-        helper.assertTrue(links.size() == 1 && links.get(0).side() == Direction.EAST && links.get(0).role() == ContainerRole.SUPPLY,
-                "A plain target on a chest should link it as supply on the clicked face, got " + links);
+        helper.assertTrue(links.size() == 1 && links.get(0).side() == Direction.EAST && links.get(0).role() == ContainerRole.BOTH,
+                "A plain target on a chest should link it as both on the clicked face, got " + links);
 
         helper.assertTrue(StylusItem.targetLink(player, golem, chest, Direction.EAST, true), "Sneak-targeting a linked chest should act on it");
         helper.assertTrue(golem.getWorkplace(helper.getLevel()).orElseThrow().links().isEmpty(), "Sneak-targeting should unlink the chest");

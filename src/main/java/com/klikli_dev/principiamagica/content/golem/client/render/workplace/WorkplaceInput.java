@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.client.render.workplace.Work
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceTargeting.TargetedCorner;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceTargeting.TargetedZone;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.board.client.WorldPickMode;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageEraseZone;
 import com.klikli_dev.principiamagica.network.messages.MessageLiftPending;
@@ -40,7 +41,7 @@ public class WorkplaceInput {
      * Shift+right-click copy/paste always work.
      */
     public static void onInteractionKeyMapping(InputEvent.InteractionKeyMappingTriggered event) {
-        if (!event.isUseItem()) {
+        if (!event.isUseItem() || WorldPickMode.isActive()) {
             return;
         }
 
@@ -110,7 +111,7 @@ public class WorkplaceInput {
      * corner's face up or down and maintains the sticky lock on the corner's starting block.
      */
     public static void onMouseScrolling(InputEvent.MouseScrollingEvent event) {
-        if (event.getScrollDeltaY() == 0.0) {
+        if (event.getScrollDeltaY() == 0.0 || WorldPickMode.isActive()) {
             return;
         }
 

@@ -12,7 +12,7 @@ import net.neoforged.neoforge.common.TranslatableEnum;
 import java.util.Locale;
 
 /**
- * Client-only options of the information shown for the libation blocks. Registered from the client entry point.
+ * Client-only options of the information shown for libation and golem workshop blocks. Registered from the client entry point.
  * <p>
  * The stylus panel is not optional: it shows whenever a stylus is held.
  */
@@ -20,19 +20,20 @@ public class ClientConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     /**
-     * Shows the information of the libation block under the crosshair in the HUD. Jade's generic fluid and item rows that the HUD covers
-     * are hidden while it is on.
+     * Shows the information of libation and golem workshop blocks under the crosshair in the HUD. Jade's generic fluid and item
+     * rows that the HUD covers are hidden while it is on.
      */
     public static final ModConfigSpec.BooleanValue BLOCK_HUD = BUILDER
-            .comment("Show the information of a libation block under the crosshair in the HUD.")
+            .comment("Show the information of a block under the crosshair in the HUD.")
             .translation("config.principiamagica.block_hud")
             .define("blockHud", true);
 
     /**
-     * Shows the same information in Jade's tooltip. Jade's generic fluid and item rows that it covers are hidden while it is on.
+     * Shows the same information of libation and golem workshop blocks in Jade's tooltip. Jade's generic fluid and item rows that
+     * it covers are hidden while it is on.
      */
     public static final ModConfigSpec.BooleanValue JADE_INFO = BUILDER
-            .comment("Show the information of a libation block in the Jade tooltip, the same rows as the HUD.")
+            .comment("Show the information of a block in the Jade tooltip, the same rows as the HUD.")
             .translation("config.principiamagica.jade_info")
             .define("jadeInfo", false);
 

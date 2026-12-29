@@ -20,7 +20,7 @@ public final class StylusClick {
     public enum Outcome {
         /** Sets or finishes the pending work-area corner, or places a corner. */
         PLACE_CORNER,
-        /** Cycles the container link of the block: none, supply, deposit, both, removed. */
+        /** Cycles the container link of the block: none, both, supply, deposit, removed. */
         CYCLE_LINK,
         /** Removes the container link of the block. */
         REMOVE_LINK,
@@ -28,7 +28,54 @@ public final class StylusClick {
         NONE
     }
 
+    /**
+     * What the crosshair hint says about an order board or a workshop part, the same click as {@link StylusItem#useOn} and
+     * {@link StylusWorkshopInteraction} resolves.
+     */
+    public enum TargetHint {
+        /** No golem selected: the click on a board selects its workshop if it has one, every other click on it or on a part fails. */
+        SELECT_GOLEM,
+        /** No golem selected, a board with a workshop: the click selects the workshop. */
+        SELECT_WORKSHOP,
+        /** No golem selected, the board's workshop is the stylus's selection: the click clears it. */
+        CLEAR_WORKSHOP,
+        /** A golem selected on a board: the click connects its group to the board, or disconnects it. */
+        CONNECT_BOARD,
+        /** A golem selected on a part: the click links the part to the golem's workshop, or unlinks it. */
+        TOGGLE_PART,
+        /** No golem selected, the stylus's workshop selected on a part: the click links the part to that workshop, or unlinks it. */
+        TOGGLE_PART_OF_WORKSHOP
+    }
+
     private StylusClick() {
+    }
+
+    /**
+     * @param golemSelected whether a golem is selected on the stylus
+     * @param hasWorkshop   whether the board has a workshop
+     * @param selectedHere  whether the stylus has the board's workshop selected
+     * @return the hint of an order board
+     */
+    public static TargetHint boardHint(boolean golemSelected, boolean hasWorkshop, boolean selectedHere) {
+        if (golemSelected) {
+            return TargetHint.CONNECT_BOARD;
+        }
+        if (!hasWorkshop) {
+            return TargetHint.SELECT_GOLEM;
+        }
+        return selectedHere ? TargetHint.CLEAR_WORKSHOP : TargetHint.SELECT_WORKSHOP;
+    }
+
+    /**
+     * @param golemSelected    whether a golem is selected on the stylus; a golem's workshop wins over the selected workshop
+     * @param workshopSelected whether the stylus has a workshop selected
+     * @return the hint of a workshop part: with neither a golem nor a workshop the click says the part is not in one, so the hint asks for a golem
+     */
+    public static TargetHint partHint(boolean golemSelected, boolean workshopSelected) {
+        if (golemSelected) {
+            return TargetHint.TOGGLE_PART;
+        }
+        return workshopSelected ? TargetHint.TOGGLE_PART_OF_WORKSHOP : TargetHint.SELECT_GOLEM;
     }
 
     /**

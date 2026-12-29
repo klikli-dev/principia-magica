@@ -1,0 +1,10 @@
+{
+  "parent": "principiamagica:block/template_silo_upper",
+  "textures": {
+    "particle": "principiamagica:block/glazed_silo_lower",
+    "upper": "principiamagica:block/glazed_silo_upper",
+    "top": "principiamagica:block/glazed_silo_top",
+    "detail": "principiamagica:block/glazed_silo_detail",
+    "fill": "principiamagica:block/silo_fill_0"
+  }
+}

@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.golem.job.storage;
 
+import com.klikli_dev.principiamagica.content.golem.ai.behaviour.MoveToAndInteract;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
@@ -12,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.golem.job.WorkTargetFinder;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems.StorageContainer;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workplace.shared.GroupKind;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
@@ -71,8 +73,8 @@ public final class StorageJob implements GolemJob {
     }
 
     @Override
-    public boolean sharesStorage() {
-        return true;
+    public Optional<GroupKind> groupKind() {
+        return Optional.of(GroupKind.STORAGE);
     }
 
     @Override
@@ -123,7 +125,8 @@ public final class StorageJob implements GolemJob {
         for (StorageContainer container : StorageItems.containers(level, workplace, StorageRank.INTAKE)) {
             for (int slot = 0; slot < container.handler().size(); slot++) {
                 ItemResource resource = container.handler().getResource(slot);
-                if (!resource.isEmpty() && !StorageItems.hasDestination(level, golem, workplace, resource.toStack(container.handler().getAmountAsInt(slot)))) {
+                if (!resource.isEmpty() && StorageItems.takeable(level, container, resource.toStack()) > 0
+                        && !StorageItems.hasDestination(level, golem, workplace, resource.toStack(container.handler().getAmountAsInt(slot)))) {
                     return true;
                 }
             }
@@ -137,14 +140,13 @@ public final class StorageJob implements GolemJob {
      * that the walk fell back to is blacklisted, so this does not fire while the golem is still walking to a side of it.
      */
     private static boolean hasUnreachableContainer(ServerLevel level, GolemEntity golem, Workplace workplace) {
-        Set<BlockPos> unreachable = golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).orElse(Set.of());
-        if (unreachable.isEmpty()) {
+        if (golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).isEmpty()) {
             return false;
         }
 
         return Stream.of(StorageRank.INTAKE, StorageRank.SORTED, StorageRank.CATCH_ALL)
                 .flatMap(rank -> StorageItems.containers(level, workplace, rank).stream())
-                .filter(container -> unreachable.contains(container.pos()))
+                .filter(container -> MoveToAndInteract.isUnreachable(golem, container.pos()))
                 .anyMatch(container -> hasItems(container.handler()));
     }
 

@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import java.util.Map;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
@@ -539,7 +540,7 @@ public class HaulGameTests {
                 + " collect cooldown " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_COLLECT_COOLDOWN.value()).orElse(-1)
                 + " deliver cooldown " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_DELIVER_COOLDOWN.value()).orElse(-1)
                 + " pause " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.STORAGE_PAUSE.value()).orElse(-1)
-                + " unreachable " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).map(Set::size).orElse(0)
+                + " unreachable " + golem.getBrain().getMemory(MemoryModuleTypeRegistry.UNREACHABLE_TARGETS.value()).map(Map::size).orElse(0)
                 + " links " + golem.getWorkplace(helper.getLevel()).map(w -> w.links().stream().map(l -> l.role() + "@" + l.pos()).toList()).orElse(List.of())
                 + " link dimension " + golem.linkDimension() + " links active " + golem.linksActive()
                 + " carried logs " + carriedLogs(golem) + diagnose(helper, golem);

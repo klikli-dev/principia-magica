@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
@@ -37,6 +38,15 @@ public final class WorkReservations {
     public static boolean isReservedByOther(ServerLevel level, BlockPos pos, UUID golem) {
         Reservation existing = reservationsOf(level).get(pos);
         return existing != null && !existing.golem().equals(golem);
+    }
+
+    /**
+     * @return the golem holding the position right now, if one does: the read-only counterpart of {@link #tryReserve}, for the
+     * information shown about a work mat
+     */
+    public static Optional<UUID> holderOf(ServerLevel level, BlockPos pos) {
+        Reservation existing = reservationsOf(level).get(pos);
+        return existing == null ? Optional.empty() : Optional.of(existing.golem());
     }
 
     public static void release(ServerLevel level, BlockPos pos, UUID golem) {

@@ -6,10 +6,14 @@ package com.klikli_dev.principiamagica.content.golem.client.render.workplace;
 
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.MarkerRow;
+import com.klikli_dev.principiamagica.content.golem.workshop.PlacePicking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 public final class LinkRenderer {
 
@@ -43,29 +47,55 @@ public final class LinkRenderer {
     /**
      * @param missing whether the container is missing, drawn in red instead of its role color
      */
-    public static void render(WorkplaceGeometry geometry, ContainerLink link, boolean missing, float alpha, double time) {
-        int color = missing ? MISSING_COLOR : colorOf(link.role());
-        float pulse = WorkplaceGeometry.pulse(time, 0.12, 0.55F);
-        AABB box = new AABB(link.pos()).inflate(0.01);
-
-        geometry.boxFaces(box, WorkplaceGeometry.argb(color, alpha * 0.05F * pulse));
-        geometry.boxEdges(box, WorkplaceGeometry.argb(color, alpha * pulse));
-
-        Vec3 glyphCentre = Vec3.atCenterOf(link.pos()).add(0.0, 0.9 + 0.08 * Math.sin(time * 0.08), 0.0);
-        if (isModeIcon(link.role())) {
-            // The mode icons keep their own colours, a missing container only gets the red tint
-            int tint = missing ? MISSING_COLOR : 0xFFFFFF;
-            geometry.modeIcon(glyphCentre, MODE_ICON_SIZE, link.role(), WorkplaceGeometry.argb(tint, alpha));
-        } else {
-            geometry.glyph(glyphCentre, 0.3F, glyphOf(link.role()), WorkplaceGeometry.argb(color, alpha));
-        }
+    public static void render(WorkplaceGeometry geometry, Level level, ContainerLink link, boolean missing, float alpha, double time) {
+        render(geometry, level, link, missing, false, false, alpha, time);
     }
 
     /**
-     * @return whether the role floats its mode icon over its containers, instead of a glyph in its role colour
+     * Draws a linked container's box and its floating symbol row: the role sprite icon(s) plus delivery and/or pickup symbols beside them in one row.
+     * {@link ContainerRole#BOTH} shows supply and deposit side by side as two slots. A double chest is outlined whole, with the row centred over both
+     * halves; the caller draws only the first half it meets, see {@link WorkplaceOverlayRenderer}.
+     *
+     * @param missing  whether the container is missing, drawn in red instead of its role color
+     * @param delivery whether this container is the workshop's delivery chest
+     * @param pickup   whether this container is the workshop's pickup chest
      */
-    public static boolean isModeIcon(ContainerRole role) {
-        return role == ContainerRole.INTAKE || role == ContainerRole.SORTED || role == ContainerRole.CATCH_ALL;
+    public static void render(WorkplaceGeometry geometry, Level level, ContainerLink link, boolean missing, boolean delivery, boolean pickup,
+                              float alpha, double time) {
+        render(geometry, PlacePicking.containerBox(level, link.pos()), link, missing, delivery, pickup, alpha, time);
+    }
+
+    /**
+     * Same as {@link #render(WorkplaceGeometry, Level, ContainerLink, boolean, boolean, boolean, float, double)}, using a pre-computed {@code box}
+     * (for unloaded chunks where {@link PlacePicking#containerBox} must not be called).
+     */
+    public static void render(WorkplaceGeometry geometry, AABB box, ContainerLink link, boolean missing, boolean delivery, boolean pickup,
+                              float alpha, double time) {
+        int color = missing ? MISSING_COLOR : colorOf(link.role());
+        float pulse = WorkplaceGeometry.pulse(time, 0.12, 0.55F);
+        AABB inflated = box.inflate(0.01);
+
+        geometry.boxFaces(inflated, WorkplaceGeometry.argb(color, alpha * 0.05F * pulse));
+        geometry.boxEdges(inflated, WorkplaceGeometry.argb(color, alpha * pulse));
+
+        List<MarkerRow.RoleIcon> icons = MarkerRow.roleIcons(link.role());
+        int count = MarkerRow.slotCount(link.role(), delivery, pickup);
+        Vec3 centre = box.getCenter().add(0.0, MarkerRow.bobY(time), 0.0);
+        Vec3 right = MarkerRow.cameraRight(geometry.camera(), centre);
+        List<Vec3> positions = MarkerRow.positions(centre, right, count);
+
+        // Role and marker icons keep their own colours; a missing container only gets the red tint.
+        int iconColor = WorkplaceGeometry.argb(missing ? MISSING_COLOR : 0xFFFFFF, alpha);
+        int idx = 0;
+        for (MarkerRow.RoleIcon icon : icons) {
+            geometry.roleIcon(positions.get(idx++), MODE_ICON_SIZE, icon, iconColor);
+        }
+        if (delivery) {
+            geometry.placeIcon(positions.get(idx++), MODE_ICON_SIZE, false, iconColor, false);
+        }
+        if (pickup) {
+            geometry.placeIcon(positions.get(idx), MODE_ICON_SIZE, true, iconColor, false);
+        }
     }
 
     public static int colorOf(ContainerRole role) {
@@ -76,18 +106,6 @@ public final class LinkRenderer {
             case SORTED -> SORTED_COLOR;
             case CATCH_ALL -> CATCH_ALL_COLOR;
             case INTAKE -> INTAKE_COLOR;
-        };
-    }
-
-    /**
-     * @return the glyph of a work role; the storage roles are drawn as mode icons, see {@link #isModeIcon}
-     */
-    private static WorkplaceGeometry.Glyph glyphOf(ContainerRole role) {
-        return switch (role) {
-            case SUPPLY -> WorkplaceGeometry.Glyph.PLUS;
-            case DEPOSIT -> WorkplaceGeometry.Glyph.CROSS;
-            case BOTH -> WorkplaceGeometry.Glyph.STAR;
-            case SORTED, CATCH_ALL, INTAKE -> throw new IllegalArgumentException("Storage role " + role + " is drawn as a mode icon");
         };
     }
 }

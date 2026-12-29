@@ -19,15 +19,19 @@ public final class GolemAnimations {
 
     public static final String WORK_CONTROLLER = "work";
 
-    private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.golem.idle");
-    private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.golem.walk");
+    /** The standing idle of the golem, also played by its courier double. */
+    public static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.golem.idle");
+    /** The walk of the golem, also played by its courier double. */
+    public static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.golem.walk");
     private static final RawAnimation CARRY_IDLE_ANIM = RawAnimation.begin().thenLoop("animation.golem.carry_idle");
     private static final RawAnimation CARRY_WALK_ANIM = RawAnimation.begin().thenLoop("animation.golem.carry_walk");
-    private static final RawAnimation ARM_SWING_RIGHT_ANIM = RawAnimation.begin().thenPlay("animation.golem.arm_swing_right");
+    /** The swing of the golem's right arm, also the reach of its courier double at a hand over. */
+    public static final RawAnimation ARM_SWING_RIGHT_ANIM = RawAnimation.begin().thenPlay("animation.golem.arm_swing_right");
     private static final RawAnimation AXE_CHOP_ANIM = RawAnimation.begin().thenPlay("animation.golem.axe_chop");
     private static final RawAnimation HOE_TILL_ANIM = RawAnimation.begin().thenPlay("animation.golem.hoe_till");
     private static final RawAnimation STOW_ANIM = RawAnimation.begin().thenPlay("animation.golem.stow");
     private static final RawAnimation UNSTOW_ANIM = RawAnimation.begin().thenPlay("animation.golem.unstow");
+    private static final RawAnimation CRAFT_SIT_ANIM = RawAnimation.begin().thenLoop("animation.golem.craft_sitting");
 
     /**
      * The triggerable animation that moves the tool from the hand to the back.
@@ -38,6 +42,11 @@ public final class GolemAnimations {
      * The triggerable animation that moves the tool from the back to the hand.
      */
     public static final String UNSTOW = "unstow";
+
+    /**
+     * The triggerable animation that reaches the right arm out, when a courier double hands the items over.
+     */
+    public static final String REACH = "arm_swing_right";
 
     private GolemAnimations() {
     }
@@ -72,14 +81,26 @@ public final class GolemAnimations {
      * The body animation: idle or walk, with the carrying variants while the golem holds an item between its hands.
      */
     private static PlayState baseAnimationHandler(AnimationTest<GolemEntity> test) {
-        boolean carrying = test.animatable().isCarrying();
-        RawAnimation animation;
-        if (carrying) {
-            animation = test.isMoving() ? CARRY_WALK_ANIM : CARRY_IDLE_ANIM;
-        } else {
-            animation = test.isMoving() ? WALK_ANIM : IDLE_ANIM;
+        // A crafting golem sits down while it crafts, and stands up to walk to its next container.
+        if (test.animatable().isSeated() && !test.isMoving()) {
+            return test.setAndContinue(CRAFT_SIT_ANIM);
         }
 
-        return test.setAndContinue(animation);
+        return test.setAndContinue(bodyAnimation(test.isMoving(), test.animatable().isCarrying()));
+    }
+
+    /**
+     * The idle or walk of the body, with the carrying variants while an item is held between the hands: the arm is raised, and the carried item
+     * sits where the hands meet. The golem and its courier's double both play it, so the double holds an item as the golem does.
+     *
+     * @param moving   whether the body moves
+     * @param carrying whether an item is held between the hands
+     */
+    public static RawAnimation bodyAnimation(boolean moving, boolean carrying) {
+        if (carrying) {
+            return moving ? CARRY_WALK_ANIM : CARRY_IDLE_ANIM;
+        }
+
+        return moving ? WALK_ANIM : IDLE_ANIM;
     }
 }
