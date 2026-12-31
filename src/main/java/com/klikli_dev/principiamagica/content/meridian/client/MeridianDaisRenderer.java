@@ -5,10 +5,13 @@
 package com.klikli_dev.principiamagica.content.meridian.client;
 
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.optics.OpticNode;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticalNetwork;
 import com.klikli_dev.principiamagica.content.meridian.optics.SkyLightKind;
+import com.klikli_dev.principiamagica.content.meridian.ray.MeridianRayGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -19,8 +22,10 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -30,6 +35,8 @@ import java.util.List;
 /**
  * Renders the Meridian Dais centerpiece item, rotating aperture ring (which tilts and jitters as Isfet rises),
  * geometric caustic mandala on the dais floor, and all synced Solar/Lunar/Libation optical beams.
+ * Ray geometry is built by the client-free {@link MeridianRayGeometry}; this renderer only decides colour, character
+ * and whether a segment really arrives on an optic.
  */
 public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlockEntity, MeridianDaisRenderer.State> {
 
@@ -37,8 +44,12 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
     private static final int LUNAR_COLOR = 0x9BD0F5;
     private static final int BRASS_COLOR = 0xA08347;
     private static final int ISFET_COLOR = 0xE05A3A;
+    private static final double RAY_BOUNDS_MARGIN = 1.0;
+    private static final double OPTICAL_CENTER_EPSILON_SQR = 1.0E-4;
 
     private final ItemModelResolver itemModelResolver;
+    private final MeridianRayGeometry.Mesh rayMesh = new MeridianRayGeometry.Mesh();
+    private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
 
     public MeridianDaisRenderer(BlockEntityRendererProvider.Context context) {
         this.itemModelResolver = context.itemModelResolver();
@@ -51,7 +62,24 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
 
     @Override
     public AABB getRenderBoundingBox(MeridianDaisBlockEntity blockEntity) {
-        return new AABB(blockEntity.getBlockPos()).inflate(20.0);
+        AABB base = new AABB(blockEntity.getBlockPos()).inflate(1.5);
+        double minX = base.minX;
+        double minY = base.minY;
+        double minZ = base.minZ;
+        double maxX = base.maxX;
+        double maxY = base.maxY;
+        double maxZ = base.maxZ;
+        for (OpticalNetwork.BeamSegment segment : blockEntity.syncedBeams()) {
+            Vec3 from = segment.from();
+            Vec3 to = segment.to();
+            minX = Math.min(minX, Math.min(from.x, to.x) - RAY_BOUNDS_MARGIN);
+            minY = Math.min(minY, Math.min(from.y, to.y) - RAY_BOUNDS_MARGIN);
+            minZ = Math.min(minZ, Math.min(from.z, to.z) - RAY_BOUNDS_MARGIN);
+            maxX = Math.max(maxX, Math.max(from.x, to.x) + RAY_BOUNDS_MARGIN);
+            maxY = Math.max(maxY, Math.max(from.y, to.y) + RAY_BOUNDS_MARGIN);
+            maxZ = Math.max(maxZ, Math.max(from.z, to.z) + RAY_BOUNDS_MARGIN);
+        }
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     @Override
@@ -62,6 +90,9 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
         state.cameraRelative = cameraPosition.subtract(Vec3.atLowerCornerOf(state.pos));
         long gameTime = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
         state.time = gameTime + partialTicks;
+        // Ray motion is computed in double so it stays smooth at large game times where float loses the partial tick.
+        state.rayTime = gameTime + (double) partialTicks;
+        state.level = be.getLevel();
         state.running = be.isRunning();
         state.isfet = be.isfetGauge();
         state.sky = be.syncedSky();
@@ -114,19 +145,80 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
         // 3. Optical beam network segments converging on this dais
         if (!state.beams.isEmpty()) {
             Vec3 origin = Vec3.atLowerCornerOf(state.pos);
-            submitNodeCollector.submitCustomGeometry(poseStack, MeridianRenderTypes.BEAM, (pose, consumer) -> {
+            double originX = origin.x;
+            double originY = origin.y;
+            double originZ = origin.z;
+            double cameraX = state.cameraRelative.x;
+            double cameraY = state.cameraRelative.y;
+            double cameraZ = state.cameraRelative.z;
+            MeridianRayGeometry.ParticleLevel particleLevel = particleLevel();
+            submitNodeCollector.submitCustomGeometry(poseStack, MeridianRenderTypes.RAY, (pose, consumer) -> {
+                MeridianRayGeometry.Mesh mesh = this.rayMesh;
+                mesh.begin(state.rayTime, cameraX, cameraY, cameraZ, particleLevel, state.beams.size());
                 for (OpticalNetwork.BeamSegment seg : state.beams) {
-                    Vec3 localFrom = seg.from().subtract(origin);
-                    Vec3 localTo = seg.to().subtract(origin);
-                    int rgb = seg.error() ? ISFET_COLOR
-                            : (seg.hasChain() ? seg.chainColor() : (seg.skyKind() == SkyLightKind.LUNAR ? LUNAR_COLOR : SOLAR_COLOR));
-                    float alpha = seg.error() ? 0.92F : Mth.clamp(0.45F + seg.intensity() * 0.45F, 0.35F, 0.92F);
-                    float width = 0.045F + Math.min(0.035F, seg.intensity() * 0.02F);
-                    MeridianRenderTypes.beamSegment(consumer, pose, localFrom, localTo, state.cameraRelative, width,
-                            MeridianRenderTypes.argb(rgb, alpha), 1.5F);
+                    int rgb = beamRgb(seg);
+                    MeridianRayGeometry.Character character = beamCharacter(seg);
+                    boolean arrives = this.arrivesAtOptic(state.level, seg.to());
+                    mesh.addRay(seg.from().x - originX, seg.from().y - originY, seg.from().z - originZ,
+                            seg.to().x - originX, seg.to().y - originY, seg.to().z - originZ,
+                            rgb, character, seg.intensity(), arrives);
                 }
+                MeridianRenderTypes.emitRay(consumer, pose, mesh);
             });
         }
+    }
+
+    /**
+     * A segment counts as arriving on an optic only when its end is within a tiny distance of the optical centre of a
+     * block entity implementing {@link OpticNode}. Segments that stop on a solid block or end in air get no arrival glow.
+     */
+    private boolean arrivesAtOptic(@Nullable Level level, Vec3 to) {
+        if (level == null) {
+            return false;
+        }
+        BlockPos.MutableBlockPos pos = this.scratchPos;
+        pos.set(Mth.floor(to.x), Mth.floor(to.y), Mth.floor(to.z));
+        if (isOpticCenter(level, pos, to)) {
+            return true;
+        }
+        // The dais optical centre sits above its block (1.35), the others at 0.85, so check the block below as well.
+        pos.setY(pos.getY() - 1);
+        return isOpticCenter(level, pos, to);
+    }
+
+    private static boolean isOpticCenter(Level level, BlockPos pos, Vec3 to) {
+        return level.getBlockEntity(pos) instanceof OpticNode node
+                && node.opticalCenter().distanceToSqr(to) < OPTICAL_CENTER_EPSILON_SQR;
+    }
+
+    private static int beamRgb(OpticalNetwork.BeamSegment seg) {
+        if (seg.error()) {
+            return ISFET_COLOR;
+        }
+        if (seg.hasChain()) {
+            return seg.chainColor();
+        }
+        return seg.skyKind() == SkyLightKind.LUNAR ? LUNAR_COLOR : SOLAR_COLOR;
+    }
+
+    private static MeridianRayGeometry.Character beamCharacter(OpticalNetwork.BeamSegment seg) {
+        if (seg.error()) {
+            return MeridianRayGeometry.Character.ERROR;
+        }
+        if (seg.hasChain()) {
+            return MeridianRayGeometry.Character.CHAIN;
+        }
+        return seg.skyKind() == SkyLightKind.LUNAR ? MeridianRayGeometry.Character.LUNAR : MeridianRayGeometry.Character.SOLAR;
+    }
+
+    private static MeridianRayGeometry.ParticleLevel particleLevel() {
+        Minecraft minecraft = Minecraft.getInstance();
+        ParticleStatus status = minecraft.options == null ? ParticleStatus.ALL : minecraft.options.particles().get();
+        return switch (status) {
+            case MINIMAL -> MeridianRayGeometry.ParticleLevel.MINIMAL;
+            case DECREASED -> MeridianRayGeometry.ParticleLevel.DECREASED;
+            default -> MeridianRayGeometry.ParticleLevel.ALL;
+        };
     }
 
     private static int scaleRgb(int rgb, float factor) {
@@ -141,6 +233,8 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
         public BlockPos pos = BlockPos.ZERO;
         public Vec3 cameraRelative = Vec3.ZERO;
         public float time;
+        public double rayTime;
+        public @Nullable Level level;
         public boolean running;
         public float isfet;
         public SkyLightKind sky = SkyLightKind.NONE;

@@ -83,6 +83,7 @@ import com.klikli_dev.principiamagica.client.tooltip.TooltipHandler;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.libation.client.LibationTint;
 import com.klikli_dev.principiamagica.content.meridian.client.MeridianDaisRenderer;
+import com.klikli_dev.principiamagica.content.meridian.client.MeridianRenderTypes;
 import com.klikli_dev.principiamagica.content.meridian.client.MeridianSightingRenderer;
 import com.klikli_dev.principiamagica.content.meridian.client.OpticHeadRenderer;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
@@ -135,6 +136,7 @@ public class PrincipiaMagicaClient {
         modEventBus.addListener(OrreryStandaloneModels::onRegisterStandalone);
         modEventBus.addListener(ArchiveStandaloneModels::onRegisterStandalone);
         modEventBus.addListener(WorkplaceRenderTypes::onRegisterRenderPipelines);
+        modEventBus.addListener(MeridianRenderTypes::onRegisterRenderPipelines);
         modEventBus.addListener(SightRenderTypes::onRegisterRenderPipelines);
         modEventBus.addListener(GlowRenderTypes::onRegisterRenderPipelines);
         modEventBus.addListener(EyeSlot::onRegisterKeyMappings);

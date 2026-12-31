@@ -44,7 +44,11 @@ public class OpticHeadRenderer<T extends BlockEntity & OpticNode> implements Blo
     private static final int BRASS_COLOR = 0xA08347;
     private static final int LOCKED_COLOR = 0x59A69A;
     private static final int SLIPPED_COLOR = 0xE05A3A;
-    private static final LiquidArea PRISM_AREA = new LiquidArea(4.25F, 11.75F, 4.25F, 11.75F, 3.25F, 13.0F, VesselLimits.T2.maxVolume());
+    /**
+     * The open glass frame of the Libation Prism runs from x and z 4 to 12, its floor top is at y=3 and its rim top at y=13. The liquid rests
+     * on that floor, sits slightly inset from the glass so nothing z-fights, and stops below the rim even when full.
+     */
+    private static final LiquidArea PRISM_AREA = new LiquidArea(4.25F, 11.75F, 4.25F, 11.75F, 3.0F, 12.5F, VesselLimits.T2.maxVolume());
 
     private final ItemModelResolver itemModelResolver;
     private final SpriteGetter sprites;
@@ -106,7 +110,8 @@ public class OpticHeadRenderer<T extends BlockEntity & OpticNode> implements Blo
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
         if (state.liquid.visible) {
-            LiquidRenderer.submit(state.liquid, poseStack, submitNodeCollector, this.sprites);
+            // Only the Libation Prism uses the liquid state here; its open frame needs the fluid body with sides.
+            LiquidRenderer.submitVolume(state.liquid, poseStack, submitNodeCollector, this.sprites);
         }
 
         int rgb = state.slipped ? SLIPPED_COLOR : (state.aim.locked() ? LOCKED_COLOR : BRASS_COLOR);
