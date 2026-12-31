@@ -3291,6 +3291,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     // --- Meridian ---
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OPTIC_AIM_SNAPS_AND_LOCKS =
             TEST_FUNCTIONS.register("meridian_optic_aim_snaps_and_locks", () -> MeridianGameTests::opticAimSnapsAndLocks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OPTIC_EMPTY_HAND_LEVEL_AND_PITCH_STEPS =
+            TEST_FUNCTIONS.register("meridian_optic_empty_hand_level_and_pitch_steps", () -> MeridianGameTests::opticEmptyHandKeepsLevelAndPitchSteps);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_STYLUS_AUTO_AIMS_AT_TARGET_OPTIC_AND_DAIS =
+            TEST_FUNCTIONS.register("meridian_stylus_auto_aims_at_target_optic_and_dais", () -> MeridianGameTests::stylusAutoAimsAtTargetOpticAndDais);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_CHAIN_ROUTING_SOLAR_CRAFT =
             TEST_FUNCTIONS.register("meridian_chain_routing_solar_craft", () -> MeridianGameTests::chainRoutingSolarCraft);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_LUNAR_SETUP_CRAFTS_SHARED_RECIPE =
@@ -7016,6 +7020,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, IMBUING_TROUGH_LOADS_OVERLONG_ITEMS_LIST, environment, structure, 80, 0);
         registerTest(event, FIXED_SIZE_STACK_HANDLERS_LOAD_SHORT_AND_OVERLONG_LISTS, environment, structure, 60, 0);
         registerTest(event, MERIDIAN_OPTIC_AIM_SNAPS_AND_LOCKS, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_OPTIC_EMPTY_HAND_LEVEL_AND_PITCH_STEPS, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_STYLUS_AUTO_AIMS_AT_TARGET_OPTIC_AND_DAIS, environment, structure, 100, 0);
         registerTest(event, MERIDIAN_CHAIN_ROUTING_SOLAR_CRAFT, environment, structure, 200, 0);
         registerTest(event, MERIDIAN_LUNAR_SETUP_CRAFTS_SHARED_RECIPE, environment, structure, 200, 0);
         registerTest(event, MERIDIAN_WRONG_ITEM_ORDER_REFUSES_RECIPE, environment, structure, 100, 0);

@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
+import com.klikli_dev.principiamagica.content.meridian.optics.OpticHelper;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticNode;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.seal.SealClicks;
@@ -145,10 +146,17 @@ public class StylusItem extends Item {
             }
         }
 
-        // Meridian Dais & aimable optics: when no golem is selected, clicking any optic aims/locks it (or activates the Dais).
+        // Meridian Dais & aimable optics: when no golem is selected, clicking an optic selects it for auto-aim,
+        // aims the previously selected optic at the clicked target, locks on sneak-click, or activates the Dais.
         if (!golemSelected && serverLevel.getBlockEntity(clicked) instanceof OpticNode optic) {
-            optic.onAimClicked(player, player.isShiftKeyDown());
+            interactOptic(serverLevel, player, stack, clicked, optic);
             return InteractionResult.SUCCESS;
+        }
+
+        if (!golemSelected && stack.has(DataComponentRegistry.STYLUS_OPTIC.get())) {
+            serverLevel.playSound(null, context.getClickedPos(), SoundRegistry.STYLUS_FAIL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.optic_select_target"));
+            return InteractionResult.FAIL;
         }
 
         if (!golemSelected) {
@@ -201,6 +209,58 @@ public class StylusItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    /**
+     * Handles a Copper Stylus right-click on a Meridian {@link OpticNode} when no golem is selected:
+     * selects an aimable optic on the first click, auto-aims the selected optic at the clicked target on the second
+     * click, toggles lock on sneak-click, or activates the Meridian Dais when no optic is selected.
+     */
+    public static void interactOptic(ServerLevel level, ServerPlayer player, ItemStack stack, BlockPos clicked, OpticNode optic) {
+        GlobalPos pending = stack.get(DataComponentRegistry.STYLUS_OPTIC.get());
+        boolean sneaking = player.isShiftKeyDown();
+
+        if (pending != null && pending.dimension().equals(level.dimension())) {
+            if (pending.pos().equals(clicked)) {
+                stack.remove(DataComponentRegistry.STYLUS_OPTIC.get());
+                if (sneaking) {
+                    optic.onAimClicked(player, true);
+                } else {
+                    level.playSound(null, clicked, SoundRegistry.STYLUS_DESELECT.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                    player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.optic_deselected"));
+                }
+                return;
+            }
+            if (level.isLoaded(pending.pos())
+                    && level.getBlockEntity(pending.pos()) instanceof OpticNode source
+                    && source.isAimable()) {
+                stack.remove(DataComponentRegistry.STYLUS_OPTIC.get());
+                OpticHelper.handleAutoAim(level, pending.pos(), source, optic, player);
+                return;
+            }
+            stack.remove(DataComponentRegistry.STYLUS_OPTIC.get());
+        } else if (pending != null) {
+            stack.remove(DataComponentRegistry.STYLUS_OPTIC.get());
+        }
+
+        if (!optic.isAimable()) {
+            optic.onAimClicked(player, sneaking);
+            return;
+        }
+
+        if (sneaking) {
+            optic.onAimClicked(player, true);
+            return;
+        }
+
+        if (optic.aim().locked() && !optic.isSlipped()) {
+            optic.onAimClicked(player, false);
+            return;
+        }
+
+        stack.set(DataComponentRegistry.STYLUS_OPTIC.get(), GlobalPos.of(level.dimension(), clicked));
+        level.playSound(null, clicked, SoundRegistry.STYLUS_SELECT.get(), SoundSource.BLOCKS, 0.85F, 1.15F);
+        player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.optic_selected"));
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) {
@@ -209,6 +269,12 @@ public class StylusItem extends Item {
 
         ItemStack stack = player.getItemInHand(hand);
         if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (stack.remove(DataComponentRegistry.STYLUS_OPTIC.get()) != null) {
+            level.playSound(null, player.blockPosition(), SoundRegistry.STYLUS_DESELECT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.optic_deselected"));
             return InteractionResult.SUCCESS;
         }
 
@@ -583,6 +649,13 @@ public class StylusItem extends Item {
         if (pending != null) {
             BlockPos pos = pending.pos().pos();
             adder.accept(Component.translatable("tooltip.principiamagica.copper_stylus.pending_corner",
+                    pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GRAY));
+        }
+
+        GlobalPos selectedOptic = stack.get(DataComponentRegistry.STYLUS_OPTIC.get());
+        if (selectedOptic != null) {
+            BlockPos pos = selectedOptic.pos();
+            adder.accept(Component.translatable("tooltip.principiamagica.copper_stylus.selected_optic",
                     pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GRAY));
         }
 

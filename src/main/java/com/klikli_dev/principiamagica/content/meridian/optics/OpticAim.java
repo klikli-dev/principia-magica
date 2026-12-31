@@ -25,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public record OpticAim(int yawIndex, int pitchIndex, boolean locked) {
 
     public static final int YAW_STEPS = 16;
+    public static final int LEVEL_PITCH_INDEX = 3;
     public static final float[] PITCH_DEGREES = {-90.0F, -45.0F, -22.5F, 0.0F, 22.5F, 45.0F, 90.0F};
     public static final String[] COMPASS_LABELS = {
             "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -88,6 +89,28 @@ public record OpticAim(int yawIndex, int pitchIndex, boolean locked) {
     }
 
     /**
+     * Snaps the horizontal component of {@code look} to the nearest compass yaw at level (0°) pitch.
+     * Falls back to {@code fallbackYaw} if the look vector is nearly vertical.
+     */
+    public static OpticAim fromHorizontalLook(Vec3 look, int fallbackYaw, boolean locked) {
+        double horizontal = look.x * look.x + look.z * look.z;
+        int yaw = fallbackYaw;
+        if (horizontal > 1.0E-6) {
+            double angle = Math.atan2(look.x, -look.z);
+            double deg = Math.toDegrees(angle);
+            yaw = Math.floorMod((int) Math.round(deg / 22.5), YAW_STEPS);
+        }
+        return new OpticAim(yaw, LEVEL_PITCH_INDEX, locked);
+    }
+
+    /**
+     * Snaps the vector from {@code from} to {@code to} to the nearest valid (yawIndex, pitchIndex).
+     */
+    public static OpticAim aimAt(Vec3 from, Vec3 to, boolean locked) {
+        return fromLookVector(to.subtract(from), locked);
+    }
+
+    /**
      * @return the unit direction vector represented by this aim.
      */
     public Vec3 direction() {
@@ -110,6 +133,10 @@ public record OpticAim(int yawIndex, int pitchIndex, boolean locked) {
 
     public OpticAim withYawOffset(int delta) {
         return new OpticAim(this.yawIndex + delta, this.pitchIndex, this.locked);
+    }
+
+    public OpticAim withPitchOffset(int delta) {
+        return new OpticAim(this.yawIndex, this.pitchIndex + delta, this.locked);
     }
 
     public OpticAim withLocked(boolean locked) {

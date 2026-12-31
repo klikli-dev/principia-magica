@@ -31,6 +31,7 @@ import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -216,23 +217,47 @@ public final class StylusHud {
             return hints;
         }
 
-        // With no golem selected the stylus drives Meridian optics: the dais announces only a ready ritual, and aimable optics show aim/lock.
-        if (selected == null && minecraft.hitResult instanceof BlockHitResult meridianAimed) {
-            BlockEntity target = level.getBlockEntity(meridianAimed.getBlockPos());
-            // Ray faults are shown by the block info rows (LibationInfo), not repeated in the stylus hint.
-            if (target instanceof MeridianDaisBlockEntity dais) {
-                if (dais.canStart()) {
-                    return List.of(neutral(Component.translatable("hud.principiamagica.stylus.hint.meridian_start", KeyCombo.RIGHT_CLICK.component())));
+        // With no golem selected the stylus drives Meridian optics: auto-aim selection, pitch stepping, lock/unlock, or Dais start.
+        if (selected == null) {
+            GlobalPos pendingOptic = stylus.get(DataComponentRegistry.STYLUS_OPTIC.get());
+            if (pendingOptic != null && pendingOptic.dimension().equals(level.dimension())) {
+                hints.add(neutral(Component.translatable("hud.principiamagica.stylus.aiming_optic")));
+                if (minecraft.hitResult instanceof BlockHitResult meridianAimed
+                        && level.getBlockEntity(meridianAimed.getBlockPos()) instanceof OpticNode optic) {
+                    if (pendingOptic.pos().equals(meridianAimed.getBlockPos())) {
+                        hints.add(neutral(Component.translatable("hud.principiamagica.stylus.hint.meridian_cancel", KeyCombo.RIGHT_CLICK.component())));
+                        hints.add(neutral(Component.translatable("hud.principiamagica.stylus.hint.meridian_pitch", KeyCombo.CROUCH_SCROLL.component())));
+                        String lockKey = optic.aim().locked()
+                                ? "hud.principiamagica.stylus.hint.meridian_unlock"
+                                : "hud.principiamagica.stylus.hint.meridian_lock";
+                        hints.add(neutral(Component.translatable(lockKey, KeyCombo.CROUCH_RIGHT_CLICK.component())));
+                    } else {
+                        hints.add(neutral(Component.translatable("hud.principiamagica.stylus.hint.meridian_aim_here", KeyCombo.RIGHT_CLICK.component())));
+                    }
+                    return hints;
                 }
-                return List.of();
-            }
-            if (target instanceof OpticNode optic && optic.isAimable()) {
-                hints.add(neutral(Component.translatable("hud.principiamagica.stylus.hint.meridian_aim", KeyCombo.RIGHT_CLICK.component())));
-                String lockKey = optic.aim().locked()
-                        ? "hud.principiamagica.stylus.hint.meridian_unlock"
-                        : "hud.principiamagica.stylus.hint.meridian_lock";
-                hints.add(neutral(Component.translatable(lockKey, KeyCombo.CROUCH_RIGHT_CLICK.component())));
+                hints.add(neutral(Component.translatable("hud.principiamagica.stylus.hint.meridian_pick_target", KeyCombo.RIGHT_CLICK.component())));
+                hints.add(neutral(Component.translatable("hud.principiamagica.stylus.hint.cancel", KeyCombo.RIGHT_CLICK.component())));
                 return hints;
+            }
+            if (minecraft.hitResult instanceof BlockHitResult meridianAimed) {
+                BlockEntity target = level.getBlockEntity(meridianAimed.getBlockPos());
+                // Ray faults are shown by the block info rows (LibationInfo), not repeated in the stylus hint.
+                if (target instanceof MeridianDaisBlockEntity dais) {
+                    if (dais.canStart()) {
+                        return List.of(neutral(Component.translatable("hud.principiamagica.stylus.hint.meridian_start", KeyCombo.RIGHT_CLICK.component())));
+                    }
+                    return List.of();
+                }
+                if (target instanceof OpticNode optic && optic.isAimable()) {
+                    hints.add(neutral(Component.translatable("hud.principiamagica.stylus.hint.meridian_aim", KeyCombo.RIGHT_CLICK.component())));
+                    hints.add(neutral(Component.translatable("hud.principiamagica.stylus.hint.meridian_pitch", KeyCombo.CROUCH_SCROLL.component())));
+                    String lockKey = optic.aim().locked()
+                            ? "hud.principiamagica.stylus.hint.meridian_unlock"
+                            : "hud.principiamagica.stylus.hint.meridian_lock";
+                    hints.add(neutral(Component.translatable(lockKey, KeyCombo.CROUCH_RIGHT_CLICK.component())));
+                    return hints;
+                }
             }
         }
 

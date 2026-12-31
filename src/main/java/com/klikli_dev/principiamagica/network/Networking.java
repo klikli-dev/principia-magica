@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.network.messages.MessageCycleScarabTarget;
 import com.klikli_dev.principiamagica.network.messages.MessageEraseZone;
 import com.klikli_dev.principiamagica.network.messages.MessageLeaveSharedStorage;
 import com.klikli_dev.principiamagica.network.messages.MessageLiftPending;
+import com.klikli_dev.principiamagica.network.messages.MessageStepOpticPitch;
 import com.klikli_dev.principiamagica.network.messages.MessagePickUpCorner;
 import com.klikli_dev.principiamagica.network.messages.MessageResizeCorner;
 import com.klikli_dev.principiamagica.network.messages.MessageScarabFeedback;
@@ -75,6 +76,7 @@ public class Networking {
         registrar.playToServer(MessageTargetLink.TYPE, MessageTargetLink.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageEraseZone.TYPE, MessageEraseZone.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageLiftPending.TYPE, MessageLiftPending.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageStepOpticPitch.TYPE, MessageStepOpticPitch.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageResizeCorner.TYPE, MessageResizeCorner.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessagePickUpCorner.TYPE, MessagePickUpCorner.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageSightRead.TYPE, MessageSightRead.STREAM_CODEC, MessageHandler::handle);

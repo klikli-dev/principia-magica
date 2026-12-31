@@ -82,6 +82,7 @@ import com.klikli_dev.principiamagica.content.libation.client.PrincipleSplashPar
 import com.klikli_dev.principiamagica.client.tooltip.TooltipHandler;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.libation.client.LibationTint;
+import com.klikli_dev.principiamagica.content.meridian.client.MeridianAimInput;
 import com.klikli_dev.principiamagica.content.meridian.client.MeridianDaisRenderer;
 import com.klikli_dev.principiamagica.content.meridian.client.MeridianRenderTypes;
 import com.klikli_dev.principiamagica.content.meridian.client.MeridianSightingRenderer;
@@ -152,6 +153,7 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(workshopRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(CenserRangeRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(MeridianSightingRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(MeridianAimInput::onMouseScrolling);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onClientTick);
         NeoForge.EVENT_BUS.addListener(WorkshopInfoClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(ArchiveBuildHelpClient::onClientTick);

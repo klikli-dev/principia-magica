@@ -169,6 +169,23 @@ public final class OpticalTrace {
     public record PreviewHit(Vec3 from, Vec3 to, @Nullable BlockPos hitNode) {
     }
 
+    public enum Alignment {
+        ALIGNED,
+        OUT_OF_RANGE,
+        OFF_AXIS
+    }
+
+    /**
+     * Checks whether a ray from {@code from} along {@code dir} intersects {@code targetCenter} within {@link #MAX_HOP_RANGE}.
+     */
+    public static Alignment checkAlignment(Vec3 from, Vec3 dir, Vec3 targetCenter) {
+        if (from.distanceTo(targetCenter) > MAX_HOP_RANGE) {
+            return Alignment.OUT_OF_RANGE;
+        }
+        double hit = intersectRayWithSphere(from, dir, targetCenter, NODE_HIT_RADIUS, MAX_HOP_RANGE);
+        return hit >= 0.0 ? Alignment.ALIGNED : Alignment.OFF_AXIS;
+    }
+
     private static void trace(
             Context context,
             BlockPos sourcePos,

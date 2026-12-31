@@ -43,6 +43,7 @@ final class StylusEntityInteraction {
             golem.level().playSound(null, golem.blockPosition(), SoundRegistry.STYLUS_DESELECT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.deselected"));
         } else {
+            stack.remove(DataComponentRegistry.STYLUS_OPTIC.get());
             stack.set(DataComponentRegistry.STYLUS_SELECTION.get(), golem.getUUID());
             golem.level().playSound(null, golem.blockPosition(), SoundRegistry.STYLUS_SELECT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.principiamagica.stylus.selected"));

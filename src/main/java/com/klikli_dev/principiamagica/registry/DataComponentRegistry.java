@@ -29,6 +29,7 @@ import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.mojang.serialization.Codec;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
@@ -151,6 +152,14 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PendingGlyph>> STYLUS_PENDING_GLYPH = DATA_COMPONENTS.registerComponentType("stylus_pending_glyph", builder -> builder
             .persistent(PendingGlyph.CODEC)
             .networkSynchronized(PendingGlyph.STREAM_CODEC)
+    );
+
+    /**
+     * The aimable Meridian optic currently selected on the stylus for target-to-target auto-aiming.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> STYLUS_OPTIC = DATA_COMPONENTS.registerComponentType("stylus_optic", builder -> builder
+            .persistent(GlobalPos.CODEC)
+            .networkSynchronized(GlobalPos.STREAM_CODEC)
     );
 
     /**

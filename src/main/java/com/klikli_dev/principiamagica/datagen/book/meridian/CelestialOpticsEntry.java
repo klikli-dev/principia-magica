@@ -23,7 +23,7 @@ public class CelestialOpticsEntry extends PrincipiaEntryProvider {
     protected void generatePages() {
         this.scribePage("scribe", "aim with your own eyes");
         this.notebookPage("notebook", "A Celestial Collector gathers sunlight by day and moonlight by night, or draws a short indoor ray from a lit Sunfire or Moonveil Lamp within three blocks. Relay Mirrors redirect a beam across the chamber with a small attenuation per bounce.");
-        this.notebookPage("aiming", "Use the Copper Stylus (or an empty hand) on any optical block to snap its aim to your look direction across sixteen compass headings and seven pitch steps. Sneak-click to lock or unlock its heading. While holding the Stylus or bearing the Sight, looking at an optic reveals its brass sighting line. Leave at least one empty block between consecutive optics and the Dais; rays that pass too close end in the error colour.");
+        this.notebookPage("aiming", "Use the Copper Stylus on any optical block to select it, then right-click another optic or the Meridian Dais to auto-aim straight at it. Right-click air to cancel. With an empty hand, right-click snaps an optic's horizontal heading to your look direction at level pitch. Crouch-scroll while looking at an optic (with the Stylus or an empty hand) to step its pitch up or down across seven angles, and sneak-click to lock or unlock it. Leave at least one empty block between consecutive optics and the Dais; rays that pass too close end in the error colour.");
         this.craftingTab("recipe_collector", "Celestial Collector", "celestial_collector");
         this.craftingTab("recipe_mirror", "Relay Mirror", "relay_mirror");
     }

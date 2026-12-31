@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlockEntity;
@@ -17,6 +18,7 @@ import com.klikli_dev.principiamagica.content.meridian.optics.OpticHelper;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticalNetwork;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticalTrace;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.BlockPos;
@@ -74,6 +76,98 @@ public class MeridianGameTests {
         // Sneak-click unlocks
         OpticHelper.handleAimClick(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, true);
         helper.assertTrue(!mirror.aim().locked(), "Second sneak-click should unlock the optic");
+        helper.succeed();
+    }
+
+    public static void opticEmptyHandKeepsLevelAndPitchSteps(GameTestHelper helper) {
+        BlockPos mirrorPos = new BlockPos(2, 2, 2);
+        helper.setBlock(mirrorPos, BlockRegistry.RELAY_MIRROR.get());
+        RelayMirrorBlockEntity mirror = helper.getBlockEntity(mirrorPos, RelayMirrorBlockEntity.class);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        MockPlayers.adopt(helper, player);
+        player.setGameMode(GameType.SURVIVAL);
+
+        // Looking East and downward (-45 deg pitch) should still snap to Level (pitchIndex 3)
+        player.setYRot(-90.0F);
+        player.setXRot(45.0F);
+        OpticHelper.handleAimClick(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, false);
+        helper.assertTrue(mirror.aim().yawIndex() == 4 && mirror.aim().pitchIndex() == OpticAim.LEVEL_PITCH_INDEX,
+                "Empty-hand click looking down-East should aim East at Level pitch, got " + mirror.aim());
+
+        // Step pitch up through +22.5, +45, +90, and clamp at +90
+        OpticHelper.handlePitchStep(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, 1);
+        helper.assertTrue(mirror.aim().pitchIndex() == 4, "First step up should be pitch index 4 (+22.5), got " + mirror.aim());
+        OpticHelper.handlePitchStep(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, 1);
+        helper.assertTrue(mirror.aim().pitchIndex() == 5, "Second step up should be pitch index 5 (+45), got " + mirror.aim());
+        OpticHelper.handlePitchStep(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, 1);
+        helper.assertTrue(mirror.aim().pitchIndex() == 6, "Third step up should be pitch index 6 (+90), got " + mirror.aim());
+        OpticHelper.handlePitchStep(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, 1);
+        helper.assertTrue(mirror.aim().pitchIndex() == 6, "Pitch should clamp at index 6 (+90), got " + mirror.aim());
+
+        // Lock prevents pitch stepping
+        OpticHelper.handleAimClick(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, true);
+        OpticHelper.handlePitchStep(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, -1);
+        helper.assertTrue(mirror.aim().pitchIndex() == 6, "Locked optic should ignore pitch steps, got " + mirror.aim());
+
+        // Unlock allows stepping down
+        OpticHelper.handleAimClick(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, true);
+        OpticHelper.handlePitchStep(helper.getLevel(), helper.absolutePos(mirrorPos), mirror, player, -1);
+        helper.assertTrue(mirror.aim().pitchIndex() == 5, "Unlocked optic should step down to pitch index 5, got " + mirror.aim());
+        helper.succeed();
+    }
+
+    public static void stylusAutoAimsAtTargetOpticAndDais(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos sourcePos = new BlockPos(2, 2, 2);
+        BlockPos highEastPos = new BlockPos(6, 6, 2);
+        BlockPos straightUpPos = new BlockPos(2, 6, 2);
+        BlockPos daisPos = new BlockPos(6, 2, 2);
+
+        helper.setBlock(sourcePos, BlockRegistry.RELAY_MIRROR.get());
+        helper.setBlock(highEastPos, BlockRegistry.RELAY_MIRROR.get());
+        helper.setBlock(straightUpPos, BlockRegistry.RELAY_MIRROR.get());
+        helper.setBlock(daisPos, BlockRegistry.MERIDIAN_DAIS.get());
+
+        RelayMirrorBlockEntity source = helper.getBlockEntity(sourcePos, RelayMirrorBlockEntity.class);
+        RelayMirrorBlockEntity highEast = helper.getBlockEntity(highEastPos, RelayMirrorBlockEntity.class);
+        RelayMirrorBlockEntity straightUp = helper.getBlockEntity(straightUpPos, RelayMirrorBlockEntity.class);
+        MeridianDaisBlockEntity dais = helper.getBlockEntity(daisPos, MeridianDaisBlockEntity.class);
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        MockPlayers.adopt(helper, player);
+        player.setGameMode(GameType.SURVIVAL);
+
+        ItemStack stylus = new ItemStack(ItemRegistry.COPPER_STYLUS.get());
+        BlockPos absSource = helper.absolutePos(sourcePos);
+
+        // Select source, then click target 4 blocks East and 4 blocks Up (+45 deg)
+        StylusItem.interactOptic(level, player, stylus, absSource, source);
+        helper.assertTrue(stylus.has(DataComponentRegistry.STYLUS_OPTIC.get()), "First stylus click should select the optic");
+        StylusItem.interactOptic(level, player, stylus, helper.absolutePos(highEastPos), highEast);
+        helper.assertTrue(!stylus.has(DataComponentRegistry.STYLUS_OPTIC.get()), "Second stylus click should clear optic selection");
+        helper.assertTrue(source.aim().yawIndex() == 4 && source.aim().pitchIndex() == 5,
+                "Auto-aim toward (+4,+4,0) should snap to East +45 deg, got " + source.aim());
+
+        // Select source, then click target straight above (+90 deg)
+        StylusItem.interactOptic(level, player, stylus, absSource, source);
+        StylusItem.interactOptic(level, player, stylus, helper.absolutePos(straightUpPos), straightUp);
+        helper.assertTrue(source.aim().pitchIndex() == 6,
+                "Auto-aim toward (0,+4,0) should snap to +90 deg, got " + source.aim());
+
+        // Select source, then click Meridian Dais (non-aimable OpticNode) to auto-aim at it
+        StylusItem.interactOptic(level, player, stylus, absSource, source);
+        StylusItem.interactOptic(level, player, stylus, helper.absolutePos(daisPos), dais);
+        helper.assertTrue(!stylus.has(DataComponentRegistry.STYLUS_OPTIC.get()), "Auto-aiming at Dais should clear optic selection");
+        helper.assertTrue(source.aim().yawIndex() == 4,
+                "Auto-aim toward Dais to the East should face East, got " + source.aim());
+
+        // Clicking the same optic twice deselects without changing aim
+        OpticAim before = source.aim();
+        StylusItem.interactOptic(level, player, stylus, absSource, source);
+        helper.assertTrue(stylus.has(DataComponentRegistry.STYLUS_OPTIC.get()), "Should select source again");
+        StylusItem.interactOptic(level, player, stylus, absSource, source);
+        helper.assertTrue(!stylus.has(DataComponentRegistry.STYLUS_OPTIC.get()), "Clicking same optic should deselect");
+        helper.assertTrue(source.aim().equals(before), "Deselecting should not alter aim");
         helper.succeed();
     }
 

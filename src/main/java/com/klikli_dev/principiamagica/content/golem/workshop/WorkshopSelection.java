@@ -77,6 +77,7 @@ public final class WorkshopSelection {
             return Optional.empty();
         }
 
+        stylus.remove(DataComponentRegistry.STYLUS_OPTIC.get());
         stylus.set(DataComponentRegistry.STYLUS_WORKSHOP.get(), id);
         SHOWN.put(player.getUUID(), id);
         Networking.sendTo(player, highlight(workshop.get()));

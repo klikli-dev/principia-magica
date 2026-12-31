@@ -37,10 +37,73 @@ public final class OpticHelper {
             level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.4F, 1.4F);
             return;
         }
-        OpticAim next = OpticAim.fromLookVector(player.getLookAngle(), current.locked());
+        OpticAim next = OpticAim.fromHorizontalLook(player.getLookAngle(), current.yawIndex(), current.locked());
         node.setAim(next);
         node.setSlipped(false);
         level.playSound(null, pos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.6F, 1.15F);
         player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aim_updated", next.describe()));
+    }
+
+    /**
+     * Steps an optic's pitch by {@code delta} (+1 up, -1 down) through {@link OpticAim#PITCH_DEGREES}.
+     */
+    public static void handlePitchStep(Level level, BlockPos pos, OpticNode node, ServerPlayer player, int delta) {
+        if (!node.isAimable() || delta == 0) {
+            return;
+        }
+        OpticAim current = node.aim();
+        if (current.locked() && !node.isSlipped()) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aim_locked"));
+            level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.4F, 1.4F);
+            return;
+        }
+        int step = delta > 0 ? 1 : -1;
+        OpticAim next = current.withPitchOffset(step);
+        if (next.pitchIndex() == current.pitchIndex()) {
+            level.playSound(null, pos, SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS, 0.4F, 0.85F);
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aim_updated", current.describe()));
+            return;
+        }
+        node.setAim(next);
+        node.setSlipped(false);
+        level.playSound(null, pos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.55F, step > 0 ? 1.3F : 0.95F);
+        player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aim_updated", next.describe()));
+    }
+
+    /**
+     * Auto-aims {@code source} directly toward {@code target}'s optical center, snapping to the nearest quantised aim.
+     *
+     * @return true if the optic's aim was updated
+     */
+    public static boolean handleAutoAim(Level level, BlockPos sourcePos, OpticNode source, OpticNode target, ServerPlayer player) {
+        if (!source.isAimable()) {
+            return false;
+        }
+        OpticAim current = source.aim();
+        if (current.locked() && !source.isSlipped()) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aim_locked"));
+            level.playSound(null, sourcePos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 0.4F, 1.4F);
+            return false;
+        }
+        OpticAim next = OpticAim.aimAt(source.opticalCenter(), target.opticalCenter(), current.locked());
+        source.setAim(next);
+        source.setSlipped(false);
+
+        OpticalTrace.Alignment alignment = OpticalTrace.checkAlignment(source.opticalCenter(), next.direction(), target.opticalCenter());
+        switch (alignment) {
+            case ALIGNED -> {
+                level.playSound(null, sourcePos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.65F, 1.2F);
+                player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aim_updated", next.describe()));
+            }
+            case OUT_OF_RANGE -> {
+                level.playSound(null, sourcePos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.6F, 0.8F);
+                player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aim_out_of_range", next.describe()));
+            }
+            case OFF_AXIS -> {
+                level.playSound(null, sourcePos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.6F, 0.85F);
+                player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aim_off_axis", next.describe()));
+            }
+        }
+        return true;
     }
 }

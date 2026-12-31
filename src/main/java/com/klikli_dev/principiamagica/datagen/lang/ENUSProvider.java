@@ -1336,7 +1336,12 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.hint.link_as", "%s: link as %s");
         this.add("hud.principiamagica.stylus.hint.unlink", "%s: unlink");
         this.add("hud.principiamagica.stylus.hint.select_golem", "%s: select a golem");
-        this.add("hud.principiamagica.stylus.hint.meridian_aim", "%s: aim");
+        this.add("hud.principiamagica.stylus.aiming_optic", "Aiming optic");
+        this.add("hud.principiamagica.stylus.hint.meridian_aim", "%s: select to aim");
+        this.add("hud.principiamagica.stylus.hint.meridian_aim_here", "%s: aim here");
+        this.add("hud.principiamagica.stylus.hint.meridian_pitch", "%s: adjust pitch");
+        this.add("hud.principiamagica.stylus.hint.meridian_cancel", "%s: cancel");
+        this.add("hud.principiamagica.stylus.hint.meridian_pick_target", "%s on another optic or Dais: aim");
         this.add("hud.principiamagica.stylus.hint.meridian_lock", "%s: lock");
         this.add("hud.principiamagica.stylus.hint.meridian_unlock", "%s: unlock");
         this.add("hud.principiamagica.stylus.hint.meridian_start", "%s: start the ritual");
@@ -1714,6 +1719,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("tooltip.principiamagica.copper_stylus.yes", "yes");
         this.add("tooltip.principiamagica.copper_stylus.none", "none");
         this.add("tooltip.principiamagica.copper_stylus.pending_corner", "Pending glyph: %s, %s, %s");
+        this.add("tooltip.principiamagica.copper_stylus.selected_optic", "Selected optic: %s, %s, %s");
         this.add("tooltip.principiamagica.copper_stylus.hint_select", "%s a golem to select or deselect it.");
         this.add("tooltip.principiamagica.copper_stylus.hint_pickup", "%s your own golem to pick it up, keeping its workplace.");
         this.add("tooltip.principiamagica.copper_stylus.hint_share", "%s another storage golem while one is selected to share its storage, or to leave it.");
@@ -1795,6 +1801,11 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("meridian.principiamagica.sky_req.lunar_only", "Moonlight Only");
 
         this.add("message.principiamagica.meridian.aim_updated", "Aimed: %s");
+        this.add("message.principiamagica.meridian.aim_out_of_range", "Aimed: %s (target out of range)");
+        this.add("message.principiamagica.meridian.aim_off_axis", "Aimed: %s (off-axis)");
+        this.add("message.principiamagica.meridian.optic_selected", "Optic selected — right-click a target optic or Dais to aim");
+        this.add("message.principiamagica.meridian.optic_deselected", "Optic selection cleared");
+        this.add("message.principiamagica.meridian.optic_select_target", "Right-click another optic or the Dais to aim, or right-click air to cancel");
         this.add("message.principiamagica.meridian.aim_locked", "This optic is locked. Sneak-click to unlock.");
         this.add("message.principiamagica.meridian.already_running", "A Meridian ritual is already running.");
         this.add("message.principiamagica.meridian.no_centerpiece", "Place a centerpiece item on the Meridian Dais first.");
