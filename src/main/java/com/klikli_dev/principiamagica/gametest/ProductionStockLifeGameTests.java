@@ -118,7 +118,7 @@ public final class ProductionStockLifeGameTests {
                 for (GolemEntity golem : scene.golems) {
                     if (!golem.getPouch().stacks().isEmpty()) {
                         done[0] = true;
-                        golem.kill(helper.getLevel());
+                        golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), Float.MAX_VALUE);
                         return;
                     }
                 }

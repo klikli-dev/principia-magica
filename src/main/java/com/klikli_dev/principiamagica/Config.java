@@ -32,5 +32,13 @@ public class Config {
                     "Off: orders are crafted in one step, and running multi-step orders return their items to the storage.")
             .define("multiStepCrafting", true);
 
+    /**
+     * Whether golems are protected from untargeted entity wipes (such as broad /kill selectors or direct kill() calls) unless specifically targeted.
+     */
+    public static final ModConfigSpec.BooleanValue PROTECT_GOLEMS_FROM_WIPES = BUILDER
+            .comment("Whether golems are spared from untargeted entity wipes (such as /kill @e[type=!player] or lag-clearing kill() calls).",
+                    "Golems can still be removed when specifically targeted (e.g. type=principiamagica:golem, UUID, @n / limit=1, name=, tag=, nbt=), or by normal damage.")
+            .define("protectGolemsFromWipes", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

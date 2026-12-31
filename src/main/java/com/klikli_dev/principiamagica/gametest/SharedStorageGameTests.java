@@ -186,7 +186,7 @@ public class SharedStorageGameTests {
         SharedStorageActions.toggle(player, a, b);
         UUID storage = a.sharedStorage().orElseThrow();
 
-        b.kill(helper.getLevel());
+        b.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), Float.MAX_VALUE);
         helper.runAfterDelay(4, () -> {
             helper.assertTrue(a.isAlive() && a.sharedStorage().equals(Optional.of(storage)), "A should stay a member after B dies");
             helper.assertTrue(links(helper, a).size() == 2, "The storage should keep its links after B dies, has " + links(helper, a));
@@ -365,7 +365,7 @@ public class SharedStorageGameTests {
                 "A leaving golem should be removed from the members, are " + members(helper, storage));
 
         UUID cId = c.getUUID();
-        c.kill(helper.getLevel());
+        c.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), Float.MAX_VALUE);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(!members(helper, storage).contains(cId) && members(helper, storage).size() == 1,
                     "A dead member should be removed, are " + members(helper, storage));
@@ -405,7 +405,7 @@ public class SharedStorageGameTests {
         SharedStorageActions.toggle(player, c, d);
         UUID second = c.sharedStorage().orElseThrow();
         d.leaveSharedStorage();
-        c.kill(helper.getLevel());
+        c.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), Float.MAX_VALUE);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(!data.contains(second), "The storage should be deleted when its last member dies");
             helper.succeed();
@@ -522,7 +522,7 @@ public class SharedStorageGameTests {
         UUID other = UUID.randomUUID();
         helper.assertTrue(WorkReservations.tryReserve(level, container, golem.getUUID(), 40), "The golem should reserve the container");
 
-        golem.kill(level);
+        golem.hurtServer(level, level.damageSources().generic(), Float.MAX_VALUE);
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(WorkReservations.isReservedByOther(level, container, other), "The reservation should hold while it is valid");
         });

@@ -708,7 +708,7 @@ public class WorkshopMachineRunGameTests {
         helper.onEachTick(() -> {
             if (!killed[0] && !Workshops.of(level).batchesOf(workshop.id()).isEmpty() && golem.isAlive()) {
                 killed[0] = true;
-                golem.kill(level);
+                golem.hurtServer(level, level.damageSources().generic(), Float.MAX_VALUE);
             }
             assertConservedAcross(helper, workshop.id(), 2, 2, List.of(golem, other), FURNACE_POS);
         });

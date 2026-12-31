@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.datagen.PrincipiaMagicaDataGenerators;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.ScarabVisitedSites;
 import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.golem.entity.GolemWipeProtection;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.readings.Readings;
@@ -158,6 +159,10 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(WorkshopResearch::onServerTick);
         NeoForge.EVENT_BUS.addListener(Couriers::onServerTick);
         NeoForge.EVENT_BUS.addListener(Couriers::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(GolemWipeProtection::onCommand);
+        NeoForge.EVENT_BUS.addListener(GolemWipeProtection::onServerTickPre);
+        NeoForge.EVENT_BUS.addListener(GolemWipeProtection::onServerTickPost);
+        NeoForge.EVENT_BUS.addListener(GolemWipeProtection::onServerStopped);
         NeoForge.EVENT_BUS.addListener(WorkshopSelection::onPlayerLoggedOut);
         NeoForge.EVENT_BUS.addListener(WorkshopSelection::onServerStopped);
         NeoForge.EVENT_BUS.addListener(RunChooser::onServerStopped);

@@ -81,11 +81,15 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ContainerUser;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -112,7 +116,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 
-public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUser {
+public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUser, OwnableEntity {
     private static final EntityDataAccessor<GolemSpec> DATA_SPEC = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializerRegistry.GOLEM_SPEC.get());
     private static final EntityDataAccessor<Integer> DATA_STATUS = SynchedEntityData.defineId(GolemEntity.class, EntityDataSerializers.INT);
     /**
@@ -304,6 +308,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (this.isCourierHidden()) {
+            return false;
+        }
+        if (source.is(DamageTypes.GENERIC_KILL) && GolemWipeProtection.shouldBlockKill(this, level)) {
             return false;
         }
         return super.hurtServer(level, source, amount);
@@ -569,6 +576,12 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     public Optional<Player> getOwner(ServerLevel level) {
         UUID owner = this.getOwnerUUID();
         return owner == null ? Optional.empty() : Optional.ofNullable(level.getPlayerByUUID(owner));
+    }
+
+    @Override
+    public @Nullable EntityReference<LivingEntity> getOwnerReference() {
+        UUID owner = this.getOwnerUUID();
+        return owner == null ? null : EntityReference.of(owner);
     }
 
     public Optional<GlobalPos> getAnchor() {

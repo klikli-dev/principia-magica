@@ -1243,7 +1243,7 @@ public class CourierGameTests {
             }
             if (onWay[0] >= 0 && !killed[0] && tick == onWay[0] + 5) {
                 killed[0] = true;
-                golem.kill(level);
+                golem.hurtServer(level, level.damageSources().generic(), Float.MAX_VALUE);
             }
         });
         assertFellBackAfterTheEvent(helper, scene, owner, onWay);

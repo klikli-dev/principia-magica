@@ -455,7 +455,7 @@ public final class MachineRandomGameTests {
                     return;
                 }
                 history.add(tick + " kill golem " + golemIndex);
-                golem.kill(level);
+                golem.hurtServer(level, level.damageSources().generic(), Float.MAX_VALUE);
                 golem.getPouch().stacks().forEach(stack -> level.addFreshEntity(new ItemEntity(level, golem.getX(), golem.getY(), golem.getZ(), stack.copy())));
                 golem.getPouch().clear();
                 helper.runAfterDelay(40, () -> {

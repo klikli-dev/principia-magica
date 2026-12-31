@@ -224,7 +224,7 @@ public final class ProductionEndingGameTests {
         UUID workshop = started.scene().id();
         UUID order = started.order().id();
         helper.runAfterDelay(COLLECT_TICKS, () -> WorkshopOrders.cancel(level, workshop, order));
-        helper.runAfterDelay(COLLECT_TICKS + 40, () -> started.golems().get(0).kill(level));
+        helper.runAfterDelay(COLLECT_TICKS + 40, () -> started.golems().get(0).hurtServer(level, level.damageSources().generic(), Float.MAX_VALUE));
         helper.runAfterDelay(end, () -> {
             Optional<Production> kept = Productions.of(level, order);
             if (archive(helper).used() > 0) {

@@ -199,7 +199,7 @@ public final class ProductionHandoverGameTests {
                 if (!done[0] && holds && !golem.isRemoved()) {
                     done[0] = true;
                     LOGGER.info("Killing the golem of the scene");
-                    golem.kill(helper.getLevel());
+                    golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), Float.MAX_VALUE);
                 }
             });
         }
@@ -289,7 +289,7 @@ public final class ProductionHandoverGameTests {
                             .filter(work -> work.made() == 0)).isPresent()) {
                         killed[0] = true;
                         victim[0] = golem;
-                        golem.kill(scene.level());
+                        golem.hurtServer(scene.level(), scene.level().damageSources().generic(), Float.MAX_VALUE);
                     }
                 });
             }
@@ -330,7 +330,7 @@ public final class ProductionHandoverGameTests {
                             && planksIn(golem) > before[0];
                     if (takingFromVessel) {
                         killed[0] = true;
-                        golem.kill(scene.level());
+                        golem.hurtServer(scene.level(), scene.level().damageSources().generic(), Float.MAX_VALUE);
                     }
                 });
                 before[0] = planksIn(golem);
@@ -387,7 +387,7 @@ public final class ProductionHandoverGameTests {
                             if (!golem.isRemoved() && golem == victim[0] && planksIn(golem) < beforePlanks[0]) {
                                 killed[0] = true;
                                 victim[0] = golem;
-                                golem.kill(scene.level());
+                                golem.hurtServer(scene.level(), scene.level().damageSources().generic(), Float.MAX_VALUE);
                                 break;
                             }
                         }

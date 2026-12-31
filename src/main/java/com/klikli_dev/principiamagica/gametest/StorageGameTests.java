@@ -448,7 +448,7 @@ public class StorageGameTests {
         golem.setCarriedSlot(2, new ItemStack(Items.DIRT, 10));
         golem.setCarriedSlot(3, new ItemStack(Items.COBBLESTONE, 7));
 
-        helper.runAfterDelay(2, () -> golem.kill(helper.getLevel()));
+        helper.runAfterDelay(2, () -> golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), Float.MAX_VALUE));
         helper.runAfterDelay(10, () -> {
             AABB area = AABB.ofSize(Vec3.atCenterOf(helper.absolutePos(GOLEM_POS)), 8, 8, 8);
             int dirt = 0;

@@ -444,7 +444,7 @@ public final class ProductionRandomGameTests {
             this.note(tick, "kill golem " + index);
             // The death releases the golem from its production while its pouch still holds the items, as the game does: the work the pouch belongs
             // to ends with them in it. Then the pouch drops on the ground, where a death leaves it.
-            golem.kill(this.level);
+            golem.hurtServer(this.level, this.level.damageSources().generic(), Float.MAX_VALUE);
             for (ItemStack stack : golem.getPouch().stacks()) {
                 this.level.addFreshEntity(new ItemEntity(this.level, golem.getX(), golem.getY(), golem.getZ(), stack.copy()));
             }

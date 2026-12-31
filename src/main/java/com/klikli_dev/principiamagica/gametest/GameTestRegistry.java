@@ -138,6 +138,32 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_PICKUP_AND_PLACE_AT_NEW_LOCATION_KEEPS_WORKPLACE =
             TEST_FUNCTIONS.register("stylus_pickup_and_place_at_new_location_keeps_workplace", () -> GolemRemovalGameTests::stylusPickupAndPlaceAtNewLocationKeepsWorkplace);
 
+    // --- Golem wipe protection ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_WIPE_BROAD_KILL_SPARES_GOLEMS =
+            TEST_FUNCTIONS.register("golem_wipe_broad_kill_spares_golems", () -> GolemWipeProtectionGameTests::broadKillSparesGolems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_WIPE_EXECUTE_AS_BROAD_KILL_SPARES_GOLEMS =
+            TEST_FUNCTIONS.register("golem_wipe_execute_as_broad_kill_spares_golems", () -> GolemWipeProtectionGameTests::executeAsBroadKillSparesGolems);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_WIPE_TARGETED_TYPE_KILL_REMOVES_GOLEM =
+            TEST_FUNCTIONS.register("golem_wipe_targeted_type_kill_removes_golem", () -> GolemWipeProtectionGameTests::targetedTypeKillRemovesGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_WIPE_TARGETED_UUID_AND_SINGLE_KILL_REMOVES_GOLEM =
+            TEST_FUNCTIONS.register("golem_wipe_targeted_uuid_and_single_kill_removes_golem", () -> GolemWipeProtectionGameTests::targetedUuidAndSingleKillRemovesGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_WIPE_TARGETED_NAME_AND_TAG_KILL_REMOVES_GOLEM =
+            TEST_FUNCTIONS.register("golem_wipe_targeted_name_and_tag_kill_removes_golem", () -> GolemWipeProtectionGameTests::targetedNameAndTagKillRemovesGolem);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_WIPE_DIRECT_KILL_API_BLOCKED_WHILE_NORMAL_DAMAGE_KILLS =
+            TEST_FUNCTIONS.register("golem_wipe_direct_kill_api_blocked_while_normal_damage_kills", () -> GolemWipeProtectionGameTests::directKillApiBlockedWhileNormalDamageKills);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_WIPE_CONFIG_DISABLED_ALLOWS_BROAD_KILL =
+            TEST_FUNCTIONS.register("golem_wipe_config_disabled_allows_broad_kill", () -> GolemWipeProtectionGameTests::configDisabledAllowsBroadKill);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_WIPE_IMPLEMENTS_OWNABLE_ENTITY =
+            TEST_FUNCTIONS.register("golem_wipe_implements_ownable_entity", () -> GolemWipeProtectionGameTests::implementsOwnableEntity);
+
     // --- Golem stylus ---
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONTAINER_LINK_CYCLES =
@@ -6293,6 +6319,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DISCARDED_GOLEM_DROPS_NOTHING, environment, structure, 40, 0);
         registerTest(event, STYLUS_PICKUP_KEEPS_INVENTORY_ON_GOLEM_ITEM, environment, structure, 40, 0);
         registerTest(event, STYLUS_PICKUP_AND_PLACE_AT_NEW_LOCATION_KEEPS_WORKPLACE, environment, structure, 40, 0);
+        registerTest(event, GOLEM_WIPE_BROAD_KILL_SPARES_GOLEMS, environment, structure, 40, 0);
+        registerTest(event, GOLEM_WIPE_EXECUTE_AS_BROAD_KILL_SPARES_GOLEMS, environment, structure, 40, 0);
+        registerTest(event, GOLEM_WIPE_TARGETED_TYPE_KILL_REMOVES_GOLEM, environment, structure, 40, 0);
+        registerTest(event, GOLEM_WIPE_TARGETED_UUID_AND_SINGLE_KILL_REMOVES_GOLEM, environment, structure, 40, 0);
+        registerTest(event, GOLEM_WIPE_TARGETED_NAME_AND_TAG_KILL_REMOVES_GOLEM, environment, structure, 40, 0);
+        registerTest(event, GOLEM_WIPE_DIRECT_KILL_API_BLOCKED_WHILE_NORMAL_DAMAGE_KILLS, environment, structure, 40, 0);
+        registerTest(event, GOLEM_WIPE_CONFIG_DISABLED_ALLOWS_BROAD_KILL, environment, structure, 40, 0);
+        registerTest(event, GOLEM_WIPE_IMPLEMENTS_OWNABLE_ENTITY, environment, structure, 40, 0);
     }
 
     private static void registerFarmingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

@@ -342,7 +342,7 @@ public class SelfCraftingGameTests {
             }
             acted[0] = true;
             GlobalPos key = GlobalPos.of(helper.getLevel().dimension(), absFurnace);
-            golem.kill(helper.getLevel());
+            golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), Float.MAX_VALUE);
             helper.assertTrue(golem.getOwnBatch() == null, "A killed golem releases its batch");
             helper.assertTrue(!MachineBatches.machineOccupied(helper.getLevel(), key, UUID.randomUUID()),
                     "A killed golem's batch does not block the machine");
@@ -732,7 +732,7 @@ public class SelfCraftingGameTests {
                 new MachineRecipe(BuiltInRegistries.BLOCK.getKey(Blocks.FURNACE), List.of(new MachineRecipe.Input(new ItemStack(Items.RAW_IRON), 1)),
                         new ItemStack(Items.IRON_INGOT, 1), Optional.empty(), Optional.empty()), 1));
 
-        golem.kill(helper.getLevel());
+        golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), Float.MAX_VALUE);
         helper.runAfterDelay(5, () -> {
             List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(GOLEM_POS)).inflate(4));
             int planksDropped = drops.stream().filter(e -> e.getItem().is(Items.OAK_PLANKS)).mapToInt(e -> e.getItem().getCount()).sum();
