@@ -23,6 +23,7 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.libation.gauge.PrincipleGaugeChain;
 import com.klikli_dev.principiamagica.content.libation.slab.QueuedOffering;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
@@ -259,11 +260,11 @@ public class DataComponentRegistry {
     );
 
     /**
-     * The principle a Principle Gauge is filtered to, kept on its item when it is broken and restored when placed.
+     * The chain a Principle Gauge is filtered to, kept on its item when it is broken and restored when placed.
      */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Holder<Principle>>> GAUGE_FILTER = DATA_COMPONENTS.registerComponentType("gauge_filter", builder -> builder
-            .persistent(PrincipiaMagicaRegistries.PRINCIPLE.holderByNameCodec())
-            .networkSynchronized(ByteBufCodecs.holderRegistry(PrincipiaMagicaRegistries.Keys.PRINCIPLE))
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Chain>> GAUGE_FILTER = DATA_COMPONENTS.registerComponentType("gauge_filter", builder -> builder
+            .persistent(PrincipleGaugeChain.FILTER_CODEC)
+            .networkSynchronized(Chain.STREAM_CODEC)
     );
 
     /**

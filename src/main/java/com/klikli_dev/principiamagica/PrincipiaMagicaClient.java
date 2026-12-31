@@ -82,6 +82,7 @@ import com.klikli_dev.principiamagica.content.libation.client.PrincipleSplashPar
 import com.klikli_dev.principiamagica.client.tooltip.TooltipHandler;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.libation.client.LibationTint;
+import com.klikli_dev.principiamagica.content.libation.gauge.client.PrincipleGaugeScreen;
 import com.klikli_dev.principiamagica.content.meridian.client.MeridianAimInput;
 import com.klikli_dev.principiamagica.content.meridian.client.MeridianDaisRenderer;
 import com.klikli_dev.principiamagica.content.meridian.client.MeridianRenderTypes;
@@ -254,6 +255,7 @@ public class PrincipiaMagicaClient {
         event.register(MenuRegistry.SEAL.get(), SealScreen::new);
         event.register(MenuRegistry.ORDER_BOARD.get(), OrderBoardScreen::new);
         event.register(MenuRegistry.RECIPE_TABLET.get(), RecipeTabletScreen::new);
+        event.register(MenuRegistry.PRINCIPLE_GAUGE.get(), PrincipleGaugeScreen::new);
     }
 
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {

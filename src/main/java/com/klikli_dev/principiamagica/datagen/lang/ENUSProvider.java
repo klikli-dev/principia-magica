@@ -80,7 +80,7 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
         this.addTooltip(ItemRegistry.LIBATION_RISER,
                 "Stacked on a Fire Lift, passes pumped libation out to its sides.");
         this.addTooltip(ItemRegistry.PRINCIPLE_GAUGE,
-                "Gives a comparator signal for a vessel's fill level or one principle's share. Right-click with a filled clay phial to set the filter.");
+                "Gives a comparator signal for a vessel's fill level, one principle's share, or an exact chain. Right-click empty-handed or with a filled clay phial to configure.");
         this.addTooltip(ItemRegistry.WABET_BASIN,
                 "Unites a neighbouring primal pair into a light compound. Needs light level 9 or more.");
         this.addTooltip(ItemRegistry.STEEPING_JAR,
@@ -709,9 +709,28 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.gauge.reading_fill", "Reading: fill level");
         this.add("hud.principiamagica.gauge.reading_filter", "Filter: %s");
         this.add("hud.principiamagica.gauge.signal", "Comparator output: %s");
-        this.add("hud.principiamagica.gauge.hint.set_filter", "%s: set filter with a filled clay phial");
+        this.add("hud.principiamagica.gauge.hint.set_filter", "%s empty-handed: configure filter (or use a filled phial)");
         this.add("hud.principiamagica.gauge.hint.set_filter_to", "%s: set filter to %s");
         this.add("hud.principiamagica.gauge.hint.clear_filter", "%s with empty hand: clear filter");
+        this.add("gui.principiamagica.gauge.reading_fill", "Reading: Fill Level");
+        this.add("gui.principiamagica.gauge.any_principle", "Any principle");
+        this.add("gui.principiamagica.gauge.fill_level_hint", "Reads the vessel's fill level regardless of the principles in it");
+        this.add("gui.principiamagica.gauge.clear", "Clear");
+        this.add("gui.principiamagica.gauge.clear_tooltip", "Clears the filter so the gauge reads the vessel's fill level regardless of the principles in it");
+        this.add("gui.principiamagica.gauge.signal", "Signal: %s");
+        this.add("gui.principiamagica.gauge.held", "Held gauge");
+        this.add("gui.principiamagica.gauge.search_hint", "Search principles...");
+        this.add("gui.principiamagica.gauge.no_match", "No matching principles");
+        this.add("gui.principiamagica.gauge.grade.primal", "Primal");
+        this.add("gui.principiamagica.gauge.grade.exalted", "Exalted");
+        this.add("gui.principiamagica.gauge.grade.compound_light", "Compound (Light)");
+        this.add("gui.principiamagica.gauge.grade.compound_dark", "Compound (Dark)");
+        this.add("gui.principiamagica.gauge.components", "From %s + %s");
+        this.add("gui.principiamagica.gauge.click_add", "Click to add to chain");
+        this.add("gui.principiamagica.gauge.chain_full", "Chain limit reached");
+        this.add("gui.principiamagica.gauge.chain_click_remove", "Left-click: remove one · Right-click: remove link");
+        this.add("tooltip.principiamagica.principle_gauge.filter", "Filter: %s");
+        this.add("tooltip.principiamagica.principle_gauge.hint_held", "%s to configure before placing");
         this.add("hud.principiamagica.censer.empty", "Out: no incense cone");
         this.add("hud.principiamagica.censer.hint.light", "%s with an incense cone: light it");
         this.add("hud.principiamagica.censer.burning", "Burning: %s s left");

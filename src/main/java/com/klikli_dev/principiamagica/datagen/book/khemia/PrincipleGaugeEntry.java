@@ -28,7 +28,7 @@ public class PrincipleGaugeEntry extends PrincipiaEntryProvider {
                 .title("Reading the vessel")
                 .description("Craft a principle gauge")
                 .craft(ItemRegistry.PRINCIPLE_GAUGE.get()));
-        this.notebookPage("filter", "Right-click the gauge with a filled clay phial to filter it for that phial's first principle: the signal is then 0 if the vessel's chain holds no link of exactly that principle, else 1 + 14 times that link's share of the chain weight. Sneak-use empty-handed to clear the filter; a plain empty-hand click shows the filter in the action bar. The filter stays on the gauge when it is broken and picked back up.");
+        this.notebookPage("filter", "Right-click the gauge empty-handed to pick a principle or build a chain in order, or right-click with a filled clay phial to copy its chain. With a single principle, the signal is 0 if absent else 1 + 14 times its share of the chain weight. With a multi-link chain, the signal is 15 when the vessel holds that exact chain and 0 otherwise. Sneak-use empty-handed (or press Clear) to read the vessel's fill level regardless of the principles in it. You can also sneak-use a gauge in hand to configure it before placing, and a broken gauge keeps its filter.");
     }
 
     @Override

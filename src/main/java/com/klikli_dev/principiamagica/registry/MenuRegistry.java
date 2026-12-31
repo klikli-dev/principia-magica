@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskMenu;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletMenu;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
+import com.klikli_dev.principiamagica.content.libation.gauge.PrincipleGaugeMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -49,4 +50,10 @@ public class MenuRegistry {
      */
     public static final DeferredHolder<MenuType<?>, MenuType<RecipeTabletMenu>> RECIPE_TABLET = MENU_TYPES.register("recipe_tablet",
             () -> IMenuTypeExtension.<RecipeTabletMenu>create(RecipeTabletMenu::fromNetwork));
+
+    /**
+     * The principle picker of a Principle Gauge, see {@link PrincipleGaugeMenu#fromNetwork}.
+     */
+    public static final DeferredHolder<MenuType<?>, MenuType<PrincipleGaugeMenu>> PRINCIPLE_GAUGE = MENU_TYPES.register("principle_gauge",
+            () -> IMenuTypeExtension.<PrincipleGaugeMenu>create(PrincipleGaugeMenu::fromNetwork));
 }

@@ -31,6 +31,7 @@ import com.klikli_dev.principiamagica.content.item.UnguentSalveItem;
 import com.klikli_dev.principiamagica.content.item.book.PrincipiaItem;
 import com.klikli_dev.principiamagica.content.kernel.OreKernelItem;
 import com.klikli_dev.principiamagica.content.kernel.OreKernels;
+import com.klikli_dev.principiamagica.content.libation.gauge.PrincipleGaugeItem;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
@@ -320,7 +321,8 @@ public class ItemRegistry {
     /**
      * A brass gauge for the side of a libation container: fill level, or one principle's share of the chain with a filter.
      */
-    public static final DeferredItem<BlockItem> PRINCIPLE_GAUGE = ITEMS.registerSimpleBlockItem("principle_gauge", BlockRegistry.PRINCIPLE_GAUGE);
+    public static final DeferredItem<BlockItem> PRINCIPLE_GAUGE = ITEMS.registerItem("principle_gauge",
+            p -> new PrincipleGaugeItem(BlockRegistry.PRINCIPLE_GAUGE.get(), p.useBlockDescriptionPrefix()));
 
     // Meridian Dais & Optics
     public static final DeferredItem<BlockItem> MERIDIAN_DAIS = ITEMS.registerSimpleBlockItem("meridian_dais", BlockRegistry.MERIDIAN_DAIS);

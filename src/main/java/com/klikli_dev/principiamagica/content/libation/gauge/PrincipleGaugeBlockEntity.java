@@ -14,12 +14,11 @@ import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.SyncThrottle;
 import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.principle.Principle;
+import com.klikli_dev.principiamagica.content.principle.Principles;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
-import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
-import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
@@ -40,21 +39,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A gauge on the side of a {@link LibationContainer}. Without a filter its comparator signal is the fill level of the
- * container, see {@link LibationUtils#comparatorSignal(int, int)}. With a filter, set by right-clicking a filled clay
- * phial, the signal is 0 when the container's chain holds no link of exactly that principle, and otherwise
- * {@code 1 + 14 x} that link's share of the chain weight. Sneak-right-clicking with an empty hand clears the filter,
- * and the filter is shown in the action bar when it is set or asked for.
+ * A gauge on the side of a {@link LibationContainer}. Without a filter ({@link Chain#EMPTY}), its comparator signal is the fill
+ * level of the container, see {@link LibationUtils#comparatorSignal(int, int)}. With a single-principle filter (one link of
+ * multiplicity 1), the signal is 0 when absent or {@code 1 + 14 x} that principle's share of the chain weight. With a multi-link
+ * or higher-multiplicity chain filter, the signal is 15 when the container's chain matches exactly and 0 otherwise.
  * <p>
  * The container's contents change without the gauge knowing, so the gauge recomputes its signal on a slow tick and
  * notifies its neighbours when it changes, like the Sema Table does for its vases.
  */
 public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
 
-    private static final Codec<Holder<Principle>> FILTER_CODEC = PrincipiaMagicaRegistries.PRINCIPLE.holderByNameCodec();
-
     private final SyncThrottle sync = new SyncThrottle(this);
-    private @Nullable Holder<Principle> filter;
+    private Chain filter = Chain.EMPTY;
     /**
      * The comparator signal last sent to the neighbours. Not saved, the signal is sent again after loading.
      */
@@ -65,10 +61,17 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * @return the principle the gauge is filtered to, or null if it reads the fill level.
+     * @return the chain the gauge is filtered to, or {@link Chain#EMPTY} if it reads the fill level.
      */
-    public @Nullable Holder<Principle> getFilter() {
+    public Chain getFilter() {
         return this.filter;
+    }
+
+    /**
+     * @return true if a filter is configured on this gauge.
+     */
+    public boolean hasFilter() {
+        return !this.filter.isEmpty();
     }
 
     /**
@@ -82,13 +85,8 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
         return this.level.getBlockEntity(hostPos) instanceof LibationContainer container ? container : null;
     }
 
-    private static boolean samePrinciple(Holder<Principle> first, Holder<Principle> second) {
-        return PrincipiaMagicaRegistries.PRINCIPLE.getKey(first.value()).equals(PrincipiaMagicaRegistries.PRINCIPLE.getKey(second.value()));
-    }
-
     /**
-     * @return the comparator signal: the fill level without a filter, or 0 / {@code 1 + 14 x share} with one, where the
-     * share is the weight of the container chain's links of exactly the filtered principle over the chain weight.
+     * @return the comparator signal: the fill level without a filter, share formula for a single-unit principle, or 15/0 exact match for a chain.
      */
     @Override
     public int comparatorSignal() {
@@ -97,7 +95,7 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
             return 0;
         }
         LibationTank tank = container.libationTank();
-        if (this.filter == null) {
+        if (this.filter.isEmpty()) {
             return LibationUtils.comparatorSignal(tank.volume(), tank.capacity());
         }
         Libation libation = container.getLibation();
@@ -109,13 +107,17 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
         if (total <= 0) {
             return 0;
         }
-        int share = 0;
-        for (Link link : chain.links()) {
-            if (samePrinciple(link.principle(), this.filter)) {
-                share += link.weight();
+        if (this.filter.length() == 1 && this.filter.links().getFirst().multiplicity() == 1) {
+            Holder<Principle> target = this.filter.links().getFirst().principle();
+            int share = 0;
+            for (Link link : chain.links()) {
+                if (Principles.isSame(link.principle(), target)) {
+                    share += link.weight();
+                }
             }
+            return share == 0 ? 0 : 1 + 14 * share / total;
         }
-        return share == 0 ? 0 : 1 + 14 * share / total;
+        return PrincipleGaugeChain.sameChain(chain, this.filter) ? 15 : 0;
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, PrincipleGaugeBlockEntity blockEntity) {
@@ -147,18 +149,19 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
         if (this.level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        this.filter = libation.chain().links().getFirst().principle();
+        this.filter = libation.chain();
         this.lastSignal = this.comparatorSignal();
+        this.level.updateNeighbourForOutputSignal(this.worldPosition, this.getBlockState().getBlock());
         this.level.playSound(null, this.worldPosition, SoundRegistry.PRINCIPLE_SELECT.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.principle_gauge.filter_set", this.filter.value().name()));
+            serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.principle_gauge.filter_set", this.filter.text()));
         }
         this.sync.syncNow();
         return InteractionResult.SUCCESS;
     }
 
     /**
-     * Sneak-right-click with an empty hand clears the filter; a plain empty-hand click shows it in the action bar.
+     * Sneak-right-click with an empty hand clears the filter; a plain empty-hand click opens the filter picker dialog.
      */
     @Override
     public InteractionResult useWithoutItem(Player player) {
@@ -168,15 +171,31 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
         if (this.level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (player.isShiftKeyDown() && this.clearFilter(player)) {
+        if (player.isShiftKeyDown()) {
+            if (!this.clearFilter(player)) {
+                LibationUtils.message(player, "message.principiamagica.principle_gauge.no_filter");
+            }
             return InteractionResult.SUCCESS;
         }
-        if (this.filter != null && player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendOverlayMessage(Component.translatable("message.principiamagica.principle_gauge.filter_is", this.filter.value().name()));
-        } else if (this.filter == null) {
-            LibationUtils.message(player, "message.principiamagica.principle_gauge.no_filter");
+        if (player instanceof ServerPlayer serverPlayer) {
+            PrincipleGaugeMenu.openPlaced(serverPlayer, this);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Sets or clears the filter from the gauge picker menu, notifying comparators and syncing immediately.
+     */
+    public void setFilterFromMenu(Chain next) {
+        if (this.level == null || this.level.isClientSide()) {
+            return;
+        }
+        this.filter = next;
+        this.lastSignal = this.comparatorSignal();
+        this.level.updateNeighbourForOutputSignal(this.worldPosition, this.getBlockState().getBlock());
+        this.level.playSound(null, this.worldPosition, SoundRegistry.PRINCIPLE_SELECT.get(),
+                SoundSource.BLOCKS, 1.0F, !next.isEmpty() ? 1.0F : 0.8F);
+        this.sync.syncNow();
     }
 
     /**
@@ -185,11 +204,12 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
      * @return whether a filter was set and cleared.
      */
     private boolean clearFilter(Player player) {
-        if (this.filter == null) {
+        if (this.filter.isEmpty()) {
             return false;
         }
-        this.filter = null;
+        this.filter = Chain.EMPTY;
         this.lastSignal = this.comparatorSignal();
+        this.level.updateNeighbourForOutputSignal(this.worldPosition, this.getBlockState().getBlock());
         this.level.playSound(null, this.worldPosition, SoundRegistry.PRINCIPLE_SELECT.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
         LibationUtils.message(player, "message.principiamagica.principle_gauge.filter_cleared");
         this.sync.syncNow();
@@ -197,11 +217,7 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * A sneak-click with an empty main hand clears the filter even while the offhand holds an item. Vanilla suppresses the
-     * block use entirely while sneaking with anything in either hand, so the click would otherwise be swallowed by the
-     * offhand item's use and never reach {@link #useWithoutItem}. Only a gauge that has a filter to clear intercepts the
-     * click; with no filter the offhand item keeps its vanilla sneak behaviour. The client cancels the event too, which
-     * predicts the consumed click (the clear itself happens on the server and syncs back).
+     * A sneak-click with an empty main hand clears the filter even while the offhand holds an item.
      */
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != InteractionHand.MAIN_HAND) {
@@ -211,7 +227,7 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
         if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()) {
             return;
         }
-        if (!(player.level().getBlockEntity(event.getPos()) instanceof PrincipleGaugeBlockEntity gauge) || gauge.filter == null) {
+        if (!(player.level().getBlockEntity(event.getPos()) instanceof PrincipleGaugeBlockEntity gauge) || gauge.filter.isEmpty()) {
             return;
         }
         if (!player.level().isClientSide()) {
@@ -226,7 +242,8 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
      */
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
-        this.filter = components.get(DataComponentRegistry.GAUGE_FILTER.get());
+        Chain stored = components.get(DataComponentRegistry.GAUGE_FILTER.get());
+        this.filter = stored == null ? Chain.EMPTY : stored;
     }
 
     /**
@@ -234,7 +251,7 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
      */
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
-        if (this.filter != null) {
+        if (!this.filter.isEmpty()) {
             components.set(DataComponentRegistry.GAUGE_FILTER.get(), this.filter);
         }
     }
@@ -242,14 +259,14 @@ public class PrincipleGaugeBlockEntity extends LibationBlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.filter = input.read("filter", FILTER_CODEC).orElse(null);
+        this.filter = input.read("filter", PrincipleGaugeChain.FILTER_CODEC).orElse(Chain.EMPTY);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (this.filter != null) {
-            output.store("filter", FILTER_CODEC, this.filter);
+        if (!this.filter.isEmpty()) {
+            output.store("filter", PrincipleGaugeChain.FILTER_CODEC, this.filter);
         }
     }
 }

@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.libation.client;
 
 import com.klikli_dev.principiamagica.client.hud.InfoRow;
 import com.klikli_dev.principiamagica.content.KeyCombo;
+import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
@@ -280,24 +281,24 @@ public final class LibationInfo {
      */
     private static List<InfoRow> gaugeRows(PrincipleGaugeBlockEntity gauge, @Nullable ItemStack held) {
         List<InfoRow> rows = new ArrayList<>();
-        var filter = gauge.getFilter();
+        Chain filter = gauge.getFilter();
         int signal = gauge.comparatorSignal();
-        int barColor = filter != null ? 0xFF000000 | filter.value().color() : PROGRESS_COLOR;
-        if (filter == null) {
+        int barColor = !filter.isEmpty() ? 0xFF000000 | filter.representativeColor() : PROGRESS_COLOR;
+        if (filter.isEmpty()) {
             rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.gauge.reading_fill")));
         } else {
-            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.gauge.reading_filter", filter.value().name())).marked(barColor));
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.gauge.reading_filter", filter.text())).marked(barColor));
         }
         rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.gauge.signal", signal), signal / 15.0F, barColor));
 
         Libation phial = held != null && held.is(ItemRegistry.CLAY_PHIAL.get()) ? ClayPhialItem.getStored(held) : Libation.EMPTY;
         if (!phial.isEmpty()) {
             rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.gauge.hint.set_filter_to", KeyCombo.RIGHT_CLICK.component(),
-                    phial.chain().links().getFirst().principle().value().name())));
+                    phial.chain().text())));
         } else {
             rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.gauge.hint.set_filter", KeyCombo.RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         }
-        if (filter != null) {
+        if (!filter.isEmpty()) {
             rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.gauge.hint.clear_filter", KeyCombo.CROUCH_RIGHT_CLICK.component()), InfoRow.NEUTRAL_COLOR));
         }
         return rows;

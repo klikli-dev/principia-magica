@@ -2955,6 +2955,15 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE =
             TEST_FUNCTIONS.register("gauge_signal_fill_level_and_filter_share", () -> GaugeGameTests::signalFillLevelAndFilterShare);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_EMPTY_HAND_OPENS_MENU_AND_SETS_OR_CLEARS_FILTER =
+            TEST_FUNCTIONS.register("gauge_empty_hand_opens_menu_and_sets_or_clears_filter", () -> GaugeGameTests::emptyHandOpensMenuAndSetsOrClearsFilter);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_HELD_ITEM_OPENS_MENU_AND_STORES_FILTER =
+            TEST_FUNCTIONS.register("gauge_held_item_opens_menu_and_stores_filter", () -> GaugeGameTests::heldItemOpensMenuAndStoresFilter);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GAUGE_PRINCIPLE_GROUPING_AND_SEARCH_FILTER =
+            TEST_FUNCTIONS.register("gauge_principle_grouping_and_search_filter", () -> GaugeGameTests::principleGroupingAndSearchFilter);
+
     // --- Sherds ---
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SHERD_EVERY_SHERD_HAS_AN_OFFERING =
             TEST_FUNCTIONS.register("sherd_every_sherd_has_an_offering", () -> SherdGameTests::everySherdHasAnOffering);
@@ -6847,6 +6856,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GAUGE_FILLED_PHIAL_SETS_FILTER_SNEAK_EMPTY_CLEARS, environment, structure, 40, 0);
         registerTest(event, GAUGE_SNEAK_CLEAR_WITH_ITEM_IN_OFFHAND, environment, structure, 40, 0);
         registerTest(event, GAUGE_SIGNAL_FILL_LEVEL_AND_FILTER_SHARE, environment, structure, 40, 0);
+        registerTest(event, GAUGE_EMPTY_HAND_OPENS_MENU_AND_SETS_OR_CLEARS_FILTER, environment, structure, 40, 0);
+        registerTest(event, GAUGE_HELD_ITEM_OPENS_MENU_AND_STORES_FILTER, environment, structure, 40, 0);
+        registerTest(event, GAUGE_PRINCIPLE_GROUPING_AND_SEARCH_FILTER, environment, structure, 40, 0);
         registerTest(event, CENSER_DOUSED_CONE_KEEPS_REMAINING_BURN, environment, structure, 200, 0);
         registerTest(event, CENSER_SNEAK_CLICK_KEEPS_THE_CONE_BURNING, environment, structure, 40, 0);
         registerTest(event, CENSER_HEALING_FOLLOWS_SAP, environment, structure, 40, 0);
