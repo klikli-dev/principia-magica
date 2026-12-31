@@ -6,9 +6,18 @@ package com.klikli_dev.principiamagica.content.meridian.client;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
+import com.klikli_dev.principiamagica.content.meridian.ray.MeridianRayGeometry;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -16,21 +25,49 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 import java.util.LinkedHashMap;
 import java.util.SequencedMap;
 
 /**
- * Render types and quad helpers for the Meridian Dais caustics, optical beams, and brass sighting rings.
- * Reuses the existing {@link WorkplaceRenderTypes} pipelines so no extra shaders need to be maintained.
+ * Render types and quad helpers for the Meridian Dais caustics, optical rays, and brass sighting rings.
+ * The optical rays have their own pipeline and shader so the shared {@link WorkplaceRenderTypes} golem visuals stay
+ * untouched.
  */
 public final class MeridianRenderTypes {
 
     public static final Identifier CAUSTIC_TEXTURE = PrincipiaMagica.loc("textures/misc/meridian_caustic.png");
+    private static final Identifier RAY_SHADER = PrincipiaMagica.loc("core/meridian_ray");
 
     public static final RenderType CAUSTIC = RenderType.create("principiamagica_meridian_caustic",
             RenderSetup.builder(WorkplaceRenderTypes.GLYPH_PIPELINE)
                     .withTexture("Sampler0", CAUSTIC_TEXTURE)
+                    .bufferSize(RenderType.TRANSIENT_BUFFER_SIZE)
+                    .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+                    .createRenderSetup());
+
+    /**
+     * Meridian light rays. Translucent (not additive) so warm solar and charged colours keep their hue against a bright
+     * daytime sky, depth tested and without depth writes, with a procedural profile that shapes ribbons, motes and
+     * arrival glows.
+     */
+    public static final RenderPipeline RAY_PIPELINE = RenderPipeline.builder()
+            .withLocation(PrincipiaMagica.loc("pipeline/meridian_ray"))
+            .withVertexShader(RAY_SHADER)
+            .withFragmentShader(RAY_SHADER)
+            .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+            .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+            .withUniform("Fog", UniformType.UNIFORM_BUFFER)
+            .withUniform("Globals", UniformType.UNIFORM_BUFFER)
+            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withCull(false)
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .build();
+
+    public static final RenderType RAY = RenderType.create("principiamagica_meridian_ray",
+            RenderSetup.builder(RAY_PIPELINE)
                     .bufferSize(RenderType.TRANSIENT_BUFFER_SIZE)
                     .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                     .createRenderSetup());
@@ -42,6 +79,25 @@ public final class MeridianRenderTypes {
     private static final int BUFFER_SIZE = 1536;
 
     private MeridianRenderTypes() {
+    }
+
+    public static void onRegisterRenderPipelines(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(RAY_PIPELINE);
+    }
+
+    /**
+     * Copies one built ray mesh into the vertex consumer of {@link #RAY}.
+     */
+    public static void emitRay(VertexConsumer consumer, PoseStack.Pose pose, MeridianRayGeometry.Mesh mesh) {
+        float[] vertices = mesh.vertices();
+        int count = mesh.vertexCount();
+        int index = 0;
+        for (int vertex = 0; vertex < count; vertex++) {
+            consumer.addVertex(pose, vertices[index], vertices[index + 1], vertices[index + 2])
+                    .setColor(vertices[index + 5], vertices[index + 6], vertices[index + 7], vertices[index + 8])
+                    .setUv(vertices[index + 3], vertices[index + 4]);
+            index += MeridianRayGeometry.FLOATS_PER_VERTEX;
+        }
     }
 
     public static MultiBufferSource.BufferSource newBufferSource() {
