@@ -103,6 +103,7 @@ public class CraftForProduction extends MoveToAndInteract {
             }
             Optional<BlockPos> finished = ProductionMachines.claimFinished(level, golem, workshop.get());
             if (finished.isPresent()) {
+                golem.clearBlockers();
                 return finished;
             }
             if (ProductionCrafts.claim(level, golem, workshop.get())
@@ -115,6 +116,7 @@ public class CraftForProduction extends MoveToAndInteract {
             }
         }
 
+        golem.clearBlockers();
         Production production = own.get();
         Optional<Work> work = production.workOf(golem.getUUID());
         if (work.isEmpty()) {
@@ -183,6 +185,7 @@ public class CraftForProduction extends MoveToAndInteract {
             return;
         }
 
+        golem.clearBlockers();
         Production production = own.get();
         Optional<Work> work = production.workOf(golem.getUUID());
         if (work.isEmpty()) {

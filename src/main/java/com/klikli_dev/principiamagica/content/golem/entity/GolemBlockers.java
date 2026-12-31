@@ -22,6 +22,13 @@ public class GolemBlockers {
     }
 
     /**
+     * Clears all recently reported blockers, e.g. when the golem starts work or waits on a running machine batch.
+     */
+    public void clear() {
+        this.blockers.clear();
+    }
+
+    /**
      * @return the highest priority blocker that was reported recently, or OK if there is none
      */
     public GolemStatus active(long gameTime) {

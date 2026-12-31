@@ -12,7 +12,6 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
-import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
 import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Result;
@@ -472,7 +471,6 @@ public final class ProductionStartGameTests {
                 .thenExecute(() -> {
                     WorkshopSnapshot.OrderRow row = BoardSnapshots.rebuild(scene.level(), scene.workshop()).snapshot().active().getFirst();
                     helper.assertTrue(row.state() == OrderAccounting.State.NEEDS_ARCHIVE, "The board says so, got " + row.state());
-                    helper.assertTrue(OrderMessages.stuck(OrderAccounting.State.NEEDS_ARCHIVE), "A missing archive is told to the player");
                     Workshop read = Workshop.CODEC.parse(NbtOps.INSTANCE, Workshop.CODEC.encodeStart(NbtOps.INSTANCE, scene.workshop()).getOrThrow())
                             .getOrThrow();
                     helper.assertTrue(read.hadArchive(), "The lost archive is saved");

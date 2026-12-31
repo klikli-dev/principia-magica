@@ -74,7 +74,7 @@ public enum GolemStatus {
      */
     NO_FREE_MACHINE,
     /**
-     * A crafting golem without a board waits for its own linked machine to finish its batch. The machine is named in the status.
+     * A crafting golem waiting for a machine (its own linked machine, or a workshop machine batch) to finish. The machine is named in the status.
      */
     WAITING_MACHINE,
     /**

@@ -16,7 +16,6 @@ import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineSide;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
-import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
@@ -692,8 +691,6 @@ public class WorkshopNoFuelGameTests {
                     "The sand is back in storage, the chest holds " + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.SAND));
             helper.assertTrue(WorkshopMachineRunGameTests.furnace(helper).getItem(0).isEmpty()
                     && WorkshopMachineRunGameTests.furnace(helper).getItem(2).isEmpty(), "The furnace is empty and free");
-            helper.assertTrue(OrderMessages.interruptionNoticesOf(placed.id()) == 1, "The player gets one interruption notice, got "
-                    + OrderMessages.interruptionNoticesOf(placed.id()));
             helper.assertTrue(golem.getCraftRun() == null, "The golem is free, it has run " + golem.getCraftRun());
             helper.runAfterDelay(300, () -> {
                 helper.assertTrue(Workshops.of(level).batchesOf(workshop.id()).isEmpty()
@@ -736,7 +733,6 @@ public class WorkshopNoFuelGameTests {
                             + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.SAND));
             helper.assertTrue(WorkshopMachineRunGameTests.furnace(helper).getItem(0).isEmpty()
                     && WorkshopMachineRunGameTests.furnace(helper).getItem(2).isEmpty(), "The furnace is empty");
-            helper.assertTrue(OrderMessages.interruptionNoticesOf(placed.id()) == 1, "The player gets one interruption notice");
             helper.assertTrue(WorkshopMachineFlowGameTests.countItem(helper, player, Items.SAND) == 1
                     && WorkshopMachineFlowGameTests.countItem(helper, player, Items.GLASS) == 1, "Nothing is lost or duplicated");
             helper.succeed();
@@ -833,7 +829,6 @@ public class WorkshopNoFuelGameTests {
                     "The sand stays in the furnace because storage is full, the furnace holds " + WorkshopMachineRunGameTests.furnace(helper).getItem(0));
             helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.SAND) == 0,
                     "No sand went into the full chest");
-            helper.assertTrue(OrderMessages.interruptionNoticesOf(placed.id()) == 1, "The player gets one interruption notice");
             helper.succeed();
         });
     }
@@ -860,7 +855,6 @@ public class WorkshopNoFuelGameTests {
             helper.assertTrue(done(level, workshop.id(), placed.id()), "The slow furnace finishes the order within its time limit");
             helper.assertTrue(CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.GLASS) == 4,
                     "All four glass are delivered, the chest holds " + CraftingGameTests.countIn(helper, WorkshopMachineRunGameTests.CHEST_POS, Items.GLASS));
-            helper.assertTrue(OrderMessages.interruptionNoticesOf(placed.id()) == 0, "No interruption notice is sent");
         });
     }
 

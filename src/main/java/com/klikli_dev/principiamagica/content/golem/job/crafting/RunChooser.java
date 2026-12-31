@@ -21,11 +21,13 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.StockProductions;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -382,13 +384,14 @@ public final class RunChooser {
     private static Scan scan(ServerLevel level, GolemEntity golem, Workplace workplace, GolemState state) {
         state.scans++;
         WorkshopBoards.boardWorkshopOf(level, golem).ifPresent(workshop -> askOrders(level, workshop));
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         List<Slot> slots = slots(level, golem, workplace);
         if (slots.isEmpty()) {
             endPass(state);
-            return new Scan(Outcome.NONE, 0, 0);
+            Blocked adjusted = adjustBlocked(level, workshop, null);
+            return new Scan(new Outcome(Optional.empty(), Optional.ofNullable(adjusted), true), 0, 0);
         }
 
-        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
         StorageIndex storage = new StorageIndex(level, workplace);
         // Several places share a tablet, so each tablet's setup is resolved once for this scan. Only crafting recipes have a setup: the golems
         // plan their runs from the pouch, see CraftPlanning.
@@ -486,16 +489,49 @@ public final class RunChooser {
         }
 
         int examined = state.examined + looked;
+        Blocked adjusted = adjustBlocked(level, workshop, best);
         if (examined >= size) {
             // The pass walked every place without a run. A wake during it starts the pass again at once instead of waiting.
             boolean woke = state.wakeSeen;
             endPass(state);
-            return new Scan(new Outcome(Optional.empty(), Optional.ofNullable(best), !woke), looked, size);
+            return new Scan(new Outcome(Optional.empty(), Optional.ofNullable(adjusted), !woke), looked, size);
         }
 
         state.cursor = (start + looked) % size;
         state.examined = examined;
-        return new Scan(new Outcome(Optional.empty(), Optional.ofNullable(best), false), looked, size);
+        return new Scan(new Outcome(Optional.empty(), Optional.ofNullable(adjusted), false), looked, size);
+    }
+
+    /**
+     * Suppresses problem statuses while a workshop is actively crafting or smelting results: a running machine batch turns a problem (or none)
+     * into {@link GolemStatus#WAITING_MACHINE}, while active claims or crafting productions suppress problem blockers so the golem does not show
+     * an error while waiting for a result. Idle statuses such as {@link GolemStatus#NO_FREE_MACHINE} are preserved.
+     */
+    private static @Nullable Blocked adjustBlocked(ServerLevel level, Optional<Workshop> workshop, @Nullable Blocked best) {
+        if (workshop.isEmpty()) {
+            return best;
+        }
+        Workshops data = Workshops.of(level);
+        UUID workshopId = workshop.get().id();
+        Optional<MachineBatch> runningBatch = data.batchesOf(workshopId).stream()
+                .filter(batch -> batch.claim() > 0)
+                .findFirst();
+        if (runningBatch.isPresent()) {
+            if (best == null || best.status().isProblem()) {
+                return new Blocked(GolemStatus.WAITING_MACHINE, MachineBatches.blockItem(runningBatch.get().recipe().block()));
+            }
+            return best;
+        }
+        if (best != null && best.status().isProblem()) {
+            boolean craftingInFlight = !data.claims(workshopId).isEmpty()
+                    || data.productions().stream().anyMatch(production -> production.workshop().equals(workshopId)
+                    && production.stage() == Production.Stage.CRAFTING
+                    && (!production.working().isEmpty() || !production.running().isEmpty()));
+            if (craftingInFlight) {
+                return null;
+            }
+        }
+        return best;
     }
 
     /**

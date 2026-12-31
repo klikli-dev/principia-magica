@@ -165,6 +165,7 @@ public class FeedMachine extends MoveToAndInteract {
             return;
         }
 
+        golem.clearBlockers();
         // The claim changes hands in this step: the run gives up the fed crafts, and the batch takes them
         if (workshop.isPresent()) {
             Workshops.of(level).putBatch(MachineBatch.started(workshop.get().id(), GlobalPos.of(level.dimension(), pos), run.purpose(),

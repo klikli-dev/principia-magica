@@ -11,8 +11,10 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning.Shortfall;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatch;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -164,6 +166,8 @@ public class GatherIngredients extends MoveToAndInteract {
     private static void reportBlocked(GolemEntity golem, GolemStatus blocker, List<MissingItem> missing) {
         if (blocker == GolemStatus.MISSING_INGREDIENT) {
             golem.reportMissing(missing);
+        } else if (blocker == GolemStatus.WAITING_MACHINE) {
+            golem.reportWaitingMachine(missing.isEmpty() ? ItemStack.EMPTY : missing.getFirst().item());
         } else {
             golem.reportBlocker(blocker, missing.isEmpty() ? ItemStack.EMPTY : missing.getFirst().item());
         }
@@ -189,6 +193,17 @@ public class GatherIngredients extends MoveToAndInteract {
             // A self-crafting golem has its own target, so never overwrite its blocker.
             if (golem.getOwnBatch() != null) {
                 golem.reportWaitingMachine(MachineBatches.blockItem(golem.getOwnBatch().recipe().block()));
+                return;
+            }
+            Optional<MachineBatch> workshopBatch = WorkshopBoards.boardWorkshopOf(level, golem)
+                    .flatMap(workshop -> Workshops.of(level).batchesOf(workshop.id()).stream()
+                            .filter(batch -> batch.claim() > 0)
+                            .findFirst());
+            if (workshopBatch.isPresent()) {
+                GolemStatus active = golem.activeBlocker();
+                if (active == GolemStatus.OK || active.isProblem()) {
+                    golem.reportWaitingMachine(MachineBatches.blockItem(workshopBatch.get().recipe().block()));
+                }
                 return;
             }
             Optional<ItemStack> result = CraftPlanning.setupOf(level, golem).map(setup -> setup.resolved().result());

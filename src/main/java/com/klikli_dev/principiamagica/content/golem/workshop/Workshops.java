@@ -39,7 +39,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 import java.util.function.UnaryOperator;
 
 /**
@@ -57,11 +56,6 @@ public class Workshops extends SavedData {
      * The most workshops a save may hold. Bounds the decoded state; a world never gets near it.
      */
     public static final int MAX_WORKSHOPS = 1024;
-
-    /**
-     * The most players a save keeps a digest for. Bounds the saved form; a digest is dropped with the player's next login.
-     */
-    public static final int MAX_DIGEST_PLAYERS = 64;
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -95,24 +89,6 @@ public class Workshops extends SavedData {
      * The craftables of the workshops, each read on its own: a cache that does not load is dropped alone, see {@link LenientLists}.
      */
     private static final Codec<List<SavedCache>> CACHE_LIST = LenientLists.of(SavedCache.CODEC, "cached workshop");
-
-    /**
-     * What a player missed while logged out, see {@link Digest}, as saved.
-     *
-     * @param player the player
-     * @param digest what the player missed
-     */
-    private record SavedDigest(UUID player, Digest digest) {
-        private static final Codec<SavedDigest> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                UUIDUtil.CODEC.fieldOf("player").forGetter(SavedDigest::player),
-                Digest.CODEC.fieldOf("digest").forGetter(SavedDigest::digest)
-        ).apply(instance, SavedDigest::new));
-    }
-
-    /**
-     * The digests of the players, each read on its own, see {@link LenientLists}.
-     */
-    private static final Codec<List<SavedDigest>> DIGEST_LIST = LenientLists.of(SavedDigest.CODEC, "digest");
 
     /**
      * The most delivery records a save may hold, for the whole server. A record is dropped only when it is empty, so a server at the limit gives no new
@@ -164,14 +140,13 @@ public class Workshops extends SavedData {
     private static final Codec<List<UUID>> TOKEN_LIST = LenientLists.of(UUIDUtil.CODEC, "board token")
             .validate(list -> list.size() > MAX_BOARD_TOKENS ? DataResult.error(() -> "Too many board tokens") : DataResult.success(list));
     /**
-     * The saved form: the workshops, with the batches, craftables, digests, delivery records, productions, claims, member spots and used board tokens
+     * The saved form: the workshops, with the batches, craftables, delivery records, productions, claims, member spots and used board tokens
      * beside them.
      */
     public static final Codec<Workshops> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             WORKSHOP_LIST.fieldOf("workshops").forGetter(Workshops::toList),
             BATCH_LIST.optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList),
             CACHE_LIST.optionalFieldOf("craftables", List.of()).forGetter(Workshops::cacheList),
-            DIGEST_LIST.optionalFieldOf("digests", List.of()).forGetter(Workshops::digestList),
             RECORD_LIST.optionalFieldOf("records", List.of()).forGetter(Workshops::recordList),
             PRODUCTION_LIST.optionalFieldOf("productions", List.of()).forGetter(Workshops::productionList),
             CLAIM_LIST.optionalFieldOf("claims", List.of()).forGetter(Workshops::claimList),
@@ -197,11 +172,6 @@ public class Workshops extends SavedData {
      * The last known craftables of each workshop, see {@link CraftableCache}. Kept so a workshop that is asleep still shows them.
      */
     private final Map<UUID, CraftableCache.Cached> craftables = new LinkedHashMap<>();
-
-    /**
-     * What each player missed while logged out, see {@link Digest}. Bounded: at most {@link #MAX_DIGEST_PLAYERS} players are kept.
-     */
-    private final Map<UUID, Digest> digests = new LinkedHashMap<>();
 
     /**
      * The delivery records, by id: the items of orders to players, see {@link DeliveryRecord}. Bounded by {@link #MAX_RECORDS}.
@@ -491,9 +461,6 @@ public class Workshops extends SavedData {
     public void put(Workshop workshop) {
         Workshop previous = this.workshops.put(workshop.id(), workshop);
         if (!workshop.equals(previous)) {
-            if (previous != null) {
-                this.queueFinished(previous, workshop);
-            }
             // The index of parts only depends on the parts and the board's dimension: a delivery or an order does not rebuild it
             if (previous == null || !previous.parts().equals(workshop.parts()) || !previous.board().equals(workshop.board())) {
                 this.rebuildLinkedParts();
@@ -509,49 +476,6 @@ public class Workshops extends SavedData {
             this.setDirty();
             this.notifyWorkshop(workshop.id());
         }
-    }
-
-    /**
-     * An order that became finished, queued for its placer to be told, see {@link OrderMessages}. Transient: a load does not queue, so an order finished
-     * before a restart is not told again.
-     *
-     * @param workshop the workshop
-     * @param order    the order, as it finished
-     */
-    public record Finished(UUID workshop, Order order) {
-    }
-
-    /**
-     * The most finished orders kept waiting to be told. Bounds the queue; the oldest is dropped first.
-     */
-    public static final int MAX_PENDING_FINISHED = 256;
-
-    private final List<Finished> finishedOrders = new ArrayList<>();
-
-    /**
-     * Queues the orders of the workshop that are finished now but were not finished before the change. Placed by nobody, an order is not queued.
-     */
-    private void queueFinished(Workshop previous, Workshop workshop) {
-        Set<UUID> before = previous.finished().stream().map(Order::id).collect(Collectors.toUnmodifiableSet());
-        for (Order order : workshop.finished()) {
-            if (before.contains(order.id()) || order.placedBy().isEmpty()) {
-                continue;
-            }
-
-            if (this.finishedOrders.size() >= MAX_PENDING_FINISHED) {
-                this.finishedOrders.removeFirst();
-            }
-            this.finishedOrders.add(new Finished(workshop.id(), order));
-        }
-    }
-
-    /**
-     * @return the orders that finished since the last call, in the order they finished, and forgets them: each is handed out once
-     */
-    public List<Finished> drainFinished() {
-        List<Finished> drained = List.copyOf(this.finishedOrders);
-        this.finishedOrders.clear();
-        return drained;
     }
 
     /**
@@ -618,106 +542,6 @@ public class Workshops extends SavedData {
 
         this.craftables.put(workshop, new CraftableCache.Cached(asOf, entries));
         this.setDirty();
-    }
-
-    /**
-     * What a player missed while logged out: the orders of theirs that finished and that got stuck, summed, see {@link OrderMessages}. Counts are capped,
-     * so a digest stays a number and not a log.
-     *
-     * @param done  how many of the player's orders finished
-     * @param stuck    how many of the player's orders got stuck, each once per state
-     * @param pickup   how many of the player's records wait at an order board for pickup
-     * @param gaveUp   how many of the player's promised orders a golem did not bring, so their items went to the pickup chest or wait at a board
-     * @param chest    the pickup chest the items of a give-up went to, the last one known; empty if none did
-     * @param interrupted the orders stopped by a machine's time limit, each with what the notice names; at most {@link OrderMessages#MAX_INTERRUPTIONS}
-     */
-    public record Digest(int done, int stuck, int pickup, int gaveUp, Optional<BlockPos> chest,
-                         List<OrderMessages.Interruption> interrupted) {
-        public Digest(int done, int stuck, int pickup, int gaveUp, Optional<BlockPos> chest) {
-            this(done, stuck, pickup, gaveUp, chest, List.of());
-        }
-
-        public static final Codec<Digest> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.intRange(0, OrderMessages.MAX_COUNT).fieldOf("done").forGetter(Digest::done),
-                Codec.intRange(0, OrderMessages.MAX_COUNT).fieldOf("stuck").forGetter(Digest::stuck),
-                Codec.intRange(0, OrderMessages.MAX_COUNT).optionalFieldOf("pickup", 0).forGetter(Digest::pickup),
-                Codec.intRange(0, OrderMessages.MAX_COUNT).optionalFieldOf("gaveUp", 0).forGetter(Digest::gaveUp),
-                BlockPos.CODEC.optionalFieldOf("chest").forGetter(Digest::chest),
-                Codec.list(OrderMessages.Interruption.CODEC).optionalFieldOf("interrupted", List.of()).forGetter(Digest::interrupted)
-        ).apply(instance, Digest::new));
-
-        /**
-         * @return the digest with the counts added, each capped at {@link OrderMessages#MAX_COUNT}; a chest given replaces the last one, and none keeps it
-         */
-        public Digest plus(int moreDone, int moreStuck, int morePickup, int moreGaveUp, Optional<BlockPos> newChest) {
-            return new Digest(Math.min(OrderMessages.MAX_COUNT, this.done + moreDone), Math.min(OrderMessages.MAX_COUNT, this.stuck + moreStuck),
-                    Math.min(OrderMessages.MAX_COUNT, this.pickup + morePickup), Math.min(OrderMessages.MAX_COUNT, this.gaveUp + moreGaveUp),
-                    newChest.or(() -> this.chest), this.interrupted);
-        }
-
-        /**
-         * @return the digest with one more interruption notice, dropping the oldest when the list is full
-         */
-        public Digest plusInterruption(OrderMessages.Interruption interruption) {
-            List<OrderMessages.Interruption> notices = new ArrayList<>(this.interrupted);
-            notices.add(interruption);
-            while (notices.size() > OrderMessages.MAX_INTERRUPTIONS) {
-                notices.removeFirst();
-            }
-            return new Digest(this.done, this.stuck, this.pickup, this.gaveUp, this.chest, List.copyOf(notices));
-        }
-    }
-
-    /**
-     * Adds an interruption notice to a player's digest, so the player gets the same notice on login.
-     */
-    public void addInterruption(UUID player, OrderMessages.Interruption interruption) {
-        Digest previous = this.digests.get(player);
-        if (previous == null && this.digests.size() >= MAX_DIGEST_PLAYERS) {
-            this.digests.remove(this.digests.keySet().iterator().next());
-        }
-
-        this.digests.put(player, (previous == null ? new Digest(0, 0, 0, 0, Optional.empty()) : previous).plusInterruption(interruption));
-        this.setDirty();
-    }
-
-    /**
-     * Adds to a player's digest, for an event the player did not see. When the store is full, the oldest digest is dropped for a new player, so the
-     * newest player always gets one.
-     */
-    public void addDigest(UUID player, int done, int stuck) {
-        this.addDigest(player, done, stuck, 0);
-    }
-
-    /**
-     * Adds to a player's digest, with the records that wait for the player to pick them up, see {@link Digest#pickup}.
-     */
-    public void addDigest(UUID player, int done, int stuck, int pickup) {
-        this.addDigest(player, done, stuck, pickup, 0, Optional.empty());
-    }
-
-    /**
-     * Adds to a player's digest, with the give-ups of their promised orders and the pickup chest their items went to, see {@link Digest#gaveUp}.
-     */
-    public void addDigest(UUID player, int done, int stuck, int pickup, int gaveUp, Optional<BlockPos> chest) {
-        Digest previous = this.digests.get(player);
-        if (previous == null && this.digests.size() >= MAX_DIGEST_PLAYERS) {
-            this.digests.remove(this.digests.keySet().iterator().next());
-        }
-
-        this.digests.put(player, (previous == null ? new Digest(0, 0, 0, 0, Optional.empty()) : previous).plus(done, stuck, pickup, gaveUp, chest));
-        this.setDirty();
-    }
-
-    /**
-     * Takes the player's digest out, so it is told once. Empty if nothing was missed.
-     */
-    public Optional<Digest> takeDigest(UUID player) {
-        Digest digest = this.digests.remove(player);
-        if (digest != null) {
-            this.setDirty();
-        }
-        return Optional.ofNullable(digest);
     }
 
     /**
@@ -788,7 +612,7 @@ public class Workshops extends SavedData {
     }
 
     private static Workshops fromSaved(List<Workshop> list, List<MachineBatch> savedBatches, List<SavedCache> savedCaches,
-                                       List<SavedDigest> savedDigests, List<DeliveryRecord> savedRecords, List<Production> savedProductions,
+                                       List<DeliveryRecord> savedRecords, List<Production> savedProductions,
                                        List<SavedClaim> savedClaims, List<SavedSpot> savedSpots, List<UUID> savedTokens) {
 
         Workshops data = new Workshops();
@@ -816,11 +640,6 @@ public class Workshops extends SavedData {
             // A craftable list of a workshop that is not in the save is dropped with it
             if (data.workshops.containsKey(saved.workshop())) {
                 data.craftables.putIfAbsent(saved.workshop(), saved.cached());
-            }
-        }
-        for (SavedDigest saved : savedDigests) {
-            if (data.digests.size() < MAX_DIGEST_PLAYERS) {
-                data.digests.putIfAbsent(saved.player(), saved.digest());
             }
         }
         for (SavedClaim saved : savedClaims) {
@@ -862,10 +681,6 @@ public class Workshops extends SavedData {
 
     private List<SavedCache> cacheList() {
         return this.craftables.entrySet().stream().map(entry -> new SavedCache(entry.getKey(), entry.getValue())).toList();
-    }
-
-    private List<SavedDigest> digestList() {
-        return this.digests.entrySet().stream().map(entry -> new SavedDigest(entry.getKey(), entry.getValue())).toList();
     }
 
     private List<DeliveryRecord> recordList() {

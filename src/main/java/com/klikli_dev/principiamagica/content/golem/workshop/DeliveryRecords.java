@@ -22,12 +22,8 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -134,7 +130,6 @@ public final class DeliveryRecords {
         Optional<DeliveryRecord> waiting = data.waitingOf(record.workshop(), record.player());
         if (waiting.isEmpty()) {
             keepOrRemove(data, record.complete(next));
-            noticeIfKept(data, record.id());
             return;
         }
 
@@ -152,7 +147,6 @@ public final class DeliveryRecords {
         // The joined items get a fresh try from a courier, see Couriers.joined
         Couriers.joined(waiting.get().id());
         keepOrRemove(data, record.withStacks(rest).complete(next));
-        noticeIfKept(data, record.id());
     }
 
     private static void keepOrRemove(Workshops data, DeliveryRecord record) {
@@ -164,25 +158,8 @@ public final class DeliveryRecords {
     }
 
     /**
-     * Records the id of a record that became a waiting record with items, so the player is told once, see {@link #onServerTick}. A record that was
-     * removed is not told.
-     */
-    private static void noticeIfKept(Workshops data, UUID record) {
-        if (data.record(record).isPresent()) {
-            PENDING_NOTICE.add(record);
-        }
-    }
-
-    /**
-     * The waiting records whose player is not yet told that their items wait for them. Transient: a load does not tell again. A record is told once,
-     * and only if its pickup chest did not take everything in the first pass.
-     */
-    private static final Set<UUID> PENDING_NOTICE = new HashSet<>();
-
-    /**
      * Ends the records of a workshop that is gone, as its board breaks. A collecting record is completed, since its order goes with the workshop, and
-     * the items it holds wait for the player. Every waiting record of the workshop is marked to be told once, from {@link #onServerTick}, where its
-     * items can be collected: at any order board of its player, see {@link WorkshopSnapshot#recordsFor}.
+     * the items it holds wait for the player, where its items can be collected: at any order board of its player, see {@link WorkshopSnapshot#recordsFor}.
      *
      * @param level    the level the workshop is saved in
      * @param workshop the workshop that ends
@@ -192,12 +169,6 @@ public final class DeliveryRecords {
         for (DeliveryRecord record : data.records()) {
             if (record.workshop().equals(workshop) && record.stage() == DeliveryRecord.Stage.COLLECTING && record.order().isPresent()) {
                 collected(level, record.order().get());
-            }
-        }
-
-        for (DeliveryRecord record : data.records()) {
-            if (record.workshop().equals(workshop) && record.stage() == DeliveryRecord.Stage.WAITING_PICKUP) {
-                PENDING_NOTICE.add(record.id());
             }
         }
     }
@@ -250,82 +221,10 @@ public final class DeliveryRecords {
     }
 
     /**
-     * The records a courier was promised for: an order to the player was finished while a courier might bring its items, see {@link #promiseCourier}.
-     * Transient: a load makes no promise, the records then go on as the pickup chest says.
-     */
-    private static final Set<UUID> PROMISED = new HashSet<>();
-
-    /**
-     * A promised record whose courier gave up, as it left the record: what went into the pickup chest and what waits in the record. Told once, from
-     * {@link #onServerTick}, see {@link OrderMessages#gaveUp}.
-     *
-     * @param record  the record's id
-     * @param player  the player the record is for
-     * @param item    the item of the record, a stack of one
-     * @param total   how many items the record had
-     * @param chest   the pickup chest the items went to; empty if none went into it
-     * @param waiting how many items still wait in the record, at an order board
-     * @param given   how many items the courier had already handed to the player, before it gave up
-     * @param full    whether the player's inventory was full on a try of the courier, see {@link #FULL_INVENTORY}
-     */
-    public record GaveUp(UUID record, UUID player, ItemStack item, int total, Optional<BlockPos> chest, int waiting, int given, boolean full) {
-    }
-
-    /**
-     * The records whose courier found the player's inventory full on a try: nothing fitted, or only part of the stack. The give-up message says it,
-     * see {@link GaveUp#full}. Transient, and kept until the record leaves.
-     */
-    private static final Set<UUID> FULL_INVENTORY = new HashSet<>();
-
-    /**
-     * The give-ups of this tick, told by {@link #onServerTick}. Transient.
-     */
-    private static final List<GaveUp> GAVE_UP = new ArrayList<>();
-
-    /**
-     * How many items each record's courier handed to the player before it gave up, see {@link #noteHandedOver}. Transient, and kept until the record
-     * leaves.
-     */
-    private static final Map<UUID, Integer> HANDED = new HashMap<>();
-
-    /**
-     * Notes how many items a courier handed over from a record, on one try. The give-up message says it, see {@link GaveUp#given}.
-     *
-     * @param record the record the items came from
-     * @param count  how many items went to the player
-     */
-    public static void noteHandedOver(UUID record, int count) {
-        if (count > 0) {
-            HANDED.merge(record, count, Integer::sum);
-        }
-    }
-
-    /**
-     * Promises a courier for the items a player's finished order put into the player's waiting record in the workshop, when a courier may come for
-     * them now, see {@link Couriers#keepsForCourier}. The promise is what the message of a finished order says: a golem brings the items.
-     *
-     * @param level    the level the workshop is saved in
-     * @param workshop the workshop of the order
-     * @param player   the player who placed the order
-     * @return whether the items are promised to a courier
-     */
-    public static boolean promiseCourier(ServerLevel level, Workshop workshop, UUID player) {
-        Optional<DeliveryRecord> waiting = Workshops.of(level).waitingOf(workshop.id(), player);
-        if (waiting.isEmpty() || !Couriers.keepsForCourier(level, workshop, waiting.get())) {
-            return false;
-        }
-
-        PROMISED.add(waiting.get().id());
-        return true;
-    }
-
-    /**
      * Empties the complete records of the workshop into its pickup chest, as far as the chest has room, in one transaction per stack. A record that is
-     * empty leaves. Nothing moves while the chest's chunk is not loaded, or when the workshop has no pickup chest. A record whose courier gave up goes
-     * into the chest like any other, and the player is told where its items are, once, see {@link #GAVE_UP}. A promised record waits while the chest's
-     * chunk is not loaded, so the place told is the place the items go.
+     * empty leaves. Nothing moves while the chest's chunk is not loaded, or when the workshop has no pickup chest.
      *
-     * @return the complete records that still hold items after this pass, that were not promised: the items of these wait in their record
+     * @return the complete records that still hold items after this pass: the items of these wait in their record
      */
     public static List<DeliveryRecord> emptyIntoPickup(ServerLevel level, Workshop workshop) {
         Workshops data = Workshops.of(level);
@@ -336,7 +235,6 @@ public final class DeliveryRecords {
             return List.of();
         }
 
-        Optional<BlockPos> pickup = pickupOf(workshop);
         Optional<ResourceHandler<ItemResource>> chest = pickupHandler(level, workshop);
         List<DeliveryRecord> left = new ArrayList<>();
         for (DeliveryRecord record : waiting) {
@@ -344,12 +242,6 @@ public final class DeliveryRecords {
             if (Couriers.keepsForCourier(level, workshop, record)) {
                 continue;
             }
-
-            boolean promised = PROMISED.contains(record.id());
-            if (promised && pickup.isPresent() && !level.isLoaded(pickup.get())) {
-                continue;
-            }
-            PROMISED.remove(record.id());
 
             List<ItemStack> stacks = new ArrayList<>();
             for (ItemStack stack : record.stacks()) {
@@ -361,16 +253,7 @@ public final class DeliveryRecords {
 
             DeliveryRecord kept = record.withStacks(stacks);
             keepOrRemove(data, kept);
-            if (promised) {
-                // The give-up message says where the items are: the pickup notice that the completion queued is not sent as well
-                PENDING_NOTICE.remove(record.id());
-                int waitingCount = kept.count();
-                int inChest = record.count() - waitingCount;
-                ItemStack item = record.stacks().isEmpty() ? ItemStack.EMPTY : record.stacks().get(0).copyWithCount(1);
-                boolean full = FULL_INVENTORY.remove(record.id());
-                GAVE_UP.add(new GaveUp(record.id(), record.player(), item, record.count(), inChest > 0 ? pickup : Optional.empty(), waitingCount,
-                        HANDED.getOrDefault(record.id(), 0), full));
-            } else if (!stacks.isEmpty()) {
+            if (!stacks.isEmpty()) {
                 left.add(kept);
             }
         }
@@ -418,10 +301,6 @@ public final class DeliveryRecords {
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         Workshops data = Workshops.of(server.overworld());
-        PENDING_NOTICE.removeIf(record -> data.record(record).isEmpty());
-        PROMISED.removeIf(record -> data.record(record).isEmpty());
-        FULL_INVENTORY.removeIf(record -> data.record(record).isEmpty());
-        HANDED.keySet().removeIf(record -> data.record(record).isEmpty());
         for (Workshop workshop : data.all()) {
             if (!dueAt(server.getTickCount(), workshop.id())) {
                 continue;
@@ -432,27 +311,7 @@ public final class DeliveryRecords {
                 continue;
             }
 
-            // A record that still holds items after the chest's pass waits for its player: told once, see PENDING_NOTICE
-            for (DeliveryRecord record : emptyIntoPickup(level, workshop)) {
-                if (PENDING_NOTICE.remove(record.id())) {
-                    OrderMessages.pickupWaiting(server, record);
-                }
-            }
-        }
-
-        // The promised records whose courier gave up are told where their items are, once
-        for (GaveUp gaveUp : GAVE_UP) {
-            OrderMessages.gaveUp(server, gaveUp);
-        }
-        GAVE_UP.clear();
-
-        // A record whose workshop is gone has no chest: its player is told once where to take it, see abandon
-        if (server.getTickCount() % PICKUP_TICKS == 0) {
-            for (DeliveryRecord record : data.records()) {
-                if (record.stage() == DeliveryRecord.Stage.WAITING_PICKUP && data.get(record.workshop()).isEmpty() && PENDING_NOTICE.remove(record.id())) {
-                    OrderMessages.pickupWaiting(server, record);
-                }
-            }
+            emptyIntoPickup(level, workshop);
         }
     }
 
@@ -547,7 +406,6 @@ public final class DeliveryRecords {
         }
 
         if (moved == 0) {
-            FULL_INVENTORY.add(record.id());
             return Result.NOTHING_FITS;
         }
 
@@ -557,8 +415,6 @@ public final class DeliveryRecords {
             return Result.GIVEN_ALL;
         }
 
-        // Only part fitted, so the inventory is full
-        FULL_INVENTORY.add(record.id());
         data.putRecord(record.withStacks(left));
         return Result.GIVEN_PART;
     }

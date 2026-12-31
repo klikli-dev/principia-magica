@@ -5,10 +5,8 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecord;
-import com.klikli_dev.principiamagica.content.golem.workshop.DeliveryRecords;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
-import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import net.minecraft.core.BlockPos;
@@ -66,15 +64,10 @@ public class WorkshopPickupNoticeGameTests {
         WorkshopPickupGameTests.fillWithStoneChest(level, chest);
         WorkshopPickupGameTests.setPickup(level, workshop, Optional.of(chest));
         WorkshopPickupGameTests.waitingRecord(level, workshop, scene.owner().getUUID(), new ItemStack(Items.TORCH, 4));
-        UUID record = WorkshopRecordGameTests.recordsOf(level, workshop).get(0).id();
 
-        helper.runAfterDelay(30, () -> {
-            helper.assertTrue(OrderMessages.pickupNoticesOf(record) == 1, "The player is told once that the items wait for them");
-            helper.runAfterDelay(60, () -> {
-                helper.assertTrue(OrderMessages.pickupNoticesOf(record) == 1, "The player is not told again");
-                helper.assertTrue(WorkshopToPlayerGameTests.recordedFor(level, workshop) == 4, "The items still wait in the record");
-                helper.succeed();
-            });
+        helper.runAfterDelay(90, () -> {
+            helper.assertTrue(WorkshopToPlayerGameTests.recordedFor(level, workshop) == 4, "The items still wait in the record");
+            helper.succeed();
         });
     }
 
@@ -84,18 +77,13 @@ public class WorkshopPickupNoticeGameTests {
      *
      * @return the id of the record, which the scene's test checks
      */
-    private static UUID promisedThenGivenUp(GameTestHelper helper, WorkshopPortableGameTests.Scene scene, ServerLevel level, UUID workshop) {
+    private static void waitingWithoutCourier(GameTestHelper helper, WorkshopPortableGameTests.Scene scene, ServerLevel level, UUID workshop) {
         WorkshopPickupGameTests.waitingRecord(level, workshop, scene.owner().getUUID(), new ItemStack(Items.TORCH, 4));
-        UUID record = WorkshopRecordGameTests.recordsOf(level, workshop).get(0).id();
-        helper.assertTrue(DeliveryRecords.promiseCourier(level, Workshops.of(level).get(workshop).orElseThrow(), scene.owner().getUUID()),
-                "A finished order to a player who may get a courier is promised one");
         WorkshopToPlayerGameTests.noCourierFor(scene.owner());
-        return record;
     }
 
     /**
-     * The courier gives up and the pickup chest has room: the items go into the chest, the record leaves, and the player is told once where they are,
-     * and not that they wait at a board.
+     * When no courier can come and the pickup chest has room, the items go into the chest and the record leaves.
      */
     public static void promisedRecordGoesToChestWhenCourierGivesUp(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
@@ -104,20 +92,17 @@ public class WorkshopPickupNoticeGameTests {
         BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
         WorkshopPickupGameTests.setPickup(level, workshop, Optional.of(chest));
         int before = WorkshopToPlayerGameTests.torchesIn(level, chest);
-        UUID record = promisedThenGivenUp(helper, scene, level, workshop);
+        waitingWithoutCourier(helper, scene, level, workshop);
 
         helper.runAfterDelay(260, () -> {
-            helper.assertTrue(WorkshopToPlayerGameTests.torchesIn(level, chest) == before + 4, "The pickup chest takes the promised record once the courier gives up");
+            helper.assertTrue(WorkshopToPlayerGameTests.torchesIn(level, chest) == before + 4, "The pickup chest takes the record once no courier can come");
             helper.assertTrue(WorkshopToPlayerGameTests.recordedFor(level, workshop) == 0, "No item is left in the record");
-            helper.assertTrue(OrderMessages.giveUpNoticesOf(record) == 1, "The player is told once where the items are");
-            helper.assertTrue(OrderMessages.pickupNoticesOf(record) == 0, "No board notice when the chest took everything");
             helper.succeed();
         });
     }
 
     /**
-     * The courier gives up and the pickup chest has room for two of the four torches: the chest takes those two, the other two stay in the record, and
-     * the player is told once, naming both the chest and the board.
+     * When no courier can come and the pickup chest has room for two of the four torches, the chest takes those two and the other two stay in the record.
      */
     public static void promisedRecordPartlyFitsChest(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
@@ -128,38 +113,33 @@ public class WorkshopPickupNoticeGameTests {
         // Every slot is full of stone, except one that holds 62 torches: room for two more
         WorkshopPickupGameTests.fillWithStoneChest(level, chest);
         ((Container) level.getBlockEntity(chest)).setItem(0, new ItemStack(Items.TORCH, 62));
-        UUID record = promisedThenGivenUp(helper, scene, level, workshop);
+        waitingWithoutCourier(helper, scene, level, workshop);
 
         helper.runAfterDelay(260, () -> {
             helper.assertTrue(WorkshopToPlayerGameTests.torchesIn(level, chest) == 64, "The chest takes the two torches that fit");
             helper.assertTrue(WorkshopToPlayerGameTests.recordedFor(level, workshop) == 2, "The two torches that did not fit wait in the record");
-            helper.assertTrue(OrderMessages.giveUpNoticesOf(record) == 1, "The player is told once, naming the chest and the board");
-            helper.assertTrue(OrderMessages.pickupNoticesOf(record) == 0, "The board notice is not sent on its own");
             helper.succeed();
         });
     }
 
     /**
-     * The courier gives up and the workshop has no pickup chest: the record keeps the four torches, and the player is told once that they wait at an
-     * order board.
+     * When no courier can come and the workshop has no pickup chest, the record keeps the four torches.
      */
     public static void promisedRecordWaitsWithoutChest(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
         ServerLevel level = scene.level();
         UUID workshop = scene.workshop().id();
         Workshops.of(level).update(workshop, current -> current.withSettings(current.settings().withPickup(Optional.empty()).withDelivery(Optional.empty())));
-        UUID record = promisedThenGivenUp(helper, scene, level, workshop);
+        waitingWithoutCourier(helper, scene, level, workshop);
 
         helper.runAfterDelay(260, () -> {
             helper.assertTrue(WorkshopToPlayerGameTests.recordedFor(level, workshop) == 4, "Without a pickup chest the items wait in the record");
-            helper.assertTrue(OrderMessages.giveUpNoticesOf(record) == 1, "The player is told once that the items wait at a board");
-            helper.assertTrue(OrderMessages.pickupNoticesOf(record) == 0, "The board notice is sent by the give-up message only");
             helper.succeed();
         });
     }
 
     /**
-     * The pickup chest takes everything: the record leaves, and the player is not told that anything waits for them.
+     * The pickup chest takes everything: the record leaves.
      */
     public static void pickupNoticeNotSentWhenChestTakesAll(GameTestHelper helper) {
         WorkshopPortableGameTests.Scene scene = WorkshopPortableGameTests.scene(helper);
@@ -169,11 +149,9 @@ public class WorkshopPickupNoticeGameTests {
         BlockPos chest = helper.absolutePos(WorkshopPortableGameTests.SORTED_POS);
         WorkshopPickupGameTests.setPickup(level, workshop, Optional.of(chest));
         WorkshopPickupGameTests.waitingRecord(level, workshop, scene.owner().getUUID(), new ItemStack(Items.TORCH, 4));
-        UUID record = WorkshopRecordGameTests.recordsOf(level, workshop).get(0).id();
 
         helper.runAfterDelay(60, () -> {
             helper.assertTrue(WorkshopToPlayerGameTests.torchesIn(level, chest) == 4, "The chest takes everything");
-            helper.assertTrue(OrderMessages.pickupNoticesOf(record) == 0, "No notice is sent when the chest took everything");
             helper.succeed();
         });
     }

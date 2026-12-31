@@ -17,14 +17,6 @@ public class Config {
             .defineInRange("workshopPartRange", 32, 1, 128);
 
     /**
-     * Whether the player who placed an order is told in chat when it is done, or when it gets stuck, and told of both at the next login if they were
-     * offline. Standing stock orders never report.
-     */
-    public static final ModConfigSpec.BooleanValue ORDER_MESSAGES = BUILDER
-            .comment("Whether the player who placed an order is told in chat when it is done or stuck, and at the next login if they were offline.")
-            .define("orderMessages", true);
-
-    /**
      * Whether a golem carries a complete order to its player. Off: the order waits in its record for pickup, at the workshop's pickup chest, as before the
      * couriers.
      */

@@ -882,8 +882,6 @@ public final class MachineBatches {
         if (batch.purpose() instanceof CraftPurpose.Order owned) {
             Optional<Order> order = data.get(batch.workshop()).flatMap(workshop -> workshop.order(owned.order()));
             if (order.isPresent()) {
-                int seconds = batch.recipe().timeLimit().orElse(0);
-                OrderMessages.interrupted(level.getServer(), order.get(), blockItem(batch.recipe().block()), seconds);
                 WorkshopOrders.cancel(level, batch.workshop(), order.get().id());
             }
         } else if (batch.purpose() instanceof CraftPurpose.Stock || batch.purpose() instanceof CraftPurpose.Self) {

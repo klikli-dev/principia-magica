@@ -120,25 +120,6 @@ public class WorkshopOrphanGameTests {
     }
 
     /**
-     * An offline player whose record waits, with the pickup chest full, is told in the digest that items wait for them.
-     */
-    public static void offlinePlayerIsToldInDigest(GameTestHelper helper) {
-        Scene scene = WorkshopLedgerGameTests.build(helper, COAL, 0);
-        ServerLevel level = helper.getLevel();
-        UUID offline = UUID.randomUUID();
-        BlockPos chest = helper.absolutePos(new BlockPos(4, 2, 0));
-        WorkshopPickupGameTests.fillWithStoneChest(level, chest);
-        WorkshopPickupGameTests.setPickup(level, scene.workshop(), Optional.of(chest));
-        WorkshopPickupGameTests.waitingRecord(level, scene.workshop(), offline, new ItemStack(Items.TORCH, 4));
-        helper.runAfterDelay(60, () -> {
-            Optional<Workshops.Digest> digest = Workshops.of(level).takeDigest(offline);
-            helper.assertTrue(digest.isPresent(), "The offline player's digest holds the pickup notice");
-            helper.assertTrue(digest.get().pickup() == 1, "The digest counts one record waiting for pickup, it counts " + digest.get().pickup());
-            helper.succeed();
-        });
-    }
-
-    /**
      * A spectator may not take a record: the hand-over says that a spectator is not given items, and the record keeps them. The take at the board
      * maps that result to its own refusal text, see {@code WorkshopBoardActions}.
      */

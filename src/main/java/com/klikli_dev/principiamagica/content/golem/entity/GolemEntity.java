@@ -1021,6 +1021,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         }
         this.ownBatch = batch;
         if (batch != null) {
+            this.blockers.clear();
             MachineBatches.registerOwnBatch(batch.machine(), this.getUUID());
         }
     }
@@ -1110,6 +1111,9 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     public void setCraftRun(@Nullable CraftRun run) {
         boolean ended = this.craftRun != null && run == null;
         this.craftRun = run;
+        if (run != null) {
+            this.blockers.clear();
+        }
         this.syncCraftClaim();
         if (ended && this.level() instanceof ServerLevel level) {
             // A run that ends frees its claim and its results: the idle golems of the workshop look again
@@ -1358,9 +1362,17 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
-     * Reports that a lone crafting golem waits for its linked machine to finish its batch, naming the machine.
+     * Clears all recently reported blockers (setup problems are evaluated separately in {@link GolemAi}).
+     */
+    public void clearBlockers() {
+        this.blockers.clear();
+    }
+
+    /**
+     * Reports that a crafting golem waits for a machine to finish its batch, naming the machine.
      */
     public void reportWaitingMachine(ItemStack machine) {
+        this.blockers.clear();
         this.reportBlocker(GolemStatus.WAITING_MACHINE, machine);
     }
 

@@ -1671,41 +1671,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> JEI_DROP_SELECTS =
             TEST_FUNCTIONS.register("jei_drop_selects_made", () -> WorkshopAsleepGameTests::jeiDropSelectsOnlyMadeCraftables);
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_PLURALS =
-            TEST_FUNCTIONS.register("message_digest_plurals", () -> WorkshopMessageGameTests::digestLinesPickTheCountedForm);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_STUCK_ONCE =
-            TEST_FUNCTIONS.register("message_stuck_once", () -> WorkshopMessageGameTests::stuckReportsOnceAfterHold);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_PASSING_STATE =
-            TEST_FUNCTIONS.register("message_passing_state", () -> WorkshopMessageGameTests::passingStateDoesNotReport);
-
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BUTTON_GATE =
             TEST_FUNCTIONS.register("button_gate", () -> WorkshopButtonGameTests::buttonShownOnlyWhileHeldAndDisabledOnlyOnARefusal);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_SPREAD =
-            TEST_FUNCTIONS.register("message_checks_spread", () -> WorkshopMessageGameTests::checksAreSpreadByWorkshop);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_WAITING_NAMES =
-            TEST_FUNCTIONS.register("message_waiting_names_missing", () -> WorkshopMessageGameTests::waitingForIngredientsNamesTheMissing);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_ONCE_PER_ORDER =
-            TEST_FUNCTIONS.register("message_once_per_order", () -> WorkshopMessageGameTests::stuckStateReportsOncePerOrder);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_CANCEL_SILENT =
-            TEST_FUNCTIONS.register("message_cancel_silent", () -> WorkshopMessageGameTests::cancelledOrderIsSilent);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_FINISH_QUEUED =
-            TEST_FUNCTIONS.register("message_finish_queued", () -> WorkshopMessageGameTests::finishedOrderIsQueuedWhereItFinishes);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_PLACER_ONLY =
-            TEST_FUNCTIONS.register("message_placer_only", () -> WorkshopMessageGameTests::messageGoesOnlyToPlacer);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_BOUNDED =
-            TEST_FUNCTIONS.register("message_digest_bounded", () -> WorkshopMessageGameTests::digestIsSummedBoundedAndTakenOnce);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MSG_DIGEST_SAVED =
-            TEST_FUNCTIONS.register("message_digest_saved", () -> WorkshopMessageGameTests::digestIsSaved);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> BOARD_BROKEN_CLOSES =
             TEST_FUNCTIONS.register("board_broken_closes_screen", () -> WorkshopAsleepGameTests::brokenBoardClosesOpenScreen);
@@ -1844,9 +1811,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_BREAK_WAITING =
             TEST_FUNCTIONS.register("orphan_break_waiting", () -> WorkshopOrphanGameTests::breakWhileWaitingTakenAtAnotherBoard);
-
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORPHAN_DIGEST =
-            TEST_FUNCTIONS.register("orphan_offline_digest", () -> WorkshopOrphanGameTests::offlinePlayerIsToldInDigest);
 
     // --- Courier ---
 
@@ -2109,8 +2073,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("menu_move_to_top_reorders_the_list", () -> WorkshopMenuGameTests::moveToTopReordersTheList);
 
 
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GIVE_UP_SAYS_FULL_INVENTORY =
-            TEST_FUNCTIONS.register("give_up_says_full_inventory", () -> WorkshopRecordGameTests::giveUpSaysFullInventory);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELECTION_NEEDS_A_HAND =
             TEST_FUNCTIONS.register("selection_shows_only_for_a_stylus_in_a_hand", () -> WorkshopMenuGameTests::selectionShowsOnlyForAStylusInAHand);
@@ -2632,6 +2594,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("golem_shows_no_machine", () -> GolemMachineStatusGameTests::golemShowsNoMachineUntilOneIsMarked);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SHOWS_NO_FREE_MACHINE =
             TEST_FUNCTIONS.register("golem_shows_no_free_machine", () -> GolemMachineStatusGameTests::golemShowsNoFreeMachineWhileItsMachineIsBusy);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_WAITS_FOR_MACHINE_WITHOUT_ERROR =
+            TEST_FUNCTIONS.register("golem_waits_for_machine_without_error", () -> GolemMachineStatusGameTests::golemWaitsForMachineWithoutError);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> UNKNOWN_STATES_REJECTED =
             TEST_FUNCTIONS.register("unknown_states_rejected", () -> WorkshopOrderStateGameTests::unknownStatesAreRejectedOnTheWire);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> ORDER_SHOWS_PROCESSING =
@@ -5976,18 +5941,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, RECORD_STACKS_BOUNDED, environment, structure, 100, 0);
         registerTest(event, RECORD_SERVER_BOUNDED, environment, structure, 100, 0);
         registerTest(event, RECORD_SAVES, environment, structure, 100, 0);
-        registerTest(event, MSG_DIGEST_PLURALS, environment, structure, 40, 0);
-        registerTest(event, MSG_STUCK_ONCE, environment, structure, 100, 0);
-        registerTest(event, MSG_PASSING_STATE, environment, structure, 100, 0);
         registerTest(event, BUTTON_GATE, environment, structure, 100, 0);
-        registerTest(event, MSG_SPREAD, environment, structure, 100, 0);
-        registerTest(event, MSG_WAITING_NAMES, environment, structure, 100, 0);
-        registerTest(event, MSG_ONCE_PER_ORDER, environment, structure, 100, 0);
-        registerTest(event, MSG_CANCEL_SILENT, environment, structure, 100, 0);
-        registerTest(event, MSG_FINISH_QUEUED, environment, structure, 100, 0);
-        registerTest(event, MSG_PLACER_ONLY, environment, structure, 100, 0);
-        registerTest(event, MSG_DIGEST_BOUNDED, environment, structure, 100, 0);
-        registerTest(event, MSG_DIGEST_SAVED, environment, structure, 100, 0);
         registerTest(event, REMOTE_FAR_PLACES, environment, structure, 100, 0);
         registerTest(event, REMOTE_STRANGER_NOT_OWNER, environment, structure, 100, 0);
         registerTest(event, REMOTE_DROPPED_REFUSES, environment, structure, 100, 0);
@@ -6149,6 +6103,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MACHINE_NOT_RESENT_WHILE_BATCH_RUNS, environment, structure, 300, 0);
         registerTest(event, GOLEM_SHOWS_NO_MACHINE, environment, structure, 600, 0);
         registerTest(event, GOLEM_SHOWS_NO_FREE_MACHINE, environment, structure, 600, 0);
+        registerTest(event, GOLEM_WAITS_FOR_MACHINE_WITHOUT_ERROR, environment, structure, 2000, 0);
     }
 
     /**
@@ -6184,7 +6139,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
      */
     private static void registerOrphanDigestTest(RegisterGameTestsEvent event, Identifier structure) {
         var environment = event.registerEnvironment(PrincipiaMagica.loc("orphan_digest"));
-        registerTest(event, ORPHAN_DIGEST, environment, structure, 800, 0);
     }
 
     /**
@@ -6488,7 +6442,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MENU_CACHED_SHOWS_NEW_ORDER, environment, structure, 60, 0);
         registerTest(event, MENU_FINISHED_ORDER_NOT_LISTED, environment, structure, 60, 0);
         registerTest(event, MENU_MOVE_TO_TOP_REORDERS_THE_LIST, environment, structure, 60, 0);
-        registerTest(event, GIVE_UP_SAYS_FULL_INVENTORY, environment, structure, 40, 0);
         registerTest(event, SELECTION_NEEDS_A_HAND, environment, structure, 60, 0);
         registerTest(event, BOARD_LAYOUT_CONTENT, environment, structure, 20, 0);
         registerTest(event, BOARD_LAYOUT_OVERLAP, environment, structure, 20, 0);
