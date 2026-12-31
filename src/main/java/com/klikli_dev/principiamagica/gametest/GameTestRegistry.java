@@ -3329,6 +3329,20 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("meridian_ray_loop_safe", () -> MeridianRayGameTests::loopSafe);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_COMBINER_MERGES_INTO_ONE_RAY =
             TEST_FUNCTIONS.register("meridian_ray_combiner_merges_into_one_ray_and_resets_trunk", () -> MeridianRayGameTests::combinerMergesIntoOneRayAndResetsTrunk);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_GEOMETRY_ENDPOINTS_PINNED =
+            TEST_FUNCTIONS.register("meridian_ray_geometry_endpoints_pinned", () -> MeridianRayGeometryGameTests::endpointsPinned);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_GEOMETRY_FINITE_DEGENERATE =
+            TEST_FUNCTIONS.register("meridian_ray_geometry_finite_degenerate", () -> MeridianRayGeometryGameTests::finiteForDegenerateSegments);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_GEOMETRY_BOUNDED_VERTICES =
+            TEST_FUNCTIONS.register("meridian_ray_geometry_bounded_vertices", () -> MeridianRayGeometryGameTests::boundedVertices);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_GEOMETRY_MOTION_CONTINUOUS =
+            TEST_FUNCTIONS.register("meridian_ray_geometry_motion_continuous", () -> MeridianRayGeometryGameTests::motionContinuous);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_GEOMETRY_PULSES_TRAVEL =
+            TEST_FUNCTIONS.register("meridian_ray_geometry_pulses_travel_from_to", () -> MeridianRayGeometryGameTests::pulsesTravelFromTo);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_GEOMETRY_INTENSITY =
+            TEST_FUNCTIONS.register("meridian_ray_geometry_intensity_width_brightness", () -> MeridianRayGeometryGameTests::intensityDrivesWidthAndBrightness);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_GEOMETRY_ERROR_FLICKER =
+            TEST_FUNCTIONS.register("meridian_ray_geometry_error_flicker", () -> MeridianRayGeometryGameTests::errorFlickerNotOnlyColour);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OBELISK_FORMS_TRANSITION =
             TEST_FUNCTIONS.register("meridian_obelisk_forms_transition", () -> MeridianObeliskGameTests::formsTransitionAtOneTwoThreeAndFiveHigh);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OBELISK_BREAKING_MIDDLE =
@@ -7021,6 +7035,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MERIDIAN_RAY_TRUNK_CONTENT_BEFORE_SPLITTER_DOES_NOT_COUNT, environment, structure, 100, 0);
         registerTest(event, MERIDIAN_RAY_LOOP_SAFE, environment, structure, 100, 0);
         registerTest(event, MERIDIAN_RAY_COMBINER_MERGES_INTO_ONE_RAY, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_GEOMETRY_ENDPOINTS_PINNED, environment, structure, 20, 0);
+        registerTest(event, MERIDIAN_RAY_GEOMETRY_FINITE_DEGENERATE, environment, structure, 20, 0);
+        registerTest(event, MERIDIAN_RAY_GEOMETRY_BOUNDED_VERTICES, environment, structure, 20, 0);
+        registerTest(event, MERIDIAN_RAY_GEOMETRY_MOTION_CONTINUOUS, environment, structure, 20, 0);
+        registerTest(event, MERIDIAN_RAY_GEOMETRY_PULSES_TRAVEL, environment, structure, 20, 0);
+        registerTest(event, MERIDIAN_RAY_GEOMETRY_INTENSITY, environment, structure, 20, 0);
+        registerTest(event, MERIDIAN_RAY_GEOMETRY_ERROR_FLICKER, environment, structure, 20, 0);
         registerTest(event, MERIDIAN_OBELISK_FORMS_TRANSITION, environment, structure, 60, 0);
         registerTest(event, MERIDIAN_OBELISK_BREAKING_MIDDLE, environment, structure, 60, 0);
         registerTest(event, MERIDIAN_OBELISK_STACK_EXTENDS_WITH_ITEM, environment, structure, 60, 0);
