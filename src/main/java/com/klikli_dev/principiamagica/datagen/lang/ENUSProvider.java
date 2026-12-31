@@ -1302,6 +1302,10 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.hint.link_as", "%s: link as %s");
         this.add("hud.principiamagica.stylus.hint.unlink", "%s: unlink");
         this.add("hud.principiamagica.stylus.hint.select_golem", "%s: select a golem");
+        this.add("hud.principiamagica.stylus.hint.meridian_aim", "%s: aim");
+        this.add("hud.principiamagica.stylus.hint.meridian_lock", "%s: lock");
+        this.add("hud.principiamagica.stylus.hint.meridian_unlock", "%s: unlock");
+        this.add("hud.principiamagica.stylus.hint.meridian_start", "%s: start the ritual");
         this.add("hud.principiamagica.stylus.hint.select", "%s: select");
         this.add("hud.principiamagica.stylus.hint.deselect", "%s: deselect");
         this.add("hud.principiamagica.stylus.hint.select_workshop", "%s: select this board's workshop");
@@ -1711,6 +1715,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("subtitles.principiamagica.seeking_scarab.dissolve", "Scarab chimes");
         this.add("subtitles.principiamagica.seeking_scarab.fail", "Scarab twitches");
 
+        this.addMeridianEntries();
+
         this.addLibationTooltips();
         this.addPhialAndMaterialTooltips();
         this.addWorkAndGolemTooltips();
@@ -1718,5 +1724,65 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.verifyEveryItemHasTooltip();
 
         this.langCache.data().forEach(this::add);
+    }
+
+    private void addMeridianEntries() {
+        this.add("block.principiamagica.meridian_dais", "Meridian Dais");
+        this.add("block.principiamagica.celestial_collector", "Celestial Collector");
+        this.add("block.principiamagica.relay_mirror", "Relay Mirror");
+        this.add("block.principiamagica.lens_stand", "Lens Stand");
+        this.add("block.principiamagica.libation_prism", "Libation Prism");
+        this.add("block.principiamagica.splitter_prism", "Splitter Prism");
+        this.add("block.principiamagica.alabaster_obelisk", "Alabaster Obelisk");
+        this.add("block.principiamagica.brass_obelisk", "Brass Obelisk");
+        this.add("block.principiamagica.lapis_obelisk", "Lapis Obelisk");
+        this.add("block.principiamagica.moonveil_lamp", "Moonveil Lamp");
+
+        this.addTooltip(ItemRegistry.MERIDIAN_DAIS, "Focuses converging celestial rays to perform ordered Meridian rituals.");
+        this.addTooltip(ItemRegistry.CELESTIAL_COLLECTOR, "Gathers Sunlight or Moonlight into an aimable beam. Right-click with the Stylus to aim.");
+        this.addTooltip(ItemRegistry.RELAY_MIRROR, "Redirects a celestial beam toward your look direction.");
+        this.addTooltip(ItemRegistry.LENS_STAND, "Holds a reagent item in the path of a charged beam in exact step order.");
+        this.addTooltip(ItemRegistry.LIBATION_PRISM, "Holds a libation (T2 capacity) and charges passing beams with its Principle Chain.");
+        this.addTooltip(ItemRegistry.SPLITTER_PRISM, "Splits a beam into twin rays, or sneak-click to combine converging beams.");
+        this.addTooltip(ItemRegistry.ALABASTER_OBELISK, "Stack 3 high to form an obelisk. A complete mirrored pair of equal height around a Meridian Dais raises Ma'at.");
+        this.addTooltip(ItemRegistry.BRASS_OBELISK, "Stack 3 high to form an obelisk. A complete mirrored pair of equal height around a Meridian Dais hastens ritual step speed.");
+        this.addTooltip(ItemRegistry.LAPIS_OBELISK, "Stack 3 high to form an obelisk. A complete mirrored pair of equal height around a Meridian Dais lowers Ka cost.");
+        this.addTooltip(ItemRegistry.MOONVEIL_LAMP, "Casts an indoor Lunar ray for a nearby Celestial Collector.");
+
+        this.add("meridian.principiamagica.sky.none", "None");
+        this.add("meridian.principiamagica.sky.solar", "Sunlight");
+        this.add("meridian.principiamagica.sky.lunar", "Moonlight");
+        this.add("meridian.principiamagica.sky_req.any", "Any Sky");
+        this.add("meridian.principiamagica.sky_req.solar_only", "Sunlight Only");
+        this.add("meridian.principiamagica.sky_req.lunar_only", "Moonlight Only");
+
+        this.add("message.principiamagica.meridian.aim_updated", "Aimed: %s");
+        this.add("message.principiamagica.meridian.aim_locked", "This optic is locked. Sneak-click to unlock.");
+        this.add("message.principiamagica.meridian.already_running", "A Meridian ritual is already running.");
+        this.add("message.principiamagica.meridian.no_centerpiece", "Place a centerpiece item on the Meridian Dais first.");
+        this.add("message.principiamagica.meridian.no_beams", "No celestial rays are reaching the Meridian Dais.");
+        this.add("message.principiamagica.meridian.no_recipe", "The converging rays and centerpiece match no Meridian ritual.");
+        this.add("message.principiamagica.meridian.not_enough_ka", "Needs %s Ka in the Libation Prism.");
+        this.add("message.principiamagica.meridian.started", "Meridian ritual begun: %s");
+        this.add("message.principiamagica.meridian.splitter.split", "Prism mode: Split");
+        this.add("message.principiamagica.meridian.splitter.combine", "Prism mode: Combine");
+
+        this.add("hud.principiamagica.meridian.sky", "Light: %s");
+        this.add("hud.principiamagica.meridian.balance", "Ma'at %s · Isfet %s");
+        this.add("hud.principiamagica.meridian.status.idle", "Idle");
+        this.add("hud.principiamagica.meridian.status.running", "Running (Step %s)");
+        this.add("hud.principiamagica.meridian.status.stalled_misaligned", "Stalled: Misaligned (Step %s)");
+        this.add("hud.principiamagica.meridian.status.stalled_low_ka", "Stalled: Low Ka (Step %s)");
+        this.add("hud.principiamagica.meridian.isfet", "Isfet: %s%%");
+        this.add("hud.principiamagica.meridian.collector", "Collector: %s (%s%%)");
+        this.add("hud.principiamagica.meridian.aim", "Aim: %s");
+        this.add("hud.principiamagica.meridian.slipped", "Misaligned (re-aim with Stylus)");
+        this.add("hud.principiamagica.meridian.fault.too_close", "Too close: leave one block between optics");
+        this.add("hud.principiamagica.meridian.fault.not_bent_after_ingredient", "Bend the ray after each ingredient");
+        this.add("hud.principiamagica.meridian.fault.each_phase_needs_own_ray", "Each phase needs its own ray");
+
+        this.add("jei.principiamagica.meridian", "Meridian Dais");
+        this.add("jei.principiamagica.meridian.meta", "%s · Base Isfet %s");
+        this.add("jei.principiamagica.meridian.each_step_own_ray", "Each phase needs its own ray");
     }
 }

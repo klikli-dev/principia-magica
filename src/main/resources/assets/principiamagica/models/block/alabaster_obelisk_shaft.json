@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/meridian_obelisk_alabaster",
+    "shaft": "principiamagica:block/meridian_obelisk_alabaster_shaft"
+  },
+  "elements": [
+    {
+      "name": "shaft",
+      "from": [2, 0, 2],
+      "to": [14, 16, 14],
+      "faces": {
+        "north": { "uv": [2, 0, 14, 16], "texture": "#shaft" },
+        "east": { "uv": [2, 0, 14, 16], "texture": "#shaft" },
+        "south": { "uv": [2, 0, 14, 16], "texture": "#shaft" },
+        "west": { "uv": [2, 0, 14, 16], "texture": "#shaft" }
+      }
+    }
+  ]
+}

@@ -243,6 +243,27 @@ public class ShapedRecipeProvider implements DataProvider {
         this.shaped(consumer, ItemRegistry.PRINCIPLE_GAUGE.get(),
                 List.of(" N ", "RGR", " N "),
                 Map.of('N', ItemRegistry.BRASS_NUGGET.get(), 'R', Items.REDSTONE, 'G', Items.GLASS_PANE));
+
+        // Meridian Dais & Celestial Optics
+        this.shaped(consumer, ItemRegistry.MERIDIAN_DAIS.get(),
+                List.of("BGB", "SCS", "DDD"),
+                Map.of('B', ItemRegistry.BRASS_INGOT.get(), 'G', Items.GOLD_INGOT, 'S', Items.SANDSTONE, 'C', ItemRegistry.NATRON.get(), 'D', Items.SMOOTH_BASALT));
+
+        this.shaped(consumer, ItemRegistry.CELESTIAL_COLLECTOR.get(),
+                List.of("GGG", "SBS", " D "),
+                Map.of('G', Items.GLASS, 'S', Items.SANDSTONE, 'B', ItemRegistry.BRASS_INGOT.get(), 'D', Items.SMOOTH_BASALT));
+
+        this.shaped(consumer, ItemRegistry.RELAY_MIRROR.get(),
+                List.of(" G ", "BSB", " S "),
+                Map.of('G', Items.GLASS_PANE, 'B', ItemRegistry.BRASS_INGOT.get(), 'S', Items.SANDSTONE));
+
+        this.shaped(consumer, ItemRegistry.LENS_STAND.get(),
+                List.of(" B ", "BGB", " S "),
+                Map.of('B', ItemRegistry.BRASS_INGOT.get(), 'G', Items.GLASS_PANE, 'S', Items.SANDSTONE));
+
+        this.shaped(consumer, ItemRegistry.LIBATION_PRISM.get(),
+                List.of(" Q ", "GNG", "SBS"),
+                Map.of('Q', Items.QUARTZ, 'G', Items.GLASS, 'N', ItemRegistry.NATRON.get(), 'S', Items.SANDSTONE, 'B', ItemRegistry.BRASS_INGOT.get()));
     }
 
     private void woodGolemRecipe(BiConsumer<Identifier, JsonObject> consumer) {

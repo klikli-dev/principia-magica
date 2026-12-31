@@ -23,7 +23,10 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 
 import java.util.List;
 import java.util.Set;
@@ -57,7 +60,7 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.CLAY_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.CLAY_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
         this.add(BlockRegistry.PITCH_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.PITCH_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
         this.add(BlockRegistry.GLAZED_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.GLAZED_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
-        this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createLibationContainerTable(BlockRegistry.IMBUING_TROUGH.get()));
+        this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createImbuingTroughTable());
         this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
         this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));
         this.add(BlockRegistry.ALEMBIC.get(), this.createLibationContainerTable(BlockRegistry.ALEMBIC.get()));
@@ -78,6 +81,32 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.BLACK_EARTH.get());
         this.add(BlockRegistry.BLACK_EARTH_FARMLAND.get(), this.createFarmlandTable());
         this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
+        this.dropSelf(BlockRegistry.MERIDIAN_DAIS.get());
+        this.dropSelf(BlockRegistry.CELESTIAL_COLLECTOR.get());
+        this.dropSelf(BlockRegistry.RELAY_MIRROR.get());
+        this.dropSelf(BlockRegistry.LENS_STAND.get());
+        this.add(BlockRegistry.LIBATION_PRISM.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_PRISM.get()));
+        this.dropSelf(BlockRegistry.SPLITTER_PRISM.get());
+        this.dropSelf(BlockRegistry.ALABASTER_OBELISK.get());
+        this.dropSelf(BlockRegistry.BRASS_OBELISK.get());
+        this.dropSelf(BlockRegistry.LAPIS_OBELISK.get());
+        this.dropSelf(BlockRegistry.MOONVEIL_LAMP.get());
+    }
+
+    /**
+     * Drops the 1×2 Imbuing Trough from its lower half only, keeping its libation and pass state.
+     */
+    private LootTable.Builder createImbuingTroughTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(BlockRegistry.IMBUING_TROUGH.get())
+                                .setProperties(StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(ImbuingTroughBlock.HALF, DoubleBlockHalf.LOWER)))
+                        .add(LootItem.lootTableItem(BlockRegistry.IMBUING_TROUGH.get())
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
+                                        .include(DataComponentRegistry.STORED_LIBATION.get())
+                                        .include(DataComponentRegistry.STORED_PASS.get()))));
     }
 
     /**
@@ -232,7 +261,17 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.PRINCIPLE_GAUGE.get(),
                 BlockRegistry.BLACK_EARTH.get(),
                 BlockRegistry.BLACK_EARTH_FARMLAND.get(),
-                BlockRegistry.BRASS_BLOCK.get()
+                BlockRegistry.BRASS_BLOCK.get(),
+                BlockRegistry.MERIDIAN_DAIS.get(),
+                BlockRegistry.CELESTIAL_COLLECTOR.get(),
+                BlockRegistry.RELAY_MIRROR.get(),
+                BlockRegistry.LENS_STAND.get(),
+                BlockRegistry.LIBATION_PRISM.get(),
+                BlockRegistry.SPLITTER_PRISM.get(),
+                BlockRegistry.ALABASTER_OBELISK.get(),
+                BlockRegistry.BRASS_OBELISK.get(),
+                BlockRegistry.LAPIS_OBELISK.get(),
+                BlockRegistry.MOONVEIL_LAMP.get()
         );
     }
 }

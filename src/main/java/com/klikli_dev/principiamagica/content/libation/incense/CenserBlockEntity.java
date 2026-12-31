@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation.incense;
 
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
+import com.klikli_dev.principiamagica.content.libation.FixedSizeItemStacksResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
@@ -43,7 +44,6 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
@@ -77,7 +77,7 @@ public class CenserBlockEntity extends LibationBlockEntity {
     public static final int SEVERANCE_INTERVAL = 20;
 
     private final SyncThrottle sync = new SyncThrottle(this);
-    private final ItemStacksResourceHandler items = new ConeHandler();
+    private final FixedSizeItemStacksResourceHandler items = new ConeHandler();
     private int burnTicks;
     private int tickCounter;
 
@@ -454,7 +454,7 @@ public class CenserBlockEntity extends LibationBlockEntity {
     /**
      * Holds the one cone. Only incense cones are valid in its slot.
      */
-    private final class ConeHandler extends ItemStacksResourceHandler {
+    private final class ConeHandler extends FixedSizeItemStacksResourceHandler {
         private ConeHandler() {
             super(1);
         }

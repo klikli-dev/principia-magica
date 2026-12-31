@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation.drying;
 
 import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
+import com.klikli_dev.principiamagica.content.libation.FixedSizeItemStacksResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.ProgressTracker;
@@ -31,7 +32,6 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
@@ -60,7 +60,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
     private static final String BLOCKED_KEY = "blocked";
 
     private final SyncThrottle sync = new SyncThrottle(this);
-    private final ItemStacksResourceHandler items = new ItemHandler();
+    private final FixedSizeItemStacksResourceHandler items = new ItemHandler();
     private final ResourceHandler<ItemResource> itemCapability = new DryingSlabItemHandler(this.items);
     /**
      * The progress of the input item. Its rate is the light divided by {@link #DRYING_FULL_LIGHT}, capped at full speed.
@@ -294,7 +294,7 @@ public class DryingSlabBlockEntity extends LibationBlockEntity {
     /**
      * Holds the input and the output. Changes sync to the clients at once, as the items are visible. Only drying inputs are valid in the input slot.
      */
-    private final class ItemHandler extends ItemStacksResourceHandler {
+    private final class ItemHandler extends FixedSizeItemStacksResourceHandler {
         private ItemHandler() {
             super(2);
         }

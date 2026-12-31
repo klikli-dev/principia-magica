@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.kernel.OreKernelSmeltingRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
+import com.klikli_dev.principiamagica.content.meridian.recipe.MeridianRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -28,6 +29,9 @@ public class RecipeSerializerRegistry {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CrystallisationRecipe>> CRYSTALLISATION = RECIPE_SERIALIZERS.register("crystallisation",
             () -> new RecipeSerializer<>(CrystallisationRecipe.MAP_CODEC, CrystallisationRecipe.STREAM_CODEC));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MeridianRecipe>> MERIDIAN = RECIPE_SERIALIZERS.register("meridian",
+            () -> new RecipeSerializer<>(MeridianRecipe.MAP_CODEC, MeridianRecipe.STREAM_CODEC));
 
     /**
      * The smelting of an ore kernel into its ingot, see {@link OreKernelSmeltingRecipe}. Its recipes are of the smelting type.

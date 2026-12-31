@@ -1,0 +1,33 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 2,
+  "centerpiece": "principiamagica:relay_mirror",
+  "result": {
+    "id": "principiamagica:splitter_prism"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:glaze"
+        }
+      ],
+      "items": [
+        "minecraft:glass",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 100
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:shard"
+        }
+      ],
+      "items": [
+        "minecraft:quartz"
+      ],
+      "ka": 100
+    }
+  ]
+}

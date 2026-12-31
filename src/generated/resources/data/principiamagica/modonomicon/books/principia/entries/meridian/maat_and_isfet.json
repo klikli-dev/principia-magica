@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:meridian",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_maat_and_isfet",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.meridian.maat_and_isfet.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.meridian.maat_and_isfet.description",
+  "icon": {
+    "id": "principiamagica:alabaster_obelisk"
+  },
+  "id": "principiamagica:meridian/maat_and_isfet",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.meridian.maat_and_isfet.name",
+  "parents": [
+    {
+      "entry": "principiamagica:meridian/meridian_dais"
+    }
+  ],
+  "sort_number": 4,
+  "x": 0,
+  "y": 2
+}

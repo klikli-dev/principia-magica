@@ -1,0 +1,44 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "principiamagica:sandals",
+  "centerpiece_patch": {
+    "principiamagica:imbuement": {
+      "links": [
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:sap"
+        },
+        {
+          "multiplicity": 2,
+          "principle": "principiamagica:gleam"
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:myrrh"
+        }
+      ],
+      "items": [
+        "minecraft:feather",
+        "minecraft:gold_ingot"
+      ],
+      "ka": 150
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:unguent"
+        }
+      ],
+      "items": [
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 150
+    }
+  ]
+}

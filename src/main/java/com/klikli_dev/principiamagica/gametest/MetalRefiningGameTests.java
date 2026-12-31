@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.Offerings;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -22,6 +23,7 @@ import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
@@ -124,8 +126,8 @@ public class MetalRefiningGameTests {
         helper.assertTrue(libation.ka() >= recipe.ka(), "The route's Ka " + libation.ka() + " should cover the " + recipe.ka() + " Ka of " + recipeId);
 
         ImbuingTroughBlockEntity trough = trough(helper);
-        helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
-        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+        helper.setBlock(ORIGIN.above(2), Blocks.GLOWSTONE);
+        LightSettle.then(helper, ORIGIN.above(2), LibationFlow.FULL_LIGHT, () -> {
             trough.libationTank().set(libation);
             ContainerGameTests.insertItem(helper, ORIGIN, new ItemStack(seed));
 
@@ -158,7 +160,7 @@ public class MetalRefiningGameTests {
     }
 
     private static ImbuingTroughBlockEntity trough(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(ORIGIN), Direction.NORTH);
         BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(ORIGIN));
         helper.assertTrue(blockEntity instanceof ImbuingTroughBlockEntity, "An imbuing trough should be at " + ORIGIN);
         return (ImbuingTroughBlockEntity) blockEntity;

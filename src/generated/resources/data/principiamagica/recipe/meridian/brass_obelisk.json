@@ -1,0 +1,30 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 1,
+  "centerpiece": "minecraft:sandstone",
+  "result": {
+    "count": 6,
+    "id": "principiamagica:brass_obelisk"
+  },
+  "step_time": 80,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:gleam"
+        },
+        {
+          "principle": "principiamagica:loam"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "items": [
+        "principiamagica:brass_ingot",
+        "minecraft:copper_ingot"
+      ],
+      "ka": 120
+    }
+  ]
+}

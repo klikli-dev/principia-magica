@@ -1,0 +1,27 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 1,
+  "centerpiece": "minecraft:sandstone",
+  "result": {
+    "count": 6,
+    "id": "principiamagica:lapis_obelisk"
+  },
+  "step_time": 80,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:glaze"
+        },
+        {
+          "principle": "principiamagica:silt"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 120
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:meridian",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_splitter_prism",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.meridian.splitter_prism.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.meridian.splitter_prism.description",
+  "icon": {
+    "id": "principiamagica:splitter_prism"
+  },
+  "id": "principiamagica:meridian/splitter_prism",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.meridian.splitter_prism.name",
+  "parents": [
+    {
+      "entry": "principiamagica:meridian/chain_routing"
+    }
+  ],
+  "sort_number": 3,
+  "x": 4,
+  "y": -2
+}

@@ -40,6 +40,14 @@ import com.klikli_dev.principiamagica.content.libation.vessel.DregsJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.StorageJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.SteepingJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.WabetBasinBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.MeridianObeliskBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.MoonveilLampBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.RelayMirrorBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -383,4 +391,77 @@ public class BlockRegistry {
                     .strength(5.0F, 6.0F)
                     .sound(SoundType.METAL)
                     .requiresCorrectToolForDrops());
+
+    // --- Meridian Dais & Optical Crafting (T2/T3) ---
+
+    public static final DeferredBlock<MeridianDaisBlock> MERIDIAN_DAIS = BLOCKS.registerBlock("meridian_dais", MeridianDaisBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<CelestialCollectorBlock> CELESTIAL_COLLECTOR = BLOCKS.registerBlock("celestial_collector", CelestialCollectorBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(1.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
+    public static final DeferredBlock<RelayMirrorBlock> RELAY_MIRROR = BLOCKS.registerBlock("relay_mirror", RelayMirrorBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .strength(1.2F, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<LensStandBlock> LENS_STAND = BLOCKS.registerBlock("lens_stand", LensStandBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .strength(1.2F, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<LibationPrismBlock> LIBATION_PRISM = BLOCKS.registerBlock("libation_prism", LibationPrismBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(1.5F, 6.0F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion());
+
+    public static final DeferredBlock<SplitterPrismBlock> SPLITTER_PRISM = BLOCKS.registerBlock("splitter_prism", SplitterPrismBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(1.5F, 6.0F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion());
+
+    public static final DeferredBlock<MeridianObeliskBlock> ALABASTER_OBELISK = BLOCKS.registerBlock("alabaster_obelisk",
+            props -> new MeridianObeliskBlock(props, MeridianObeliskBlock.Kind.ALABASTER),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(1.8F, 6.0F)
+                    .sound(SoundType.STONE));
+
+    public static final DeferredBlock<MeridianObeliskBlock> BRASS_OBELISK = BLOCKS.registerBlock("brass_obelisk",
+            props -> new MeridianObeliskBlock(props, MeridianObeliskBlock.Kind.BRASS),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<MeridianObeliskBlock> LAPIS_OBELISK = BLOCKS.registerBlock("lapis_obelisk",
+            props -> new MeridianObeliskBlock(props, MeridianObeliskBlock.Kind.LAPIS),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.LAPIS)
+                    .strength(1.8F, 6.0F)
+                    .sound(SoundType.STONE));
+
+    public static final DeferredBlock<MoonveilLampBlock> MOONVEIL_LAMP = BLOCKS.registerBlock("moonveil_lamp", MoonveilLampBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.LAPIS)
+                    .strength(1.0F, 4.2F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 10 : 0));
 }

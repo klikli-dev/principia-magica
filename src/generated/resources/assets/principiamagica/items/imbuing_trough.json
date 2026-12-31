@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "principiamagica:block/imbuing_trough"
+    "model": "principiamagica:block/imbuing_trough_item"
   }
 }

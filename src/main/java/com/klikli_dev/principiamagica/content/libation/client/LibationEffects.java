@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.libation.client;
 
 import com.klikli_dev.magicparticleslib.premade.particle.glow.GlowParticleOptions;
+import com.klikli_dev.principiamagica.content.libation.AnointingPourOptions;
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
 import com.klikli_dev.principiamagica.content.libation.PrincipleDripOptions;
@@ -241,8 +242,8 @@ public final class LibationEffects implements LibationClientEffects.Handler {
     }
 
     /**
-     * While the trough works on its item, motes of its libation rise from the surface near the item and drift towards its centre, where
-     * the item lies. A mote comes every few ticks, so the trough reads as busy without being noisy.
+     * While the 1×2 Anointing Basin works on its item, a continuous extruded pouring veil cascades from the upper brass
+     * crane mouth down over the elevated item into the basin below, accompanied by fine rising motes of the libation.
      */
     @Override
     public void tickTrough(Level level, BlockPos pos, BlockState state, ImbuingTroughBlockEntity trough) {
@@ -250,8 +251,18 @@ public final class LibationEffects implements LibationClientEffects.Handler {
             return;
         }
         ImbuingTroughSound.ensurePlaying(clientLevel, pos);
+        int color = ChainColors.colorAt(trough.getLibation().chain(), ChainColors.currentTime());
+        if (level.getGameTime() % 4 == 0) {
+            double mouthX = pos.getX() + 0.5;
+            double mouthY = pos.getY() + 1.56;
+            double mouthZ = pos.getZ() + 0.5;
+            float poolY = pos.getY() + LibationGeometry.TROUGH.surfaceY(trough.getLibation().volume());
+            float drop = Math.max(0.25F, (float) (mouthY - poolY));
+            clientLevel.addParticle(new AnointingPourOptions(color, drop, !trough.getInput().isEmpty()),
+                    mouthX, mouthY, mouthZ, 0.0, 0.0, 0.0);
+        }
         if (level.getRandom().nextFloat() < MOTE_CHANCE) {
-            spawnMote(clientLevel, pos, ChainColors.colorAt(trough.getLibation().chain(), ChainColors.currentTime()), trough.getLibation().volume());
+            spawnMote(clientLevel, pos, color, trough.getLibation().volume());
         }
     }
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "principiamagica:brass_ingot",
+    "D": "minecraft:smooth_basalt",
+    "G": "minecraft:glass",
+    "S": "minecraft:sandstone"
+  },
+  "pattern": [
+    "GGG",
+    "SBS",
+    " D "
+  ],
+  "result": {
+    "id": "principiamagica:celestial_collector"
+  }
+}

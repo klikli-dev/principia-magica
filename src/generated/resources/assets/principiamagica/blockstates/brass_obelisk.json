@@ -1,0 +1,36 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/brass_obelisk_block"
+      },
+      "when": {
+        "form": "block"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/brass_obelisk_base"
+      },
+      "when": {
+        "form": "base"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/brass_obelisk_shaft"
+      },
+      "when": {
+        "form": "shaft"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/brass_obelisk_cap"
+      },
+      "when": {
+        "form": "cap"
+      }
+    }
+  ]
+}

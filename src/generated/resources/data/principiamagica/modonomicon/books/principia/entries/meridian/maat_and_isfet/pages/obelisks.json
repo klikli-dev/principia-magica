@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "obelisks",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.meridian.maat_and_isfet.obelisks.text",
+  "title": "book.principiamagica.principia.meridian.maat_and_isfet.obelisks.title"
+}

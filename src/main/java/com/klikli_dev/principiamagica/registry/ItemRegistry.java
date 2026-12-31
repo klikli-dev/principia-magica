@@ -35,6 +35,7 @@ import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampItem;
 import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
+import com.klikli_dev.principiamagica.content.meridian.block.MeridianObeliskBlockItem;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.seal.SealItem;
@@ -312,6 +313,18 @@ public class ItemRegistry {
      * A brass gauge for the side of a libation container: fill level, or one principle's share of the chain with a filter.
      */
     public static final DeferredItem<BlockItem> PRINCIPLE_GAUGE = ITEMS.registerSimpleBlockItem("principle_gauge", BlockRegistry.PRINCIPLE_GAUGE);
+
+    // Meridian Dais & Optics
+    public static final DeferredItem<BlockItem> MERIDIAN_DAIS = ITEMS.registerSimpleBlockItem("meridian_dais", BlockRegistry.MERIDIAN_DAIS);
+    public static final DeferredItem<BlockItem> CELESTIAL_COLLECTOR = ITEMS.registerSimpleBlockItem("celestial_collector", BlockRegistry.CELESTIAL_COLLECTOR);
+    public static final DeferredItem<BlockItem> RELAY_MIRROR = ITEMS.registerSimpleBlockItem("relay_mirror", BlockRegistry.RELAY_MIRROR);
+    public static final DeferredItem<BlockItem> LENS_STAND = ITEMS.registerSimpleBlockItem("lens_stand", BlockRegistry.LENS_STAND);
+    public static final DeferredItem<BlockItem> LIBATION_PRISM = ITEMS.registerSimpleBlockItem("libation_prism", BlockRegistry.LIBATION_PRISM);
+    public static final DeferredItem<BlockItem> SPLITTER_PRISM = ITEMS.registerSimpleBlockItem("splitter_prism", BlockRegistry.SPLITTER_PRISM);
+    public static final DeferredItem<BlockItem> ALABASTER_OBELISK = ITEMS.registerItem("alabaster_obelisk", p -> new MeridianObeliskBlockItem(BlockRegistry.ALABASTER_OBELISK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> BRASS_OBELISK = ITEMS.registerItem("brass_obelisk", p -> new MeridianObeliskBlockItem(BlockRegistry.BRASS_OBELISK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> LAPIS_OBELISK = ITEMS.registerItem("lapis_obelisk", p -> new MeridianObeliskBlockItem(BlockRegistry.LAPIS_OBELISK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> MOONVEIL_LAMP = ITEMS.registerSimpleBlockItem("moonveil_lamp", BlockRegistry.MOONVEIL_LAMP);
 
     /**
      * Black earth, dirt imbued with a Loam chain. Tilled with a hoe it becomes farmland that never dries out.

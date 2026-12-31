@@ -10,10 +10,13 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.libation.FixedSizeFluidStacksResourceHandler;
+import com.klikli_dev.principiamagica.content.libation.FixedSizeItemStacksResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -23,19 +26,27 @@ import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -289,7 +300,7 @@ public class ImbuingGameTests {
      */
     public static void crystallisationIronWithSeed(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
-        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+        LightSettle.then(helper, ORIGIN.above(2), LibationFlow.FULL_LIGHT, () -> {
             slab.libationTank().set(Libation.ofVolume(SHARD, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
 
@@ -308,7 +319,7 @@ public class ImbuingGameTests {
      */
     public static void crystallisationNatronFromSand(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
-        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+        LightSettle.then(helper, ORIGIN.above(2), LibationFlow.FULL_LIGHT, () -> {
             slab.libationTank().set(Libation.fromKa(SILT_ASH_GLEAM, 100));
             insert(helper, ORIGIN, new ItemStack(Items.SAND));
 
@@ -327,7 +338,7 @@ public class ImbuingGameTests {
      */
     public static void crystallisationBrassFromCopper(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
-        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+        LightSettle.then(helper, ORIGIN.above(2), LibationFlow.FULL_LIGHT, () -> {
             slab.libationTank().set(Libation.fromKa(GLEAM_LOAM_ASH, 250));
             insert(helper, ORIGIN, new ItemStack(Items.COPPER_INGOT));
 
@@ -346,7 +357,7 @@ public class ImbuingGameTests {
      */
     public static void crystallisationCopperWithLoamAndAsh(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
-        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+        LightSettle.then(helper, ORIGIN.above(2), LibationFlow.FULL_LIGHT, () -> {
             slab.libationTank().set(Libation.fromKa(LOAM_ASH, 500));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
 
@@ -364,7 +375,7 @@ public class ImbuingGameTests {
      */
     public static void crystallisationGoldWithGlazeAndGleam(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
-        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+        LightSettle.then(helper, ORIGIN.above(2), LibationFlow.FULL_LIGHT, () -> {
             slab.libationTank().set(Libation.fromKa(GLAZE_GLEAM, 500));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_GOLD));
 
@@ -382,7 +393,7 @@ public class ImbuingGameTests {
      */
     public static void crystallisationRefusesWrongChain(GameTestHelper helper) {
         ImbuingTroughBlockEntity slab = troughLit(helper, ORIGIN, true);
-        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+        LightSettle.then(helper, ORIGIN.above(2), LibationFlow.FULL_LIGHT, () -> {
             slab.libationTank().set(Libation.ofVolume(SILT_ASH, 250));
             insert(helper, ORIGIN, new ItemStack(Items.RAW_COPPER));
 
@@ -489,20 +500,124 @@ public class ImbuingGameTests {
         helper.succeed();
     }
 
+    /**
+     * The 1×2 Anointing Basin places both halves, delegates fluid and item capabilities on the upper arch to the lower basin,
+     * and cleans up both halves when the upper half is removed.
+     */
+    public static void troughTwoBlockLifecycleAndUpperCapability(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        helper.assertTrue(helper.getBlockState(ORIGIN).is(BlockRegistry.IMBUING_TROUGH.get()), "Lower half should be present");
+        helper.assertTrue(helper.getBlockState(ORIGIN.above()).is(BlockRegistry.IMBUING_TROUGH.get()), "Upper half should be present");
+        helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(ORIGIN.above())) == null, "Upper half should not hold a block entity");
+
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(ORIGIN.above()), Direction.UP) != null,
+                "Upper half should delegate fluid capability to the lower basin");
+        insert(helper, ORIGIN.above(), new ItemStack(Items.CLAY_BALL));
+        helper.assertTrue(trough.getInput().is(Items.CLAY_BALL), "Item inserted into upper half should land in the lower basin");
+
+        helper.destroyBlock(ORIGIN.above());
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(helper.getBlockState(ORIGIN).isAir(), "Destroying the upper half should clear the lower half");
+            helper.assertTrue(helper.getBlockState(ORIGIN.above()).isAir(), "Upper half should be gone");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A trough saved with fewer than its three item slots (including the two-slot shape of older development saves) loads with all slots
+     * present, keeps the saved input and output and leaves the missing slots empty, so the next ticks do not hit an out-of-bounds slot.
+     */
+    public static void imbuingTroughLoadsShortItemsList(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        loadItems(helper, trough, new ItemStack(Items.CLAY_BALL));
+        helper.assertTrue(trough.getInput().is(Items.CLAY_BALL), "A one-entry list should keep the input, got " + trough.getInput());
+        helper.assertTrue(trough.getOutput().isEmpty() && trough.getByproduct().isEmpty(),
+                "Missing output and byproduct slots should load empty, got " + trough.getOutput() + " and " + trough.getByproduct());
+
+        trough.libationTank().set(Libation.ofVolume(UNGUENT, 100));
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(trough.getInput().is(Items.CLAY_BALL), "The short-loaded input should still be ticking safely");
+            loadItems(helper, trough, new ItemStack(Items.CLAY_BALL), new ItemStack(ItemRegistry.QUICKENED_CLAY.get()));
+            helper.assertTrue(trough.getInput().is(Items.CLAY_BALL) && trough.getOutput().is(ItemRegistry.QUICKENED_CLAY.get()),
+                    "A two-entry list should keep input and output, got " + trough.getInput() + " and " + trough.getOutput());
+            helper.assertTrue(trough.getByproduct().isEmpty(), "The old two-slot save should load an empty byproduct slot");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A trough saved with more than its three item slots keeps the three real slots and does not let the handler grow beyond them.
+     */
+    public static void imbuingTroughLoadsOverlongItemsList(GameTestHelper helper) {
+        ImbuingTroughBlockEntity trough = trough(helper, ORIGIN);
+        loadItems(helper, trough, new ItemStack(Items.CLAY_BALL), new ItemStack(ItemRegistry.QUICKENED_CLAY.get()),
+                new ItemStack(Items.PAPER), new ItemStack(Items.STICK));
+        helper.assertTrue(trough.getInput().is(Items.CLAY_BALL) && trough.getOutput().is(ItemRegistry.QUICKENED_CLAY.get())
+                        && trough.getByproduct().is(Items.PAPER),
+                "The three real slots should keep their saved items, got " + trough.getInput() + ", " + trough.getOutput() + ", " + trough.getByproduct());
+        ResourceHandler<ItemResource> capability = helper.getLevel().getCapability(Capabilities.Item.BLOCK,
+                helper.absolutePos(ORIGIN), Direction.UP);
+        helper.assertTrue(capability != null && capability.size() == 3,
+                "An overlong list must load exactly three slots, got " + (capability == null ? "no capability" : capability.size()));
+        helper.succeed();
+    }
+
+    /**
+     * The shared fixed-size item and fluid handlers pad short loaded lists with empty slots and trim overlong lists to their slot count.
+     */
+    public static void fixedSizeStackHandlersLoadShortAndOverlongLists(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FixedSizeItemStacksResourceHandler items = new FixedSizeItemStacksResourceHandler(2);
+        items.deserialize(stackInput(level, ItemStack.OPTIONAL_CODEC.listOf(), List.of(new ItemStack(Items.CLAY_BALL))));
+        helper.assertTrue(items.size() == 2, "A short item list must load two slots, got " + items.size());
+        helper.assertTrue(items.getResource(0).toStack(items.getAmountAsInt(0)).is(Items.CLAY_BALL) && items.getResource(1).isEmpty(),
+                "A short item list must keep slot 0 and leave slot 1 empty");
+
+        items.deserialize(stackInput(level, ItemStack.OPTIONAL_CODEC.listOf(), List.of(
+                new ItemStack(Items.CLAY_BALL), new ItemStack(Items.PAPER), new ItemStack(Items.STICK))));
+        helper.assertTrue(items.size() == 2, "An overlong item list must stay at two slots, got " + items.size());
+        helper.assertTrue(items.getResource(0).toStack(items.getAmountAsInt(0)).is(Items.CLAY_BALL)
+                        && items.getResource(1).toStack(items.getAmountAsInt(1)).is(Items.PAPER),
+                "An overlong item list must keep the two real slots");
+
+        FixedSizeFluidStacksResourceHandler water = new FixedSizeFluidStacksResourceHandler(1, 1000);
+        water.deserialize(stackInput(level, FluidStack.OPTIONAL_CODEC.listOf(), List.of()));
+        helper.assertTrue(water.size() == 1 && water.getResource(0).isEmpty(), "An empty fluid list must load one empty slot");
+
+        water.deserialize(stackInput(level, FluidStack.OPTIONAL_CODEC.listOf(), List.of(
+                new FluidStack(Fluids.WATER, 200), new FluidStack(Fluids.WATER, 300))));
+        helper.assertTrue(water.size() == 1 && water.getAmountAsInt(0) == 200,
+                "An overlong fluid list must keep one slot with the first stack, got size " + water.size() + " and amount " + water.getAmountAsInt(0));
+        helper.succeed();
+    }
+
+    private static <S> ValueInput stackInput(ServerLevel level, Codec<List<S>> listCodec, List<S> stacks) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        output.store("stacks", listCodec, stacks);
+        return TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), output.buildResult());
+    }
+
+    private static void loadItems(GameTestHelper helper, BlockEntity blockEntity, ItemStack... stacks) {
+        ServerLevel level = helper.getLevel();
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        output.child("items").store("stacks", ItemStack.OPTIONAL_CODEC.listOf(), List.of(stacks));
+        blockEntity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), output.buildResult()));
+    }
+
     private static ImbuingTroughBlockEntity trough(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(pos), Direction.NORTH);
         BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
         helper.assertTrue(blockEntity instanceof ImbuingTroughBlockEntity, "An imbuing trough should be at " + pos);
         return (ImbuingTroughBlockEntity) blockEntity;
     }
 
     /**
-     * An imbuing trough, with glowstone above it for full light, or enclosed in stone for darkness. Crystallisation needs the light.
+     * An imbuing trough, with glowstone above its upper arch for full light, or enclosed in stone for darkness. Crystallisation needs the light.
      */
     private static ImbuingTroughBlockEntity troughLit(GameTestHelper helper, BlockPos pos, boolean lit) {
         ImbuingTroughBlockEntity trough = trough(helper, pos);
         if (lit) {
-            helper.setBlock(pos.above(), Blocks.GLOWSTONE);
+            helper.setBlock(pos.above(2), Blocks.GLOWSTONE);
         } else {
             enclose(helper, pos);
         }
@@ -529,6 +644,7 @@ public class ImbuingGameTests {
      */
     static void enclose(GameTestHelper helper, BlockPos vessel) {
         BlockPos cell = vessel.above();
+        BlockPos top = vessel.above(2);
         helper.setBlock(vessel.below(), Blocks.STONE);
         helper.setBlock(vessel.west(), Blocks.STONE);
         helper.setBlock(vessel.east(), Blocks.STONE);
@@ -538,7 +654,11 @@ public class ImbuingGameTests {
         helper.setBlock(cell.east(), Blocks.STONE);
         helper.setBlock(cell.north(), Blocks.STONE);
         helper.setBlock(cell.south(), Blocks.STONE);
-        helper.setBlock(cell.above(), Blocks.STONE);
+        helper.setBlock(top.west(), Blocks.STONE);
+        helper.setBlock(top.east(), Blocks.STONE);
+        helper.setBlock(top.north(), Blocks.STONE);
+        helper.setBlock(top.south(), Blocks.STONE);
+        helper.setBlock(top, Blocks.STONE);
     }
 
     /**

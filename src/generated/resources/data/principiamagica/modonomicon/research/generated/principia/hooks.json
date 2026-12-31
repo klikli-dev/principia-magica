@@ -468,5 +468,17 @@
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_encrusted_relic_hook",
     "trigger_target": "principiamagica:lost_knowledge/encrusted_relic",
     "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_meridian_dais",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_meridian_dais_hook",
+    "trigger_target": "principiamagica:meridian/meridian_dais",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_chain_routing",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_chain_routing_hook",
+    "trigger_target": "principiamagica:meridian/chain_routing",
+    "trigger_type": "modonomicon:entry_viewed_once"
   }
 ]

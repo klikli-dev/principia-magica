@@ -1,0 +1,19 @@
+{
+  "anchor": "aiming",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "recipe_mirror",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_mirror",
+    "recipe_id_1": "principiamagica:relay_mirror"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.meridian.celestial_optics.tab.recipe_mirror.title"
+  }
+}

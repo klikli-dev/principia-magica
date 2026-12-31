@@ -1,0 +1,38 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 4,
+  "centerpiece": "principiamagica:clay_lamp",
+  "result": {
+    "id": "principiamagica:moonveil_lamp"
+  },
+  "sky": "lunar_only",
+  "step_time": 120,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:kohl"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli",
+        "minecraft:amethyst_shard"
+      ],
+      "ka": 150
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:bitumen"
+        }
+      ],
+      "items": [
+        "minecraft:coal"
+      ],
+      "ka": 100
+    }
+  ]
+}

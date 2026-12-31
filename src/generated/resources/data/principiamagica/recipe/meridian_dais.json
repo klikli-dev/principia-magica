@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "principiamagica:brass_ingot",
+    "C": "principiamagica:natron",
+    "D": "minecraft:smooth_basalt",
+    "G": "minecraft:gold_ingot",
+    "S": "minecraft:sandstone"
+  },
+  "pattern": [
+    "BGB",
+    "SCS",
+    "DDD"
+  ],
+  "result": {
+    "id": "principiamagica:meridian_dais"
+  }
+}

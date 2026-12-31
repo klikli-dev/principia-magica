@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/splitter_prism"
+      },
+      "when": {
+        "combiner": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/splitter_prism_combiner"
+      },
+      "when": {
+        "combiner": "true"
+      }
+    }
+  ]
+}

@@ -24,6 +24,7 @@ import com.klikli_dev.principiamagica.content.libation.item.ClayPhialItem;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.SpoutSide;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
@@ -214,7 +215,7 @@ public class LibationGameTests {
     public static void tapIsNotTakenByTrough(GameTestHelper helper) {
         BlockPos trough = new BlockPos(3, 2, 3);
         BlockPos tap = new BlockPos(3, 2, 2);
-        helper.setBlock(trough, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(trough), Direction.SOUTH);
         ImbuingTroughBlockEntity be = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
 
         useItemOnHost(helper, trough, Direction.NORTH, new ItemStack(ItemRegistry.VESSEL_TAP.get()));
@@ -329,12 +330,12 @@ public class LibationGameTests {
      * Stored principles wait while the spout is closed, and drain into the trough below once the spout is open.
      */
     public static void slabDrainsOnlyThroughOpenSpout(GameTestHelper helper) {
-        BlockPos slab = new BlockPos(3, 2, 3);
-        BlockPos spout = new BlockPos(3, 2, 2);
+        BlockPos slab = new BlockPos(3, 3, 3);
+        BlockPos spout = new BlockPos(3, 3, 2);
         BlockPos trough = new BlockPos(3, 1, 2);
         helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
         helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-        helper.setBlock(trough, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(trough), Direction.SOUTH);
         LibationSlabBlockEntity be = stockSlab(helper, slab);
         ImbuingTroughBlockEntity troughBe = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
 
@@ -576,12 +577,12 @@ public class LibationGameTests {
      * moves on afterwards.
      */
     public static void drainStopsWhenStorageIsEmpty(GameTestHelper helper) {
-        BlockPos slab = new BlockPos(3, 2, 3);
-        BlockPos spout = new BlockPos(3, 2, 2);
+        BlockPos slab = new BlockPos(3, 3, 3);
+        BlockPos spout = new BlockPos(3, 3, 2);
         BlockPos trough = new BlockPos(3, 1, 2);
         helper.setBlock(slab, BlockRegistry.LIBATION_SLAB.get().defaultBlockState());
         helper.setBlock(spout, BlockRegistry.LIBATION_SPOUT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-        helper.setBlock(trough, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(trough), Direction.SOUTH);
         LibationSlabBlockEntity be = stockSlab(helper, slab);
         ImbuingTroughBlockEntity troughBe = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
 
@@ -609,7 +610,7 @@ public class LibationGameTests {
      */
     public static void syncThrottleFlushesRequestsAtTheInterval(GameTestHelper helper) {
         BlockPos trough = new BlockPos(3, 1, 3);
-        helper.setBlock(trough, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(trough), Direction.NORTH);
         ImbuingTroughBlockEntity be = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(trough));
         SyncThrottle throttle = new SyncThrottle(be);
 
@@ -862,7 +863,7 @@ public class LibationGameTests {
      */
     public static void libationTankOnlyAcceptsIdenticalChainsWithinLimits(GameTestHelper helper) {
         BlockPos pos = new BlockPos(3, 2, 3);
-        helper.setBlock(pos, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(pos), Direction.NORTH);
         ImbuingTroughBlockEntity trough = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
         LibationTank tank = trough.libationTank();
         Chain siltAsh = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
@@ -890,8 +891,8 @@ public class LibationGameTests {
     public static void fullTransferKeepsRemainder(GameTestHelper helper) {
         BlockPos from = new BlockPos(3, 2, 3);
         BlockPos to = new BlockPos(6, 2, 3);
-        helper.setBlock(from, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
-        helper.setBlock(to, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(from), Direction.NORTH);
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(to), Direction.NORTH);
         LibationTank source = ((ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(from))).libationTank();
         LibationTank target = ((ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(to))).libationTank();
         Chain siltAsh = Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 1));
@@ -919,8 +920,8 @@ public class LibationGameTests {
     public static void externalCapabilityWorksInMb(GameTestHelper helper) {
         BlockPos from = new BlockPos(3, 2, 3);
         BlockPos to = new BlockPos(6, 2, 3);
-        helper.setBlock(from, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
-        helper.setBlock(to, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(from), Direction.NORTH);
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(to), Direction.NORTH);
         LibationTank source = ((ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(from))).libationTank();
         LibationTank target = ((ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(to))).libationTank();
         ResourceHandler<FluidResource> sourceHandler = helper.getLevel().getCapability(Capabilities.Fluid.BLOCK, helper.absolutePos(from), Direction.UP);
@@ -961,7 +962,7 @@ public class LibationGameTests {
      */
     public static void libationTankSurvivesReload(GameTestHelper helper) {
         BlockPos pos = new BlockPos(3, 2, 3);
-        helper.setBlock(pos, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(pos), Direction.NORTH);
         ImbuingTroughBlockEntity trough = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
         Libation libation = Libation.ofVolume(Chain.of(new Link(PrincipleRegistry.SILT, 1), new Link(PrincipleRegistry.ASH, 2)), 333);
         trough.libationTank().set(libation);

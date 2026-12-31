@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "principiamagica:brass_ingot",
+    "G": "minecraft:glass_pane",
+    "S": "minecraft:sandstone"
+  },
+  "pattern": [
+    " B ",
+    "BGB",
+    " S "
+  ],
+  "result": {
+    "id": "principiamagica:lens_stand"
+  }
+}

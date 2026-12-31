@@ -1,0 +1,195 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/meridian_basalt",
+    "stone": "principiamagica:block/meridian_basalt",
+    "trim": "principiamagica:block/meridian_basalt_trim",
+    "col": "principiamagica:block/meridian_basalt_column",
+    "bronze": "principiamagica:block/meridian_bronze",
+    "gem": "principiamagica:block/meridian_gem_teal"
+  },
+  "elements": [
+    {
+      "name": "foot",
+      "from": [3, 0, 3],
+      "to": [13, 2, 13],
+      "faces": {
+        "north": { "uv": [3, 6, 13, 8], "texture": "#trim" },
+        "east": { "uv": [3, 6, 13, 8], "texture": "#trim" },
+        "south": { "uv": [3, 6, 13, 8], "texture": "#trim" },
+        "west": { "uv": [3, 6, 13, 8], "texture": "#trim" },
+        "up": { "uv": [3, 3, 13, 13], "texture": "#stone" },
+        "down": { "uv": [3, 3, 13, 13], "texture": "#stone", "cullface": "down" }
+      }
+    },
+    {
+      "name": "plinth",
+      "from": [4, 2, 4],
+      "to": [12, 4, 12],
+      "faces": {
+        "north": { "uv": [4, 8, 12, 10], "texture": "#trim" },
+        "east": { "uv": [4, 8, 12, 10], "texture": "#trim" },
+        "south": { "uv": [4, 8, 12, 10], "texture": "#trim" },
+        "west": { "uv": [4, 8, 12, 10], "texture": "#trim" },
+        "up": { "uv": [4, 4, 12, 12], "texture": "#stone" }
+      }
+    },
+    {
+      "name": "neck",
+      "from": [6, 4, 6],
+      "to": [10, 7, 10],
+      "faces": {
+        "north": { "uv": [0, 0, 4, 3], "texture": "#col" },
+        "east": { "uv": [0, 0, 4, 3], "texture": "#col" },
+        "south": { "uv": [0, 0, 4, 3], "texture": "#col" },
+        "west": { "uv": [0, 0, 4, 3], "texture": "#col" }
+      }
+    },
+    {
+      "name": "collar",
+      "from": [5, 7, 5],
+      "to": [11, 8, 11],
+      "faces": {
+        "north": { "uv": [5, 8, 11, 9], "texture": "#bronze" },
+        "east": { "uv": [5, 8, 11, 9], "texture": "#bronze" },
+        "south": { "uv": [5, 8, 11, 9], "texture": "#bronze" },
+        "west": { "uv": [5, 8, 11, 9], "texture": "#bronze" },
+        "up": { "uv": [5, 5, 11, 11], "texture": "#bronze" },
+        "down": { "uv": [5, 5, 11, 11], "texture": "#bronze" }
+      }
+    },
+    {
+      "name": "mount",
+      "from": [7, 8, 7],
+      "to": [9, 9.6, 9],
+      "faces": {
+        "north": { "uv": [7, 6.4, 9, 8], "texture": "#bronze" },
+        "east": { "uv": [7, 6.4, 9, 8], "texture": "#bronze" },
+        "south": { "uv": [7, 6.4, 9, 8], "texture": "#bronze" },
+        "west": { "uv": [7, 6.4, 9, 8], "texture": "#bronze" }
+      }
+    },
+    {
+      "name": "gem_0",
+      "from": [7, 9.6, 7],
+      "to": [9, 10.6, 9],
+      "shade": false,
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [2, 6, 4, 7], "texture": "#gem" },
+        "east": { "uv": [2, 6, 4, 7], "texture": "#gem" },
+        "south": { "uv": [2, 6, 4, 7], "texture": "#gem" },
+        "west": { "uv": [2, 6, 4, 7], "texture": "#gem" }
+      }
+    },
+    {
+      "name": "gem_1",
+      "from": [6, 10.6, 6],
+      "to": [10, 11.6, 10],
+      "shade": false,
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [1, 5, 5, 6], "texture": "#gem" },
+        "east": { "uv": [1, 5, 5, 6], "texture": "#gem" },
+        "south": { "uv": [1, 5, 5, 6], "texture": "#gem" },
+        "west": { "uv": [1, 5, 5, 6], "texture": "#gem" },
+        "down": { "uv": [8, 4, 11, 7], "texture": "#gem" }
+      }
+    },
+    {
+      "name": "gem_2",
+      "from": [5, 11.6, 5],
+      "to": [11, 14.6, 11],
+      "shade": false,
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [0, 2, 6, 5], "texture": "#gem" },
+        "east": { "uv": [0, 2, 6, 5], "texture": "#gem" },
+        "south": { "uv": [0, 2, 6, 5], "texture": "#gem" },
+        "west": { "uv": [0, 2, 6, 5], "texture": "#gem" },
+        "up": { "uv": [8, 0, 12, 4], "texture": "#gem" },
+        "down": { "uv": [8, 4, 11, 7], "texture": "#gem" }
+      }
+    },
+    {
+      "name": "gem_3",
+      "from": [6, 14.6, 6],
+      "to": [10, 15.6, 10],
+      "shade": false,
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [1, 1, 5, 2], "texture": "#gem" },
+        "east": { "uv": [1, 1, 5, 2], "texture": "#gem" },
+        "south": { "uv": [1, 1, 5, 2], "texture": "#gem" },
+        "west": { "uv": [1, 1, 5, 2], "texture": "#gem" },
+        "up": { "uv": [8, 0, 12, 4], "texture": "#gem" }
+      }
+    },
+    {
+      "name": "gem_4",
+      "from": [7, 15.6, 7],
+      "to": [9, 16.6, 9],
+      "shade": false,
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [2, 0, 4, 1], "texture": "#gem" },
+        "east": { "uv": [2, 0, 4, 1], "texture": "#gem" },
+        "south": { "uv": [2, 0, 4, 1], "texture": "#gem" },
+        "west": { "uv": [2, 0, 4, 1], "texture": "#gem" },
+        "up": { "uv": [9, 1, 11, 3], "texture": "#gem" }
+      }
+    },
+    {
+      "name": "shard_n",
+      "from": [7.25, 4, 4.5],
+      "to": [8.75, 8.5, 6],
+      "rotation": { "angle": -22.5, "axis": "x", "origin": [8, 4, 5.25] },
+      "faces": {
+        "north": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "east": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "south": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "west": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "up": { "uv": [7.25, 4.5, 8.75, 6], "texture": "#stone" }
+      }
+    },
+    {
+      "name": "shard_e",
+      "from": [10, 4, 7.25],
+      "to": [11.5, 8.5, 8.75],
+      "rotation": { "angle": -22.5, "axis": "z", "origin": [10.75, 4, 8] },
+      "faces": {
+        "north": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "east": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "south": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "west": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "up": { "uv": [10, 7.25, 11.5, 8.75], "texture": "#stone" }
+      }
+    },
+    {
+      "name": "shard_s",
+      "from": [7.25, 4, 10],
+      "to": [8.75, 8.5, 11.5],
+      "rotation": { "angle": 22.5, "axis": "x", "origin": [8, 4, 10.75] },
+      "faces": {
+        "north": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "east": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "south": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "west": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "up": { "uv": [7.25, 10, 8.75, 11.5], "texture": "#stone" }
+      }
+    },
+    {
+      "name": "shard_w",
+      "from": [4.5, 4, 7.25],
+      "to": [6, 8.5, 8.75],
+      "rotation": { "angle": 22.5, "axis": "z", "origin": [5.25, 4, 8] },
+      "faces": {
+        "north": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "east": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "south": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "west": { "uv": [0, 8, 1.5, 12.5], "texture": "#col" },
+        "up": { "uv": [4.5, 7.25, 6, 8.75], "texture": "#stone" }
+      }
+    }
+  ]
+}

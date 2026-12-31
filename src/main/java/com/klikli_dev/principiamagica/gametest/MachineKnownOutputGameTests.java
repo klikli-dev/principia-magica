@@ -23,6 +23,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBl
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.network.messages.MessageSetCraftTarget;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -119,7 +120,7 @@ public class MachineKnownOutputGameTests {
     }
 
     private static ImbuingTroughBlockEntity placeTrough(GameTestHelper helper, BlockPos rel) {
-        helper.setBlock(rel, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(rel), Direction.NORTH);
         return (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(rel));
     }
 

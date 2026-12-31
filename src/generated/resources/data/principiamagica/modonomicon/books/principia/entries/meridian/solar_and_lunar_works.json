@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:meridian",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_solar_and_lunar_works",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.meridian.solar_and_lunar_works.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.meridian.solar_and_lunar_works.description",
+  "icon": {
+    "id": "principiamagica:moonveil_lamp"
+  },
+  "id": "principiamagica:meridian/solar_and_lunar_works",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.meridian.solar_and_lunar_works.name",
+  "parents": [
+    {
+      "entry": "principiamagica:meridian/meridian_dais"
+    }
+  ],
+  "sort_number": 5,
+  "x": -2,
+  "y": 2
+}

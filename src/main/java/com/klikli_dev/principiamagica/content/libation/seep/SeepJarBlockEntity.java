@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.libation.seep;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
+import com.klikli_dev.principiamagica.content.libation.FixedSizeFluidStacksResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.libation.LiquidArea;
@@ -40,7 +41,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
@@ -146,7 +146,7 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
      * Client-only: the water shown, eased towards the synced water, see {@link #getDisplayedWater}.
      */
     private final AmountSmoother displayedWater = new AmountSmoother();
-    private final FluidStacksResourceHandler water = new WaterHandler();
+    private final FixedSizeFluidStacksResourceHandler water = new WaterHandler();
     private final ResourceHandler<FluidResource> fluidCapability = new ExtractOnlyResourceHandler(this.water);
     private Imbuement imbuement = new Imbuement(List.of());
     private int tickCounter;
@@ -913,7 +913,7 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
      * Holds the seeped water. Only water is accepted, and the capacity grows with the Silt of the imbuement.
      * Water that appears or runs out syncs at once, level changes are requested.
      */
-    private final class WaterHandler extends FluidStacksResourceHandler {
+    private final class WaterHandler extends FixedSizeFluidStacksResourceHandler {
         private WaterHandler() {
             super(1, BASE_CAPACITY);
         }

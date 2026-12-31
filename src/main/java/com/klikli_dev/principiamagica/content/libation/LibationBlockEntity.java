@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.libation;
 
+import com.klikli_dev.principiamagica.content.meridian.optics.MeridianFault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -19,6 +20,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Base of the libation block entities that are synced to the clients and interacted with by players.
@@ -28,6 +32,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * composed components, such as {@link LibationTank}, {@link LibationDrain} and {@link ProgressTracker}.
  */
 public abstract class LibationBlockEntity extends BlockEntity {
+
+    private @Nullable MeridianFault rayFailure;
 
     protected LibationBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -60,6 +66,23 @@ public abstract class LibationBlockEntity extends BlockEntity {
     }
 
     /**
+     * @return the ray fault this optic is the offending node of, synced to clients for the HUD, Jade and stylus hint.
+     */
+    public @Nullable MeridianFault rayFailure() {
+        return this.rayFailure;
+    }
+
+    public void setRayFailure(@Nullable MeridianFault failure) {
+        if (this.rayFailure == failure) {
+            return;
+        }
+        this.rayFailure = failure;
+        if (this.level != null && !this.level.isClientSide()) {
+            LibationUtils.sync(this);
+        }
+    }
+
+    /**
      * Drops the stack at the centre of the block, when the block entity is removed. Does nothing for empty stacks.
      */
     protected void dropItem(ItemStack stack) {
@@ -74,6 +97,20 @@ public abstract class LibationBlockEntity extends BlockEntity {
     protected void dropItems(ItemStack... stacks) {
         if (this.level != null) {
             Containers.dropContents(this.level, this.worldPosition, NonNullList.of(ItemStack.EMPTY, stacks));
+        }
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.rayFailure = input.read("ray_failure", MeridianFault.CODEC).orElse(null);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        if (this.rayFailure != null) {
+            output.store("ray_failure", MeridianFault.CODEC, this.rayFailure);
         }
     }
 

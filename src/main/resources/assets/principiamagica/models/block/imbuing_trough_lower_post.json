@@ -1,0 +1,72 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/imbuing_trough_crane",
+    "crane": "principiamagica:block/imbuing_trough_crane",
+    "upper": "principiamagica:block/imbuing_trough_upper"
+  },
+  "elements": [
+    {
+      "name": "perch",
+      "from": [5.5, 6.9, 11.5],
+      "to": [10.5, 8, 15.25],
+      "faces": {
+        "north": {"uv": [8, 9, 13, 10], "texture": "#crane"},
+        "south": {"uv": [8, 9, 13, 10], "texture": "#crane"},
+        "east": {"uv": [8, 9, 11.75, 10], "texture": "#crane"},
+        "west": {"uv": [8, 9, 11.75, 10], "texture": "#crane"},
+        "up": {"uv": [8, 12, 13, 15.75], "texture": "#crane"},
+        "down": {"uv": [8, 12, 13, 15.75], "texture": "#crane"}
+      }
+    },
+    {
+      "name": "breast",
+      "from": [6, 8, 12],
+      "to": [10, 14, 15],
+      "faces": {
+        "north": {"uv": [9, 4, 13, 10], "texture": "#upper"},
+        "south": {"uv": [12, 8, 16, 14], "texture": "#upper"},
+        "east": {"uv": [10, 4, 13, 10], "texture": "#upper"},
+        "west": {"uv": [9, 4, 12, 10], "texture": "#upper"},
+        "up": {"uv": [0, 8, 4, 11], "texture": "#upper"}
+      }
+    },
+    {
+      "name": "wing_w",
+      "from": [5.25, 8.5, 12.5],
+      "to": [6.1, 14.5, 15.5],
+      "faces": {
+        "north": {"uv": [5, 4, 6, 10], "texture": "#upper"},
+        "south": {"uv": [7, 4, 8, 10], "texture": "#upper"},
+        "east": {"uv": [8, 4, 5, 10], "texture": "#upper"},
+        "west": {"uv": [5, 4, 8, 10], "texture": "#upper"},
+        "up": {"uv": [5, 4, 6, 7], "texture": "#upper"},
+        "down": {"uv": [5, 9, 6, 10], "texture": "#upper"}
+      }
+    },
+    {
+      "name": "wing_e",
+      "from": [9.9, 8.5, 12.5],
+      "to": [10.75, 14.5, 15.5],
+      "faces": {
+        "north": {"uv": [5, 4, 6, 10], "texture": "#upper"},
+        "south": {"uv": [7, 4, 8, 10], "texture": "#upper"},
+        "east": {"uv": [8, 4, 5, 10], "texture": "#upper"},
+        "west": {"uv": [5, 4, 8, 10], "texture": "#upper"},
+        "up": {"uv": [5, 4, 6, 7], "texture": "#upper"},
+        "down": {"uv": [5, 9, 6, 10], "texture": "#upper"}
+      }
+    },
+    {
+      "name": "neck_base",
+      "from": [6.5, 14, 12.5],
+      "to": [9.5, 16, 15],
+      "faces": {
+        "north": {"uv": [2, 0, 5, 2], "texture": "#upper"},
+        "south": {"uv": [2, 0, 5, 2], "texture": "#upper"},
+        "east": {"uv": [2, 0, 5, 2], "texture": "#upper"},
+        "west": {"uv": [2, 0, 5, 2], "texture": "#upper"}
+      }
+    }
+  ]
+}

@@ -130,6 +130,16 @@ public class CreativeModeTabRegistry {
                 output.accept(ItemRegistry.SEEP_JAR.get());
                 acceptVariants(output, ItemRegistry.SEEP_JAR.get());
                 output.accept(ItemRegistry.PRINCIPLE_GAUGE.get());
+                output.accept(ItemRegistry.MERIDIAN_DAIS.get());
+                output.accept(ItemRegistry.CELESTIAL_COLLECTOR.get());
+                output.accept(ItemRegistry.RELAY_MIRROR.get());
+                output.accept(ItemRegistry.LENS_STAND.get());
+                output.accept(ItemRegistry.LIBATION_PRISM.get());
+                output.accept(ItemRegistry.SPLITTER_PRISM.get());
+                output.accept(ItemRegistry.ALABASTER_OBELISK.get());
+                output.accept(ItemRegistry.BRASS_OBELISK.get());
+                output.accept(ItemRegistry.LAPIS_OBELISK.get());
+                output.accept(ItemRegistry.MOONVEIL_LAMP.get());
                 output.accept(ItemRegistry.BLACK_EARTH.get());
                 output.accept(ItemRegistry.BLACK_EARTH_FARMLAND.get());
                 output.accept(ItemRegistry.WET_AXIOM_OF_HARVEST.get());

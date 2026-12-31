@@ -48,6 +48,9 @@ import com.klikli_dev.principiamagica.content.golem.workshop.client.WorkshopRend
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceRenderTypes;
 import com.klikli_dev.principiamagica.content.item.client.SandalsArmor;
 import com.klikli_dev.principiamagica.content.libation.LibationClientEffects;
+import com.klikli_dev.principiamagica.content.libation.client.AnointingPourParticleGroup;
+import com.klikli_dev.principiamagica.content.libation.client.AnointingPourParticleProvider;
+import com.klikli_dev.principiamagica.content.libation.client.AnointingPourRenderTypes;
 import com.klikli_dev.principiamagica.content.libation.client.CenserRangeRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ImbuingTroughRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
@@ -67,6 +70,9 @@ import com.klikli_dev.principiamagica.content.libation.client.PrincipleSplashPar
 import com.klikli_dev.principiamagica.client.tooltip.TooltipHandler;
 import com.klikli_dev.principiamagica.client.recipe.ClientRecipes;
 import com.klikli_dev.principiamagica.content.libation.client.LibationTint;
+import com.klikli_dev.principiamagica.content.meridian.client.MeridianDaisRenderer;
+import com.klikli_dev.principiamagica.content.meridian.client.MeridianSightingRenderer;
+import com.klikli_dev.principiamagica.content.meridian.client.OpticHeadRenderer;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
@@ -81,11 +87,14 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import com.klikli_dev.principiamagica.client.gui.GuiStyles;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -108,6 +117,7 @@ public class PrincipiaMagicaClient {
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterEntityRenderers);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterMenuScreens);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterParticleProviders);
+        modEventBus.addListener(PrincipiaMagicaClient::onRegisterParticleGroups);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterSpecialModelRenderers);
         modEventBus.addListener(PrincipiaMagicaClient::onRegisterFluidModels);
         modEventBus.addListener(WorkplaceRenderTypes::onRegisterRenderPipelines);
@@ -122,6 +132,7 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(workshopRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(CenserRangeRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(MeridianSightingRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(workplaceOverlay::onClientTick);
         NeoForge.EVENT_BUS.addListener(WorkshopInfoClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(WorkplaceInput::onMouseScrolling);
@@ -161,6 +172,12 @@ public class PrincipiaMagicaClient {
         NeoForge.EVENT_BUS.addListener(WorkshopHighlights::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientOrderBoard::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(TooltipHandler::onItemTooltip);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> AnointingPourParticleProvider.clear());
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
+            if (event.getLevel().isClientSide()) {
+                AnointingPourParticleProvider.clear();
+            }
+        });
     }
 
     public static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -187,6 +204,12 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FIRE_RISER.get(), FireRiserRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SEEP_JAR.get(), SeepJarRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.TABLET_SHELF.get(), TabletShelfRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.MERIDIAN_DAIS.get(), MeridianDaisRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.CELESTIAL_COLLECTOR.get(), OpticHeadRenderer::collector);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.RELAY_MIRROR.get(), OpticHeadRenderer::mirror);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LENS_STAND.get(), OpticHeadRenderer::lens);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_PRISM.get(), OpticHeadRenderer::libationPrism);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SPLITTER_PRISM.get(), OpticHeadRenderer::splitter);
     }
 
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
@@ -201,6 +224,11 @@ public class PrincipiaMagicaClient {
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ParticleTypeRegistry.PRINCIPLE_DRIP.get(), PrincipleDripParticle.Provider::new);
         event.registerSpriteSet(ParticleTypeRegistry.PRINCIPLE_SPLASH.get(), PrincipleSplashParticle.Provider::new);
+        event.registerSpecial(ParticleTypeRegistry.ANOINTING_POUR.get(), new AnointingPourParticleProvider());
+    }
+
+    public static void onRegisterParticleGroups(RegisterParticleGroupsEvent event) {
+        event.register(AnointingPourRenderTypes.GROUP, AnointingPourParticleGroup::new);
     }
 
     public static void onRegisterSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {

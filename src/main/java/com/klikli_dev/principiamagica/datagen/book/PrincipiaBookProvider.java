@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.datagen.book.firstprinciples.FirstPrincipl
 import com.klikli_dev.principiamagica.datagen.book.golems.GolemsCategoryProvider;
 import com.klikli_dev.principiamagica.datagen.book.khemia.KhemiaCategoryProvider;
 import com.klikli_dev.principiamagica.datagen.book.lostknowledge.LostKnowledgeCategoryProvider;
+import com.klikli_dev.principiamagica.datagen.book.meridian.MeridianCategoryProvider;
 import com.klikli_dev.principiamagica.datagen.book.works.WorksCategoryProvider;
 import com.klikli_dev.principiamagica.registry.CreativeModeTabRegistry;
 
@@ -36,6 +37,7 @@ public class PrincipiaBookProvider extends SingleBookSubProvider {
         this.add(new WorksCategoryProvider(this).generate());
         this.add(new GolemsCategoryProvider(this).generate());
         this.add(new LostKnowledgeCategoryProvider(this).generate());
+        this.add(new MeridianCategoryProvider(this).generate());
     }
 
     @Override

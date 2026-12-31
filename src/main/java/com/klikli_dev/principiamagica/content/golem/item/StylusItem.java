@@ -20,6 +20,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.PendingGlyph;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorageActions;
+import com.klikli_dev.principiamagica.content.meridian.optics.OpticNode;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.seal.SealClicks;
 import com.klikli_dev.principiamagica.network.Networking;
@@ -142,6 +143,12 @@ public class StylusItem extends Item {
             if (StylusWorkshopInteraction.containerWithoutGolem(serverLevel, player, stack, containerPos, containerFace, player.isShiftKeyDown())) {
                 return InteractionResult.SUCCESS;
             }
+        }
+
+        // Meridian Dais & aimable optics: when no golem is selected, clicking any optic aims/locks it (or activates the Dais).
+        if (!golemSelected && serverLevel.getBlockEntity(clicked) instanceof OpticNode optic) {
+            optic.onAimClicked(player, player.isShiftKeyDown());
+            return InteractionResult.SUCCESS;
         }
 
         if (!golemSelected) {
@@ -318,6 +325,10 @@ public class StylusItem extends Item {
         }
 
         if (WorkshopParts.isBuiltPart(level.getBlockState(pos))) {
+            return true;
+        }
+
+        if (level.getBlockEntity(pos) instanceof OpticNode) {
             return true;
         }
 

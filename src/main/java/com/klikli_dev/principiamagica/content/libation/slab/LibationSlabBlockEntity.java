@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
 import com.klikli_dev.principiamagica.content.chain.Settling;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
+import com.klikli_dev.principiamagica.content.libation.FixedSizeFluidStacksResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
 import com.klikli_dev.principiamagica.content.libation.LibationFlow;
@@ -51,7 +52,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.CombinedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
@@ -85,7 +85,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
 
     private final SyncThrottle sync = new SyncThrottle(this);
     private final OfferingQueue queue = new OfferingQueue(QUEUE_SIZE, () -> this.sync.syncNow());
-    private final FluidStacksResourceHandler water = new WaterHandler();
+    private final FixedSizeFluidStacksResourceHandler water = new WaterHandler();
     private final ResourceHandler<FluidResource> waterInput = new InsertOnlyResourceHandler<>(this.water);
     /**
      * The hand's top-off: fills the slab and voids the rest of the container, see {@link #topOffFromHand}.
@@ -597,7 +597,7 @@ public class LibationSlabBlockEntity extends LibationBlockEntity implements Liba
     /**
      * Holds water in mB. Only water is accepted. Water that appears or runs out syncs at once, the level changes are requested.
      */
-    private final class WaterHandler extends FluidStacksResourceHandler {
+    private final class WaterHandler extends FixedSizeFluidStacksResourceHandler {
         private WaterHandler() {
             super(1, WATER_CAPACITY);
         }

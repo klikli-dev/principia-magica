@@ -23,14 +23,10 @@ import org.jspecify.annotations.Nullable;
 public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughBlockEntity, LiquidRenderState> {
 
     /**
-     * Depth in pixels below the liquid surface at which the item floats, so it sits submerged slightly.
+     * Height in pixels where the target item rests on the raised central brass cradle of the 1×2 Anointing Basin.
      */
-    private static final float ITEM_SUBMERGE = 1.0F;
-    /**
-     * Height in pixels above the floor of the trough that the item never goes below, so it does not clip into the floor.
-     */
-    private static final float ITEM_FLOOR_CLEARANCE = 0.5F;
-    private static final float ITEM_SCALE = 0.3125F;
+    private static final float CRADLE_ITEM_Y = 11.5F;
+    private static final float ITEM_SCALE = 0.375F;
 
     private final ItemModelResolver itemModelResolver;
     private final SpriteGetter sprites;
@@ -59,7 +55,7 @@ public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughB
         LiquidRenderer.submit(state, poseStack, submitNodeCollector, this.sprites);
 
         if (!state.item.isEmpty()) {
-            // The item rests still in the trough, lying flat at the surface: no bobbing and no spinning
+            // The item sits elevated on the central brass cradle above the catch-basin liquid surface.
             float itemLevel = itemLevel(state.liquid, state.surfaceLevel);
             if (state.blockItem) {
                 // A block stands upright on the surface, its footprint is that of a flat item.
@@ -79,13 +75,12 @@ public class ImbuingTroughRenderer implements BlockEntityRenderer<ImbuingTroughB
     }
 
     /**
-     * The height of the item in pixels: just below the surface of the liquid, so it follows the amount, and clamped between the floor
-     * of the trough and its top. With no liquid the surface rests at the floor, so the item lies on the floor.
+     * The height of the item in pixels: elevated on the central brass cradle above the catch-basin liquid surface.
      *
      * @param liquid       the liquid area of the trough.
      * @param surfaceLevel the surface height in pixels, see {@link LiquidArea#surfaceLevel}.
      */
     static float itemLevel(LiquidArea liquid, float surfaceLevel) {
-        return Mth.clamp(surfaceLevel - ITEM_SUBMERGE, liquid.bottom() + ITEM_FLOOR_CLEARANCE, liquid.top());
+        return Math.max(CRADLE_ITEM_Y, surfaceLevel + 1.0F);
     }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "principiamagica:brass_ingot",
+    "G": "minecraft:glass",
+    "N": "principiamagica:natron",
+    "Q": "minecraft:quartz",
+    "S": "minecraft:sandstone"
+  },
+  "pattern": [
+    " Q ",
+    "GNG",
+    "SBS"
+  ],
+  "result": {
+    "id": "principiamagica:libation_prism"
+  }
+}

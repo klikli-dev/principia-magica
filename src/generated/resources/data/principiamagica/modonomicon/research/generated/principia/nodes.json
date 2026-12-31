@@ -1139,5 +1139,35 @@
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_encrusted_relic"
     ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_celestial_optics",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/meridian_meridian_dais"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_chain_routing",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/meridian_meridian_dais"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_splitter_prism",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/meridian_chain_routing"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_maat_and_isfet",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/meridian_meridian_dais"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_solar_and_lunar_works",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/meridian_meridian_dais"
+    ]
   }
 ]

@@ -27,7 +27,16 @@ import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.optics.MeridianBalance;
+import com.klikli_dev.principiamagica.content.meridian.optics.MeridianFault;
+import com.klikli_dev.principiamagica.content.meridian.optics.OpticNode;
+import com.klikli_dev.principiamagica.content.meridian.optics.SkyLightKind;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -80,6 +89,14 @@ public final class LibationInfo {
         // A riser has no block entity: its row points to the lift it belongs to
         if (state.getBlock() instanceof FireRiserBlock) {
             rows.add(riserRow(level, pos));
+        }
+
+        // The upper half of the 1×2 Imbuing Trough delegates HUD/Jade info to the lower half's block entity
+        if (state.getBlock() instanceof ImbuingTroughBlock && blockEntity == null) {
+            BlockPos lower = ImbuingTroughBlock.lowerOf(state, pos);
+            blockEntity = level.getBlockEntity(lower);
+            pos = lower;
+            state = level.getBlockState(lower);
         }
 
         if (blockEntity instanceof DryingSlabBlockEntity drying) {
@@ -142,6 +159,15 @@ public final class LibationInfo {
             rows.addAll(censerRows(censer, held));
         } else if (blockEntity instanceof GlazedLampBlockEntity lamp) {
             rows.addAll(lampRows(lamp, state));
+        } else if (blockEntity instanceof MeridianDaisBlockEntity dais) {
+            rows.addAll(meridianDaisRows(dais));
+        } else if (blockEntity instanceof LibationPrismBlockEntity prism) {
+            Libation libation = prism.getLibation();
+            rows.add(libationRow(libation, libation.volume() / (float) prism.libationTank().limits().maxVolume()));
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.meridian.aim", prism.aim().describe())));
+            addFaultRows(rows, prism.rayFailure());
+        } else if (blockEntity instanceof OpticNode optic) {
+            rows.addAll(opticRows(level, blockEntity, optic));
         } else if (blockEntity instanceof LibationContainer container) {
             Libation libation = container.getLibation();
             rows.add(libationRow(libation, libation.volume() / (float) container.libationTank().limits().maxVolume()));
@@ -167,6 +193,56 @@ public final class LibationInfo {
             }
         }
         return rows;
+    }
+
+    private static List<InfoRow> meridianDaisRows(MeridianDaisBlockEntity dais) {
+        List<InfoRow> rows = new ArrayList<>();
+        ItemStack held = dais.getItem();
+        if (!held.isEmpty()) {
+            rows.add(InfoRow.withItem(held, Component.translatable("hud.principiamagica.trough.input", held.getHoverName())));
+        }
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.meridian.sky", dais.syncedSky().displayName())));
+        MeridianBalance bal = dais.balance();
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.meridian.balance",
+                String.format(Locale.ROOT, "%.1f", bal.maat()),
+                String.format(Locale.ROOT, "%.1f", bal.netIsfet()))));
+        for (MeridianFault fault : dais.faults()) {
+            addFaultRows(rows, fault);
+        }
+        if (dais.isRunning()) {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.meridian.status." + dais.status().name().toLowerCase(Locale.ROOT),
+                    dais.stepIndex() + 1)));
+            if (dais.isfetGauge() > 0.0F) {
+                rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.meridian.isfet", (int) dais.isfetGauge()),
+                        Mth.clamp(dais.isfetGauge() / 100.0F, 0.0F, 1.0F), BURN_COLOR));
+            }
+        }
+        return rows;
+    }
+
+    private static List<InfoRow> opticRows(Level level, BlockEntity be, OpticNode optic) {
+        List<InfoRow> rows = new ArrayList<>();
+        if (be instanceof CelestialCollectorBlockEntity collector) {
+            SkyLightKind sky = collector.currentSkyLight(level);
+            int pct = Math.round(collector.currentIntensity(level, sky) * 100.0F);
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.meridian.collector", sky.displayName(), pct)));
+        } else if (be instanceof LensStandBlockEntity lens && !lens.getItem().isEmpty()) {
+            rows.add(InfoRow.withItem(lens.getItem(), Component.translatable("hud.principiamagica.trough.input", lens.getItem().getHoverName())));
+        }
+        if (optic.isAimable()) {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.meridian.aim", optic.aim().describe())));
+        }
+        if (optic.isSlipped()) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.meridian.slipped"), BURN_COLOR));
+        }
+        addFaultRows(rows, optic.rayFailure());
+        return rows;
+    }
+
+    private static void addFaultRows(List<InfoRow> rows, @Nullable MeridianFault fault) {
+        if (fault != null) {
+            rows.add(InfoRow.colored(fault.description(), InfoRow.PROBLEM_COLOR));
+        }
     }
 
     /**

@@ -140,7 +140,8 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
                 new LibationCategory(guiHelper),
                 new DryingCategory(guiHelper),
                 new ImbuingCategory(guiHelper),
-                new CrystallisationCategory(guiHelper)
+                new CrystallisationCategory(guiHelper),
+                new MeridianCategory(guiHelper)
         );
     }
 
@@ -149,6 +150,7 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         registration.addRecipes(JeiRecipeTypes.DISSOLUTION, dissolutions());
         registration.addRecipes(JeiRecipeTypes.DRYING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.DRYING.get())));
         registration.addRecipes(JeiRecipeTypes.IMBUING, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.IMBUING.get())));
+        registration.addRecipes(JeiRecipeTypes.MERIDIAN, List.copyOf(ClientRecipes.byType(RecipeTypeRegistry.MERIDIAN.get())));
 
         // A seed without items, like dense gold ore in a metal whose rate tag misses it, never matches: its recipe is not listed.
         List<RecipeHolder<CrystallisationRecipe>> crystallisations = ClientRecipes.byType(RecipeTypeRegistry.CRYSTALLISATION.get()).stream()
@@ -262,6 +264,7 @@ public class PrincipiaMagicaJeiPlugin implements IModPlugin {
         registration.addCraftingStation(JeiRecipeTypes.DRYING, ItemRegistry.DRYING_SLAB.get());
         registration.addCraftingStation(JeiRecipeTypes.IMBUING, ItemRegistry.IMBUING_TROUGH.get());
         registration.addCraftingStation(JeiRecipeTypes.CRYSTALLISATION, ItemRegistry.IMBUING_TROUGH.get());
+        registration.addCraftingStation(JeiRecipeTypes.MERIDIAN, ItemRegistry.MERIDIAN_DAIS.get());
     }
 
     /**

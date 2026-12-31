@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/meridian_obelisk_lapis",
+    "stone": "principiamagica:block/meridian_obelisk_lapis",
+    "side": "principiamagica:block/meridian_obelisk_lapis_block"
+  },
+  "elements": [
+    {
+      "name": "block",
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "north" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "east" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "south" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "west" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#stone", "cullface": "up" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#stone", "cullface": "down" }
+      }
+    }
+  ]
+}

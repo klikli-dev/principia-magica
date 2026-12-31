@@ -15,6 +15,12 @@ import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.RelayMirrorBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
@@ -41,6 +47,7 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerFluidStorage(hidden, VesselBlock.class);
         registration.registerFluidStorage(hidden, ChannelBlock.class);
         registration.registerFluidStorage(hidden, FireLiftBlock.class);
+        registration.registerFluidStorage(hidden, LibationPrismBlock.class);
         registration.registerItemStorage(HiddenItemStorage.INSTANCE, ImbuingTroughBlock.class);
         registration.registerItemStorage(HiddenItemStorage.INSTANCE, FireLiftBlock.class);
     }
@@ -58,6 +65,12 @@ public class PrincipiaMagicaJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(provider, FireRiserBlock.class);
         registration.registerBlockComponent(provider, CenserBlock.class);
         registration.registerBlockComponent(provider, GlazedLampBlock.class);
+        registration.registerBlockComponent(provider, MeridianDaisBlock.class);
+        registration.registerBlockComponent(provider, CelestialCollectorBlock.class);
+        registration.registerBlockComponent(provider, RelayMirrorBlock.class);
+        registration.registerBlockComponent(provider, LensStandBlock.class);
+        registration.registerBlockComponent(provider, LibationPrismBlock.class);
+        registration.registerBlockComponent(provider, SplitterPrismBlock.class);
         registration.registerFluidStorageClient(HiddenFluidStorage.INSTANCE);
         registration.registerItemStorageClient(HiddenItemStorage.INSTANCE);
         WorkshopJadeProvider workshopJade = new WorkshopJadeProvider();

@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 
 public final class LibationUtils {
@@ -205,6 +207,25 @@ public final class LibationUtils {
                                                                                                     @Nullable BlockEntityTicker<E> clientTick) {
         BlockEntityTicker<E> ticker = level.isClientSide() ? clientTick : serverTick;
         return type == expected ? (BlockEntityTicker<T>) ticker : null;
+    }
+
+    /**
+     * Fits a loaded stack list to the fixed number of slots of a resource handler: saved stacks keep their slots, missing slots are filled
+     * with the empty stack and entries beyond the slot count are dropped.
+     *
+     * @param loaded       the stack list read from a save or update tag.
+     * @param expectedSize the number of slots the handler was constructed with.
+     * @param emptyStack   the empty stack sentinel of the handler.
+     * @param <S>          the stack type.
+     * @return a mutable list with exactly {@code expectedSize} entries.
+     */
+    public static <S> NonNullList<S> fitStackList(List<S> loaded, int expectedSize, S emptyStack) {
+        NonNullList<S> fitted = NonNullList.withSize(expectedSize, emptyStack);
+        int copies = Math.min(expectedSize, loaded.size());
+        for (int i = 0; i < copies; i++) {
+            fitted.set(i, loaded.get(i));
+        }
+        return fitted;
     }
 
     /**

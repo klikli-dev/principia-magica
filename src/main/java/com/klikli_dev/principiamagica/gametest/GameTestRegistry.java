@@ -1349,6 +1349,14 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TROUGH_IS_PROCESSING_ONLY_WHILE_IT_WORKS =
             TEST_FUNCTIONS.register("trough_is_processing_only_while_it_works", () -> ImbuingGameTests::troughIsProcessingOnlyWhileItWorks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_TROUGH_TWO_BLOCK_LIFECYCLE =
+            TEST_FUNCTIONS.register("imbuing_trough_two_block_lifecycle_and_upper_capability", () -> ImbuingGameTests::troughTwoBlockLifecycleAndUpperCapability);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_TROUGH_LOADS_SHORT_ITEMS_LIST =
+            TEST_FUNCTIONS.register("imbuing_trough_loads_short_items_list", () -> ImbuingGameTests::imbuingTroughLoadsShortItemsList);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_TROUGH_LOADS_OVERLONG_ITEMS_LIST =
+            TEST_FUNCTIONS.register("imbuing_trough_loads_overlong_items_list", () -> ImbuingGameTests::imbuingTroughLoadsOverlongItemsList);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FIXED_SIZE_STACK_HANDLERS_LOAD_SHORT_AND_OVERLONG_LISTS =
+            TEST_FUNCTIONS.register("fixed_size_stack_handlers_load_short_and_overlong_lists", () -> ImbuingGameTests::fixedSizeStackHandlersLoadShortAndOverlongLists);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DRYING_SLAB_HOLDS_NO_LIBATION =
             TEST_FUNCTIONS.register("drying_slab_holds_no_libation", () -> ImbuingGameTests::dryingSlabHoldsNoLibation);
@@ -3313,6 +3321,62 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA =
             TEST_FUNCTIONS.register("imbuing_quickened_clay_consumes_exact_ka", () -> ImbuingGameTests::imbuingQuickenedClayConsumesExactKa);
+
+    // --- Meridian ---
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OPTIC_AIM_SNAPS_AND_LOCKS =
+            TEST_FUNCTIONS.register("meridian_optic_aim_snaps_and_locks", () -> MeridianGameTests::opticAimSnapsAndLocks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_CHAIN_ROUTING_SOLAR_CRAFT =
+            TEST_FUNCTIONS.register("meridian_chain_routing_solar_craft", () -> MeridianGameTests::chainRoutingSolarCraft);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_LUNAR_SETUP_CRAFTS_SHARED_RECIPE =
+            TEST_FUNCTIONS.register("meridian_lunar_setup_crafts_shared_recipe_with_dark_discount", () -> MeridianGameTests::lunarSetupCraftsSharedRecipeWithDarkDiscount);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_WRONG_ITEM_ORDER_REFUSES_RECIPE =
+            TEST_FUNCTIONS.register("meridian_wrong_item_order_refuses_recipe", () -> MeridianGameTests::wrongItemOrderRefusesRecipe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_SYMMETRY_AND_OBELISKS_IMPROVE_MAAT =
+            TEST_FUNCTIONS.register("meridian_symmetry_and_obelisks_improve_maat", () -> MeridianGameTests::symmetryAndObelisksImproveMaat);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_REFRACTION_SLIP_STALLS_AND_RESUMES =
+            TEST_FUNCTIONS.register("meridian_refraction_slip_stalls_and_resumes_when_reaimed", () -> MeridianGameTests::refractionSlipStallsAndResumesWhenReaimed);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_DAIS_BALANCE_SYNCS_THROUGH_UPDATE_TAG =
+            TEST_FUNCTIONS.register("meridian_dais_balance_syncs_through_update_tag", () -> MeridianGameTests::daisBalanceSyncsThroughUpdateTag);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_STRAIGHT_LINE_THROUGH_TWO_INGREDIENTS_FAILS =
+            TEST_FUNCTIONS.register("meridian_ray_straight_line_through_two_ingredients_fails", () -> MeridianRayGameTests::straightLineThroughTwoIngredientsFails);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_LAST_INGREDIENT_STRAIGHT_TO_DAIS_FAILS =
+            TEST_FUNCTIONS.register("meridian_ray_last_ingredient_straight_to_dais_fails", () -> MeridianRayGameTests::lastIngredientStraightToDaisFails);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_STRAIGHT_MIRROR_DOES_NOT_COUNT =
+            TEST_FUNCTIONS.register("meridian_ray_straight_mirror_does_not_count", () -> MeridianRayGameTests::straightMirrorDoesNotCount);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_ADJACENT_NODES_FAIL =
+            TEST_FUNCTIONS.register("meridian_ray_adjacent_nodes_fail", () -> MeridianRayGameTests::adjacentNodesFail);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_DIAGONAL_ADJACENT_NODES_FAIL =
+            TEST_FUNCTIONS.register("meridian_ray_diagonal_adjacent_nodes_fail", () -> MeridianRayGameTests::diagonalAdjacentNodesFail);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_ONE_BLOCK_GAP_WORKS =
+            TEST_FUNCTIONS.register("meridian_ray_one_block_gap_works", () -> MeridianRayGameTests::oneBlockGapWorks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_ONE_RAY_CANNOT_SERVE_TWO_PHASES =
+            TEST_FUNCTIONS.register("meridian_ray_one_ray_cannot_serve_two_phases", () -> MeridianRayGameTests::oneRayCannotServeTwoPhases);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_TWO_PHASE_SPLITTER_CRAFTS =
+            TEST_FUNCTIONS.register("meridian_ray_two_phase_splitter_crafts", () -> MeridianRayGameTests::twoPhaseSplitterCrafts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_TWO_PHASE_SEPARATE_COLLECTORS_CRAFTS =
+            TEST_FUNCTIONS.register("meridian_ray_two_phase_separate_collectors_crafts", () -> MeridianRayGameTests::twoPhaseSeparateCollectorsCrafts);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_ASSIGNMENT_ORDER_INDEPENDENT =
+            TEST_FUNCTIONS.register("meridian_ray_assignment_order_independent", () -> MeridianRayGameTests::assignmentOrderIndependent);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_TRUNK_CONTENT_BEFORE_SPLITTER_DOES_NOT_COUNT =
+            TEST_FUNCTIONS.register("meridian_ray_trunk_content_before_splitter_does_not_count", () -> MeridianRayGameTests::trunkContentBeforeSplitterDoesNotCount);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_LOOP_SAFE =
+            TEST_FUNCTIONS.register("meridian_ray_loop_safe", () -> MeridianRayGameTests::loopSafe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_RAY_COMBINER_MERGES_INTO_ONE_RAY =
+            TEST_FUNCTIONS.register("meridian_ray_combiner_merges_into_one_ray_and_resets_trunk", () -> MeridianRayGameTests::combinerMergesIntoOneRayAndResetsTrunk);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OBELISK_FORMS_TRANSITION =
+            TEST_FUNCTIONS.register("meridian_obelisk_forms_transition", () -> MeridianObeliskGameTests::formsTransitionAtOneTwoThreeAndFiveHigh);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OBELISK_BREAKING_MIDDLE =
+            TEST_FUNCTIONS.register("meridian_obelisk_breaking_middle_splits_runs", () -> MeridianObeliskGameTests::breakingMiddleSplitsRuns);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OBELISK_STACK_EXTENDS_WITH_ITEM =
+            TEST_FUNCTIONS.register("meridian_obelisk_stack_extends_with_item", () -> MeridianObeliskGameTests::stackExtendsWithSameItem);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OBELISK_INCOMPLETE_NEUTRAL =
+            TEST_FUNCTIONS.register("meridian_obelisk_incomplete_stacks_are_neutral", () -> MeridianObeliskGameTests::incompleteStacksAreNeutral);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OBELISK_PAIR_EQUAL_HEIGHT_KIND =
+            TEST_FUNCTIONS.register("meridian_obelisk_pair_needs_equal_height_and_kind", () -> MeridianObeliskGameTests::pairNeedsEqualHeightAndKind);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OBELISK_FORMS_BLOCK_BEAMS =
+            TEST_FUNCTIONS.register("meridian_obelisk_forms_block_beams", () -> MeridianObeliskGameTests::formsBlockBeams);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MERIDIAN_OBELISK_ITEM_DESCRIPTION =
+            TEST_FUNCTIONS.register("meridian_obelisk_item_uses_block_description", () -> MeridianObeliskGameTests::obeliskItemsUseBlockDescriptionId);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> IMBUING_PITCH_FROM_CHARCOAL =
             TEST_FUNCTIONS.register("imbuing_pitch_from_charcoal", () -> ImbuingGameTests::imbuingPitchFromCharcoal);
@@ -6596,6 +6660,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, DRYING_CLAY_PHIAL_DRIES, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, DRYING_SLAB_HOLDS_NO_LIBATION, environment, structure, 40, 0);
         registerTest(event, TROUGH_IS_PROCESSING_ONLY_WHILE_IT_WORKS, environment, structure, 40, 0);
+        registerTest(event, IMBUING_TROUGH_TWO_BLOCK_LIFECYCLE, environment, structure, 40, 0);
         registerTest(event, LIBATION_DRYING_SLAB_STALLS_WHEN_OUTPUT_IS_FULL, environment, structure, 1000 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_DRYING_SLAB_HOPPER_INSERTS_AND_EXTRACTS, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, LIBATION_SLAB_HOPPER_INSERTS_WASHABLE_ONLY, environment, structure, 40, 0);
@@ -6768,6 +6833,36 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
     private static void registerImbuingTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {
         registerTest(event, IMBUING_QUICKENED_CLAY_CONSUMES_EXACT_KA, environment, structure, 300, 0);
+        registerTest(event, IMBUING_TROUGH_LOADS_SHORT_ITEMS_LIST, environment, structure, 80, 0);
+        registerTest(event, IMBUING_TROUGH_LOADS_OVERLONG_ITEMS_LIST, environment, structure, 80, 0);
+        registerTest(event, FIXED_SIZE_STACK_HANDLERS_LOAD_SHORT_AND_OVERLONG_LISTS, environment, structure, 60, 0);
+        registerTest(event, MERIDIAN_OPTIC_AIM_SNAPS_AND_LOCKS, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_CHAIN_ROUTING_SOLAR_CRAFT, environment, structure, 200, 0);
+        registerTest(event, MERIDIAN_LUNAR_SETUP_CRAFTS_SHARED_RECIPE, environment, structure, 200, 0);
+        registerTest(event, MERIDIAN_WRONG_ITEM_ORDER_REFUSES_RECIPE, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_SYMMETRY_AND_OBELISKS_IMPROVE_MAAT, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_REFRACTION_SLIP_STALLS_AND_RESUMES, environment, structure, 220, 0);
+        registerTest(event, MERIDIAN_DAIS_BALANCE_SYNCS_THROUGH_UPDATE_TAG, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_STRAIGHT_LINE_THROUGH_TWO_INGREDIENTS_FAILS, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_LAST_INGREDIENT_STRAIGHT_TO_DAIS_FAILS, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_STRAIGHT_MIRROR_DOES_NOT_COUNT, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_ADJACENT_NODES_FAIL, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_DIAGONAL_ADJACENT_NODES_FAIL, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_ONE_BLOCK_GAP_WORKS, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_ONE_RAY_CANNOT_SERVE_TWO_PHASES, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_TWO_PHASE_SPLITTER_CRAFTS, environment, structure, 360, 0);
+        registerTest(event, MERIDIAN_RAY_TWO_PHASE_SEPARATE_COLLECTORS_CRAFTS, environment, structure, 360, 0);
+        registerTest(event, MERIDIAN_RAY_ASSIGNMENT_ORDER_INDEPENDENT, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_TRUNK_CONTENT_BEFORE_SPLITTER_DOES_NOT_COUNT, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_LOOP_SAFE, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_RAY_COMBINER_MERGES_INTO_ONE_RAY, environment, structure, 100, 0);
+        registerTest(event, MERIDIAN_OBELISK_FORMS_TRANSITION, environment, structure, 60, 0);
+        registerTest(event, MERIDIAN_OBELISK_BREAKING_MIDDLE, environment, structure, 60, 0);
+        registerTest(event, MERIDIAN_OBELISK_STACK_EXTENDS_WITH_ITEM, environment, structure, 60, 0);
+        registerTest(event, MERIDIAN_OBELISK_INCOMPLETE_NEUTRAL, environment, structure, 60, 0);
+        registerTest(event, MERIDIAN_OBELISK_PAIR_EQUAL_HEIGHT_KIND, environment, structure, 60, 0);
+        registerTest(event, MERIDIAN_OBELISK_FORMS_BLOCK_BEAMS, environment, structure, 60, 0);
+        registerTest(event, MERIDIAN_OBELISK_ITEM_DESCRIPTION, environment, structure, 60, 0);
         registerTest(event, IMBUING_PITCH_FROM_CHARCOAL, environment, structure, 300, 0);
         registerTest(event, IMBUING_AXIOM_TAKES_FIXED_KA_FROM_RICH_LIBATION, environment, structure, 300, 0);
         registerTest(event, IMBUING_AXIOM_TAKES_FIXED_KA, environment, structure, 300, 0);

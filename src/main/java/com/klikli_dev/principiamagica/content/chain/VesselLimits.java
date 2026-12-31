@@ -22,6 +22,16 @@ public record VesselLimits(int maxLinks, int maxMultiplicity, int maxVolume) {
     public static final VesselLimits T1 = new VesselLimits(4, 3, 2000);
 
     /**
+     * The limits of T2 vessels (e.g. Libation Prisms and future Refinement vessels).
+     */
+    public static final VesselLimits T2 = new VesselLimits(6, 5, 8000);
+
+    /**
+     * The limits of T3 vessels (Great Work).
+     */
+    public static final VesselLimits T3 = new VesselLimits(8, 8, 32000);
+
+    /**
      * The limits of the Lotus Vase and the Papyrus Vase, the pools that feed the Sema Table: the same chain limits, half the volume.
      */
     public static final VesselLimits VASE = new VesselLimits(4, 3, 1000);

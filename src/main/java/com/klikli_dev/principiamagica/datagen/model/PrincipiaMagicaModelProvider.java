@@ -26,6 +26,8 @@ import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.MeridianObeliskBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -151,6 +153,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
 
         slabBlockState(blockModels, BlockRegistry.LIBATION_SLAB.get());
         imbuingTroughBlockState(blockModels, BlockRegistry.IMBUING_TROUGH.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.IMBUING_TROUGH.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/imbuing_trough_item")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.DRYING_SLAB.get(), plainVariant("drying_slab")));
 
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.WABET_BASIN.get(), plainVariant("wabet_basin")));
@@ -205,6 +208,47 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_LIFT.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_lift")));
         riserBlockState(blockModels, BlockRegistry.LIBATION_RISER.get());
         itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_RISER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_riser")));
+
+        meridianModels(blockModels, itemModels);
+    }
+
+    private static void meridianModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.MERIDIAN_DAIS.get(), plainVariant("meridian_dais")));
+        itemModels.itemModelOutput.accept(ItemRegistry.MERIDIAN_DAIS.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/meridian_dais")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.CELESTIAL_COLLECTOR.get(), plainVariant("celestial_collector")));
+        itemModels.itemModelOutput.accept(ItemRegistry.CELESTIAL_COLLECTOR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/celestial_collector")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.RELAY_MIRROR.get(), plainVariant("relay_mirror")));
+        itemModels.itemModelOutput.accept(ItemRegistry.RELAY_MIRROR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/relay_mirror")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LENS_STAND.get(), plainVariant("lens_stand")));
+        itemModels.itemModelOutput.accept(ItemRegistry.LENS_STAND.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/lens_stand")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LIBATION_PRISM.get(), plainVariant("libation_prism")));
+        itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_PRISM.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_prism")));
+
+        MultiPartGenerator splitter = MultiPartGenerator.multiPart(BlockRegistry.SPLITTER_PRISM.get());
+        splitter.with(new ConditionBuilder().term(SplitterPrismBlock.COMBINER, false), plainVariant("splitter_prism"));
+        splitter.with(new ConditionBuilder().term(SplitterPrismBlock.COMBINER, true), plainVariant("splitter_prism_combiner"));
+        blockModels.blockStateOutput.accept(splitter);
+        itemModels.itemModelOutput.accept(ItemRegistry.SPLITTER_PRISM.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/splitter_prism")));
+
+        obeliskBlockState(blockModels, itemModels, BlockRegistry.ALABASTER_OBELISK.get(), ItemRegistry.ALABASTER_OBELISK.get(), "alabaster_obelisk");
+        obeliskBlockState(blockModels, itemModels, BlockRegistry.BRASS_OBELISK.get(), ItemRegistry.BRASS_OBELISK.get(), "brass_obelisk");
+        obeliskBlockState(blockModels, itemModels, BlockRegistry.LAPIS_OBELISK.get(), ItemRegistry.LAPIS_OBELISK.get(), "lapis_obelisk");
+
+        MultiPartGenerator moonveil = MultiPartGenerator.multiPart(BlockRegistry.MOONVEIL_LAMP.get());
+        moonveil.with(new ConditionBuilder().term(BlockStateProperties.LIT, true), plainVariant("moonveil_lamp"));
+        moonveil.with(new ConditionBuilder().term(BlockStateProperties.LIT, false), plainVariant("moonveil_lamp_off"));
+        blockModels.blockStateOutput.accept(moonveil);
+        itemModels.itemModelOutput.accept(ItemRegistry.MOONVEIL_LAMP.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/moonveil_lamp")));
+    }
+
+    private static void obeliskBlockState(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Item item, String name) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (MeridianObeliskBlock.Form form : MeridianObeliskBlock.Form.values()) {
+            generator.with(new ConditionBuilder().term(MeridianObeliskBlock.FORM, form),
+                    plainVariant(name + "_" + form.getSerializedName()));
+        }
+        blockModels.blockStateOutput.accept(generator);
+        itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(PrincipiaMagica.loc("block/" + name + "_block")));
     }
 
     /**
@@ -416,16 +460,25 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     }
 
     /**
-     * The trough is its core, and a wall on each side. A side with a spout on it has the notched wall, the others the plain one. The walls
-     * are modelled for north and turned to their side.
+     * The 1×2 Anointing Basin (Imbuing Trough): the lower half is its core, four walls (notched where a spout sits), and the
+     * rear crane post turned to its facing. The upper half is the pouring arch turned to the same facing.
      */
     private static void imbuingTroughBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
-        generator.with(plainVariant("imbuing_trough_core"));
+        generator.with(new ConditionBuilder().term(ImbuingTroughBlock.HALF, DoubleBlockHalf.LOWER), plainVariant("imbuing_trough_core"));
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BooleanProperty spout = ImbuingTroughBlock.spoutProperty(side);
-            generator.with(new ConditionBuilder().term(spout, false), plainVariant("imbuing_trough_wall").with(yRotation(side)));
-            generator.with(new ConditionBuilder().term(spout, true), plainVariant("imbuing_trough_wall_notched").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(ImbuingTroughBlock.HALF, DoubleBlockHalf.LOWER).term(spout, false),
+                    plainVariant("imbuing_trough_wall").with(yRotation(side)));
+            generator.with(new ConditionBuilder().term(ImbuingTroughBlock.HALF, DoubleBlockHalf.LOWER).term(spout, true),
+                    plainVariant("imbuing_trough_wall_notched").with(yRotation(side)));
+        }
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            generator.with(facingCondition(facing).term(ImbuingTroughBlock.HALF, DoubleBlockHalf.LOWER),
+                    plainVariant("imbuing_trough_lower_post").with(rotation));
+            generator.with(facingCondition(facing).term(ImbuingTroughBlock.HALF, DoubleBlockHalf.UPPER),
+                    plainVariant("imbuing_trough_upper").with(rotation));
         }
         blockModels.blockStateOutput.accept(generator);
     }

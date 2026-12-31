@@ -142,7 +142,7 @@ public class SpoutHostGameTests {
     // --- helpers ---
 
     private static ImbuingTroughBlockEntity placeTrough(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(ORIGIN), Direction.NORTH);
         return helper.getBlockEntity(ORIGIN, ImbuingTroughBlockEntity.class);
     }
 

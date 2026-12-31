@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.chain.Outcome;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.registry.AttachmentTypeRegistry;
@@ -636,7 +637,7 @@ public class SeekingScarabGameTests {
     }
 
     private static ImbuingTroughBlockEntity trough(GameTestHelper helper, BlockPos pos) {
-        helper.setBlock(pos, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(pos), Direction.NORTH);
         BlockEntity blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(pos));
         helper.assertTrue(blockEntity instanceof ImbuingTroughBlockEntity, "An imbuing trough should be at " + pos);
         return (ImbuingTroughBlockEntity) blockEntity;

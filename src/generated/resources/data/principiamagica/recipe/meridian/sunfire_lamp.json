@@ -1,0 +1,52 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 4,
+  "centerpiece": "principiamagica:glazed_lamp",
+  "centerpiece_patch": {
+    "principiamagica:imbuement": {
+      "links": [
+        {
+          "principle": "principiamagica:faience"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ]
+    }
+  },
+  "sky": "solar_only",
+  "step_time": 120,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:glaze"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "items": [
+        "minecraft:gold_ingot",
+        "principiamagica:pitch_cake"
+      ],
+      "ka": 150,
+      "min_intensity": 0.5
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:shard"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:glowstone_dust"
+      ],
+      "ka": 150,
+      "min_intensity": 0.5
+    }
+  ]
+}

@@ -26,6 +26,12 @@ import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBl
 import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
+import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.RelayMirrorBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -141,4 +147,22 @@ public class BlockEntityTypeRegistry {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PrincipleGaugeBlockEntity>> PRINCIPLE_GAUGE = BLOCK_ENTITY_TYPES.register("principle_gauge",
             () -> new BlockEntityType<>(PrincipleGaugeBlockEntity::new, BlockRegistry.PRINCIPLE_GAUGE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MeridianDaisBlockEntity>> MERIDIAN_DAIS = BLOCK_ENTITY_TYPES.register("meridian_dais",
+            () -> new BlockEntityType<>(MeridianDaisBlockEntity::new, BlockRegistry.MERIDIAN_DAIS.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CelestialCollectorBlockEntity>> CELESTIAL_COLLECTOR = BLOCK_ENTITY_TYPES.register("celestial_collector",
+            () -> new BlockEntityType<>(CelestialCollectorBlockEntity::new, BlockRegistry.CELESTIAL_COLLECTOR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RelayMirrorBlockEntity>> RELAY_MIRROR = BLOCK_ENTITY_TYPES.register("relay_mirror",
+            () -> new BlockEntityType<>(RelayMirrorBlockEntity::new, BlockRegistry.RELAY_MIRROR.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LensStandBlockEntity>> LENS_STAND = BLOCK_ENTITY_TYPES.register("lens_stand",
+            () -> new BlockEntityType<>(LensStandBlockEntity::new, BlockRegistry.LENS_STAND.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LibationPrismBlockEntity>> LIBATION_PRISM = BLOCK_ENTITY_TYPES.register("libation_prism",
+            () -> new BlockEntityType<>(LibationPrismBlockEntity::new, BlockRegistry.LIBATION_PRISM.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SplitterPrismBlockEntity>> SPLITTER_PRISM = BLOCK_ENTITY_TYPES.register("splitter_prism",
+            () -> new BlockEntityType<>(SplitterPrismBlockEntity::new, BlockRegistry.SPLITTER_PRISM.get()));
 }

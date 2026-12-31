@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.libation.lift;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.libation.DripEmitter;
+import com.klikli_dev.principiamagica.content.libation.FixedSizeItemStacksResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
@@ -39,7 +40,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
@@ -561,7 +561,7 @@ public class FireLiftBlockEntity extends LibationBlockEntity implements Libation
      * Holds the fuel of the firebox, a single stack. Hoppers and pipes insert fuel through {@link #fuelCapability}, extraction is not
      * allowed from the outside.
      */
-    private final class FuelHandler extends ItemStacksResourceHandler {
+    private final class FuelHandler extends FixedSizeItemStacksResourceHandler {
         private FuelHandler() {
             super(1);
         }

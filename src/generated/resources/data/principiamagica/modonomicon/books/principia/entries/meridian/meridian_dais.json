@@ -1,0 +1,24 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:meridian",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "description": "book.principiamagica.principia.meridian.meridian_dais.description",
+  "icon": {
+    "id": "principiamagica:meridian_dais"
+  },
+  "id": "principiamagica:meridian/meridian_dais",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.meridian.meridian_dais.name",
+  "sort_number": 0,
+  "x": 0,
+  "y": 0
+}

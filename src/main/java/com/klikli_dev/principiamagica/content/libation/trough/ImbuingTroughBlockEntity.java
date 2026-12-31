@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.chain.Outcome;
 import com.klikli_dev.principiamagica.content.chain.Outcome.Reason;
 import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.libation.AmountSmoother;
+import com.klikli_dev.principiamagica.content.libation.FixedSizeItemStacksResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationContainer;
 import com.klikli_dev.principiamagica.content.libation.LibationDrain;
@@ -27,6 +28,7 @@ import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingInput;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
+import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
@@ -48,7 +50,6 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
@@ -71,7 +72,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     private final SyncThrottle sync = new SyncThrottle(this);
     private final LibationTank tank = new LibationTank(VesselLimits.T1, this.sync, this::onTankChanged);
     private final LibationDrain drain = new LibationDrain(this.tank, this.sync);
-    private final ItemStacksResourceHandler items = new ItemHandler();
+    private final FixedSizeItemStacksResourceHandler items = new ItemHandler();
     private final ResourceHandler<ItemResource> itemCapability = new ImbuingTroughItemHandler(this.items);
     /**
      * The imbuing of the input item. Its rate is one per tick, it is not driven by the light.
@@ -187,8 +188,14 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
     }
 
     public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Fluid.BLOCK, BlockEntityTypeRegistry.IMBUING_TROUGH.get(), (trough, side) -> trough.tank);
-        event.registerBlockEntity(Capabilities.Item.BLOCK, BlockEntityTypeRegistry.IMBUING_TROUGH.get(), (trough, side) -> trough.itemCapability);
+        event.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, blockEntity, side) -> {
+            BlockPos lower = ImbuingTroughBlock.lowerOf(state, pos);
+            return level.getBlockEntity(lower) instanceof ImbuingTroughBlockEntity trough ? trough.tank : null;
+        }, BlockRegistry.IMBUING_TROUGH.get());
+        event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, blockEntity, side) -> {
+            BlockPos lower = ImbuingTroughBlock.lowerOf(state, pos);
+            return level.getBlockEntity(lower) instanceof ImbuingTroughBlockEntity trough ? trough.itemCapability : null;
+        }, BlockRegistry.IMBUING_TROUGH.get());
     }
 
     @Override
@@ -379,7 +386,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
         }
 
         ItemStack result = recipe.assemble(new CrystallisationInput(seed, libation));
-        int light = level.getMaxLocalRawBrightness(pos.above());
+        int light = Math.max(level.getMaxLocalRawBrightness(pos.above()), level.getBlockState(pos.above(2)).getLightEmission(level, pos.above(2)));
         if (light <= 0) {
             this.process.pause();
             this.setStatus(Reason.NO_LIGHT);
@@ -542,7 +549,7 @@ public class ImbuingTroughBlockEntity extends LibationBlockEntity implements Lib
      * Holds the input, the output and the byproduct. Changes sync to the clients at once, as the items are visible. Only items that an imbuing
      * or crystallisation recipe takes are valid in the input slot. The output and byproduct are filled by the trough only.
      */
-    private final class ItemHandler extends ItemStacksResourceHandler {
+    private final class ItemHandler extends FixedSizeItemStacksResourceHandler {
         private ItemHandler() {
             super(3);
         }

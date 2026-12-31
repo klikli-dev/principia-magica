@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.Principle;
@@ -169,7 +170,7 @@ public class NatronSpongeGameTests {
      * the spout drains, so the sponge is one way to empty it.
      */
     public static void spongeEmptiesTroughTank(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(ORIGIN), Direction.NORTH);
         ImbuingTroughBlockEntity trough = helper.getBlockEntity(ORIGIN, ImbuingTroughBlockEntity.class);
         trough.libationTank().fill(Libation.ofVolume(Chain.of(l("silt"), l("ash")), 100), false);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);

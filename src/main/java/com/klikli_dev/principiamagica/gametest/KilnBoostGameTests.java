@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntit
 import com.klikli_dev.principiamagica.content.libation.lamp.KilnBoost;
 import com.klikli_dev.principiamagica.content.libation.drying.DryingSlabBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
@@ -176,7 +177,7 @@ public class KilnBoostGameTests {
      * The Imbuing Trough imbues the charcoal into pitch in the boosted time: the imbuing needs no light.
      */
     public static void kilnBoostSpeedsUpImbuingTroughImbuing(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(ORIGIN), Direction.NORTH);
         ImbuingTroughBlockEntity trough = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(ORIGIN));
         ash(helper, LAMP, 1, true);
         int time = ImbuingGameTests.recipeTime(helper, "imbuing/pitch");
@@ -194,13 +195,13 @@ public class KilnBoostGameTests {
      * The Imbuing Trough crystallises the raw iron in the light: the light rate is boosted by one Ash, the light still needed.
      */
     public static void kilnBoostSpeedsUpImbuingTroughCrystallisation(GameTestHelper helper) {
-        helper.setBlock(ORIGIN, BlockRegistry.IMBUING_TROUGH.get().defaultBlockState());
-        helper.setBlock(ORIGIN.above(), Blocks.GLOWSTONE);
+        ImbuingTroughBlock.place(helper.getLevel(), helper.absolutePos(ORIGIN), Direction.NORTH);
+        helper.setBlock(ORIGIN.above(2), Blocks.GLOWSTONE);
         ImbuingTroughBlockEntity trough = (ImbuingTroughBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(ORIGIN));
         ash(helper, LAMP, 1, true);
         int time = ImbuingGameTests.recipeTime(helper, "crystallisation/ore_kernel_iron_from_raw");
 
-        LightSettle.then(helper, ORIGIN.above(), LibationFlow.FULL_LIGHT, () -> {
+        LightSettle.then(helper, ORIGIN.above(2), LibationFlow.FULL_LIGHT, () -> {
             trough.libationTank().set(Libation.ofVolume(SHARD, 250));
             insertItem(helper, ORIGIN, new ItemStack(Items.RAW_IRON));
             helper.runAfterDelay(boosted(time, 1.25F), () -> {
