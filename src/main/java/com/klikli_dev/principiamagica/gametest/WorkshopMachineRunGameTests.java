@@ -975,35 +975,4 @@ public class WorkshopMachineRunGameTests {
         helper.succeed();
     }
 
-    /**
-     * Old saves of a stuck batch load waiting: the batch keeps its recipe's limit, its loaded time and progress start anew, and the limit is checked
-     * again from zero. An old running batch keeps its progress, and a recipe without a limit waits forever.
-     */
-    public static void legacyStuckBatchLoadsAsWaitingWithFreshTimer(GameTestHelper helper) {
-        MachineRecipe limited = glassRecipe(Optional.of(5));
-        GlobalPos machine = GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(FURNACE_POS));
-        MachineBatch old = MachineBatch.started(UUID.randomUUID(), machine, new CraftPurpose.Stock(BlockPos.ZERO), limited, 1, 0);
-        MachineBatch beyond = old.polled(400, 0);
-        helper.assertTrue(MachineBatches.limitExceeded(beyond), "The old batch was past its limit before the save");
-        CompoundTag stuckTag = ((CompoundTag) MachineBatch.CODEC.encodeStart(NbtOps.INSTANCE, beyond).getOrThrow()).copy();
-        stuckTag.putInt("state", 1);
-        MachineBatch loaded = MachineBatch.CODEC.parse(NbtOps.INSTANCE, stuckTag).getOrThrow();
-        helper.assertTrue(loaded.loadedTicks() == 0 && loaded.progressAt() == 0,
-                "A stuck batch loads waiting with its timer starting anew, it is " + loaded);
-        helper.assertTrue(loaded.recipe().timeLimit().equals(Optional.of(5)), "The loaded stuck batch keeps its recipe's limit");
-        helper.assertTrue(!MachineBatches.limitExceeded(loaded.withLoadedTicks(80)), "The new timer does not expire before the five-second limit");
-        helper.assertTrue(MachineBatches.limitExceeded(loaded.withLoadedTicks(100)), "The new timer expires after the five-second limit");
-
-        CompoundTag runningTag = ((CompoundTag) MachineBatch.CODEC.encodeStart(NbtOps.INSTANCE, old.polled(60, 0)).getOrThrow()).copy();
-        runningTag.putInt("state", 0);
-        MachineBatch running = MachineBatch.CODEC.parse(NbtOps.INSTANCE, runningTag).getOrThrow();
-        helper.assertTrue(running.loadedTicks() == 60 && running.progressAt() == 0,
-                "An old running batch keeps its loaded time, it is " + running);
-
-        MachineBatch unlimited = MachineBatch.started(UUID.randomUUID(), machine, new CraftPurpose.Stock(BlockPos.ZERO),
-                glassRecipe(Optional.empty()), 1, 0).withLoadedTicks(1_000_000L);
-        helper.assertTrue(unlimited.recipe().timeLimit().isEmpty() && !MachineBatches.limitExceeded(unlimited),
-                "A recipe with no time limit waits forever, it is " + unlimited);
-        helper.succeed();
     }
-}

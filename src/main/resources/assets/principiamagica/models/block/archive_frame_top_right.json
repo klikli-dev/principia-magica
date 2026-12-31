@@ -1,0 +1,436 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/archive_frame",
+    "frame": "principiamagica:block/archive_frame",
+    "post": "principiamagica:block/archive_post"
+  },
+  "elements": [
+    {
+      "name": "cornice_corner_fillet_front",
+      "from": [
+        -2.75,
+        16,
+        -0.75
+      ],
+      "to": [
+        0,
+        17,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.75,
+            3,
+            0,
+            4
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            2.75,
+            4,
+            0,
+            12.75
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            2.75,
+            5,
+            0,
+            13.75
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            3,
+            8.75,
+            4
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_corner_fillet_back",
+      "from": [
+        -2.75,
+        16,
+        8
+      ],
+      "to": [
+        0,
+        17,
+        16.75
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.75,
+            3,
+            0,
+            4
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            2.75,
+            4,
+            0,
+            12.75
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            2.75,
+            5,
+            0,
+            13.75
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            3,
+            8.75,
+            4
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_corner_frieze_front",
+      "from": [
+        -3.25,
+        17,
+        -1.25
+      ],
+      "to": [
+        0,
+        19,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.25,
+            1,
+            0,
+            3
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            4,
+            0,
+            13.25
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            3.25,
+            5,
+            0,
+            14
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            9.25,
+            3
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_corner_frieze_back",
+      "from": [
+        -3.25,
+        17,
+        8
+      ],
+      "to": [
+        0,
+        19,
+        17.25
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.25,
+            1,
+            0,
+            3
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            4,
+            0,
+            13.25
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            3.25,
+            5,
+            0,
+            14
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            9.25,
+            3
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_corner_slab_front",
+      "from": [
+        -4,
+        19,
+        -2
+      ],
+      "to": [
+        0,
+        20,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            0,
+            1
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            0,
+            14
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            4,
+            5,
+            0,
+            14
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_corner_slab_back",
+      "from": [
+        -4,
+        19,
+        8
+      ],
+      "to": [
+        0,
+        20,
+        18
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4,
+            0,
+            0,
+            1
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            0,
+            14
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            4,
+            5,
+            0,
+            14
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "horn_front",
+      "from": [
+        -4,
+        20,
+        -2
+      ],
+      "to": [
+        -1,
+        22,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            4,
+            0,
+            6
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            3,
+            4,
+            0,
+            6
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            3,
+            4,
+            0,
+            6
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            6
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            2,
+            6
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "horn_back",
+      "from": [
+        -4,
+        20,
+        16
+      ],
+      "to": [
+        -1,
+        22,
+        18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            4,
+            0,
+            6
+          ],
+          "texture": "#frame"
+        },
+        "south": {
+          "uv": [
+            3,
+            4,
+            0,
+            6
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            3,
+            4,
+            0,
+            6
+          ],
+          "texture": "#frame"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            6
+          ],
+          "texture": "#frame"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            2,
+            6
+          ],
+          "texture": "#frame"
+        }
+      }
+    }
+  ]
+}

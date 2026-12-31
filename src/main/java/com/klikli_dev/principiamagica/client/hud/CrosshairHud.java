@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.client.render.workplace.Styl
 import com.klikli_dev.principiamagica.content.golem.workshop.board.client.WorldPickHud;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.client.WorldPickMode;
 import com.klikli_dev.principiamagica.content.golem.workshop.client.GolemWorkshopHud;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.client.OrreryPlacementHud;
 import com.klikli_dev.principiamagica.content.libation.client.LibationHud;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -65,7 +66,8 @@ public class CrosshairHud {
         }
         InfoPanel.Layout block = InfoPanel.layout(font, blockRows, maxWidth);
         List<InfoPanel.Layout> tools = new ArrayList<>();
-        for (List<InfoRow> rows : List.of(StylusHud.rows(minecraft), ImprintTabletHud.rows(minecraft), ScarabHud.rows(minecraft))) {
+        for (List<InfoRow> rows : List.of(StylusHud.rows(minecraft), ImprintTabletHud.rows(minecraft), ScarabHud.rows(minecraft),
+                OrreryPlacementHud.rows(minecraft))) {
             InfoPanel.Layout tool = InfoPanel.layout(font, rows, maxWidth);
             if (tool.height() > 0) {
                 tools.add(tool);

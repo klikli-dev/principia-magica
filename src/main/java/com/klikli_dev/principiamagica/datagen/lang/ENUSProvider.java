@@ -9,7 +9,6 @@ import com.klikli_dev.principiamagica.content.libation.lamp.LampType;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.modonomicon.api.datagen.LanguageProviderCache;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloTier;
 import com.klikli_dev.principiamagica.compat.jade.JadeUids;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -231,18 +230,26 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
                 "A coffer lined with pitch with 54 slots. Golems can sort items into it.");
         this.addTooltip(ItemRegistry.GLAZED_COFFER,
                 "A glazed coffer with 78 slots. Golems can sort items into it.");
-        this.addSiloTooltip(ItemRegistry.CLAY_SILO, SiloTier.CLAY);
-        this.addSiloTooltip(ItemRegistry.PITCH_SILO, SiloTier.PITCH_LINED);
-        this.addSiloTooltip(ItemRegistry.GLAZED_SILO, SiloTier.GLAZED);
+        this.addTooltip(ItemRegistry.ARCHIVE_SLATE,
+                "A block of the Slate Archive wall. Holds nine slots for the intermediates of an order of several steps while golems craft it.");
+        this.addTooltip(ItemRegistry.ARCHIVE_INDEX,
+                "The one block of a Slate Archive wall that links to the order board with the Stylus. Has no slots itself.");
         this.addTooltip(ItemRegistry.WORK_MAT,
                 "A golem crafts here. Without a mat it crafts beside a chest, and cannot make orders of several steps.");
-        this.addTooltip(ItemRegistry.PLANNING_DESK,
-                "Lets a workshop plan orders with more steps. Each further desk allows one more large order at a time.");
-    }
-
-    private void addSiloTooltip(Supplier<? extends Item> silo, SiloTier tier) {
-        this.addTooltip(silo, String.format(Locale.US,
-                "Holds the items of an order of several steps while golems craft it. Holds %,d items.", tier.capacity()));
+        this.addTooltip(ItemRegistry.SCRIBAL_ORRERY,
+                "Lets a workshop plan orders in more steps and run several at once. Water clocks, astrolabe rings and mirrored pairs around it add capacity; research caps the depth.");
+        this.addTooltip(ItemRegistry.WATER_CLOCK,
+                "Placed on the floor within four blocks of a scribal orrery: adds one parallel order, and one more for each mirrored pair. Tracks one active order, showing its progress and lighting up while it runs.\nHold it near an orrery to see free ghost spots above a sturdy floor; right-click a ghost to place it facing the orrery. Gold ghosts mirror an unpaired water clock.");
+        this.addTooltip(ItemRegistry.ASTROLABE_RING,
+                "Placed within four blocks of a scribal orrery: adds one plan depth, and one more for each mirrored pair. Research caps the depth.\nHold it near an orrery to see free ghost spots; right-click a ghost to place it in mid-air. Looking at empty air shows a free spot; sneak and scroll moves it. Gold ghosts mirror an unpaired ring.");
+        this.addTooltip(ItemRegistry.SLATE_PILLAR,
+                "Decorative slate pillar that connects vertically into a base, shaft and capital.");
+        this.addTooltip(ItemRegistry.SLATE_RELIEF,
+                "Decorative carved slate block.");
+        this.addTooltip(ItemRegistry.SLATE_RELIEF_INLAID,
+                "Decorative carved slate block with blue and gold inlay.");
+        this.addTooltip(ItemRegistry.SLATE_RELIEF_GILDED,
+                "Decorative carved slate block with a gilded inlay.");
     }
 
     private void addPrinciple(String name, String displayName, String description) {
@@ -374,19 +381,30 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("block.principiamagica.clay_coffer", "Clay Coffer");
         this.add("block.principiamagica.pitch_lined_coffer", "Pitch-Lined Coffer");
         this.add("block.principiamagica.glazed_coffer", "Glazed Coffer");
-        this.add("block.principiamagica.clay_silo", "Clay Silo");
-        this.add("block.principiamagica.pitch_silo", "Pitch-Lined Silo");
-        this.add("block.principiamagica.glazed_silo", "Glazed Silo");
+        this.add("block.principiamagica.archive_slate", "Archive Slate");
+        this.add("block.principiamagica.archive_index", "Archive Index");
         this.add("block.principiamagica.work_mat", "Work Mat");
-        this.add("block.principiamagica.planning_desk", "Planning Desk");
+        this.add("block.principiamagica.scribal_orrery", "Scribal Orrery");
+        this.add("block.principiamagica.water_clock", "Water Clock");
+        this.add("block.principiamagica.astrolabe_ring", "Astrolabe Ring");
+        this.add("block.principiamagica.slate_pillar", "Slate Pillar");
+        this.add("block.principiamagica.slate_relief", "Slate Relief");
+        this.add("block.principiamagica.slate_relief_inlaid", "Inlaid Slate Relief");
+        this.add("block.principiamagica.slate_relief_gilded", "Gilded Slate Relief");
         this.add("block.principiamagica.courtyard_paving", "Courtyard Paving");
         this.addTooltip(ItemRegistry.COURTYARD_PAVING,
                 "Stone paving for the workshop's courtyard. It is decoration, and does nothing in the workshop.");
-        this.add("gui.principiamagica.silo.tier", "Silo: %s");
-        this.add("gui.principiamagica.silo.used", "Holds %s of %s items");
-        this.add("gui.principiamagica.silo.order", "Order: %s");
-        this.add("gui.principiamagica.silo.unowned", "No order owns this silo");
-        this.add("gui.principiamagica.silo.order.unknown", "an order that is not known");
+        this.add("gui.principiamagica.archive.slate.used", "Slate: %s of %s slots used");
+        this.add("gui.principiamagica.archive.order", "Order: %s");
+        this.add("gui.principiamagica.archive.unowned", "No order owns this slate");
+        this.add("gui.principiamagica.archive.order.unknown", "an order that is not known");
+        this.add("gui.principiamagica.archive.size", "Wall: %s x %s");
+        this.add("gui.principiamagica.archive.used", "Used slots: %s of %s");
+        this.add("gui.principiamagica.archive.orders", "Orders using it: %s");
+        this.add("gui.principiamagica.archive.no_orders", "No order uses it");
+        this.add("gui.principiamagica.archive.unformed.needs_rectangle", "needs a filled rectangle of at least 2 by 2");
+        this.add("gui.principiamagica.archive.unformed.only_one_index", "only one index");
+        this.add("gui.principiamagica.archive.unformed.too_large", "too large");
         this.add("block.principiamagica.order_board", "Order Board");
         this.add("gui.principiamagica.workshop.board.none", "No workshop is connected to this board yet. Connect a golem with the Stylus.");
         this.add("gui.principiamagica.workshop.board.tab.craft", "Craft");
@@ -419,7 +437,7 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.queue.short.waiting_mat", "Waiting for a mat");
         this.add("gui.principiamagica.workshop.board.queue.short.unreachable_mat", "Mat blocked");
         this.add("gui.principiamagica.workshop.board.queue.short.unreachable_machine", "Machine blocked");
-        this.add("gui.principiamagica.workshop.board.queue.short.unreachable_silo", "Silo blocked");
+        this.add("gui.principiamagica.workshop.board.queue.short.unreachable_archive", "Archive blocked");
         this.add("gui.principiamagica.workshop.board.queue.short.unreachable_container", "Chest blocked");
         this.add("gui.principiamagica.workshop.board.queue.short.returning", "Returning %s");
         this.add("gui.principiamagica.workshop.board.queue.short.returning_full", "Storage full");
@@ -427,9 +445,9 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.queue.short.waiting_pickup", "Pickup");
         this.add("gui.principiamagica.workshop.board.queue.short.asleep", "Asleep");
         this.add("gui.principiamagica.workshop.board.queue.short.needs_mat", "No mat");
-        this.add("gui.principiamagica.workshop.board.queue.short.needs_silo", "No silo");
+        this.add("gui.principiamagica.workshop.board.queue.short.needs_archive", "No archive");
         this.add("gui.principiamagica.workshop.board.queue.short.waiting_place", "Waiting to plan");
-        this.add("gui.principiamagica.workshop.board.queue.short.waiting_silo_space", "Silos full");
+        this.add("gui.principiamagica.workshop.board.queue.short.waiting_archive_space", "Archive full");
         this.add("gui.principiamagica.workshop.board.queue.short.plan_too_large", "Too large");
         this.add("gui.principiamagica.workshop.board.queue.short.finished", "Delivered");
         this.add("gui.principiamagica.workshop.board.tab.stock", "Stock");
@@ -589,8 +607,8 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.plan.button.tooltip", "Show every step of the plan.");
         this.add("gui.principiamagica.workshop.board.plan.back.tooltip", "Back to the grid.");
         this.add("gui.principiamagica.workshop.board.plan.title", "%1$s x %2$s");
-        this.add("gui.principiamagica.workshop.board.plan.silo", "Silo space: needs %1$s, free %2$s");
-        this.add("gui.principiamagica.workshop.board.plan.silo.tooltip", "Golems collect the items in silos while they craft. Only empty silos count as free.");
+        this.add("gui.principiamagica.workshop.board.plan.archive", "Archive: needs %1$s, free %2$s");
+        this.add("gui.principiamagica.workshop.board.plan.archive.tooltip", "Golems keep intermediates, surplus and waiting targets in archive walls while they craft. Raw items stay in storage and are fetched directly. Only empty slates count as free.");
         this.add("gui.principiamagica.workshop.board.plan.cut", "More rows are not shown.");
         this.add("gui.principiamagica.workshop.board.plan.cell.stock", "%1$s: %2$s from stock");
         this.add("gui.principiamagica.workshop.board.plan.cell.hand", "%1$s: golems craft %2$s first");
@@ -605,22 +623,22 @@ this.add("block.principiamagica.natron_bed", "Natron Bed");
         this.add("gui.principiamagica.workshop.board.plan.how.stock.tooltip", "The storage holds it.");
         this.add("gui.principiamagica.workshop.board.plan.how.missing", "missing");
         this.add("gui.principiamagica.workshop.board.plan.how.missing.tooltip", "Not in storage in this amount. Add it to the storage.");
-        this.add("gui.principiamagica.workshop.board.plan.blocker.no_silo", "Waits: no silo is loaded.");
-        this.add("gui.principiamagica.workshop.board.plan.blocker.no_silo.tooltip", "Golems need a linked silo to collect the items in. Come near it.");
+        this.add("gui.principiamagica.workshop.board.plan.blocker.no_archive", "Waits: no archive wall is loaded.");
+        this.add("gui.principiamagica.workshop.board.plan.blocker.no_archive.tooltip", "Golems need a linked archive wall to store intermediate items in. Come near it.");
         this.add("gui.principiamagica.workshop.board.plan.blocker.no_mat", "Waits: no work mat is loaded.");
         this.add("gui.principiamagica.workshop.board.plan.blocker.no_mat.tooltip", "Golems need a linked work mat to craft on. Come near it.");
-        this.add("gui.principiamagica.workshop.board.plan.blocker.no_place", "Waits for a free planning place.");
-        this.add("gui.principiamagica.workshop.board.plan.blocker.no_place.tooltip", "Another order in steps is running. Wait for it, or link another planning desk.");
-        this.add("gui.principiamagica.workshop.board.plan.blocker.silo_space", "Waits: the silos lack room.");
-        this.add("gui.principiamagica.workshop.board.plan.blocker.silo_space.tooltip", "Not enough empty silo space. Link another silo, or order fewer.");
+        this.add("gui.principiamagica.workshop.board.plan.blocker.no_place", "Waits for a free parallel order.");
+        this.add("gui.principiamagica.workshop.board.plan.blocker.no_place.tooltip", "Every parallel order is running. Wait for one to finish, or place more water clocks around a scribal orrery.");
+        this.add("gui.principiamagica.workshop.board.plan.blocker.archive_space", "Waits: the archive lacks room.");
+        this.add("gui.principiamagica.workshop.board.plan.blocker.archive_space.tooltip", "Not enough empty archive slots. Link another wall, or order fewer.");
         this.add("gui.principiamagica.workshop.board.plan.blocker.too_large", "Too large to plan. Order fewer.");
         this.add("gui.principiamagica.workshop.board.plan.blocker.too_large.tooltip", "This order takes too many crafts for one plan. Order fewer at a time.");
         this.add("gui.principiamagica.workshop.board.plan.blocker.no_machine", "Waits: a step has no marked machine.");
         this.add("gui.principiamagica.workshop.board.plan.blocker.no_machine.tooltip", "A step needs a machine. Link one, and mark it for this work.");
         this.add("gui.principiamagica.workshop.board.plan.blocker.missing", "Missing items: the order waits for them.");
         this.add("gui.principiamagica.workshop.board.plan.blocker.missing.tooltip", "Put the missing items in the storage, then the golems start.");
-        this.add("gui.principiamagica.workshop.board.plan.blocker.needs_parts", "Golems could craft it: add silo and mat.");
-        this.add("gui.principiamagica.workshop.board.plan.blocker.needs_parts.tooltip", "Golems could craft the missing items: needs a silo and a work mat.");
+        this.add("gui.principiamagica.workshop.board.plan.blocker.needs_parts", "Golems could craft it: add archive and mat.");
+        this.add("gui.principiamagica.workshop.board.plan.blocker.needs_parts.tooltip", "Golems could craft the missing items: needs an archive and a work mat.");
         this.add("gui.principiamagica.workshop.board.preview.waiting", "Counting the ingredients...");
         this.add("gui.principiamagica.workshop.board.preview.crafts.zero", "%1$s crafts make %2$s");
         this.add("gui.principiamagica.workshop.board.preview.crafts.one", "%1$s craft makes %2$s");
@@ -766,23 +784,39 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.workshop.board.hint.open", "%s: open");
         this.add("hud.principiamagica.workshop.board.machines", "Machines: %s");
         this.add("hud.principiamagica.workshop.board.machines.making", "%1$s making");
-        this.add("hud.principiamagica.workshop.desk.depth.zero", "Plans up to %s steps");
-        this.add("hud.principiamagica.workshop.desk.depth.one", "Plans %s step");
-        this.add("hud.principiamagica.workshop.desk.depth.other", "Plans up to %s steps");
-        this.add("hud.principiamagica.workshop.desk.places", "Large orders at once: %s");
+        this.add("hud.principiamagica.workshop.orrery.orders", "Parallel orders in use: %s/%s");
+        this.add("hud.principiamagica.workshop.orrery.depth", "Plan depth: %s");
+        this.add("hud.principiamagica.workshop.orrery.depth_capped", "Depth capped by research at %s");
+        this.add("hud.principiamagica.workshop.orrery.clocks", "Water clocks: %s");
+        this.add("hud.principiamagica.workshop.orrery.rings", "Astrolabe rings: %s");
+        this.add("hud.principiamagica.workshop.orrery.pairs", "Mirrored pairs: %s");
+        this.add("hud.principiamagica.orrery.placement.orders", "Parallel orders %s -> %s");
+        this.add("hud.principiamagica.orrery.placement.depth", "Plan depth %s -> %s");
+        this.add("hud.principiamagica.orrery.placement.mirrored_pair", " (mirrored pair)");
+        this.add("hud.principiamagica.orrery.placement.outside_range", "Outside the orrery's range");
+        this.add("hud.principiamagica.orrery.placement.clock_cap", "Already at %s water clocks");
+        this.add("hud.principiamagica.orrery.placement.depth_capped", "Depth capped by research");
         this.add("hud.principiamagica.workshop.mat.free", "Free");
         this.add("hud.principiamagica.workshop.mat.crafts", "%s crafts %s");
         this.add("hud.principiamagica.workshop.mat.works", "%s works here");
         this.add("hud.principiamagica.workshop.shelf.tablets", "Tablets: %s of %s");
         this.add("hud.principiamagica.workshop.shelf.makes", "Makes %s");
         this.add("hud.principiamagica.workshop.shelf.hint.add", "%s with a recipe tablet: add it");
-        this.add("hud.principiamagica.workshop.silo.used", "%s of %s");
-        this.add("hud.principiamagica.workshop.silo.order", "For the order: %s");
-        this.add("hud.principiamagica.workshop.silo.no_order", "No order uses it");
+        this.add("hud.principiamagica.workshop.archive.size", "Wall: %s x %s");
+        this.add("hud.principiamagica.workshop.archive.used", "%s of %s slots");
+        this.add("hud.principiamagica.workshop.archive.orders", "Orders using it: %s");
+        this.add("hud.principiamagica.workshop.archive.no_order", "No order uses it");
+        this.add("hud.principiamagica.workshop.archive.reason.needs_rectangle", "needs a filled rectangle of at least 2 by 2");
+        this.add("hud.principiamagica.workshop.archive.reason.only_one_index", "only one index");
+        this.add("hud.principiamagica.workshop.archive.reason.too_large", "too large");
         this.add("hud.principiamagica.workshop.machine.idle", "Idle");
         this.add("hud.principiamagica.workshop.machine.making", "Making %s, %s of %s");
+        this.add("hud.principiamagica.workshop.water_clock.no_orrery", "No orrery in range");
+        this.add("hud.principiamagica.workshop.water_clock.idle", "Idle");
+        this.add("hud.principiamagica.workshop.water_clock.tracking", "Tracking %s: %s%%");
         this.add("config.principiamagica.block_hud", "Block info in HUD");
         this.add("config.principiamagica.jade_info", "Block info in Jade");
+        this.add("config.principiamagica.orrery_placement_ghosts", "Orrery placement ghosts");
         this.add("config.principiamagica.sight_eye_scroll_slot", "Scroll to the Sight eye slot");
         this.add("config.principiamagica.eye_slot_anchor", "Sight eye slot position");
         this.add("config.principiamagica.eye_slot_anchor.hotbar_right", "Right of hotbar");
@@ -1575,7 +1609,8 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.not_crafter", "Only crafting golems can join a workshop");
         this.add("message.principiamagica.workshop.part.not_linked", "Not linked to a workshop. Link it with the Stylus.");
         this.add("message.principiamagica.workshop.part.mat", "A golem of this workshop crafts here");
-        this.add("message.principiamagica.workshop.part.desk", "Plans up to %s steps. Large orders at once: %s");
+        this.add("message.principiamagica.workshop.part.orrery", "Plans up to %s steps deep and allows %s parallel orders. Water clocks: %s, astrolabe rings: %s, mirrored pairs: %s.");
+        this.add("message.principiamagica.workshop.part.orrery.depth_capped", "Research caps the depth at %s.");
         this.add("message.principiamagica.workshop.two_boards", "Golem already belongs to another board");
         this.add("message.principiamagica.workshop.members_full", "This workshop already has the maximum of %d golems");
         this.add("message.principiamagica.workshop.board_restored", "Restored %d links (%d skipped)");
@@ -1597,12 +1632,12 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.order.waiting_mat", "Waiting for a free work mat. Link another to go faster.");
         this.add("message.principiamagica.workshop.order.unreachable_mat", "No golem can reach the work mat. Clear a way to it.");
         this.add("message.principiamagica.workshop.order.unreachable_machine", "No golem can reach the machine. Clear a way to it.");
-        this.add("message.principiamagica.workshop.order.unreachable_silo", "No golem can reach the silo. Clear a way to it.");
+        this.add("message.principiamagica.workshop.order.unreachable_archive", "No golem can reach an archive wall. Clear a way to it.");
         this.add("message.principiamagica.workshop.order.unreachable_container", "No golem can reach the container. Clear a way to it.");
         this.add("message.principiamagica.workshop.order.needs_mat", "Golems need a work mat to craft the missing items. Link one with the Stylus.");
-        this.add("message.principiamagica.workshop.order.needs_silo", "Golems need a silo to craft the missing items. Link one with the Stylus.");
-        this.add("message.principiamagica.workshop.order.waiting_place", "Waiting for a free planning place.");
-        this.add("message.principiamagica.workshop.order.waiting_silo_space", "The silos lack room for the plan. Link another silo, or order fewer.");
+        this.add("message.principiamagica.workshop.order.needs_archive", "Golems need an archive wall to craft the missing items. Link one with the Stylus.");
+        this.add("message.principiamagica.workshop.order.waiting_place", "Waiting for a free parallel order. Add water clocks around a scribal orrery, or wait for one to finish.");
+        this.add("message.principiamagica.workshop.order.waiting_archive_space", "The archive lacks slots for the plan. Link another wall, or order fewer.");
         this.add("message.principiamagica.workshop.order.plan_too_large", "Too large to plan. Cancel it and order fewer at a time.");
         this.add("message.principiamagica.workshop.order.queued", "Waiting for a golem");
         this.add("message.principiamagica.workshop.order.unreachable", "The delivery container is in an unloaded area");
@@ -1613,9 +1648,9 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.order.processing", "A machine is making it");
         this.add("message.principiamagica.workshop.order.asleep", "Asleep: part of the workshop is not loaded. It goes on when it loads.");
         this.add("message.principiamagica.workshop.order.collecting", "The golems collect the items in the order's delivery record.");
-        this.add("message.principiamagica.workshop.order.collecting_of", "The golems collect the items: %s of %s are in the silos.");
+        this.add("message.principiamagica.workshop.order.collecting_of", "The golems collect the items: %s of %s are in the delivery record.");
         this.add("message.principiamagica.workshop.order.returning", "The golems return %s items to the storage.");
-        this.add("message.principiamagica.workshop.order.returning_full", "The storage is full: %s items stay in the silos until it has room.");
+        this.add("message.principiamagica.workshop.order.returning_full", "The storage is full: %s items stay in the archive slates until it has room.");
         this.add("message.principiamagica.workshop.order.waiting_items.zero", "Waiting for %s more items. Add them to the storage.");
         this.add("message.principiamagica.workshop.order.waiting_items.one", "Waiting for %s more item. Add it to the storage.");
         this.add("message.principiamagica.workshop.order.waiting_items.other", "Waiting for %s more items. Add them to the storage.");
@@ -1634,6 +1669,9 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.workshop.part_linked", "Part linked to the workshop");
         this.add("message.principiamagica.workshop.part_linked_replaced_link", "Machine linked to the workshop, its container link is removed");
         this.add("message.principiamagica.workshop.part_linked_elsewhere", "That machine is linked to another workshop");
+        this.add("message.principiamagica.workshop.archive.needs_rectangle", "needs a filled rectangle of at least 2 by 2");
+        this.add("message.principiamagica.workshop.archive.only_one_index", "only one index");
+        this.add("message.principiamagica.workshop.archive.too_large", "too large");
         this.add("message.principiamagica.stylus.workstation_linked", "Workstation linked");
         this.add("message.principiamagica.stylus.workstation_replaced", "Workstation replaced");
         this.add("message.principiamagica.stylus.workstation_unlinked", "Workstation unlinked");

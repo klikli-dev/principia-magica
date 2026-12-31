@@ -188,20 +188,20 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
     }
 
     /**
-     * The built parts of a workshop that the board counts: its tablet shelves, silos, work mats and planning desks. They are counted as the parts
-     * are linked, whether their blocks are loaded or not.
+     * The built parts of a workshop that the board counts: its tablet shelves, archive walls, work mats and scribal orreries. They are counted as
+     * the parts are linked, whether their blocks are loaded or not.
      *
-     * @param shelves the tablet shelves
-     * @param silos   the silos
-     * @param mats    the work mats
-     * @param desks   the planning desks
+     * @param shelves   the tablet shelves
+     * @param archives  the archive walls
+     * @param mats      the work mats
+     * @param orreries  the scribal orreries
      */
-    public record PartCounts(int shelves, int silos, int mats, int desks) {
+    public record PartCounts(int shelves, int archives, int mats, int orreries) {
         public static final StreamCodec<RegistryFriendlyByteBuf, PartCounts> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, PartCounts::shelves,
-                ByteBufCodecs.VAR_INT, PartCounts::silos,
+                ByteBufCodecs.VAR_INT, PartCounts::archives,
                 ByteBufCodecs.VAR_INT, PartCounts::mats,
-                ByteBufCodecs.VAR_INT, PartCounts::desks,
+                ByteBufCodecs.VAR_INT, PartCounts::orreries,
                 PartCounts::new);
     }
 
@@ -305,8 +305,8 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
         /**
          * The progress of a production's order.
          *
-         * @param collected how many items the silos of the production hold
-         * @param needed    how many items the production needs from the storage in all
+         * @param collected for crafting, how many crafts are finished of all crafts; for returning, how many items the archives still hold
+         * @param needed    for crafting, how many crafts there are in all; for returning, how many archive items the storage has no room for
          */
         public record Progress(int collected, int needed) {
             public static final StreamCodec<RegistryFriendlyByteBuf, Progress> STREAM_CODEC = StreamCodec.composite(
@@ -333,7 +333,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      * @param kind     the exact item
      * @param amount   the target amount across the whole workshop
      * @param current  the total count across all linked containers, or -1 if paused because part of storage is unloaded
-     * @param onWay    how many are currently being crafted, carried, or produced in silos for this target
+     * @param onWay    how many are currently being crafted, carried, or produced in archives for this target
      * @param status   the target's current status
      * @param conflict whether this item is part of a mutual recipe dependency conflict
      * @param making   what the multi-step production of this target does, if active
@@ -366,7 +366,7 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
         /**
          * The production or machine state of a target.
          *
-         * @param state       collecting, crafting (delivering shows as crafting, as on the orders' rows) or returning
+         * @param state       crafting (delivering shows as crafting, as on the orders' rows) or returning
          * @param progress    the numbers of the state, as on an order's row, see {@link OrderRow#progress()}
          */
         public record Making(OrderAccounting.State state, OrderRow.Progress progress) {
@@ -398,20 +398,20 @@ public record WorkshopSnapshot(Settings settings, Info info, List<OrderRow> acti
      */
     static PartCounts partCounts(Workshop workshop) {
         int shelves = 0;
-        int silos = 0;
+        int archives = 0;
         int mats = 0;
-        int desks = 0;
+        int orreries = 0;
         for (WorkshopPart part : workshop.parts()) {
             switch (part.kind()) {
                 case SHELF -> shelves++;
-                case SILO -> silos++;
+                case ARCHIVE -> archives++;
                 case MAT -> mats++;
-                case DESK -> desks++;
+                case ORRERY -> orreries++;
                 case MACHINE -> {
                 }
             }
         }
-        return new PartCounts(shelves, silos, mats, desks);
+        return new PartCounts(shelves, archives, mats, orreries);
     }
 
     /**

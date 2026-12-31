@@ -12,24 +12,25 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The part of the order board's preview that shows how the golems would make an order in steps: what comes from stock, what they make first, what
- * is missing, the silo space, and the plan as a tree. It is computed only; nothing is started or reserved, see
+ * is missing, the archive slots, and the plan as a tree. It is computed only; nothing is started or reserved, see
  * {@link com.klikli_dev.principiamagica.content.golem.workshop.ProductionPreviews}. Every list is bounded, so the packet is.
  *
  * @param blocker    why the production cannot start now, or {@link Blocker#NONE}
  * @param crafts     how many crafts the steps run; zero when no complete plan could be shown
  * @param steps      how many steps the plan has
- * @param siloNeeded the silo space the plan needs
- * @param siloFree   the free space in the workshop's loaded silos that no order owns
+ * @param slotsNeeded the archive slots the plan needs
+ * @param slotsFree   the free slots in the workshop's loaded archives that no order owns
  * @param stock      what the plan takes from the storage, per item, at most {@link #MAX_ITEMS}
  * @param make       what the golems make before the item itself, per item, at most {@link #MAX_ITEMS}
  * @param missing    what is neither in stock nor craftable, per item, at most {@link #MAX_ITEMS}
  * @param tree       the plan as indented rows, the item of the order first, at most {@link #MAX_NODES}
  * @param cut        whether the tree has more rows than it carries
  */
-public record PlanPreview(Blocker blocker, int crafts, int steps, int siloNeeded, int siloFree, List<Entry> stock, List<Make> make,
+public record PlanPreview(Blocker blocker, int crafts, int steps, int slotsNeeded, int slotsFree, List<Entry> stock, List<Make> make,
                           List<Entry> missing, List<Node> tree, boolean cut) {
 
     public static final int MAX_ITEMS = 24;
@@ -41,21 +42,21 @@ public record PlanPreview(Blocker blocker, int crafts, int steps, int siloNeeded
     public enum Blocker {
         /** Nothing stands in the way. */
         NONE,
-        /** No linked silo is loaded. */
-        NO_SILO,
+        /** No linked archive wall is loaded. */
+        NO_ARCHIVE,
         /** The plan has a craft step, and no linked work mat is loaded. */
         NO_MAT,
         /** Every planning place of the workshop is taken. */
         NO_PLACE,
-        /** The free silos do not hold the plan. */
-        SILO_SPACE,
+        /** The free archive slates do not hold the plan. */
+        ARCHIVE_SPACE,
         /** The plan is beyond the planner's bounds. */
         TOO_LARGE,
         /** A step needs a machine, and none is marked for it. */
         NO_MACHINE,
         /** Some items are neither in stock nor craftable. */
         MISSING,
-        /** The workshop lacks a silo or a work mat, and golems with both could make the item: the answer is only this hint. */
+        /** The workshop lacks an archive or a work mat, and golems with both could make the item: the answer is only this hint. */
         NEEDS_PARTS
     }
 
@@ -120,7 +121,7 @@ public record PlanPreview(Blocker blocker, int crafts, int steps, int siloNeeded
             PlanPreview::encode, PlanPreview::decode);
 
     /**
-     * @return the answer that only hints at what a silo and a work mat would do, see {@link Blocker#NEEDS_PARTS}
+     * @return the answer that only hints at what an archive and a work mat would do, see {@link Blocker#NEEDS_PARTS}
      */
     public static PlanPreview needsParts() {
         return new PlanPreview(Blocker.NEEDS_PARTS, 0, 0, 0, 0, List.of(), List.of(), List.of(), List.of(), false);
@@ -139,8 +140,8 @@ public record PlanPreview(Blocker blocker, int crafts, int steps, int siloNeeded
         ordinal(Blocker.values()).encode(buf, preview.blocker);
         buf.writeVarInt(preview.crafts);
         buf.writeVarInt(preview.steps);
-        buf.writeVarInt(preview.siloNeeded);
-        buf.writeVarInt(preview.siloFree);
+        buf.writeVarInt(preview.slotsNeeded);
+        buf.writeVarInt(preview.slotsFree);
         Entry.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_ITEMS)).encode(buf, preview.stock);
         Make.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_ITEMS)).encode(buf, preview.make);
         Entry.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_ITEMS)).encode(buf, preview.missing);

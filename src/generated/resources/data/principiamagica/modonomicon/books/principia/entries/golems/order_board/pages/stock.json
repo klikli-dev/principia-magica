@@ -5,7 +5,7 @@
   },
   "id": "stock",
   "show_title_separator": true,
-  "sort_number": 7,
+  "sort_number": 10,
   "text": "book.principiamagica.principia.golems.order_board.stock.text",
   "title": "book.principiamagica.principia.golems.order_board.stock.title"
 }

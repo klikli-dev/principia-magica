@@ -1,0 +1,11 @@
+{
+  "parent": "principiamagica:block/archive_slate",
+  "textures": {
+    "particle": "principiamagica:block/archive_side_unformed",
+    "front": "principiamagica:block/archive_slate_unformed",
+    "side": "principiamagica:block/archive_side_unformed",
+    "recess": "principiamagica:block/archive_recess_unformed",
+    "back": "principiamagica:block/archive_back_unformed",
+    "blank": "principiamagica:block/archive_blank_unformed"
+  }
+}

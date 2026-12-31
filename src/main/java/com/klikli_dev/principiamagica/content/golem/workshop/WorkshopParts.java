@@ -7,10 +7,14 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 import com.klikli_dev.principiamagica.Config;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.ai.behaviour.ContainerAccess;
-import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveIndexBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveStructure;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWall;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWalls;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.ScribalOrreryBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +22,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.Optional;
 
@@ -61,24 +64,44 @@ public final class WorkshopParts {
     }
 
     /**
-     * @return whether the block is one of the workshop's own parts by its type: a tablet shelf, a silo, a work mat or a planning desk. These are
-     * linked by their type and never need an item capability, so the stylus treats them as parts without a machine check.
+     * @return whether the block is one of the workshop's own parts by its type: a tablet shelf, an archive wall block, a work mat or a
+     * scribal orrery. These are linked by their type and never need an item capability, so the stylus treats them as parts without a
+     * machine check.
      */
     public static boolean isBuiltPart(BlockState state) {
         Block block = state.getBlock();
-        return block instanceof TabletShelfBlock || block instanceof SiloBlock || block instanceof WorkMatBlock || block instanceof PlanningDeskBlock;
+        return block instanceof TabletShelfBlock || block instanceof ArchiveBlock || block instanceof WorkMatBlock || block instanceof ScribalOrreryBlock;
     }
 
     /**
-     * The position a part is linked at. A silo is linked by its lower half, so its upper half links the lower one; every other position is its own.
+     * The position a part is linked at. An archive wall is linked by its index: clicking any block of a formed wall resolves to that
+     * wall's index; an unformed archive block resolves to itself so the click can say why it is not formed. Every other position is its own.
      *
      * @return the position of the part the click at the position is about. Never loads a chunk.
      */
     public static BlockPos linkPosition(ServerLevel level, BlockPos pos) {
-        if (level.hasChunkAt(pos) && level.getBlockState(pos).getBlock() instanceof SiloBlock && level.getBlockState(pos).getValue(SiloBlock.HALF) == DoubleBlockHalf.UPPER) {
-            return pos.below();
+        if (level.hasChunkAt(pos) && level.getBlockState(pos).getBlock() instanceof ArchiveBlock) {
+            return ArchiveWalls.formedWall(level, pos).map(ArchiveWall::index).orElse(pos.immutable());
         }
         return pos.immutable();
+    }
+
+    /**
+     * @return why an archive block is not part of a formed wall, or empty if it is formed or not an archive block
+     */
+    public static Optional<ArchiveStructure.Reason> archiveProblem(ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) {
+            return Optional.empty();
+        }
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof ArchiveBlock)) {
+            return Optional.empty();
+        }
+        Optional<ArchiveWall> wall = ArchiveWalls.formedWall(level, pos);
+        if (wall.isPresent() && ArchiveWalls.availability(level, wall.get()) != ArchiveWalls.Availability.BROKEN) {
+            return Optional.empty();
+        }
+        return Optional.of(ArchiveWalls.reasonAt(level, pos));
     }
 
     /**
@@ -128,15 +151,17 @@ public final class WorkshopParts {
         if (block instanceof TabletShelfBlock) {
             return Optional.of(PartKind.SHELF);
         }
-        if (block instanceof SiloBlock) {
-            // The silo is linked by its lower half only, the upper half is no part of its own
-            return state.getValue(SiloBlock.HALF) == DoubleBlockHalf.LOWER ? Optional.of(PartKind.SILO) : Optional.empty();
+        if (block instanceof ArchiveBlock) {
+            // An archive wall is linked by its index only; an unformed or broken block is no part of its own
+            Optional<ArchiveWall> wall = block instanceof ArchiveIndexBlock ? ArchiveWalls.wallAtIndex(level, pos) : Optional.empty();
+            return wall.isPresent() && ArchiveWalls.availability(level, wall.get()) != ArchiveWalls.Availability.BROKEN
+                    ? Optional.of(PartKind.ARCHIVE) : Optional.empty();
         }
         if (block instanceof WorkMatBlock) {
             return Optional.of(PartKind.MAT);
         }
-        if (block instanceof PlanningDeskBlock) {
-            return Optional.of(PartKind.DESK);
+        if (block instanceof ScribalOrreryBlock) {
+            return Optional.of(PartKind.ORRERY);
         }
         return canMark(level, pos, viaBoard) ? Optional.of(PartKind.MACHINE) : Optional.empty();
     }
@@ -164,19 +189,20 @@ public final class WorkshopParts {
         }
 
         BlockState state = level.getBlockState(pos);
-        return !(state.getBlock() instanceof TabletShelfBlock) && markable(state, false) && ContainerAccess.exposesItemCapability(level, pos);
+        return !(state.getBlock() instanceof TabletShelfBlock) && !(state.getBlock() instanceof ArchiveBlock)
+                && markable(state, false) && ContainerAccess.exposesItemCapability(level, pos);
     }
 
     /**
-     * @return whether the block is a block of the kind: a tablet shelf for a shelf, a lower silo half for a silo, a work mat for a mat, a planning desk
-     * for a desk. A machine is never judged by its type, see {@link #broken}.
+     * @return whether the block is a block of the kind: a tablet shelf for a shelf, an archive index for an archive, a work mat for a
+     * mat, a scribal orrery for an orrery. A machine is never judged by its type, see {@link #broken}.
      */
     public static boolean isOfKind(BlockState state, PartKind kind) {
         return switch (kind) {
             case SHELF -> state.getBlock() instanceof TabletShelfBlock;
-            case SILO -> state.getBlock() instanceof SiloBlock && state.getValue(SiloBlock.HALF) == DoubleBlockHalf.LOWER;
+            case ARCHIVE -> state.getBlock() instanceof ArchiveIndexBlock;
             case MAT -> state.getBlock() instanceof WorkMatBlock;
-            case DESK -> state.getBlock() instanceof PlanningDeskBlock;
+            case ORRERY -> state.getBlock() instanceof ScribalOrreryBlock;
             case MACHINE -> true;
         };
     }

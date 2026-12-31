@@ -66,7 +66,7 @@ public final class ProductionUnionGameTests {
                 List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.COAL, 8), new ItemStack(Items.STICK, 2))),
                 List.of(ProductionStartGameTests.chestTablet(helper), CraftingGameTests.torchTablet(helper),
                         CraftingGameTests.tablet(helper, null, Items.CHARCOAL, null, null, Items.STICK, null, null, null, null)));
-        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L);
+        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L, false);
         Workshops.of(scene.level()).update(scene.workshop(), workshop -> workshop.withOrders(List.of(order)));
         var workshop = Workshops.of(scene.level()).get(scene.workshop()).orElseThrow();
         Productions.Result result = Productions.tryStart(scene.level(), workshop, order);
@@ -91,7 +91,7 @@ public final class ProductionUnionGameTests {
 
     /**
      * The only tablet with the chest's recipe is taken away before any golem claims the step. The production makes the step it still can, waits a while, then
-     * ends and returns the planks: it does not hold its silo for good.
+     * ends and returns the planks: it does not hold its archive for good.
      */
     public static void tabletGoneEndsTheProduction(GameTestHelper helper) {
         ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 2,

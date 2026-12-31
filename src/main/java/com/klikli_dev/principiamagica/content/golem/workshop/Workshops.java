@@ -10,8 +10,6 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftClaim;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipes;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.RunChooser;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
-import com.klikli_dev.principiamagica.content.golem.workplace.shared.GroupKind;
-import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import net.minecraft.world.item.ItemStack;
 import com.mojang.datafixers.util.Pair;
@@ -19,8 +17,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Decoder;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.Encoder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.slf4j.Logger;
 import net.minecraft.core.BlockPos;
@@ -53,7 +49,7 @@ import java.util.function.UnaryOperator;
  * Kept apart from the shared storages: a storage is deleted with its last golem, but a workshop keeps its board, its orders and its parts
  * until the board itself is broken. A batch is kept here too, so it outlives the golem that put the crafts into its machine.
  * <p>
- * Saved as a list of workshops, with the batches beside them. The saved form before batches existed is the plain list of workshops, and still loads.
+ * Saved as a compound with the workshops, the batches and the other server-wide state beside them.
  */
 public class Workshops extends SavedData {
 
@@ -167,13 +163,11 @@ public class Workshops extends SavedData {
     private static final Codec<List<SavedSpot>> SPOT_LIST = LenientLists.of(SavedSpot.CODEC, "workshop member spot");
     private static final Codec<List<UUID>> TOKEN_LIST = LenientLists.of(UUIDUtil.CODEC, "board token")
             .validate(list -> list.size() > MAX_BOARD_TOKENS ? DataResult.error(() -> "Too many board tokens") : DataResult.success(list));
-    private static final Codec<List<UUID>> MIGRATED_STORAGE_LIST = LenientLists.of(UUIDUtil.CODEC, "migrated storage")
-            .validate(list -> list.size() > MAX_WORKSHOPS ? DataResult.error(() -> "Too many migrated storages") : DataResult.success(list));
-
     /**
-     * The form with batches, craftables, digests, delivery records, productions, claims, member spots, used board tokens and migrated storages.
+     * The saved form: the workshops, with the batches, craftables, digests, delivery records, productions, claims, member spots and used board tokens
+     * beside them.
      */
-    private static final Codec<Workshops> WITH_BATCHES = RecordCodecBuilder.create(instance -> instance.group(
+    public static final Codec<Workshops> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             WORKSHOP_LIST.fieldOf("workshops").forGetter(Workshops::toList),
             BATCH_LIST.optionalFieldOf("batches", List.of()).forGetter(Workshops::batchList),
             CACHE_LIST.optionalFieldOf("craftables", List.of()).forGetter(Workshops::cacheList),
@@ -182,32 +176,8 @@ public class Workshops extends SavedData {
             PRODUCTION_LIST.optionalFieldOf("productions", List.of()).forGetter(Workshops::productionList),
             CLAIM_LIST.optionalFieldOf("claims", List.of()).forGetter(Workshops::claimList),
             SPOT_LIST.optionalFieldOf("spots", List.of()).forGetter(Workshops::spotList),
-            TOKEN_LIST.optionalFieldOf("used_board_tokens", List.of()).forGetter(Workshops::usedTokenList),
-            MIGRATED_STORAGE_LIST.optionalFieldOf("migrated_storages", List.of()).forGetter(Workshops::migratedStorageList)
+            TOKEN_LIST.optionalFieldOf("used_board_tokens", List.of()).forGetter(Workshops::usedTokenList)
     ).apply(instance, Workshops::fromSaved));
-
-    /**
-     * The form without batches, craftables, digests, records or productions: the plain list of workshops, as it was saved before they existed. Written
-     * whenever none of them runs or is known, so a save like that is the same as before.
-     */
-    private static final Codec<Workshops> WITHOUT_BATCHES = WORKSHOP_LIST.xmap(Workshops::fromList, Workshops::toList);
-
-    /**
-     * Writes the plain list when no batch runs, no craftables are kept, no record is open and no production runs, and the compound otherwise. Reads
-     * either form.
-     */
-    private static final Encoder<Workshops> ENCODER = new Encoder<>() {
-        @Override
-        public <T> DataResult<T> encode(Workshops data, DynamicOps<T> ops, T prefix) {
-            return data.batches.isEmpty() && data.craftables.isEmpty() && data.digests.isEmpty() && data.records.isEmpty()
-                    && data.productions.isEmpty() && data.claims.isEmpty() && data.spots.isEmpty() && data.usedBoardTokens.isEmpty()
-                    && data.migratedStorages.isEmpty()
-                    ? WITHOUT_BATCHES.encode(data, ops, prefix)
-                    : WITH_BATCHES.encode(data, ops, prefix);
-        }
-    };
-
-    public static final Codec<Workshops> CODEC = Codec.of(ENCODER, Codec.withAlternative(WITHOUT_BATCHES, WITH_BATCHES));
 
     public static final SavedDataType<Workshops> TYPE = new SavedDataType<>(
             PrincipiaMagica.loc("workshops"),
@@ -265,11 +235,6 @@ public class Workshops extends SavedData {
     private final Set<UUID> usedBoardTokens = new LinkedHashSet<>();
 
     /**
-     * Legacy {@link SharedStorages} UUIDs that have already been migrated onto a workshop, so intentionally cleared links or members are never refilled.
-     */
-    private final Set<UUID> migratedStorages = new LinkedHashSet<>();
-
-    /**
      * The linked parts of all workshops, by the dimension of their board and their position. Rebuilt on every change of a workshop, so
      * {@link #isLinkedPart} is a set lookup: it is asked for every container a golem looks at.
      */
@@ -310,13 +275,6 @@ public class Workshops extends SavedData {
      */
     public Optional<Workshop> byBoard(GlobalPos board) {
         return this.workshops.values().stream().filter(workshop -> workshop.board().equals(Optional.of(board))).findFirst();
-    }
-
-    /**
-     * @return the workshop that uses the shared storage, if one does (legacy saves only)
-     */
-    public Optional<Workshop> byStorage(UUID storage) {
-        return this.workshops.values().stream().filter(workshop -> workshop.storage().equals(Optional.of(storage))).findFirst();
     }
 
     /**
@@ -504,63 +462,6 @@ public class Workshops extends SavedData {
         }
         this.setDirty();
         return true;
-    }
-
-    /**
-     * Migrates workshops saved before PRINCIPIA-80: copies container links and crafting members from their legacy {@link SharedStorages} entry
-     * into the workshop itself. Runs at most once per legacy storage UUID so intentionally cleared links or members are never refilled.
-     * Leaves the legacy {@code storage} UUID intact so unloaded crafting golems still find their workshop when they load.
-     */
-    public void migrateLegacyStorages(ServerLevel level) {
-        for (Workshop workshop : this.all()) {
-            workshop.storage().ifPresent(legacy -> this.migrateLegacyStorage(level, legacy));
-        }
-    }
-
-    /**
-     * Migrates any workshop linked to the given legacy {@link SharedStorages} UUID, at most once per UUID so intentionally cleared links or members
-     * are never refilled. Safe to call when a legacy crafting golem loads after server startup.
-     */
-    public void migrateLegacyStorage(ServerLevel level, UUID legacy) {
-        if (this.migratedStorages.contains(legacy)) {
-            return;
-        }
-        Optional<Workshop> found = this.byStorage(legacy);
-        if (found.isEmpty()) {
-            return;
-        }
-        Workshop workshop = found.get();
-        SharedStorages shared = SharedStorages.of(level);
-        if (!shared.contains(legacy)) {
-            this.markStorageMigrated(legacy);
-            return;
-        }
-        Workshop updated = workshop;
-        if (updated.links().isEmpty()) {
-            List<ContainerLink> links = shared.links(legacy).map(GroupKind.CRAFTING::upgrade).orElse(List.of());
-            updated = updated.withLinks(links);
-        }
-        if (updated.members().isEmpty()) {
-            List<UUID> members = shared.members(legacy);
-            if (!members.isEmpty()) {
-                updated = updated.withMembers(members.subList(0, Math.min(Workshop.MAX_MEMBERS, members.size())));
-            }
-        }
-        this.markStorageMigrated(legacy);
-        if (!updated.equals(workshop)) {
-            this.put(updated);
-        }
-    }
-
-    private void markStorageMigrated(UUID legacy) {
-        if (this.migratedStorages.add(legacy)) {
-            while (this.migratedStorages.size() > MAX_WORKSHOPS) {
-                var it = this.migratedStorages.iterator();
-                it.next();
-                it.remove();
-            }
-            this.setDirty();
-        }
     }
 
     /**
@@ -886,14 +787,9 @@ public class Workshops extends SavedData {
         return List.copyOf(this.batches.values());
     }
 
-    private static Workshops fromList(List<Workshop> list) {
-        return fromSaved(list, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
-    }
-
     private static Workshops fromSaved(List<Workshop> list, List<MachineBatch> savedBatches, List<SavedCache> savedCaches,
                                        List<SavedDigest> savedDigests, List<DeliveryRecord> savedRecords, List<Production> savedProductions,
-                                       List<SavedClaim> savedClaims, List<SavedSpot> savedSpots, List<UUID> savedTokens,
-                                       List<UUID> savedMigratedStorages) {
+                                       List<SavedClaim> savedClaims, List<SavedSpot> savedSpots, List<UUID> savedTokens) {
 
         Workshops data = new Workshops();
         for (DeliveryRecord record : savedRecords) {
@@ -944,11 +840,6 @@ public class Workshops extends SavedData {
                 data.usedBoardTokens.add(token);
             }
         }
-        for (UUID legacy : savedMigratedStorages) {
-            if (data.migratedStorages.size() < MAX_WORKSHOPS) {
-                data.migratedStorages.add(legacy);
-            }
-        }
         data.rebuildLinkedParts();
         return data;
     }
@@ -967,10 +858,6 @@ public class Workshops extends SavedData {
 
     private List<UUID> usedTokenList() {
         return List.copyOf(this.usedBoardTokens);
-    }
-
-    private List<UUID> migratedStorageList() {
-        return List.copyOf(this.migratedStorages);
     }
 
     private List<SavedCache> cacheList() {

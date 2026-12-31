@@ -31,19 +31,19 @@ import java.util.UUID;
 public class WorkshopGameTests {
 
     /**
-     * A workshop with every field set to a value that is not the default: a board, a storage, a part, two orders (one delivered partly, one with
-     * a target and one without), settings with a delivery container, orders after stock and two favourites.
+     * A workshop with every field set to a value that is not the default: a board, a part, two orders (one delivered partly, one with a target and
+     * one without), settings with a delivery container and two favourites.
      */
     static Workshop richWorkshop(GameTestHelper helper, UUID id) {
         GlobalPos board = GlobalPos.of(helper.getLevel().dimension(), new BlockPos(1, 2, 3));
         Order torches = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 64, 16, Optional.of(new BlockPos(4, 5, 6)),
-                Optional.of(UUID.randomUUID()), 77L);
-        Order sticks = new Order(UUID.randomUUID(), new ItemStack(Items.STICK), 8, 0, Optional.empty(), Optional.empty(), 99L);
+                Optional.of(UUID.randomUUID()), 77L, false);
+        Order sticks = new Order(UUID.randomUUID(), new ItemStack(Items.STICK), 8, 0, Optional.empty(), Optional.empty(), 99L, false);
         WorkshopSettings settings = new WorkshopSettings(Optional.of(new BlockPos(7, 8, 9)), false,
-                List.of(new ItemStack(Items.TORCH), new ItemStack(Items.STICK)));
-        return new Workshop(id, Optional.of(board), Optional.of(UUID.randomUUID()),
+                List.of(new ItemStack(Items.TORCH), new ItemStack(Items.STICK)), Optional.empty());
+        return new Workshop(id, Optional.of(board), List.of(), List.of(),
                 List.of(new WorkshopPart(new BlockPos(10, 2, 10), PartKind.SHELF)),
-                List.of(torches, sticks), Optional.empty(), List.of(), settings, Optional.of(UUID.randomUUID()), 1, false);
+                List.of(torches, sticks), Optional.empty(), List.of(), List.of(), settings, Optional.of(UUID.randomUUID()), 1, false);
     }
 
     /**
@@ -54,8 +54,8 @@ public class WorkshopGameTests {
     }
 
     /**
-     * A saved workshop with every field set round trips to an equal workshop: the board, storage, parts, orders with their delivered count, target,
-     * placer and time, and the settings with delivery, priority and favourites.
+     * A saved workshop with every field set round trips to an equal workshop: the board, parts, orders with their delivered count, target, placer
+     * and time, and the settings with delivery, priority and favourites.
      */
     public static void workshopRoundTripKeepsEverything(GameTestHelper helper) {
         UUID id = UUID.randomUUID();
@@ -76,7 +76,7 @@ public class WorkshopGameTests {
      * An order's stack keeps its item and its components, and its count is one: the amount is the order's own field.
      */
     public static void orderRoundTripKeepsItemAndAmount(GameTestHelper helper) {
-        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CAKE, 5), 3, 1, Optional.empty(), Optional.empty(), 5L);
+        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CAKE, 5), 3, 1, Optional.empty(), Optional.empty(), 5L, false);
         helper.assertTrue(order.result().getCount() == 1, "An order's result is a stack of one");
         Order decoded = Order.CODEC.parse(NbtOps.INSTANCE, Order.CODEC.encodeStart(NbtOps.INSTANCE, order).getOrThrow()).getOrThrow();
         helper.assertTrue(decoded.equals(order), "An order should load equal, got " + decoded);
@@ -93,40 +93,20 @@ public class WorkshopGameTests {
         Workshop workshop = Workshop.empty(id).withParts(List.of(new WorkshopPart(new BlockPos(0, 0, 0), PartKind.SHELF)));
         Workshops data = new Workshops();
         data.put(workshop);
-        ListTag saved = (ListTag) encode(data);
+        CompoundTag root = (CompoundTag) encode(data);
+        ListTag saved = (ListTag) root.get("workshops");
         CompoundTag entry = (CompoundTag) saved.get(0);
         ListTag parts = (ListTag) entry.get("parts");
         for (int index = 0; index < Workshop.MAX_PARTS; index++) {
             parts.add(parts.get(0).copy());
         }
 
-        Workshops back = Workshops.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        Workshops back = Workshops.CODEC.parse(NbtOps.INSTANCE, root).getOrThrow();
         helper.assertTrue(back.get(id).isEmpty(), "A workshop with " + (Workshop.MAX_PARTS + 1) + " parts is dropped");
         helper.succeed();
     }
 
-    /**
-     * A save made before the settings, the parts and the orders existed loads: the workshop has the default settings and nothing linked.
-     */
-    public static void oldWorkshopSaveLoadsWithDefaults(GameTestHelper helper) {
-        UUID id = UUID.randomUUID();
-        Workshops data = new Workshops();
-        data.put(Workshop.empty(id));
-        ListTag saved = (ListTag) encode(data);
-        CompoundTag entry = (CompoundTag) saved.get(0);
-        entry.remove("settings");
-        entry.remove("parts");
-        entry.remove("orders");
-
-        Workshops decoded = Workshops.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
-        Workshop loaded = decoded.get(id).orElseThrow();
-        helper.assertTrue(loaded.settings().equals(WorkshopSettings.DEFAULT), "The settings should default");
-        helper.assertTrue(loaded.parts().isEmpty() && loaded.orders().isEmpty(), "Nothing should be linked or ordered");
-        helper.assertTrue(loaded.board().isEmpty() && loaded.storage().isEmpty(), "A workshop without a board has no board");
-        helper.succeed();
-    }
-
-    /**
+        /**
      * A world that never had a workshop loads with none, and a save with two entries of one id keeps the first.
      */
     public static void emptyWorldAndDuplicateIdsLoad(GameTestHelper helper) {
@@ -134,13 +114,14 @@ public class WorkshopGameTests {
         helper.assertTrue(empty.all().isEmpty(), "A world without workshops has none");
 
         UUID id = UUID.randomUUID();
-        Workshop first = Workshop.empty(id).withStorage(Optional.of(UUID.randomUUID()));
+        Workshop first = Workshop.empty(id).withResearch(2);
         Workshops data = new Workshops();
         data.put(first);
-        ListTag saved = (ListTag) encode(data);
+        CompoundTag root = (CompoundTag) encode(data);
+        ListTag saved = (ListTag) root.get("workshops");
         saved.add(Workshop.CODEC.encodeStart(NbtOps.INSTANCE, Workshop.empty(id)).getOrThrow());
 
-        Workshops decoded = Workshops.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        Workshops decoded = Workshops.CODEC.parse(NbtOps.INSTANCE, root).getOrThrow();
         helper.assertTrue(decoded.all().size() == 1, "Two entries of one id should load as one workshop");
         helper.assertTrue(decoded.get(id).orElseThrow().equals(first), "The first entry of an id should win");
         helper.succeed();
@@ -157,7 +138,7 @@ public class WorkshopGameTests {
 
         helper.assertTrue(workshop.moveOrderToTop(third.id()).orders().equals(List.of(third, first, second)),
                 "Moving the last order to the top should put it first");
-        Order bigger = new Order(second.id(), second.result(), 16, 0, Optional.empty(), Optional.empty(), 0L);
+        Order bigger = new Order(second.id(), second.result(), 16, 0, Optional.empty(), Optional.empty(), 0L, false);
         helper.assertTrue(workshop.replaceOrder(bigger).orders().get(1).equals(bigger), "A replaced order keeps its place");
         helper.assertTrue(workshop.removeOrder(second.id()).orders().equals(List.of(first, third)), "Removing takes only that order");
         helper.assertTrue(workshop.moveOrderToTop(UUID.randomUUID()).equals(workshop), "Moving an unknown order changes nothing");
@@ -222,6 +203,6 @@ public class WorkshopGameTests {
     }
 
     static Order order(Item item, int amount) {
-        return new Order(UUID.randomUUID(), new ItemStack(item), amount, 0, Optional.empty(), Optional.empty(), 0L);
+        return new Order(UUID.randomUUID(), new ItemStack(item), amount, 0, Optional.empty(), Optional.empty(), 0L, false);
     }
 }

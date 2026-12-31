@@ -27,7 +27,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.MachineR
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,7 +64,7 @@ import java.util.function.IntSupplier;
 /**
  * Productions with machine steps: furnaces, a blast furnace and a smoker, fuelled by the test, not by the golems. The ledger of the production holds
  * on every tick until something is done to a machine or an order by force, and from then on the items are counted: what went in is there, as the raw
- * item or as what was made of it. The fuel is counted apart: it only ever burns, and never goes into a silo.
+ * item or as what was made of it. The fuel is counted apart: it only ever burns, and never goes into an archive.
  */
 public final class ProductionMachineGameTests {
 
@@ -434,7 +434,7 @@ public final class ProductionMachineGameTests {
 
     /**
      * A random run of one seed: smooth stone from cobblestone, two machine steps, with one to three golems and one or two furnaces. Golems are killed,
-     * furnaces and the silo broken and placed again, a player takes from a furnace, the order is cancelled and placed again, the workshops are saved
+     * furnaces and the archive broken and placed again, a player takes from a furnace, the order is cancelled and placed again, the workshops are saved
      * and loaded and the golems stop for a while. On every tick each cobblestone is still there, as itself, as stone or as smooth stone; at the end
      * nothing is stuck.
      */
@@ -524,7 +524,7 @@ public final class ProductionMachineGameTests {
             out.append("{g@").append(rel.toShortString()).append(" removed=").append(golem.isRemoved()).append(" alive=").append(golem.isAlive())
                     .append(" mode=").append(golem.getMode()).append(" status=").append(golem.getStatus())
                     .append(" pouch=").append(stacks(golem.getPouch().stacks())).append(" run=").append(golem.getCraftRun())
-                    .append(" ownBatch=").append(golem.getOwnBatch()).append(" load=").append(golem.getLoad()).append(" job=")
+                    .append(" ownBatch=").append(golem.getOwnBatch()).append(" job=")
                     .append(golem.getJob().map(Object::toString).orElse("none")).append("},");
         }
         out.append("] storage=[");
@@ -537,10 +537,10 @@ public final class ProductionMachineGameTests {
             }
             out.append(" ");
         }
-        out.append("silo=");
-        if (level.getBlockEntity(scene.scene().silo()) instanceof SiloBlockEntity silo) {
-            out.append(silo.used()).append(":[");
-            silo.entries().forEach(entry -> out.append(stacks(List.of(entry.item()))).append("x").append(entry.count()).append(","));
+        out.append("archive=");
+        if (level.getBlockEntity(scene.scene().archive()) instanceof ArchiveSlateBlockEntity archive) {
+            out.append(archive.used()).append(":[");
+            archive.entries().forEach(entry -> out.append(stacks(List.of(entry.item()))).append("x").append(entry.count()).append(","));
             out.append("]");
         } else {
             out.append("none");
@@ -600,9 +600,9 @@ public final class ProductionMachineGameTests {
                 containerDetails.append(container.getClass().getSimpleName()).append("=").append(count).append(",");
             }
         }
-        int silos = 0;
-        if (level.getBlockEntity(scene.scene().silo()) instanceof SiloBlockEntity silo) {
-            silos = silo.count(new ItemStack(item));
+        int archives = 0;
+        if (level.getBlockEntity(scene.scene().archive()) instanceof ArchiveSlateBlockEntity archive) {
+            archives = archive.count(new ItemStack(item));
         }
         int pouches = 0;
         StringBuilder golemDetails = new StringBuilder();
@@ -639,7 +639,7 @@ public final class ProductionMachineGameTests {
                 }
             }
         }
-        return item.getDescriptionId() + "[c=" + containers + "(" + containerDetails + ") s=" + silos + " p=" + pouches
+        return item.getDescriptionId() + "[c=" + containers + "(" + containerDetails + ") s=" + archives + " p=" + pouches
                 + "(" + golemDetails + ") g=" + groundCount + "(" + groundDetails + ") pl=" + players + " r=" + records + "]";
     }
 
@@ -711,16 +711,19 @@ public final class ProductionMachineGameTests {
                 back.batchesOf(scene.workshop()).forEach(Workshops.of(level)::putBatch);
             }
             case 5 -> {
-                if (!(level.getBlockEntity(scene.scene().silo()) instanceof SiloBlockEntity)) {
+                if (!(level.getBlockEntity(scene.scene().archive()) instanceof ArchiveSlateBlockEntity)) {
                     return;
                 }
-                history.add(tick + " break the silo");
-                BlockPos silo = scene.scene().silo().subtract(helper.absolutePos(BlockPos.ZERO));
-                helper.setBlock(silo, Blocks.AIR);
+                history.add(tick + " break the archive wall");
+                // Break the whole 2x2 wall, so the slate holding the intermediates drops them and the wall can be built at the same index again
+                BlockPos wallIndex = new BlockPos(8, 2, 0);
+                for (BlockPos block : List.of(wallIndex, wallIndex.above(), wallIndex.east(), wallIndex.east().above())) {
+                    helper.setBlock(block, Blocks.AIR);
+                }
                 helper.runAfterDelay(60, () -> {
-                    WorkshopBuiltPartsGameTests.placeSilo(helper, silo);
-                    if (scene.get().partAt(helper.absolutePos(silo)).isEmpty()) {
-                        scene.link(helper.absolutePos(silo));
+                    WorkshopBuiltPartsGameTests.placeArchiveWall(helper, wallIndex);
+                    if (scene.get().partAt(helper.absolutePos(wallIndex)).isEmpty()) {
+                        scene.link(helper.absolutePos(wallIndex));
                     }
                 });
             }
@@ -751,15 +754,15 @@ public final class ProductionMachineGameTests {
     }
 
     /**
-     * A production whose silo is not loaded ends: it returns, as the silo may hold its items, and is not dropped.
+     * A production whose archive is not loaded ends: it returns, as the archive may hold its items, and is not dropped.
      */
-    public static void endWithUnloadedSilo(GameTestHelper helper) {
+    public static void endWithUnloadedArchive(GameTestHelper helper) {
         Scene scene = build(helper, 1, smoothStoneTablets(helper), Blocks.FURNACE, List.of(FURNACE_ONE), true, new ItemStack(Items.COBBLESTONE, 1));
         Order order = scene.order(Items.SMOOTH_STONE, 1);
         scene.start(order, List.of(Items.COBBLESTONE), () -> true);
         Production started = Productions.of(scene.level(), order.id()).orElseThrow();
         BlockPos far = helper.absolutePos(new BlockPos(4000, 2, 4000));
-        Workshops.of(scene.level()).putProduction(started.withStage(Production.Stage.CRAFTING).withSilos(List.of(far)));
+        Workshops.of(scene.level()).putProduction(started.withStage(Production.Stage.CRAFTING).withSlates(List.of(far)));
         Productions.end(scene.level(), order.id());
         Optional<Production> ended = Productions.of(scene.level(), order.id());
         helper.assertTrue(ended.map(found -> found.stage() == Production.Stage.RETURNING).orElse(false),
@@ -839,7 +842,7 @@ public final class ProductionMachineGameTests {
         }
 
         Order order(Item item, int amount) {
-            return new Order(UUID.randomUUID(), new ItemStack(item), amount, 0, Optional.empty(), Optional.empty(), 0L);
+            return new Order(UUID.randomUUID(), new ItemStack(item), amount, 0, Optional.empty(), Optional.empty(), 0L, false);
         }
 
         /** Links the part at the position to the workshop, through a golem that is there. */
@@ -901,7 +904,7 @@ public final class ProductionMachineGameTests {
 
         /**
          * Places the order, and checks on every tick: the ledger of the raw items while {@code whole} holds, and the fuel, which is never more than
-         * before and never in a silo.
+         * before and never in an archive.
          */
         void watch(Order order, List<Item> raw, BooleanSupplier whole) {
             Workshops.of(this.level()).update(this.workshop(), workshop -> workshop.withOrders(List.of(order)));
@@ -915,8 +918,8 @@ public final class ProductionMachineGameTests {
                     int now = this.count(Items.COAL);
                     this.helper.assertTrue(now <= coal[0], "Fuel only burns: " + now + " coal now, " + coal[0] + " before");
                     coal[0] = now;
-                    if (this.level().getBlockEntity(this.scene.silo()) instanceof SiloBlockEntity silo) {
-                        this.helper.assertTrue(silo.count(new ItemStack(Items.COAL)) == 0, "No fuel goes into a silo");
+                    if (this.level().getBlockEntity(this.scene.archive()) instanceof ArchiveSlateBlockEntity archive) {
+                        this.helper.assertTrue(archive.count(new ItemStack(Items.COAL)) == 0, "No fuel goes into an archive");
                     }
                 });
             }
@@ -973,7 +976,7 @@ public final class ProductionMachineGameTests {
             });
         }
 
-        /** The order's chest holds the items, the production is gone with its silo empty, and no batch is left. */
+        /** The order's chest holds the items, the production is gone with its archive empty, and no batch is left. */
         void delivered(Order order, Item item, int amount) {
             this.helper.assertTrue(this.countIn(TARGET, item) == amount, "The order got " + amount + " " + item + ", the chest holds "
                     + this.countIn(TARGET, item) + ", production " + Productions.of(this.level(), order.id()) + ", batches "
@@ -985,8 +988,8 @@ public final class ProductionMachineGameTests {
         void ended(Order order) {
             this.helper.assertTrue(Productions.of(this.level(), order.id()).isEmpty(), "The production is gone, got "
                     + Productions.of(this.level(), order.id()));
-            if (this.level().getBlockEntity(this.scene.silo()) instanceof SiloBlockEntity silo) {
-                this.helper.assertTrue(silo.used() == 0, "The silo is empty, it holds " + silo.used());
+            if (this.level().getBlockEntity(this.scene.archive()) instanceof ArchiveSlateBlockEntity archive) {
+                this.helper.assertTrue(archive.used() == 0, "The archive is empty, it holds " + archive.used());
             }
         }
 
@@ -1000,7 +1003,7 @@ public final class ProductionMachineGameTests {
 
         int count(Item item) {
             return ProductionLedger.worldCount(this.helper, this.scene.golems(), this.scene.players(), this.workshop(), item,
-                    List.of(this.scene.silo()));
+                    List.of(this.scene.archive()));
         }
 
         int countIn(BlockPos rel, Item item) {

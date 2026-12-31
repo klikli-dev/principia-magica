@@ -1,0 +1,19 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "ring",
+  "page": {
+    "type": "modonomicon:crafting_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "ring",
+    "recipe_id_1": "principiamagica:astrolabe_ring"
+  },
+  "sort_number": 0,
+  "title": {
+    "translate": "book.principiamagica.principia.golems.long_planning.tab.ring.title"
+  }
+}

@@ -27,9 +27,6 @@ import java.util.Optional;
  * <p>
  * The run's claim on the stock is the results it still owes: the results of the crafts left plus the results held in the pouch, see
  * {@link #remaining}. Other golems of a shared storage count the claim as stock, so they do not craft the same items again.
- * <p>
- * Saved runs of PRINCIPIA-4 hold the result alone. They load with the result as the tablet's result and a blank pattern; the golem fixes the
- * pattern up from its own tablet when it loads, see {@link com.klikli_dev.principiamagica.content.golem.entity.GolemEntity}.
  *
  * @param stage   the stage the run is in
  * @param purpose what the crafted items are for, see {@link CraftPurpose}
@@ -57,7 +54,7 @@ public record CraftRun(CraftStage stage, CraftPurpose purpose, WorkshopRecipe re
             Codec.intRange(0, MAX_CRAFTS).fieldOf("crafts").forGetter(Stored::crafts)
     ).apply(instance, Stored::new));
 
-    private static final Codec<CraftRun> CURRENT = STORED.comapFlatMap(
+    public static final Codec<CraftRun> CODEC = STORED.comapFlatMap(
             stored -> {
                 if (stored.tablet().isPresent() == stored.machine().isPresent()) {
                     return DataResult.error(() -> "A craft run holds exactly one recipe, a tablet or a machine");
@@ -73,29 +70,6 @@ public record CraftRun(CraftStage stage, CraftPurpose purpose, WorkshopRecipe re
                     run.recipe() instanceof TabletRecipe tablet ? Optional.of(tablet) : Optional.empty(),
                     run.recipe() instanceof MachineRecipe machine ? Optional.of(machine) : Optional.empty(),
                     run.crafts()));
-
-    /**
-     * The PRINCIPIA-4 form, read only: the result of one craft, and no tablet.
-     */
-    private record Legacy(CraftStage stage, CraftPurpose purpose, ItemStack result, int crafts) {
-
-        private static final Codec<Legacy> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                CraftStage.CODEC.fieldOf("stage").forGetter(Legacy::stage),
-                CraftPurpose.CODEC.fieldOf("purpose").forGetter(Legacy::purpose),
-                ItemStack.CODEC.validate(stack -> stack.isEmpty()
-                                ? DataResult.error(() -> "A craft run needs a result")
-                                : DataResult.success(stack))
-                        .fieldOf("result").forGetter(Legacy::result),
-                Codec.intRange(0, MAX_CRAFTS).fieldOf("crafts").forGetter(Legacy::crafts)
-        ).apply(instance, Legacy::new));
-    }
-
-    /**
-     * Writes the saved form. Reads the saved form, or the PRINCIPIA-4 form with the result alone.
-     */
-    public static final Codec<CraftRun> CODEC = CURRENT.withAlternative(Legacy.CODEC.xmap(
-            legacy -> new CraftRun(legacy.stage(), legacy.purpose(), TabletRecipe.withResult(legacy.result()), legacy.crafts()),
-            run -> new Legacy(run.stage(), run.purpose(), run.result(), run.crafts())));
 
     /**
      * The network form: a flag says which recipe form follows, then the form itself.
@@ -170,13 +144,6 @@ public record CraftRun(CraftStage stage, CraftPurpose purpose, WorkshopRecipe re
      */
     public CraftRun withCrafts(int newCrafts) {
         return new CraftRun(this.stage, this.purpose, this.recipe, newCrafts);
-    }
-
-    /**
-     * @return the run crafting from another tablet, used to fix up a PRINCIPIA-4 run
-     */
-    public CraftRun withTablet(TabletRecipe newTablet) {
-        return new CraftRun(this.stage, this.purpose, newTablet, this.crafts);
     }
 
     /**

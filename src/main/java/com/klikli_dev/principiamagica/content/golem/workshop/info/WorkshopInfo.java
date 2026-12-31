@@ -6,10 +6,11 @@ package com.klikli_dev.principiamagica.content.golem.workshop.info;
 
 import com.klikli_dev.principiamagica.client.hud.InfoRow;
 import com.klikli_dev.principiamagica.content.KeyCombo;
-import com.klikli_dev.principiamagica.content.Plurals;
 import com.klikli_dev.principiamagica.content.golem.workshop.MachineCounts;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderStateText;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveStructure;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWalls;
 import com.klikli_dev.principiamagica.content.seal.SealKind;
 import com.klikli_dev.principiamagica.content.seal.SealText;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -33,8 +34,8 @@ import java.util.Optional;
  * workshop part, so it has its own variant too.
  */
 public sealed interface WorkshopInfo
-        permits WorkshopInfo.Unlinked, WorkshopInfo.OrderBoard, WorkshopInfo.PlanningDesk, WorkshopInfo.WorkMat,
-        WorkshopInfo.TabletShelf, WorkshopInfo.Silo, WorkshopInfo.Seal, WorkshopInfo.Machine {
+        permits WorkshopInfo.Unlinked, WorkshopInfo.OrderBoard, WorkshopInfo.Orrery, WorkshopInfo.WaterClock, WorkshopInfo.WorkMat,
+        WorkshopInfo.TabletShelf, WorkshopInfo.Archive, WorkshopInfo.Seal, WorkshopInfo.Machine {
 
     /**
      * A part or board that is not linked to a workshop.
@@ -51,7 +52,7 @@ public sealed interface WorkshopInfo
      * @param state        the state of the order
      * @param toPlayer     whether the order goes to the player
      * @param missingCount how many items the order is missing
-     * @param progress     the crafts finished of all its crafts, or the items collected of all needed, for a production
+     * @param progress     the crafts finished of all its crafts, or the archive items and unstored room of a returning production
      */
     record FirstOrder(ItemStack result, int delivered, int amount, OrderAccounting.State state, boolean toPlayer, int missingCount,
                       Optional<Progress> progress) {
@@ -67,7 +68,8 @@ public sealed interface WorkshopInfo
     }
 
     /**
-     * The progress of a production, as the queue's short label counts it.
+     * The progress of a production, as the queue's short label counts it: finished crafts of all crafts, or archive items and unstored room for a
+     * returning production.
      */
     record Progress(int collected, int needed) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Progress> STREAM_CODEC = StreamCodec.composite(
@@ -94,16 +96,44 @@ public sealed interface WorkshopInfo
     }
 
     /**
-     * A linked planning desk.
+     * A linked scribal orrery.
      *
-     * @param depth  the plan depth of the workshop
-     * @param places how many productions the workshop has places for
+     * @param usedOrders   how many parallel orders are in use now
+     * @param totalOrders  how many parallel orders the strongest linked orrery allows
+     * @param depth        the plan depth of the workshop
+     * @param depthCap     the research cap on the depth
+     * @param depthCapped  whether research lowered the depth below what the rings would allow
+     * @param clocks       the water clocks counted around this orrery
+     * @param rings        the astrolabe rings counted around this orrery
+     * @param mirroredPairs the mirrored water clock and ring pairs around this orrery
      */
-    record PlanningDesk(int depth, int places) implements WorkshopInfo {
-        public static final StreamCodec<RegistryFriendlyByteBuf, PlanningDesk> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, PlanningDesk::depth,
-                ByteBufCodecs.VAR_INT, PlanningDesk::places,
-                PlanningDesk::new);
+    record Orrery(int usedOrders, int totalOrders, int depth, int depthCap, boolean depthCapped, int clocks, int rings,
+                  int mirroredPairs) implements WorkshopInfo {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Orrery> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Orrery::usedOrders,
+                ByteBufCodecs.VAR_INT, Orrery::totalOrders,
+                ByteBufCodecs.VAR_INT, Orrery::depth,
+                ByteBufCodecs.VAR_INT, Orrery::depthCap,
+                ByteBufCodecs.BOOL, Orrery::depthCapped,
+                ByteBufCodecs.VAR_INT, Orrery::clocks,
+                ByteBufCodecs.VAR_INT, Orrery::rings,
+                ByteBufCodecs.VAR_INT, Orrery::mirroredPairs,
+                Orrery::new);
+    }
+
+    /**
+     * A water clock around an orrery.
+     *
+     * @param orreryInRange whether a loaded orrery in range counts this clock
+     * @param item          the tracked order's item, a stack of one; empty while the clock is idle
+     * @param progress      the tracked production's finished crafts of all crafts, from 0 to 1
+     */
+    record WaterClock(boolean orreryInRange, Optional<ItemStack> item, float progress) implements WorkshopInfo {
+        public static final StreamCodec<RegistryFriendlyByteBuf, WaterClock> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, WaterClock::orreryInRange,
+                ByteBufCodecs.optional(ItemStack.OPTIONAL_STREAM_CODEC), WaterClock::item,
+                ByteBufCodecs.FLOAT, WaterClock::progress,
+                WaterClock::new);
     }
 
     /**
@@ -146,18 +176,46 @@ public sealed interface WorkshopInfo
     }
 
     /**
-     * A linked silo, the same for both halves.
+     * An archive wall block, the same for every slate and for the index. When it is formed, its size, used slots and how many orders use it
+     * are shown; when it is not, the reason why it is not formed.
      *
-     * @param used      how many items the silo holds
-     * @param capacity  how many it holds at most
-     * @param orderItem the item of the order that owns the silo, if one is known
+     * @param formed   whether the block is part of a formed wall
+     * @param linked   whether the wall's index is linked to a workshop
+     * @param width    the wall's width in blocks
+     * @param height   the wall's height in blocks
+     * @param used     how many slate slots of the wall hold items
+     * @param capacity how many slate slots the wall has together
+     * @param orders   how many distinct orders use the wall
+     * @param reason   why the block is not formed, {@link ArchiveStructure.Reason#NONE} when formed
      */
-    record Silo(int used, int capacity, Optional<ItemStack> orderItem) implements WorkshopInfo {
-        public static final StreamCodec<RegistryFriendlyByteBuf, Silo> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Silo::used,
-                ByteBufCodecs.VAR_INT, Silo::capacity,
-                ByteBufCodecs.optional(ItemStack.OPTIONAL_STREAM_CODEC), Silo::orderItem,
-                Silo::new);
+    record Archive(boolean formed, boolean linked, int width, int height, int used, int capacity, int orders,
+                   ArchiveStructure.Reason reason) implements WorkshopInfo {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Archive> STREAM_CODEC = StreamCodec.of(Archive::write, Archive::read);
+
+        private static void write(RegistryFriendlyByteBuf buf, Archive archive) {
+            ByteBufCodecs.BOOL.encode(buf, archive.formed());
+            ByteBufCodecs.BOOL.encode(buf, archive.linked());
+            ByteBufCodecs.VAR_INT.encode(buf, archive.width());
+            ByteBufCodecs.VAR_INT.encode(buf, archive.height());
+            ByteBufCodecs.VAR_INT.encode(buf, archive.used());
+            ByteBufCodecs.VAR_INT.encode(buf, archive.capacity());
+            ByteBufCodecs.VAR_INT.encode(buf, archive.orders());
+            ByteBufCodecs.VAR_INT.encode(buf, archive.reason().ordinal());
+        }
+
+        private static Archive read(RegistryFriendlyByteBuf buf) {
+            boolean formed = ByteBufCodecs.BOOL.decode(buf);
+            boolean linked = ByteBufCodecs.BOOL.decode(buf);
+            int width = ByteBufCodecs.VAR_INT.decode(buf);
+            int height = ByteBufCodecs.VAR_INT.decode(buf);
+            int used = ByteBufCodecs.VAR_INT.decode(buf);
+            int capacity = ByteBufCodecs.VAR_INT.decode(buf);
+            int orders = ByteBufCodecs.VAR_INT.decode(buf);
+            int ordinal = ByteBufCodecs.VAR_INT.decode(buf);
+            ArchiveStructure.Reason[] reasons = ArchiveStructure.Reason.values();
+            ArchiveStructure.Reason reason = ordinal >= 0 && ordinal < reasons.length ? reasons[ordinal] : ArchiveStructure.Reason.NONE;
+            return new Archive(formed, linked, width, height, used, capacity, orders, reason);
+        }
     }
 
     /**
@@ -224,24 +282,26 @@ public sealed interface WorkshopInfo
         int discriminator = switch (info) {
             case Unlinked ignored -> 0;
             case OrderBoard ignored -> 1;
-            case PlanningDesk ignored -> 2;
+            case Orrery ignored -> 2;
             case WorkMat ignored -> 3;
             case TabletShelf ignored -> 4;
-            case Silo ignored -> 5;
+            case Archive ignored -> 5;
             case Seal ignored -> 6;
             case Machine ignored -> 7;
+            case WaterClock ignored -> 8;
         };
         ByteBufCodecs.VAR_INT.encode(buf, discriminator);
         switch (info) {
             case Unlinked ignored -> {
             }
             case OrderBoard orderBoard -> OrderBoard.STREAM_CODEC.encode(buf, orderBoard);
-            case PlanningDesk planningDesk -> PlanningDesk.STREAM_CODEC.encode(buf, planningDesk);
+            case Orrery orrery -> Orrery.STREAM_CODEC.encode(buf, orrery);
             case WorkMat workMat -> WorkMat.STREAM_CODEC.encode(buf, workMat);
             case TabletShelf tabletShelf -> TabletShelf.STREAM_CODEC.encode(buf, tabletShelf);
-            case Silo silo -> Silo.STREAM_CODEC.encode(buf, silo);
+            case Archive archive -> Archive.STREAM_CODEC.encode(buf, archive);
             case Seal seal -> Seal.STREAM_CODEC.encode(buf, seal);
             case Machine machine -> Machine.STREAM_CODEC.encode(buf, machine);
+            case WaterClock waterClock -> WaterClock.STREAM_CODEC.encode(buf, waterClock);
         }
     }
 
@@ -250,12 +310,13 @@ public sealed interface WorkshopInfo
         return switch (discriminator) {
             case 0 -> new Unlinked();
             case 1 -> OrderBoard.STREAM_CODEC.decode(buf);
-            case 2 -> PlanningDesk.STREAM_CODEC.decode(buf);
+            case 2 -> Orrery.STREAM_CODEC.decode(buf);
             case 3 -> WorkMat.STREAM_CODEC.decode(buf);
             case 4 -> TabletShelf.STREAM_CODEC.decode(buf);
-            case 5 -> Silo.STREAM_CODEC.decode(buf);
+            case 5 -> Archive.STREAM_CODEC.decode(buf);
             case 6 -> Seal.STREAM_CODEC.decode(buf);
             case 7 -> Machine.STREAM_CODEC.decode(buf);
+            case 8 -> WaterClock.STREAM_CODEC.decode(buf);
             default -> throw new DecoderException("No workshop info " + discriminator);
         };
     }
@@ -274,12 +335,11 @@ public sealed interface WorkshopInfo
         return switch (info) {
             case Unlinked ignored -> unlinkedRows(holdingStylus);
             case OrderBoard orderBoard -> orderBoardRows(orderBoard, holdingStylus);
-            case PlanningDesk planningDesk -> List.of(
-                    InfoRow.plain(Plurals.of("hud.principiamagica.workshop.desk.depth", planningDesk.depth())),
-                    InfoRow.plain(Component.translatable("hud.principiamagica.workshop.desk.places", planningDesk.places())));
+            case Orrery orrery -> orreryRows(orrery);
+            case WaterClock waterClock -> waterClockRows(waterClock);
             case WorkMat workMat -> workMatRows(workMat);
             case TabletShelf tabletShelf -> tabletShelfRows(tabletShelf);
-            case Silo silo -> siloRows(silo);
+            case Archive archive -> archiveRows(archive, holdingStylus);
             case Seal seal -> SealText.lines(seal.filters(), seal.kind(), seal.count(), seal.deny(), seal.respectData(), true).stream()
                     .map(InfoRow::plain)
                     .toList();
@@ -361,17 +421,60 @@ public sealed interface WorkshopInfo
         return List.copyOf(rows);
     }
 
-    private static List<InfoRow> siloRows(Silo silo) {
+    private static List<InfoRow> orreryRows(Orrery orrery) {
         List<InfoRow> rows = new ArrayList<>();
-        float fraction = silo.capacity() > 0 ? silo.used() / (float) silo.capacity() : 0.0F;
-        rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.workshop.silo.used", silo.used(), silo.capacity()),
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.workshop.orrery.orders",
+                orrery.usedOrders(), orrery.totalOrders())));
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.workshop.orrery.depth", orrery.depth())));
+        if (orrery.depthCapped()) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.workshop.orrery.depth_capped", orrery.depthCap()),
+                    InfoRow.NEUTRAL_COLOR));
+        }
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.workshop.orrery.clocks", orrery.clocks())));
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.workshop.orrery.rings", orrery.rings())));
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.workshop.orrery.pairs", orrery.mirroredPairs())));
+        return List.copyOf(rows);
+    }
+
+    private static List<InfoRow> waterClockRows(WaterClock clock) {
+        if (!clock.orreryInRange()) {
+            return List.of(InfoRow.colored(Component.translatable("hud.principiamagica.workshop.water_clock.no_orrery"),
+                    InfoRow.NEUTRAL_COLOR));
+        }
+        if (clock.item().isEmpty()) {
+            return List.of(InfoRow.colored(Component.translatable("hud.principiamagica.workshop.water_clock.idle"),
+                    InfoRow.NEUTRAL_COLOR));
+        }
+        ItemStack item = clock.item().get();
+        float progress = Math.clamp(clock.progress(), 0.0F, 1.0F);
+        int percent = Math.round(progress * 100.0F);
+        return List.of(new InfoRow(Component.translatable("hud.principiamagica.workshop.water_clock.tracking",
+                item.getHoverName(), percent), InfoRow.TEXT_COLOR, item, 0, progress, BAR_COLOR));
+    }
+
+    private static List<InfoRow> archiveRows(Archive archive, boolean holdingStylus) {
+        List<InfoRow> rows = new ArrayList<>();
+        if (!archive.formed()) {
+            String reason = archive.reason() == ArchiveStructure.Reason.NONE ? "needs_rectangle"
+                    : ArchiveWalls.reasonKey(archive.reason());
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.workshop.archive.reason." + reason),
+                    InfoRow.PROBLEM_COLOR));
+            return List.copyOf(rows);
+        }
+        rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.workshop.archive.size", archive.width(), archive.height())));
+        float fraction = archive.capacity() > 0 ? archive.used() / (float) archive.capacity() : 0.0F;
+        rows.add(InfoRow.withBar(Component.translatable("hud.principiamagica.workshop.archive.used", archive.used(), archive.capacity()),
                 fraction, BAR_COLOR));
-        if (silo.orderItem().isPresent()) {
-            ItemStack orderItem = silo.orderItem().get();
-            rows.add(InfoRow.withItem(orderItem,
-                    Component.translatable("hud.principiamagica.workshop.silo.order", orderItem.getHoverName())));
+        if (archive.orders() > 0) {
+            rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.workshop.archive.orders", archive.orders())));
         } else {
-            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.workshop.silo.no_order"), InfoRow.NEUTRAL_COLOR));
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.workshop.archive.no_order"), InfoRow.NEUTRAL_COLOR));
+        }
+        if (!archive.linked()) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.workshop.not_linked"), InfoRow.PROBLEM_COLOR));
+            if (!holdingStylus) {
+                rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.workshop.link_hint"), InfoRow.NEUTRAL_COLOR));
+            }
         }
         return List.copyOf(rows);
     }

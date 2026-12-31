@@ -23,7 +23,11 @@ import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveIndexBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.AstrolabeRingBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.ScribalOrreryBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.WaterClockBlockEntity;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlockEntity;
@@ -93,11 +97,34 @@ public class BlockEntityTypeRegistry {
                     BlockRegistry.CLAY_COFFER.get(), BlockRegistry.PITCH_LINED_COFFER.get(), BlockRegistry.GLAZED_COFFER.get()));
 
     /**
-     * The silos: the contents are in the lower half of each, see {@link SiloBlockEntity}.
+     * The archive slates: each holds its own nine slots, see {@link ArchiveSlateBlockEntity}.
      */
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SiloBlockEntity>> SILO = BLOCK_ENTITY_TYPES.register("silo",
-            () -> new BlockEntityType<>(SiloBlockEntity::new,
-                    BlockRegistry.CLAY_SILO.get(), BlockRegistry.PITCH_SILO.get(), BlockRegistry.GLAZED_SILO.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArchiveSlateBlockEntity>> ARCHIVE_SLATE = BLOCK_ENTITY_TYPES.register(
+            "archive_slate", () -> new BlockEntityType<>(ArchiveSlateBlockEntity::new, BlockRegistry.ARCHIVE_SLATE.get()));
+
+    /**
+     * The archive index: the formed wall's shape, see {@link ArchiveIndexBlockEntity}.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArchiveIndexBlockEntity>> ARCHIVE_INDEX = BLOCK_ENTITY_TYPES.register(
+            "archive_index", () -> new BlockEntityType<>(ArchiveIndexBlockEntity::new, BlockRegistry.ARCHIVE_INDEX.get()));
+
+    /**
+     * The scribal orrery, which keeps the cached scan and the water clock tracking, see {@link ScribalOrreryBlockEntity}.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScribalOrreryBlockEntity>> SCRIBAL_ORRERY = BLOCK_ENTITY_TYPES.register(
+            "scribal_orrery", () -> new BlockEntityType<>(ScribalOrreryBlockEntity::new, BlockRegistry.SCRIBAL_ORRERY.get()));
+
+    /**
+     * A water clock around the orrery, see {@link WaterClockBlockEntity}.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterClockBlockEntity>> WATER_CLOCK = BLOCK_ENTITY_TYPES.register(
+            "water_clock", () -> new BlockEntityType<>(WaterClockBlockEntity::new, BlockRegistry.WATER_CLOCK.get()));
+
+    /**
+     * An astrolabe ring around the orrery, see {@link AstrolabeRingBlockEntity}.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AstrolabeRingBlockEntity>> ASTROLABE_RING = BLOCK_ENTITY_TYPES.register(
+            "astrolabe_ring", () -> new BlockEntityType<>(AstrolabeRingBlockEntity::new, BlockRegistry.ASTROLABE_RING.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> ALEMBIC = BLOCK_ENTITY_TYPES.register("alembic",
             () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.ALEMBIC.get(), pos, state, VesselProperties.ALEMBIC),

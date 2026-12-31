@@ -22,7 +22,7 @@ import java.util.Map;
  * <p>
  * A side that has no role is {@link MachineSide#ANY}. A newly marked machine starts with every side unset, so any side is tried in the generic face
  * order unless the player marks sides, see {@link MachineSide#ANY}; a machine of a kind already in the workshop takes the sides of the last one of its
- * kind, see {@code WorkshopBoards}. Legacy {@code fuel} fields in saved data are ignored when decoding.
+ * kind, see {@code WorkshopBoards}.
  *
  * @param block the id of the machine's block, such as {@code minecraft:furnace}
  * @param sides the role of each side that has one (non-{@link MachineSide#ANY})

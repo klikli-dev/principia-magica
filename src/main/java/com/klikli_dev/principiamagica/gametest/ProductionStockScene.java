@@ -42,8 +42,8 @@ final class ProductionStockScene {
     static final BlockPos LOG_CHEST = new BlockPos(2, 2, 0);
     static final BlockPos FIRST_TARGET = new BlockPos(2, 2, 2);
     static final BlockPos SECOND_TARGET = new BlockPos(2, 2, 4);
-    static final BlockPos SILO = new BlockPos(8, 2, 0);
-    static final BlockPos SECOND_SILO = new BlockPos(4, 2, 6);
+    static final BlockPos ARCHIVE = new BlockPos(8, 2, 0);
+    static final BlockPos SECOND_ARCHIVE = new BlockPos(4, 2, 6);
     static final BlockPos MAT = new BlockPos(8, 2, 2);
     private static final BlockPos BOARD = new BlockPos(4, 2, 0);
     private static final BlockPos GOLEM = new BlockPos(0, 2, 0);
@@ -63,7 +63,7 @@ final class ProductionStockScene {
     final ServerPlayer player;
     final UUID workshop;
     private final List<Keep> keeps;
-    private final List<BlockPos> silos = new ArrayList<>();
+    private final List<BlockPos> archives = new ArrayList<>();
     /**
      * The stock orders seen so far, with the container of each, in the order they started.
      */
@@ -75,7 +75,7 @@ final class ProductionStockScene {
 
     /**
      * Builds the scene: the log chest with the logs and planks, a sorted chest with a seal for each target, a golem that makes sticks, a shelf with
-     * the planks and chest tablets, and a silo and a mat. The feature and its crafting are on.
+     * the planks and chest tablets, and an archive and a mat. The feature and its crafting are on.
      */
     ProductionStockScene(GameTestHelper helper, int logs, int planks, Keep... keeps) {
         this.helper = helper;
@@ -114,7 +114,7 @@ final class ProductionStockScene {
         });
         Productions.enableFor(this.workshop);
         Productions.enableCraftingFor(this.workshop);
-        this.linkSilo(SILO);
+        this.linkArchive(ARCHIVE);
         helper.setBlock(MAT, BlockRegistry.WORK_MAT.get());
         this.link(MAT);
         this.worth = this.count();
@@ -133,10 +133,12 @@ final class ProductionStockScene {
         this.golems.add(golem);
     }
 
-    void linkSilo(BlockPos pos) {
-        WorkshopBuiltPartsGameTests.placeSilo(this.helper, pos);
+    void linkArchive(BlockPos pos) {
+        WorkshopBuiltPartsGameTests.placeArchiveWall(this.helper, pos);
         this.link(pos);
-        this.silos.add(this.helper.absolutePos(pos));
+        this.archives.add(this.helper.absolutePos(pos.above()));
+        this.archives.add(this.helper.absolutePos(pos.east()));
+        this.archives.add(this.helper.absolutePos(pos.above().east()));
     }
 
     void link(BlockPos pos) {
@@ -184,7 +186,7 @@ final class ProductionStockScene {
         int total = 0;
         for (Map.Entry<Item, Integer> entry : WORTH.entrySet()) {
             total += entry.getValue() * ProductionLedger.worldCount(this.helper, this.golems, List.of(this.player), this.workshop, entry.getKey(),
-                    this.silos);
+                    this.archives);
         }
         return total;
     }

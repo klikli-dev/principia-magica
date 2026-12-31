@@ -77,7 +77,7 @@ public class WorkshopToPlayerGameTests {
     }
 
     /**
-     * An order to the player is saved with its flag and loads with it, equal to the order it was. An order saved before the flag existed loads as a
+     * An order to the player is saved with its flag and loads with it, equal to the order it was; a container order has no flag and loads as a
      * container order.
      */
     public static void toPlayerOrderSavesAndLoads(GameTestHelper helper) {
@@ -87,7 +87,7 @@ public class WorkshopToPlayerGameTests {
         helper.assertTrue(back.equals(toPlayer) && back.toPlayer(), "The order to the player loads as it was saved");
         helper.assertTrue(back.delivered() == 4 && back.placedBy().equals(Optional.of(player)), "Its delivered count and player are kept");
 
-        Order container = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 8, 0, Optional.of(new BlockPos(3, 2, 3)), Optional.of(player), 5L);
+        Order container = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 8, 0, Optional.of(new BlockPos(3, 2, 3)), Optional.of(player), 5L, false);
         Order containerBack = roundTrip(helper, container);
         helper.assertTrue(!containerBack.toPlayer() && containerBack.equals(container), "A container order loads as a container order");
         helper.succeed();

@@ -163,7 +163,7 @@ public final class StorageItems {
     }
 
     /**
-     * How many of the stack's kind may leave the container: not what a collecting production reserves in it.
+     * How many of the stack's kind may leave the container: not what an active production reserves in it.
      */
     public static int takeable(ServerLevel level, StorageContainer container, ItemStack stack) {
         return Math.max(0, CraftPlanning.countKind(container.handler(), stack) - Productions.reservedAt(level, container.key(), stack));

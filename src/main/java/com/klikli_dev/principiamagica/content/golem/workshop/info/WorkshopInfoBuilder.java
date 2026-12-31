@@ -16,23 +16,28 @@ import com.klikli_dev.principiamagica.content.golem.workshop.MachineCounts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCapacity;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionFlow;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopPart;
-import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
-import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.OrreryCapacity;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.ScribalOrreryBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.WaterClockBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.WaterClockBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfGeometry;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloTier;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveStructure;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWall;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWalls;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlockEntity;
@@ -48,9 +53,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -81,16 +88,17 @@ public final class WorkshopInfoBuilder {
             return level.getBlockEntity(pos) instanceof OrderBoardBlockEntity board
                     ? boardInfo(level, board) : Optional.empty();
         }
-        if (state.getBlock() instanceof SiloBlock) {
-            // Both halves show the same, through the lower half's entity
-            BlockPos lower = WorkshopParts.linkPosition(level, pos);
-            return siloInfo(level, lower);
+        if (state.getBlock() instanceof ArchiveBlock) {
+            return archiveInfo(level, pos);
         }
         if (state.getBlock() instanceof TabletShelfBlock) {
             return shelfInfo(level, pos, hit);
         }
-        if (state.getBlock() instanceof PlanningDeskBlock) {
-            return deskInfo(level, pos);
+        if (state.getBlock() instanceof ScribalOrreryBlock) {
+            return orreryInfo(level, pos);
+        }
+        if (state.getBlock() instanceof WaterClockBlock) {
+            return waterClockInfo(level, pos);
         }
         if (state.getBlock() instanceof WorkMatBlock) {
             return matInfo(level, pos);
@@ -173,9 +181,9 @@ public final class WorkshopInfoBuilder {
         int missingCount = 0;
         if (production.isPresent()) {
             Production found = production.get();
-            progress = Optional.of(found.stage() == Production.Stage.CRAFTING || found.stage() == Production.Stage.DELIVERING
-                    ? craftProgress(found)
-                    : new WorkshopInfo.Progress(Productions.collectedTotal(found), Productions.neededTotal(found)));
+            progress = Optional.of(found.stage() == Production.Stage.RETURNING
+                    ? new WorkshopInfo.Progress(Productions.archiveTotal(level, found), Productions.heldUnstoredOf(level, found))
+                    : craftProgress(found));
             missingCount = Productions.missingOf(level, found).stream().mapToInt(amount -> amount.count()).sum();
         } else if (state == OrderAccounting.State.WAITING_INGREDIENTS) {
             missingCount = OrderAccounting.missing(level, workshop, order).stream().mapToInt(ingredient -> ingredient.missing()).sum();
@@ -197,21 +205,28 @@ public final class WorkshopInfoBuilder {
         return new WorkshopInfo.Progress(finished, crafts);
     }
 
-    private static Optional<WorkshopInfo> siloInfo(ServerLevel level, BlockPos lower) {
-        if (!(level.getBlockState(lower).getBlock() instanceof SiloBlock)
-                || !(level.getBlockEntity(lower) instanceof SiloBlockEntity silo)) {
+    private static Optional<WorkshopInfo> archiveInfo(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof ArchiveBlock)) {
             return Optional.empty();
         }
-        if (workshopAt(level, lower).isEmpty()) {
-            return Optional.of(new WorkshopInfo.Unlinked());
+        Optional<ArchiveWall> wall = ArchiveWalls.formedWall(level, pos);
+        if (wall.isEmpty() || ArchiveWalls.availability(level, wall.get()) == ArchiveWalls.Availability.BROKEN) {
+            ArchiveStructure.Reason reason = ArchiveWalls.reasonAt(level, pos);
+            return Optional.of(new WorkshopInfo.Archive(false, false, 0, 0, 0, 0, 0, reason));
         }
-        Optional<ItemStack> orderItem = silo.owner().flatMap(owner -> Workshops.of(level).all().stream()
-                .flatMap(workshop -> workshop.producingOrders().stream())
-                .filter(order -> order.id().equals(owner))
-                .map(order -> order.result().copyWithCount(1))
-                .findFirst());
-        SiloTier tier = silo.tier();
-        return Optional.of(new WorkshopInfo.Silo(silo.used(), tier.capacity(), orderItem));
+        ArchiveWall formed = wall.get();
+        boolean linked = workshopAt(level, formed.index()).isPresent();
+        int used = 0;
+        Set<UUID> owners = new HashSet<>();
+        for (BlockPos slatePos : formed.slatePositions()) {
+            if (level.isLoaded(slatePos) && level.getBlockEntity(slatePos) instanceof ArchiveSlateBlockEntity slate) {
+                used += slate.usedSlots();
+                slate.owner().ifPresent(owners::add);
+            }
+        }
+        return Optional.of(new WorkshopInfo.Archive(true, linked, formed.width(), formed.height(), used, formed.slots(),
+                owners.size(), ArchiveStructure.Reason.NONE));
     }
 
     private static Optional<WorkshopInfo> shelfInfo(ServerLevel level, BlockPos pos, Vec3 hit) {
@@ -246,11 +261,27 @@ public final class WorkshopInfoBuilder {
         return ItemStack.EMPTY;
     }
 
-    private static Optional<WorkshopInfo> deskInfo(ServerLevel level, BlockPos pos) {
-        Optional<WorkshopInfo> linked = workshopAt(level, pos)
-                .<WorkshopInfo>map(workshop -> new WorkshopInfo.PlanningDesk(
-                        Productions.depthOf(level, workshop), Productions.placesOf(level, workshop)));
-        return linked.isPresent() ? linked : Optional.of(new WorkshopInfo.Unlinked());
+    private static Optional<WorkshopInfo> orreryInfo(ServerLevel level, BlockPos pos) {
+        Optional<Workshop> found = workshopAt(level, pos);
+        if (found.isEmpty()) {
+            return Optional.of(new WorkshopInfo.Unlinked());
+        }
+        Workshop workshop = found.get();
+        ProductionCapacity.Capacity capacity = ProductionCapacity.of(level, workshop);
+        OrreryCapacity.Result result = ProductionCapacity.bestResult(level, workshop)
+                .orElseGet(() -> OrreryCapacity.evaluate(OrreryCapacity.Scan.EMPTY, 0));
+        return Optional.of(new WorkshopInfo.Orrery(Productions.activeIn(level, workshop.id()), capacity.places(), capacity.depth(),
+                result.researchCap(), result.depthCapped(), result.clocks(), result.rings(), result.mirroredPairs()));
+    }
+
+    private static Optional<WorkshopInfo> waterClockInfo(ServerLevel level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof WaterClockBlockEntity clock)) {
+            return Optional.empty();
+        }
+        boolean inRange = WaterClockBlockEntity.hasOrreryInRange(level, pos);
+        Optional<ItemStack> item = inRange && clock.isTracking() && !clock.trackedItem().isEmpty()
+                ? Optional.of(clock.trackedItem().copyWithCount(1)) : Optional.empty();
+        return Optional.of(new WorkshopInfo.WaterClock(inRange, item, item.isPresent() ? clock.progress() : 0.0F));
     }
 
     private static Optional<WorkshopInfo> matInfo(ServerLevel level, BlockPos pos) {

@@ -32,12 +32,12 @@ import java.util.UUID;
  * @param token     unique UUID generated when the board was broken, consumed once on placement
  * @param dimension the dimension the saved links and parts belong to
  * @param links     the workshop's linked containers with their roles
- * @param parts     the workshop's linked parts (mats, machines with side marks, shelves, silos)
+ * @param parts     the workshop's linked parts (mats, machines with side marks, shelves, archives)
  * @param settings  the workshop's settings (delivery/pickup chest, priority, favourites)
- * @param hadSilo   whether the workshop ever had a silo linked
+ * @param hadArchive whether the workshop ever had an archive linked
  */
 public record SavedBoardLinks(Optional<UUID> owner, UUID token, ResourceKey<Level> dimension, List<ContainerLink> links,
-                              List<WorkshopPart> parts, WorkshopSettings settings, boolean hadSilo) {
+                              List<WorkshopPart> parts, WorkshopSettings settings, boolean hadArchive) {
 
     public static final Codec<SavedBoardLinks> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             UUIDUtil.CODEC.optionalFieldOf("owner").forGetter(SavedBoardLinks::owner),
@@ -46,7 +46,7 @@ public record SavedBoardLinks(Optional<UUID> owner, UUID token, ResourceKey<Leve
             LenientLists.of(ContainerLink.CODEC, "container link").optionalFieldOf("links", List.of()).forGetter(SavedBoardLinks::links),
             LenientLists.of(WorkshopPart.CODEC, "workshop part").optionalFieldOf("parts", List.of()).forGetter(SavedBoardLinks::parts),
             WorkshopSettings.CODEC.optionalFieldOf("settings", WorkshopSettings.DEFAULT).forGetter(SavedBoardLinks::settings),
-            Codec.BOOL.optionalFieldOf("had_silo", false).forGetter(SavedBoardLinks::hadSilo)
+            Codec.BOOL.optionalFieldOf("had_archive", false).forGetter(SavedBoardLinks::hadArchive)
     ).apply(instance, SavedBoardLinks::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SavedBoardLinks> STREAM_CODEC = StreamCodec.of(
@@ -60,7 +60,7 @@ public record SavedBoardLinks(Optional<UUID> owner, UUID token, ResourceKey<Leve
                     ByteBufCodecs.fromCodecWithRegistries(WorkshopPart.CODEC).encode(buf, part);
                 }
                 ByteBufCodecs.fromCodecWithRegistries(WorkshopSettings.CODEC).encode(buf, value.settings);
-                ByteBufCodecs.BOOL.encode(buf, value.hadSilo);
+                ByteBufCodecs.BOOL.encode(buf, value.hadArchive);
             },
             buf -> {
                 Optional<UUID> owner = ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC).decode(buf);
@@ -73,8 +73,8 @@ public record SavedBoardLinks(Optional<UUID> owner, UUID token, ResourceKey<Leve
                     parts.add(ByteBufCodecs.fromCodecWithRegistries(WorkshopPart.CODEC).decode(buf));
                 }
                 WorkshopSettings settings = ByteBufCodecs.fromCodecWithRegistries(WorkshopSettings.CODEC).decode(buf);
-                boolean hadSilo = ByteBufCodecs.BOOL.decode(buf);
-                return new SavedBoardLinks(owner, token, dimension, links, parts, settings, hadSilo);
+                boolean hadArchive = ByteBufCodecs.BOOL.decode(buf);
+                return new SavedBoardLinks(owner, token, dimension, links, parts, settings, hadArchive);
             }
     );
 
@@ -102,7 +102,7 @@ public record SavedBoardLinks(Optional<UUID> owner, UUID token, ResourceKey<Leve
                 workshop.links(),
                 workshop.parts(),
                 workshop.settings(),
-                workshop.hadSilo()
+                workshop.hadArchive()
         ));
     }
 

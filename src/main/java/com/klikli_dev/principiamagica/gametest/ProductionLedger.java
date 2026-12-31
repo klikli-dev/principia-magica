@@ -18,7 +18,8 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Producti
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Span;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWalls;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -44,13 +45,12 @@ import java.util.UUID;
  * The ledger of a production, checked on every tick. Two ledgers hold at once:
  * <ul>
  *     <li>The world: each raw item of the plan is counted everywhere it can be, the containers of the test area, the golems' pouches, the items on the
- *     ground, the players' inventories, the delivery records of the workshop, and the silos of the production. Its count never changes, except by the
+ *     ground, the players' inventories, the delivery records of the workshop, and the archives of the production. Its count never changes, except by the
  *     crafts, see {@link #craftedChange}.</li>
- *     <li>The record: while the production collects, the silos hold what the record collected, and the golems carry what it says. From crafting on, the
- *     silos are the truth, and the record keeps only the finished crafts, the work and the crafts in machines. Then, for every kind of the plan, the
- *     items in the silos, in the pouches of the golems with work and in the production's machines are the raw items, plus the outputs of the crafts
- *     done, minus their inputs, minus what was delivered, see {@link #balance}. A craft in a furnace is done once its input is gone. A returning
- *     production holds no more than it held: what leaves it goes back to the storage, see {@link #checkRecord}.</li>
+ *     <li>The record: the fetched ledger never passes the plan's raw count, and for every kind of the plan the items in the archives, in the pouches of
+ *     the golems with work and in the production's machines are the fetched raws, plus the outputs of the crafts done, minus their inputs, minus what
+ *     was delivered, see {@link #balance}. Unfetched raws stay in storage and are not held by the production. A craft in a furnace is done once its
+ *     input is gone. A returning production holds no more than it held: what leaves it goes back to the storage, see {@link #checkRecord}.</li>
  * </ul>
  * Each check is one pass over the test area, so a scene asks for the ledger on every tick only while it runs.
  */
@@ -80,24 +80,24 @@ final class ProductionLedger {
         for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, WorkshopLedgerGameTests.area(helper))) {
             entity.discard();
         }
-        List<BlockPos> silos = silosOf(helper.getLevel(), workshop, null);
+        List<BlockPos> archives = archivesOf(helper.getLevel(), workshop, null);
         Map<Item, Integer> totals = new LinkedHashMap<>();
         for (Item item : items) {
-            totals.put(item, worldCount(helper, golems, players, workshop, item, silos));
+            totals.put(item, worldCount(helper, golems, players, workshop, item, archives));
         }
         return totals;
     }
 
     /**
-     * @return how many of the item the scene holds everywhere: see the class comment. The silos are the given positions, the production's and the
+     * @return how many of the item the scene holds everywhere: see the class comment. The archives are the given positions, the production's and the
      * workshop's.
      */
-    static int worldCount(GameTestHelper helper, List<GolemEntity> golems, List<ServerPlayer> players, UUID workshop, Item item, List<BlockPos> silos) {
+    static int worldCount(GameTestHelper helper, List<GolemEntity> golems, List<ServerPlayer> players, UUID workshop, Item item, List<BlockPos> archives) {
         int total = WorkshopLedgerGameTests.everywhere(helper, golems, players, workshop, item);
         ServerLevel level = helper.getLevel();
-        for (BlockPos pos : silos) {
-            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SiloBlockEntity silo) {
-                total += silo.count(new ItemStack(item));
+        for (BlockPos pos : archives) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity archive) {
+                total += archive.count(new ItemStack(item));
             }
         }
         return total;
@@ -117,16 +117,22 @@ final class ProductionLedger {
     }
 
     /**
-     * @return the silos the ledger counts: the workshop's silo parts and the production's silos, each once
+     * @return the archive slates the ledger counts: the slates of the workshop's archive walls and the production's slates, each once
      */
-    private static List<BlockPos> silosOf(ServerLevel level, UUID workshop, Production production) {
-        Set<BlockPos> silos = new LinkedHashSet<>();
-        Workshops.of(level).get(workshop).ifPresent(found -> found.parts().stream()
-                .filter(part -> part.kind() == PartKind.SILO).map(WorkshopPart::pos).forEach(silos::add));
+    private static List<BlockPos> archivesOf(ServerLevel level, UUID workshop, Production production) {
+        Set<BlockPos> slates = new LinkedHashSet<>();
+        Workshops.of(level).get(workshop).ifPresent(found -> {
+            for (WorkshopPart part : found.parts()) {
+                if (part.kind() != PartKind.ARCHIVE || !level.isLoaded(part.pos())) {
+                    continue;
+                }
+                ArchiveWalls.wallAtIndex(level, part.pos()).ifPresent(wall -> slates.addAll(wall.slatePositions()));
+            }
+        });
         if (production != null) {
-            silos.addAll(production.silos());
+            slates.addAll(production.slates());
         }
-        return List.copyOf(silos);
+        return List.copyOf(slates);
     }
 
     /** The crafted change of the finished productions of each order: a production that ends keeps its crafts in the counts. */
@@ -145,11 +151,11 @@ final class ProductionLedger {
     private static final Map<UUID, Integer> LAST_HELD = new HashMap<>();
 
     /**
-     * @return whether the production has made no progress: it only collects, and has no finished crafts or work
+     * @return whether the production has made no progress yet: nothing fetched, no finished crafts and no work
      */
     private static boolean fresh(Production production) {
-        return production.stage() == Production.Stage.COLLECTING && production.finished().isEmpty() && production.working().isEmpty()
-                && production.collected().isEmpty();
+        return production.fetched().isEmpty() && production.finished().isEmpty() && production.working().isEmpty()
+                && production.running().isEmpty();
     }
 
     /**
@@ -274,14 +280,14 @@ final class ProductionLedger {
     }
 
     /**
-     * @return how many of the kind the production holds: in its silos, and in the pouches of the golems that hold its work. The items a golem has
-     * taken out of the silos, and the outputs it has not put back yet, are in its pouch, so they count
+     * @return how many of the kind the production holds: in its archives, and in the pouches of the golems that hold its work. The items a golem has
+     * taken out of the archives, and the outputs it has not put back yet, are in its pouch, so they count
      */
     static int heldOf(ServerLevel level, Production production, List<GolemEntity> golems, ItemStack kind) {
         int held = 0;
-        for (BlockPos pos : production.silos()) {
-            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SiloBlockEntity silo) {
-                held += silo.count(kind);
+        for (BlockPos pos : production.slates()) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity archive) {
+                held += archive.count(kind);
             }
         }
         for (GolemEntity golem : golems) {
@@ -293,11 +299,12 @@ final class ProductionLedger {
     }
 
     /**
-     * @return what the record says the production holds of the kind: its raw items, plus the crafts' changes, minus what was delivered when the kind is
-     * the target. Nothing is counted for a golem that does not hold the work, see {@link #heldOf}
+     * @return what the record says the production holds of the kind: the raws it has fetched, plus the crafts' changes, minus what was delivered when
+     * the kind is the target. Unfetched raws stay in storage and are not held by the production yet; nothing is counted for a golem that does not hold
+     * the work, see {@link #heldOf}
      */
     static int expectedOf(Production production, ItemStack kind, int delivered) {
-        int expected = production.rawOf(kind) + craftedChange(production, kind);
+        int expected = production.fetchedOf(kind) + craftedChange(production, kind);
         if (ItemStack.isSameItemSameComponents(kind, production.plan().target())) {
             expected -= delivered;
         }
@@ -305,7 +312,7 @@ final class ProductionLedger {
     }
 
     /**
-     * The strict balance of a production that crafts: for every kind, what the silos and the working golems hold is what the record says. The deliveries
+     * The strict balance of a production that crafts: for every kind, what the archives and the working golems hold is what the record says. The deliveries
      * of the order since the production started count against the target. Nothing is checked for an order that is gone: its production ends.
      */
     static void balance(ServerLevel level, UUID workshop, Production production, List<GolemEntity> golems, Fail fail) {
@@ -317,65 +324,36 @@ final class ProductionLedger {
         for (ItemStack kind : kindsOf(production)) {
             int held = heldOf(level, production, golems, kind);
             int expected = expectedOf(production, kind, delivered) + machineChange(level, production, kind);
-            fail.require(held == expected, "The record balances for " + kind + ": " + held + " held in silos and pouches of the working golems, "
-                    + expected + " expected: raw " + production.rawOf(kind) + ", crafted " + craftedChange(production, kind) + ", delivered "
+            fail.require(held == expected, "The record balances for " + kind + ": " + held + " held in archives and pouches of the working golems, "
+                    + expected + " expected: fetched " + production.fetchedOf(kind) + ", crafted " + craftedChange(production, kind) + ", delivered "
                     + (ItemStack.isSameItemSameComponents(kind, production.plan().target()) ? delivered : 0) + " (stage " + production.stage()
                     + ", finished " + production.finished() + ", working " + production.working() + ")");
         }
     }
 
     /**
-     * The record of a production, checked on a tick. While it collects, the silos hold what it collected, and the golems carry what the record says.
-     * Collected and carried never pass the plan's raw count, and the collected count is empty from crafting on. Crafting and delivering hold the
-     * {@link #balance}. A returning production holds no more than on the tick before: its items only go back to the storage, and nothing is added.
+     * The record of a production, checked on a tick. The fetched ledger never passes the plan's raw count. Crafting and delivering hold the
+     * {@link #balance} against the fetched ledger, so unfetched raws in storage are not counted as held. A returning production holds no more than
+     * on the tick before: its items only go back to the storage, and nothing is added.
      *
      * @param level      the level of the workshop
      * @param workshop   the workshop of the order
      * @param production the production, as it is on the tick
-     * @param golems     the golems of the scene, whose pouches and loads are counted
+     * @param golems     the golems of the scene, whose pouches are counted
      * @param fail       what a failed check says
      */
     static void checkRecord(ServerLevel level, UUID workshop, Production production, List<GolemEntity> golems, Fail fail) {
         UUID order = production.order();
-        fail.require(production.stage() == Production.Stage.COLLECTING || production.collected().isEmpty(),
-                "The collected count is empty outside collecting, got " + production.collected() + " in " + production.stage());
         for (Amount raw : production.plan().raw()) {
             ItemStack kind = raw.item();
-            int collected = production.collectedOf(kind);
-            int carried = production.carriedOf(kind);
-            fail.require(collected + carried <= raw.count(), "Collected and carried are within the plan: " + collected + " + " + carried + " of "
-                    + raw.count());
-            if (production.stage() == Production.Stage.COLLECTING) {
-                int inSilos = 0;
-                for (BlockPos pos : production.silos()) {
-                    if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SiloBlockEntity silo) {
-                        inSilos += silo.count(kind);
-                    }
-                }
-                fail.require(inSilos == collected, "The silos hold what the record collected: " + inSilos + " against " + collected);
-            }
+            int fetched = production.fetchedOf(kind);
+            fail.require(fetched <= raw.count(), "Fetched raws are within the plan: " + fetched + " of " + raw.count());
         }
 
         if (fresh(production)) {
             DELIVERED_AT_START.put(order, Workshops.of(level).get(workshop).flatMap(found -> found.order(order)).map(Order::delivered).orElse(0));
         }
-        int loads = 0;
-        for (GolemEntity golem : golems) {
-            var load = golem.getLoad();
-            if (load != null && load.order().equals(order)) {
-                boolean recorded = production.carried().stream().anyMatch(carry -> carry.golem().equals(golem.getUUID())
-                        && carry.count() == load.count() && ItemStack.isSameItemSameComponents(carry.item(), load.item()));
-                fail.require(recorded, "A golem's load is the record's entry of it: " + load);
-                loads++;
-            }
-        }
-        fail.require(loads == production.carried().size(), "The golems with a load are the record's carries: " + loads + " against "
-                + production.carried().size());
 
-        if (production.stage() == Production.Stage.COLLECTING) {
-            LAST_HELD.remove(order);
-            return;
-        }
         if (production.stage() == Production.Stage.CRAFTING || production.stage() == Production.Stage.DELIVERING) {
             balance(level, workshop, production, golems, fail);
         }
@@ -404,14 +382,14 @@ final class ProductionLedger {
     static void check(GameTestHelper helper, UUID workshop, UUID order, List<GolemEntity> golems, List<ServerPlayer> players, Map<Item, Integer> start) {
         ServerLevel level = helper.getLevel();
         Production production = Productions.of(level, order).orElse(null);
-        // The silos of the workshop, not only the production's: a scene cleans its production up on the last tick, in no fixed order with this check
-        List<BlockPos> silos = silosOf(level, workshop, production);
+        // The archives of the workshop, not only the production's: a scene cleans its production up on the last tick, in no fixed order with this check
+        List<BlockPos> archives = archivesOf(level, workshop, production);
         observe(level, order, production, start.keySet());
         for (Map.Entry<Item, Integer> entry : start.entrySet()) {
-            int now = worldCount(helper, golems, players, workshop, entry.getKey(), silos);
+            int now = worldCount(helper, golems, players, workshop, entry.getKey(), archives);
             int expected = entry.getValue() + carriedChange(order, entry.getKey());
             helper.assertTrue(now == expected, "The ledger balances: " + now + " of " + entry.getKey() + " now, " + expected
-                    + " expected from " + entry.getValue() + " at the start; " + breakdown(helper, golems, players, workshop, entry.getKey(), silos)
+                    + " expected from " + entry.getValue() + " at the start; " + breakdown(helper, golems, players, workshop, entry.getKey(), archives)
                     + "; production " + (production == null ? "gone" : production.stage() + " finished " + production.finished() + " working "
                     + production.working()));
         }
@@ -423,15 +401,15 @@ final class ProductionLedger {
     }
 
     /**
-     * @return where the items of the kind are, for a failed check: the silos, the pouches, and the ground near the golems, by place
+     * @return where the items of the kind are, for a failed check: the archives, the pouches, and the ground near the golems, by place
      */
     private static String breakdown(GameTestHelper helper, List<GolemEntity> golems, List<ServerPlayer> players, UUID workshop, Item item,
-                                    List<BlockPos> silos) {
+                                    List<BlockPos> archives) {
         ServerLevel level = helper.getLevel();
-        int inSilos = 0;
-        for (BlockPos pos : silos) {
-            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SiloBlockEntity silo) {
-                inSilos += silo.count(new ItemStack(item));
+        int inArchives = 0;
+        for (BlockPos pos : archives) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity archive) {
+                inArchives += archive.count(new ItemStack(item));
             }
         }
         int inPouches = 0;
@@ -447,10 +425,10 @@ final class ProductionLedger {
         StringBuilder loads = new StringBuilder();
         for (GolemEntity golem : golems) {
             loads.append(" [").append(golem.getUUID().toString(), 0, 4).append(" run ").append(golem.getCraftRun() == null ? "none"
-                    : golem.getCraftRun().toString().substring(0, Math.min(120, golem.getCraftRun().toString().length()))).append(" load ").append(golem.getLoad() == null ? "none"
-                    : golem.getLoad().item() + " x" + golem.getLoad().count()).append(" pouch ").append(golem.getPouch().stacks()).append(']');
+                    : golem.getCraftRun().toString().substring(0, Math.min(120, golem.getCraftRun().toString().length()))).append(" pouch ")
+                    .append(golem.getPouch().stacks()).append(']');
         }
-        return "silos " + inSilos + ", pouches " + inPouches + ", ground " + ground + ", everywhere " + WorkshopLedgerGameTests.everywhere(helper,
+        return "archives " + inArchives + ", pouches " + inPouches + ", ground " + ground + ", everywhere " + WorkshopLedgerGameTests.everywhere(helper,
                 golems, players, workshop, item) + ", golems" + loads;
     }
 }

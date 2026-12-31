@@ -10,9 +10,9 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemMode;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.MachineRecipe;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
-import com.klikli_dev.principiamagica.content.golem.workshop.production.Carry;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
-import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveAccess;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWall;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
@@ -36,12 +36,12 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * The one rule for every golem that holds a part of a production, a claim on raw items, a load of them, or a work at a mat, a machine or a silo: it
+ * The one rule for every golem that holds a part of a production, a claim on raw items, a load of them, or a work at a mat, a machine or an archive: it
  * keeps it only while it makes progress. Progress is a change of what it holds, or, for a golem that works, coming nearer to the block it walks to
  * than it has been since that change.
  * <p>
  * A golem without progress for {@link #STALL_TICKS} gives up the block it was after, and leaves it alone for a while. A golem that holds nothing of
- * the production loses its claim, so another golem can do it. One that holds items first brings them back to the silos, and the claim is free once
+ * the production loses its claim, so another golem can do it. One that holds items first brings them back to the archives, and the claim is free once
  * they are there; without progress on that for another {@link #STALL_TICKS} it is lost, as with a dead golem, and the production ends. A golem that
  * is not loaded for {@link Productions#ORPHAN_TICKS} is lost the same way. No time counts while the workshop's board does not tick.
  * <p>
@@ -87,7 +87,7 @@ public final class ProductionStall {
     /**
      * What a golem holds of a production: any change of it is progress.
      */
-    private record Holdings(List<Integer> crafts, List<Held> outputs, List<Held> pouch, Optional<Held> claim, Optional<BlockPos> container) {
+    private record Holdings(List<Integer> crafts, List<Held> outputs, List<Held> pouch) {
     }
 
     /**
@@ -136,8 +136,6 @@ public final class ProductionStall {
 
             Set<UUID> golems = new LinkedHashSet<>();
             production.working().forEach(work -> golems.add(work.golem()));
-            production.carried().forEach(carry -> golems.add(carry.golem()));
-            golems.addAll(Productions.claimants(production.order()));
             for (UUID golem : golems) {
                 data.production(production.order()).ifPresent(current -> observe(level, current, golem, now));
             }
@@ -193,17 +191,14 @@ public final class ProductionStall {
 
     private static Holdings holdingsOf(Production production, GolemEntity golem) {
         Optional<Work> work = production.workOf(golem.getUUID());
-        Optional<Productions.Claim> claim = Productions.claimOf(golem.getUUID());
         return new Holdings(
                 work.map(found -> List.of(found.step(), found.start(), found.made(), found.crafts())).orElse(List.of()),
                 work.map(found -> found.outputs().stream().map(output -> Held.of(output.item(), output.count())).toList()).orElse(List.of()),
-                golem.getPouch().stacks().stream().filter(stack -> !stack.isEmpty()).map(stack -> Held.of(stack, stack.getCount())).toList(),
-                claim.map(found -> Held.of(found.item(), found.count())),
-                claim.map(Productions.Claim::container));
+                golem.getPouch().stacks().stream().filter(stack -> !stack.isEmpty()).map(stack -> Held.of(stack, stack.getCount())).toList());
     }
 
     /**
-     * A golem that is not loaded: after {@link Productions#ORPHAN_TICKS} it is lost. What it holds cannot come back to the silos, so a golem with items
+     * A golem that is not loaded: after {@link Productions#ORPHAN_TICKS} it is lost. What it holds cannot come back to the archives, so a golem with items
      * ends the production, and its pouch is leftovers when it is back.
      */
     private static void missing(ServerLevel level, Production production, UUID golem, Track track, long now) {
@@ -216,12 +211,8 @@ public final class ProductionStall {
 
         TRACKS.remove(golem);
         MachineBatches.releaseReservations(golem);
-        Productions.dropClaim(golem);
         Optional<Work> work = production.workOf(golem);
-        List<Carry> carried = production.carried().stream().filter(carry -> carry.golem().equals(golem)).toList();
-        boolean holds = !carried.isEmpty()
-                || work.map(found -> track.holds || found.made() > 0 || !found.outputs().isEmpty()).orElse(false);
-        carried.forEach(carry -> Productions.setCarry(level, production.order(), golem, carry.item(), 0));
+        boolean holds = work.map(found -> track.holds || found.made() > 0 || !found.outputs().isEmpty()).orElse(false);
         if (holds) {
             Productions.end(level, production.order());
         } else if (work.isPresent()) {
@@ -232,11 +223,22 @@ public final class ProductionStall {
     private static void stall(ServerLevel level, Production production, GolemEntity golem, Track track, long now) {
         UUID id = golem.getUUID();
         Optional<Work> work = production.workOf(id);
-        ProductionLoad load = golem.getLoad();
         if (work.isPresent()) {
-            giveUpOn(golem, ProductionFlow.destinationOf(level, golem, production).orElse(work.get().mat()));
+            Optional<BlockPos> destination = ProductionFlow.destinationOf(level, golem, production);
+            if (destination.isEmpty()) {
+                // No reachable place now: the golem waits for missing ingredients or for storage to take returned raws. Waiting is not a failed
+                // block, so no mat or container is given up; an empty claim is released and the rest waits without losing its tracked items.
+                if (golem.getPouch().isEmpty() && work.get().made() == 0 && work.get().outputs().isEmpty() && work.get().raws().isEmpty()) {
+                    removeWork(level, production.order(), id);
+                    TRACKS.remove(id);
+                } else {
+                    track.since = now;
+                }
+                return;
+            }
+            giveUpOn(golem, destination.get());
             MachineBatches.releaseReservations(id);
-            if (golem.getPouch().isEmpty() && work.get().made() == 0 && work.get().outputs().isEmpty()) {
+            if (golem.getPouch().isEmpty() && work.get().made() == 0 && work.get().outputs().isEmpty() && work.get().raws().isEmpty()) {
                 removeWork(level, production.order(), id);
                 TRACKS.remove(id);
             } else if (!track.returning) {
@@ -249,31 +251,22 @@ public final class ProductionStall {
                 TRACKS.remove(id);
                 ProductionFlow.loseWork(level, golem);
             }
-        } else if (load != null && load.order().equals(production.order())) {
-            Productions.siloWithRoom(level, production, golem).ifPresent(silo -> giveUpOn(golem, silo));
-            if (!track.returning) {
-                track.returning = true;
-                track.since = now;
-            } else {
-                TRACKS.remove(id);
-                Productions.returnAsLeftovers(level, golem);
-                Productions.end(level, production.order());
-            }
         } else {
-            Productions.claimOf(id).ifPresent(claim -> giveUpOn(golem, claim.container()));
-            Productions.dropClaim(id);
             TRACKS.remove(id);
         }
     }
 
     /**
      * Turns the work into one that only puts away what the golem holds of the production: its crafts that are not made are free again, and its mat or
-     * machine with them.
+     * machine with them. Raw provenance returns to supply storage as far as there is room; raws that cannot return stay tracked on the work and
+     * only non-raw intermediates, surplus and targets become outputs for the vessels.
      */
     private static void bringBack(ServerLevel level, GolemEntity golem, Production production, Work work) {
+        ProductionFlow.returnRawsToStorage(level, golem, production);
+        Production current = Workshops.of(level).production(production.order()).orElse(production);
+        Work currentWork = current.workOf(golem.getUUID()).orElse(work);
         List<ItemStack> kinds = new ArrayList<>();
         kinds.add(production.plan().target());
-        production.plan().raw().forEach(amount -> kinds.add(amount.item()));
         for (Step step : production.plan().steps()) {
             step.consumes().forEach(amount -> kinds.add(amount.item()));
             step.produces().forEach(amount -> kinds.add(amount.item()));
@@ -281,17 +274,22 @@ public final class ProductionStall {
 
         List<Amount> held = new ArrayList<>();
         for (ItemStack stack : golem.getPouch().stacks()) {
-            if (!stack.isEmpty() && kinds.stream().anyMatch(kind -> ItemStack.isSameItemSameComponents(kind, stack))
-                    && held.stream().noneMatch(amount -> ItemStack.isSameItemSameComponents(amount.item(), stack))) {
-                held.add(new Amount(stack.copyWithCount(1), golem.getPouch().count(other -> ItemStack.isSameItemSameComponents(other, stack))));
+            if (stack.isEmpty() || kinds.stream().noneMatch(kind -> ItemStack.isSameItemSameComponents(kind, stack))
+                    || held.stream().anyMatch(amount -> ItemStack.isSameItemSameComponents(amount.item(), stack))) {
+                continue;
+            }
+            int count = golem.getPouch().count(other -> ItemStack.isSameItemSameComponents(other, stack))
+                    - ProductionFlow.rawCount(currentWork, stack);
+            if (count > 0) {
+                held.add(new Amount(stack.copyWithCount(1), count));
             }
         }
 
-        Work back = new Work(work.golem(), work.mat(), work.step(), work.start(), work.made(), 0, held);
+        Work back = new Work(work.golem(), work.mat(), work.step(), work.start(), work.made(), 0, held, currentWork.raws());
         if (ProductionFlow.done(back)) {
-            ProductionFlow.finishWork(level, production, back);
+            ProductionFlow.finishWork(level, current, back);
         } else {
-            Workshops.of(level).putProduction(ProductionFlow.replaceWork(production, back));
+            Workshops.of(level).putProduction(ProductionFlow.replaceWork(current, back));
         }
     }
 
@@ -329,22 +327,27 @@ public final class ProductionStall {
      * @return the state that names the kind, empty if none is out of reach for all
      */
     static Optional<OrderAccounting.State> unreachable(ServerLevel level, Workshop workshop, Production production) {
-        if (FAILED.isEmpty()) {
-            return Optional.empty();
-        }
         List<GolemEntity> golems = OrderAccounting.craftingGolems(level, workshop).stream()
                 .filter(golem -> golem.getMode() == GolemMode.WORK).toList();
         if (golems.isEmpty()) {
             return Optional.empty();
         }
-        if (allFailed(golems, production.silos())) {
-            return Optional.of(OrderAccounting.State.UNREACHABLE_SILO);
+        if (archiveUnreachable(level, production, golems)) {
+            return Optional.of(OrderAccounting.State.UNREACHABLE_ARCHIVE);
+        }
+        if (FAILED.isEmpty()) {
+            return Optional.empty();
         }
 
         return switch (production.stage()) {
-            case COLLECTING -> allFailed(golems, sources(level, production))
-                    ? Optional.of(OrderAccounting.State.UNREACHABLE_CONTAINER) : Optional.empty();
-            case CRAFTING -> unreachableCrafting(level, workshop, production, golems);
+            case CRAFTING -> {
+                Optional<OrderAccounting.State> craft = unreachableCrafting(level, workshop, production, golems);
+                if (craft.isPresent()) {
+                    yield craft;
+                }
+                yield !Productions.inStorage(production).isEmpty() && allFailed(golems, sources(level, production))
+                        ? Optional.of(OrderAccounting.State.UNREACHABLE_CONTAINER) : Optional.empty();
+            }
             case DELIVERING -> allFailed(golems, golems.stream()
                     .flatMap(golem -> ProductionFlow.targetPlaceOf(level, golem, production).stream())
                     .map(CraftContainer::pos).distinct().toList())
@@ -390,10 +393,33 @@ public final class ProductionStall {
     }
 
     private static boolean allFailed(List<GolemEntity> golems, Collection<BlockPos> blocks) {
-        return !blocks.isEmpty() && blocks.stream().allMatch(pos -> golems.stream().allMatch(golem -> {
-            Map<BlockPos, Long> failed = FAILED.get(golem.getUUID());
-            return failed != null && failed.getOrDefault(pos, 0L) > golem.level().getGameTime();
-        }));
+        return !blocks.isEmpty() && blocks.stream().allMatch(pos -> golems.stream().allMatch(golem -> failedBy(golem, pos)));
+    }
+
+    private static boolean failedBy(GolemEntity golem, BlockPos pos) {
+        Map<BlockPos, Long> failed = FAILED.get(golem.getUUID());
+        return failed != null && failed.getOrDefault(pos, 0L) > golem.level().getGameTime();
+    }
+
+    /**
+     * Whether every wall of the production is out of reach for every working golem: a wall with no standable access spot counts as out of reach,
+     * and a wall whose every standable spot every golem gave up is out of reach too.
+     */
+    private static boolean archiveUnreachable(ServerLevel level, Production production, List<GolemEntity> golems) {
+        List<ArchiveWall> walls = Productions.ownedWalls(level, production);
+        if (walls.isEmpty()) {
+            return false;
+        }
+        for (ArchiveWall wall : walls) {
+            for (GolemEntity golem : golems) {
+                for (BlockPos spot : ArchiveAccess.standableSpots(level, golem, wall)) {
+                    if (!failedBy(golem, spot)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     /**

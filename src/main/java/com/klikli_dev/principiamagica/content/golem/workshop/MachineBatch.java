@@ -11,7 +11,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -48,33 +47,17 @@ public record MachineBatch(UUID workshop, GlobalPos machine, CraftPurpose purpos
      */
     public static final int MAX_COLLECTED = MAX_CRAFTS * MachineRecipe.MAX_OUTPUT_COUNT;
 
-    /**
-     * The saved form. The old batch state field is still read, so batches saved as STUCK load as waiting batches with their time limit and progress
-     * starting anew.
-     */
-    private record SavedBatch(UUID workshop, GlobalPos machine, CraftPurpose purpose, MachineRecipe recipe, int crafts, int collected,
-                              long loadedTicks, long progressAt, int seen, Optional<Integer> state) {
-        MachineBatch toBatch() {
-            boolean wasStuck = this.state.map(value -> value == 1).orElse(false);
-            return new MachineBatch(this.workshop, this.machine, this.purpose, this.recipe, this.crafts, this.collected,
-                    wasStuck ? 0L : this.loadedTicks, wasStuck ? 0L : this.progressAt, this.seen);
-        }
-    }
-
-    public static final Codec<MachineBatch> CODEC = RecordCodecBuilder.<SavedBatch>create(instance -> instance.group(
-            UUIDUtil.CODEC.fieldOf("workshop").forGetter(SavedBatch::workshop),
-            GlobalPos.CODEC.fieldOf("machine").forGetter(SavedBatch::machine),
-            CraftPurpose.CODEC.fieldOf("purpose").forGetter(SavedBatch::purpose),
-            MachineRecipe.CODEC.fieldOf("recipe").forGetter(SavedBatch::recipe),
-            Codec.intRange(1, MAX_CRAFTS).fieldOf("crafts").forGetter(SavedBatch::crafts),
-            Codec.intRange(0, MAX_COLLECTED).fieldOf("collected").forGetter(SavedBatch::collected),
-            Codec.LONG.fieldOf("loaded_ticks").forGetter(SavedBatch::loadedTicks),
-            Codec.LONG.fieldOf("progress_at").forGetter(SavedBatch::progressAt),
-            Codec.intRange(0, MAX_COLLECTED).optionalFieldOf("seen", 0).forGetter(SavedBatch::seen),
-            Codec.intRange(0, 1).optionalFieldOf("state").forGetter(SavedBatch::state)
-    ).apply(instance, SavedBatch::new)).xmap(SavedBatch::toBatch,
-            batch -> new SavedBatch(batch.workshop(), batch.machine(), batch.purpose(), batch.recipe(), batch.crafts(), batch.collected(),
-                    batch.loadedTicks(), batch.progressAt(), batch.seen(), Optional.empty()));
+    public static final Codec<MachineBatch> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            UUIDUtil.CODEC.fieldOf("workshop").forGetter(MachineBatch::workshop),
+            GlobalPos.CODEC.fieldOf("machine").forGetter(MachineBatch::machine),
+            CraftPurpose.CODEC.fieldOf("purpose").forGetter(MachineBatch::purpose),
+            MachineRecipe.CODEC.fieldOf("recipe").forGetter(MachineBatch::recipe),
+            Codec.intRange(1, MAX_CRAFTS).fieldOf("crafts").forGetter(MachineBatch::crafts),
+            Codec.intRange(0, MAX_COLLECTED).fieldOf("collected").forGetter(MachineBatch::collected),
+            Codec.LONG.fieldOf("loaded_ticks").forGetter(MachineBatch::loadedTicks),
+            Codec.LONG.fieldOf("progress_at").forGetter(MachineBatch::progressAt),
+            Codec.intRange(0, MAX_COLLECTED).optionalFieldOf("seen", 0).forGetter(MachineBatch::seen)
+    ).apply(instance, MachineBatch::new));
 
     public MachineBatch {
         // Clamped where the batch is made, so every batch encodes; a bad value from a save is dropped when it loads, see Workshops

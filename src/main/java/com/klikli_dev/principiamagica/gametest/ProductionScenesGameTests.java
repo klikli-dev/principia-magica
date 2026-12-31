@@ -7,14 +7,16 @@ package com.klikli_dev.principiamagica.gametest;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
+import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Result;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Start;
-import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -31,8 +33,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Scenes of the production with several golems, checked every tick by {@link #consistent}: what the record says of the raw items, what the silos hold
- * and what the golems carry and claim always agree.
+ * Scenes of the production with several golems, checked every tick by {@link #consistent}: the fetched ledger stays within the plan and raw kinds
+ * that no step produces never enter the order's vessels. The world ledger and record balance are checked by {@link ProductionLedger}.
  */
 public final class ProductionScenesGameTests {
 
@@ -41,14 +43,14 @@ public final class ProductionScenesGameTests {
     /** The tick the scene finishes on: after every check, which run before it, see {@link ProductionLedger#everyTick}. */
     private static final int FINISH = 1201;
     private static final BlockPos CHEST_POS = new BlockPos(2, 2, 0);
-    private static final BlockPos SILO_TWO_POS = new BlockPos(4, 2, 4);
+    private static final BlockPos ARCHIVE_TWO_POS = new BlockPos(4, 2, 4);
 
     private ProductionScenesGameTests() {
     }
 
     /**
-     * B1 and the invariants of every tick: the production's raw items are the silos' items, the golems' carries and the outstanding items, a golem's
-     * claims never exceed the outstanding items, and a golem's load is the record's entry of it. Checked each tick while the production runs.
+     * The invariants of every tick: fetched raws never exceed the plan, raw kinds that no step produces never appear in the order's vessels, and the
+     * world and record ledgers hold.
      */
     static void consistent(GameTestHelper helper, ServerLevel level, UUID order, List<GolemEntity> golems) {
         Production production = Productions.of(level, order).orElse(null);
@@ -58,52 +60,30 @@ public final class ProductionScenesGameTests {
 
         for (Amount raw : production.plan().raw()) {
             ItemStack kind = raw.item();
-            int collected = production.collectedOf(kind);
-            int carried = production.carriedOf(kind);
-            helper.assertTrue(collected + carried <= raw.count(), "Collected and carried are within the raw items: " + collected + " + " + carried
-                    + " of " + raw.count());
-
-            int inSilos = 0;
-            for (BlockPos pos : production.silos()) {
-                if (level.getBlockEntity(pos) instanceof SiloBlockEntity silo) {
-                    inSilos += silo.count(kind);
+            int fetched = production.fetchedOf(kind);
+            helper.assertTrue(fetched <= raw.count(), "Fetched raws are within the raw items: " + fetched + " of " + raw.count());
+            boolean produced = production.plan().steps().stream().anyMatch(step -> step.produces().stream()
+                    .anyMatch(made -> ItemStack.isSameItemSameComponents(made.item(), kind)));
+            if (!produced) {
+                int inArchives = 0;
+                for (BlockPos pos : production.slates()) {
+                    if (level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity archive) {
+                        inArchives += archive.count(kind);
+                    }
                 }
-            }
-            if (production.stage() == Production.Stage.COLLECTING) {
-                helper.assertTrue(inSilos == collected, "The silos hold what the record collected: " + inSilos + " against " + collected);
-            }
-
-            int outstanding = raw.count() - collected - carried;
-            int claimed = 0;
-            for (GolemEntity golem : golems) {
-                var claim = Productions.claimOf(golem.getUUID());
-                if (claim.isPresent() && claim.get().order().equals(order) && ItemStack.isSameItemSameComponents(claim.get().item(), kind)) {
-                    claimed += claim.get().count();
-                }
-            }
-            helper.assertTrue(claimed <= outstanding, "The claims never exceed the outstanding items: " + claimed + " of " + outstanding);
-        }
-
-        for (GolemEntity golem : golems) {
-            var load = golem.getLoad();
-            if (load != null && load.order().equals(order)) {
-                boolean recorded = production.carried().stream().anyMatch(carry -> carry.golem().equals(golem.getUUID())
-                        && carry.count() == load.count() && ItemStack.isSameItemSameComponents(carry.item(), load.item()));
-                helper.assertTrue(recorded, "A golem's load is the record's entry of it: " + load);
-                int inPouch = golem.getPouch().count(stack -> ItemStack.isSameItemSameComponents(stack, load.item()));
-                helper.assertTrue(inPouch >= load.count(), "The pouch holds the load: " + inPouch + " of " + load.count());
+                helper.assertTrue(inArchives == 0, "A raw kind that no step produces never enters a vessel: " + inArchives + " of " + kind);
             }
         }
     }
 
     /**
-     * B1: three golems collect the six logs of three chests, each golem under its own claim, and the silo holds all six when the production is done.
-     * Every tick, the invariants of {@link #consistent} hold.
+     * Three golems make three chests from six logs: raws stay in storage and are fetched straight into the golems' pouches, no raw enters an archive, and
+     * the ledger holds on every tick.
      */
     public static void threeGolemsCollectTheLogsOnce(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 6));
         ServerLevel level = scene.level();
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
 
         List<GolemEntity> golems = new ArrayList<>();
@@ -122,6 +102,7 @@ public final class ProductionScenesGameTests {
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
         Map<Item, Integer> start = ProductionLedger.start(helper, golems, List.of(scene.player()), scene.id(), List.of(Items.OAK_LOG));
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "Three chests start");
+        Productions.enableCraftingFor(scene.id());
         for (int tick = 1; tick < FINISH; tick++) {
             helper.runAfterDelay(tick, () -> {
                 consistent(helper, level, order.id(), golems);
@@ -130,25 +111,21 @@ public final class ProductionScenesGameTests {
         }
 
         helper.runAfterDelay(FINISH, () -> {
-            ItemStack log = new ItemStack(Items.OAK_LOG);
-            int inSilo = ProductionStartGameTests.silo(helper).count(log);
-            helper.assertTrue(inSilo == 6, "All six logs are in the silo, got " + inSilo);
-            Production production = Productions.of(level, order.id()).orElseThrow();
-            helper.assertTrue(production.stage() == Production.Stage.CRAFTING, "All collected: the production crafts, got " + production.stage());
-            helper.assertTrue(production.carried().isEmpty(), "Nothing is carried, got " + production.carried());
+            int inArchive = ProductionStartGameTests.archiveSlate(helper).count(new ItemStack(Items.OAK_LOG));
+            helper.assertTrue(inArchive == 0, "No raw log enters the archive, got " + inArchive);
             ProductionCollectGameTests.cleanUp(level, scene.id(), order.id());
             helper.succeed();
         });
     }
 
     /**
-     * A player takes the reserved logs out of the chest, and puts them back later. While they are out, the record names them as missing, the golem
-     * collects nothing, and the ledger counts them in the player's inventory. Once they are back, the golem collects them.
+     * A player takes the reserved logs out of the chest, and puts them back later. While they are out, the production reports them as missing and
+     * waits; once they are back, the production goes on. The ledger counts them in the player's inventory while they are out.
      */
     public static void playerTakesReservedLogsAndPutsThemBack(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
         ServerLevel level = scene.level();
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
@@ -171,8 +148,10 @@ public final class ProductionScenesGameTests {
         });
         helper.runAfterDelay(200, () -> {
             Production production = Productions.of(level, order.id()).orElseThrow();
-            helper.assertTrue(production.collected().isEmpty() && ProductionStartGameTests.silo(helper).used() == 0,
-                    "Nothing is collected while the logs are out, got " + production.collected());
+            helper.assertTrue(ProductionStartGameTests.archiveSlate(helper).count(new ItemStack(Items.OAK_LOG)) == 0,
+                    "No raw log enters the archive while the logs are out");
+            OrderAccounting.State state = OrderAccounting.stateOf(level, scene.workshop(), order);
+            helper.assertTrue(state == OrderAccounting.State.WAITING_INGREDIENTS, "The order waits and reports missing ingredients, got " + state);
             Inventory inventory = scene.player().getInventory();
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                 ItemStack stack = inventory.getItem(slot);
@@ -181,30 +160,30 @@ public final class ProductionScenesGameTests {
                 }
             }
             chestOf(helper).setItem(0, new ItemStack(Items.OAK_LOG, 2));
-            // The chest's first slot is empty again after the take, so the put-back logs go there
         });
         helper.runAfterDelay(FINISH, () -> {
             Production production = Productions.of(level, order.id()).orElseThrow();
-            helper.assertTrue(production.stage() == Production.Stage.CRAFTING, "The put-back logs are collected, got " + production.stage());
-            helper.assertTrue(ProductionStartGameTests.silo(helper).count(new ItemStack(Items.OAK_LOG)) == 2, "Both logs are in the silo");
+            helper.assertTrue(production.stage() == Production.Stage.CRAFTING, "The put-back logs let the production go on, got " + production.stage());
+            helper.assertTrue(Productions.missingOf(level, production).isEmpty(), "The storage holds the logs again");
             ProductionCollectGameTests.cleanUp(level, scene.id(), order.id());
             helper.succeed();
         });
     }
 
     /**
-     * Two orders for chests with two desks and two silos: each order owns a silo of its own, both productions collect, and the ledger holds for both.
+     * Two orders for chests with two desks and two archives: each order owns an archive of its own, both productions are crafting and reserve their logs in
+     * storage, and the ledger holds for both.
      */
-    public static void twoOrdersShareTheSilosOfTwoDesks(GameTestHelper helper) {
+    public static void twoOrdersShareTheArchivesOfTwoDesks(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 4));
         ServerLevel level = scene.level();
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ProductionStartGameTests.linkDesk(helper, scene, new BlockPos(8, 2, 4));
-        ProductionStartGameTests.linkDesk(helper, scene, new BlockPos(8, 2, 6));
-        WorkshopBuiltPartsGameTests.placeSilo(helper, SILO_TWO_POS);
-        helper.assertTrue(WorkshopBoards.togglePart(scene.player(), level, scene.board(), helper.absolutePos(SILO_TWO_POS), scene.golem())
-                == WorkshopBoards.PartResult.LINKED, "The second silo links");
+        ProductionStartGameTests.placeClock(helper, new BlockPos(9, 2, 4));
+        WorkshopBuiltPartsGameTests.placeArchiveWall(helper, ARCHIVE_TWO_POS);
+        helper.assertTrue(WorkshopBoards.togglePart(scene.player(), level, scene.board(), helper.absolutePos(ARCHIVE_TWO_POS), scene.golem())
+                == WorkshopBoards.PartResult.LINKED, "The second archive links");
 
         Order first = scene.order(new ItemStack(Items.CHEST), 1);
         Order second = scene.order(new ItemStack(Items.CHEST), 1);
@@ -214,7 +193,7 @@ public final class ProductionScenesGameTests {
         Map<Item, Integer> start = ProductionLedger.start(helper, golems, players, scene.id(), List.of(Items.OAK_LOG));
         helper.assertTrue(scene.tryStart(first).start() == Start.STARTED, "The first chest starts");
         Result secondStart = scene.tryStart(second);
-        helper.assertTrue(secondStart.start() == Start.STARTED, "The second chest starts with its own silo, got " + secondStart);
+        helper.assertTrue(secondStart.start() == Start.STARTED, "The second chest starts with its own archive, got " + secondStart);
         ProductionLedger.everyTick(helper, FINISH - 1, scene.id(), first.id(), golems, players, start);
         ProductionLedger.everyTick(helper, FINISH - 1, scene.id(), second.id(), golems, players, start);
 
@@ -222,19 +201,24 @@ public final class ProductionScenesGameTests {
             Production one = Productions.of(level, first.id()).orElseThrow();
             Production two = Productions.of(level, second.id()).orElseThrow();
             helper.assertTrue(one.stage() == Production.Stage.CRAFTING && two.stage() == Production.Stage.CRAFTING,
-                    "Both productions collect all their logs, got " + one.stage() + " and " + two.stage());
-            helper.assertTrue(!one.silos().equals(two.silos()), "The two productions own different silos");
-            int inSilos = silo(level, helper.absolutePos(SILO_TWO_POS)).count(new ItemStack(Items.OAK_LOG))
-                    + ProductionStartGameTests.silo(helper).count(new ItemStack(Items.OAK_LOG));
-            helper.assertTrue(inSilos == 4, "Four logs are in the two silos, got " + inSilos);
+                    "Both productions craft, got " + one.stage() + " and " + two.stage());
+            helper.assertTrue(!one.slates().equals(two.slates()), "The two productions own different slates");
+            int inArchives = 0;
+            for (BlockPos pos : one.slates()) {
+                if (level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity slate) {
+                    inArchives += slate.count(new ItemStack(Items.OAK_LOG));
+                }
+            }
+            for (BlockPos pos : two.slates()) {
+                if (level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity slate) {
+                    inArchives += slate.count(new ItemStack(Items.OAK_LOG));
+                }
+            }
+            helper.assertTrue(inArchives == 0, "No log enters either wall, got " + inArchives);
             ProductionCollectGameTests.cleanUp(level, scene.id(), first.id());
             ProductionCollectGameTests.cleanUp(level, scene.id(), second.id());
             helper.succeed();
         });
-    }
-
-    private static SiloBlockEntity silo(ServerLevel level, BlockPos pos) {
-        return (SiloBlockEntity) level.getBlockEntity(pos);
     }
 
     private static Container chestOf(GameTestHelper helper) {

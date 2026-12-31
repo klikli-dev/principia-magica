@@ -89,8 +89,7 @@ public final class DeskActions {
          */
         SEAL,
         /**
-         * A cylinder seal without charges. A seal crumbles after its last charge, so only a stack from before that (with no charges) is ever
-         * shown as spent. It is refused, and it cannot be recharged.
+         * A cylinder seal without charges. It is shown as spent, refused, and cannot be recharged.
          */
         IDLE_SPENT_SEAL
     }

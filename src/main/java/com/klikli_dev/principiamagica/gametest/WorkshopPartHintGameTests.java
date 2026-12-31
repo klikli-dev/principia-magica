@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Gametests of what a planning desk and a work mat say on the action bar when a player uses them.
+ * Gametests of what a scribal orrery and a work mat say on the action bar when a player uses them.
  */
 public class WorkshopPartHintGameTests {
     private static final BlockPos UNLINKED_POS = new BlockPos(2, 2, 4);
@@ -49,16 +49,16 @@ public class WorkshopPartHintGameTests {
         ServerPlayer player = listener(helper, heard);
 
         InteractionResult result = use(helper, player, ItemStack.EMPTY, desk);
-        helper.assertTrue(result.consumesAction(), "An empty hand uses the desk");
-        assertLast(helper, heard, 1, "message.principiamagica.workshop.part.desk",
-                Productions.depthOf(scene.level(), scene.workshop()), Productions.placesOf(scene.level(), scene.workshop()));
+        helper.assertTrue(result.consumesAction(), "An empty hand uses the orrery");
+        assertLast(helper, heard, 1, "message.principiamagica.workshop.part.orrery",
+                Productions.depthOf(scene.level(), scene.workshop()), Productions.placesOf(scene.level(), scene.workshop()), 0, 0, 0);
         use(helper, player, ItemStack.EMPTY, mat);
         assertLast(helper, heard, 2, "message.principiamagica.workshop.part.mat");
         result = use(helper, player, new ItemStack(Items.STICK), mat);
         helper.assertTrue(!result.consumesAction(), "A stick keeps its own use");
         assertLast(helper, heard, 3, "message.principiamagica.workshop.part.mat");
 
-        helper.setBlock(UNLINKED_POS, BlockRegistry.PLANNING_DESK.get());
+        helper.setBlock(UNLINKED_POS, BlockRegistry.SCRIBAL_ORRERY.get());
         use(helper, player, ItemStack.EMPTY, UNLINKED_POS);
         assertLast(helper, heard, 4, "message.principiamagica.workshop.part.not_linked");
         helper.setBlock(UNLINKED_POS, BlockRegistry.WORK_MAT.get());

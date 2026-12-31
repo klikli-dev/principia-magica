@@ -46,7 +46,7 @@ public final class ProductionStockGameTests {
     }
 
     /**
-     * Two targets are made one after the other, although the workshop has two places and two silos: the first in the list first.
+     * Two targets are made one after the other, although the workshop has two places and two archives: the first in the list first.
      */
     public static void twoTargetsOneAtATime(GameTestHelper helper) {
         ProductionStockScene scene = new ProductionStockScene(helper, 3, 0, new Keep(ProductionStockScene.FIRST_TARGET, Items.STICK, 8),
@@ -54,8 +54,8 @@ public final class ProductionStockGameTests {
         ProductionStartGameTests.Scene desks = new ProductionStartGameTests.Scene(scene.level, scene.golems.getFirst(), scene.player,
                 helper.absolutePos(new BlockPos(4, 2, 0)), scene.workshop);
         ProductionStartGameTests.linkDesk(helper, desks, ProductionStartGameTests.deskPos(0));
-        ProductionStartGameTests.linkDesk(helper, desks, ProductionStartGameTests.deskPos(1));
-        scene.linkSilo(ProductionStockScene.SECOND_SILO);
+        ProductionStartGameTests.placeClock(helper, ProductionStartGameTests.deskPos(1));
+        scene.linkArchive(ProductionStockScene.SECOND_ARCHIVE);
         scene.checkUntil(FINISH);
         helper.runAfterDelay(FINISH, () -> {
             helper.assertTrue(scene.in(ProductionStockScene.FIRST_TARGET, Items.STICK) == 8
@@ -150,8 +150,7 @@ public final class ProductionStockGameTests {
             });
         }
         helper.runAfterDelay(FINISH, () -> {
-            helper.assertTrue(shown.contains(OrderAccounting.State.COLLECTING) && shown.contains(OrderAccounting.State.CRAFTING),
-                    "Collecting and crafting showed: " + shown);
+            helper.assertTrue(shown.contains(OrderAccounting.State.CRAFTING), "Crafting showed: " + shown);
             helper.assertTrue(WorkshopSnapshot.build(scene.level, scene.workshop(), List.of(), List.of()).standing().getFirst().making().isEmpty(),
                     "Nothing shows once it is done");
             scene.finish();

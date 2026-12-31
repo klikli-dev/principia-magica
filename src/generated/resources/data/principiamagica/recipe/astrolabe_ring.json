@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "minecraft:lapis_lazuli"
+  },
+  "pattern": [
+    "C C",
+    " L ",
+    "C C"
+  ],
+  "result": {
+    "id": "principiamagica:astrolabe_ring"
+  }
+}

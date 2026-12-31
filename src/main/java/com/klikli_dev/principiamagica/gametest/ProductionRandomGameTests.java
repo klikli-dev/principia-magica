@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionStall;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
@@ -18,11 +19,14 @@ import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopOrders;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWall;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWalls;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -56,14 +60,14 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Random runs of the production: one run per fixed seed, with one to four golems, one to three orders, one to three silos and desks and one to four
+ * Random runs of the production: one run per fixed seed, with one to four golems, one to three orders, one to three archives and desks and one to four
  * chests. Disturbances come at random ticks: a golem killed and placed again, a golem unloaded or picked up and placed again, a job taken and given back,
- * a player taking and returning stock, an order cancelled or placed again, a silo broken and placed again, the board asleep, a start by hand, and the saved
+ * a player taking and returning stock, an order cancelled or placed again, an archive broken and placed again, the board asleep, a start by hand, and the saved
  * data encoded and decoded.
  * <p>
- * The ledger holds on every tick: the logs everywhere are the logs at the start. The record agrees with the silos, the golems and the claims on every
- * tick. Once the disturbances are over, the productions have settled: no production is returning, no silo keeps an owner without a production, no silo
- * holds items without an owner, no carry is left for a golem that is not there, and every collecting production names the items it waits for.
+ * The ledger holds on every tick: the logs everywhere are the logs at the start. The record agrees with the archives, the golems and the fetched ledger on
+ * every tick. Once the disturbances are over, the productions have settled: no production is returning, no archive keeps an owner without a production, no
+ * archive holds items without an owner, and every production that waits names the raws it misses.
  * <p>
  * A failure names the seed and the last events, so a run can be replayed.
  */
@@ -77,11 +81,14 @@ public final class ProductionRandomGameTests {
     /** The seeds that also run with crafting: the same scenes, with the golems making their productions' steps. */
     public static final int CRAFT_RUNS = 12;
 
+    /** The hazard seeds: mixed raw and intermediate plans with stalls, full storage and deposit-only chests. */
+    public static final int HAZARD_RUNS = 4;
+
     /** The last tick a disturbance may begin on, and the ticks after it the disturbances' own ends take. */
     private static final int EVENTS_END = 900;
     /** The tick the run finishes on; the checks run on every tick before it. */
     static final int FINISH = 3600;
-    /** How many ticks a silo may keep an owner without a production, or items without an owner, before it is a fault. */
+    /** How many ticks an archive may keep an owner without a production, or items without an owner, before it is a fault. */
     private static final int GRACE = 40;
     /** The order states that say an order still makes progress: at the end of a crafting run they are a stall, see {@link Run#settled}. */
     private static final Set<OrderAccounting.State> PROGRESSING = Set.of(OrderAccounting.State.QUEUED, OrderAccounting.State.IN_PROGRESS,
@@ -92,7 +99,7 @@ public final class ProductionRandomGameTests {
     private static final BlockPos FAR = new BlockPos(4000, 2, 4000);
     private static final BlockPos[] GOLEMS = {new BlockPos(0, 2, 0), new BlockPos(0, 2, 2), new BlockPos(0, 2, 4), new BlockPos(0, 2, 6)};
     private static final BlockPos[] CHESTS = {new BlockPos(2, 2, 0), new BlockPos(2, 2, 2), new BlockPos(2, 2, 4), new BlockPos(2, 2, 6)};
-    private static final BlockPos[] SILOS = {new BlockPos(8, 2, 0), new BlockPos(4, 2, 4), new BlockPos(4, 2, 6)};
+    private static final BlockPos[] ARCHIVES = {new BlockPos(8, 2, 0), new BlockPos(4, 2, 4), new BlockPos(4, 2, 6)};
     private static final BlockPos[] DESKS = {new BlockPos(8, 2, 4), new BlockPos(8, 2, 6), new BlockPos(6, 2, 4)};
 
     private ProductionRandomGameTests() {
@@ -106,11 +113,97 @@ public final class ProductionRandomGameTests {
     }
 
     /**
-     * Runs one seed like {@link #run}, with the golems crafting the steps of their productions: each craft takes its inputs out of the silos, is made at
+     * Runs one seed like {@link #run}, with the golems crafting the steps of their productions: each craft takes its inputs out of the archives, is made at
      * the mat and puts its results back.
      */
     public static void runCrafting(GameTestHelper helper, long seed) {
         new Run(helper, seed, true).play();
+    }
+
+    /**
+     * A hazard run of one seed: a mixed plan whose chest takes raw planks and planks crafted from one log, with a stall that may overlap the storage
+     * being full and a deposit-only chest that must never hold returned raws. The ledger holds on every tick, and the order completes in the end.
+     */
+    public static void runHazard(GameTestHelper helper, long seed) {
+        Random random = new Random(seed);
+        int golems = 1 + random.nextInt(3);
+        ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, golems, List.of(
+                new ProductionHandoverGameTests.Chest(new BlockPos(2, 2, 0), null, new ItemStack(Items.OAK_LOG, 1),
+                        new ItemStack(Items.OAK_PLANKS, 4)),
+                new ProductionHandoverGameTests.Chest(ProductionHandoverGameTests.CATCH_ALL_REL, null)));
+        ServerLevel level = scene.level();
+        BlockPos depositPos = new BlockPos(2, 2, 4);
+        StorageGameTests.chest(helper, depositPos);
+        Workshop workshop = Workshops.of(level).get(scene.workshop()).orElseThrow();
+        List<ContainerLink> links = new ArrayList<>(workshop.links());
+        links.add(new ContainerLink(helper.absolutePos(depositPos), Direction.UP, ContainerRole.DEPOSIT));
+        Workshops.of(level).update(scene.workshop(), current -> current.withLinks(links));
+        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 0L, false);
+        Workshops.of(level).update(scene.workshop(), current -> current.withOrders(List.of(order)));
+        var start = ProductionLedger.start(helper, scene.golems(), scene.players(), scene.workshop(), List.of(Items.OAK_LOG, Items.OAK_PLANKS));
+        helper.assertTrue(Productions.tryStart(level, Workshops.of(level).get(scene.workshop()).orElseThrow(), order).start()
+                == Productions.Start.STARTED, "The mixed hazard order starts");
+        Production production = Productions.of(level, order.id()).orElseThrow();
+        helper.assertTrue(production.plan().raw().stream().anyMatch(raw -> raw.item().is(Items.OAK_PLANKS))
+                        && production.plan().steps().stream().anyMatch(step -> step.produces().stream()
+                        .anyMatch(made -> made.item().is(Items.OAK_PLANKS))),
+                "The hazard plan is mixed raw and intermediate planks, got " + production.plan());
+        Productions.enableCraftingFor(scene.workshop());
+        ProductionLedger.everyTick(helper, FINISH - 2, scene.workshop(), order.id(), scene.golems(), scene.players(), start);
+
+        int fullAt = 40 + random.nextInt(60);
+        int fullFor = 450 + random.nextInt(120);
+        int stallAt = 100 + random.nextInt(100);
+        int stallFor = (int) ProductionStall.STALL_TICKS + 40;
+        Container raw = (Container) level.getBlockEntity(helper.absolutePos(new BlockPos(2, 2, 0)));
+        helper.runAfterDelay(fullAt, () -> {
+            for (int slot = 0; slot < raw.getContainerSize(); slot++) {
+                ItemStack stack = raw.getItem(slot);
+                if (stack.is(Items.OAK_LOG) || stack.is(Items.OAK_PLANKS)) {
+                    scene.players().getFirst().getInventory().add(raw.removeItem(slot, stack.getCount()));
+                }
+            }
+            for (int slot = 0; slot < raw.getContainerSize(); slot++) {
+                raw.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+            }
+        });
+        helper.runAfterDelay(fullAt + fullFor, () -> {
+            for (int slot = 0; slot < raw.getContainerSize(); slot++) {
+                raw.setItem(slot, ItemStack.EMPTY);
+            }
+            var inventory = scene.players().getFirst().getInventory();
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                ItemStack stack = inventory.getItem(slot);
+                if (stack.is(Items.OAK_LOG) || stack.is(Items.OAK_PLANKS)) {
+                    ItemStack taken = stack.copy();
+                    inventory.setItem(slot, ItemStack.EMPTY);
+                    for (int target = 0; target < raw.getContainerSize() && !taken.isEmpty(); target++) {
+                        if (raw.getItem(target).isEmpty()) {
+                            raw.setItem(target, taken);
+                            taken = ItemStack.EMPTY;
+                        }
+                    }
+                }
+            }
+        });
+        GolemEntity stalled = scene.golems().get(random.nextInt(golems));
+        helper.runAfterDelay(stallAt, () -> stalled.setMode(GolemMode.STAY));
+        helper.runAfterDelay(stallAt + stallFor, () -> stalled.setMode(GolemMode.WORK));
+        helper.runAfterDelay(FINISH - 1, () -> {
+            Workshop end = Workshops.of(level).get(scene.workshop()).orElseThrow();
+            helper.assertTrue(end.finishedOrder(order.id()).map(Order::finished).orElse(false), "The hazard order finishes, finished "
+                    + end.finishedOrder(order.id()) + ", production " + Productions.of(level, order.id())
+                    + ", target chest " + ProductionCraftFlowGameTests.chestCount(helper, ProductionHandoverGameTests.CATCH_ALL_REL, Items.CHEST)
+                    + ", deposit chest " + ProductionCraftFlowGameTests.chestCount(helper, depositPos, Items.CHEST));
+            helper.assertTrue(Productions.of(level, order.id()).isEmpty(), "The hazard production is done and gone, got "
+                    + Productions.of(level, order.id()));
+            Container deposit = (Container) level.getBlockEntity(helper.absolutePos(depositPos));
+            helper.assertTrue(deposit.countItem(Items.OAK_LOG) == 0 && deposit.countItem(Items.OAK_PLANKS) == 0,
+                    "The deposit-only chest holds no raw, got logs " + deposit.countItem(Items.OAK_LOG) + ", planks "
+                            + deposit.countItem(Items.OAK_PLANKS));
+            ProductionCollectGameTests.cleanUp(level, scene.workshop(), order.id());
+            helper.succeed();
+        });
     }
 
     /**
@@ -136,7 +229,7 @@ public final class ProductionRandomGameTests {
         private final Map<Integer, Parked> parked = new HashMap<>();
         private final List<ContainerLink> links = new ArrayList<>();
         private final List<BlockPos> chests = new ArrayList<>();
-        private final List<BlockPos> silos = new ArrayList<>();
+        private final List<BlockPos> archives = new ArrayList<>();
         private final List<Order> orders = new ArrayList<>();
         /** The ids of all orders the run placed, cancelled ones too, in placing order. */
         private final List<UUID> everOrders = new ArrayList<>();
@@ -179,18 +272,24 @@ public final class ProductionRandomGameTests {
         }
 
         /**
-         * The scene of the seed: the chests with the logs of the orders and some more, the golems, the board and its shelf, the silos, the mat and the
+         * The scene of the seed: the chests with the logs of the orders and some more, the golems, the board and its shelf, the archives, the mat and the
          * desks, and the orders placed on the board.
          */
         private void build() {
             int chestCount = 1 + this.random.nextInt(4);
             this.golemCount = 1 + this.random.nextInt(4);
-            int siloCount = 1 + this.random.nextInt(3);
+            int archiveCount = 1 + this.random.nextInt(3);
             int deskCount = 1 + this.random.nextInt(3);
             int orderCount = 1 + this.random.nextInt(3);
             int logCount = 2 * orderCount + this.random.nextInt(3);
 
             StorageGameTests.buildFloor(this.helper);
+            // The archive walls, their front spots, the mat and the desks stand past the base floor's edge at x = 8 and 9
+            for (int x = 8; x <= 9; x++) {
+                for (int z = 0; z <= 7; z++) {
+                    this.helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+                }
+            }
             int[] stock = new int[chestCount];
             for (int log = 0; log < logCount; log++) {
                 stock[this.random.nextInt(chestCount)]++;
@@ -219,17 +318,21 @@ public final class ProductionRandomGameTests {
                 this.golems.add(this.connectedGolem(index));
             }
 
-            for (int index = 0; index < siloCount; index++) {
-                BlockPos rel = SILOS[index];
-                WorkshopBuiltPartsGameTests.placeSilo(this.helper, rel);
-                this.silos.add(this.helper.absolutePos(rel));
+            for (int index = 0; index < archiveCount; index++) {
+                BlockPos rel = ARCHIVES[index];
+                WorkshopBuiltPartsGameTests.placeArchiveWall(this.helper, rel);
+                this.archives.add(this.helper.absolutePos(rel));
                 this.link(this.helper.absolutePos(rel));
             }
             this.helper.setBlock(MAT, BlockRegistry.WORK_MAT.get());
             this.link(this.helper.absolutePos(MAT));
             for (int index = 0; index < deskCount; index++) {
-                this.helper.setBlock(DESKS[index], BlockRegistry.PLANNING_DESK.get());
-                this.link(this.helper.absolutePos(DESKS[index]));
+                if (index == 0) {
+                    this.helper.setBlock(DESKS[index], BlockRegistry.SCRIBAL_ORRERY.get());
+                    this.link(this.helper.absolutePos(DESKS[index]));
+                } else {
+                    this.helper.setBlock(DESKS[index], BlockRegistry.WATER_CLOCK.get());
+                }
             }
 
             for (int index = 0; index < orderCount; index++) {
@@ -238,7 +341,7 @@ public final class ProductionRandomGameTests {
             this.publishOrders();
             this.clearGround();
             this.startLogs = this.logs();
-            this.history.add("start: " + chestCount + " chests, " + this.golemCount + " golems, " + siloCount + " silos, " + deskCount + " desks, "
+            this.history.add("start: " + chestCount + " chests, " + this.golemCount + " golems, " + archiveCount + " archives, " + deskCount + " desks, "
                     + orderCount + " orders, " + logCount + " logs");
         }
 
@@ -269,7 +372,7 @@ public final class ProductionRandomGameTests {
         }
 
         private Order newOrder() {
-            Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 0L);
+            Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 0L, false);
             this.everOrders.add(order.id());
             return order;
         }
@@ -301,16 +404,16 @@ public final class ProductionRandomGameTests {
                 int golem = this.random.nextInt(this.golemCount);
                 int other = this.random.nextInt(this.orders.size());
                 int chest = this.random.nextInt(this.chests.size());
-                int silo = this.random.nextInt(this.silos.size());
+                int archive = this.random.nextInt(this.archives.size());
                 int kind = this.random.nextInt(12);
-                this.helper.runAfterDelay(tick, () -> this.disturb(kind, tick, golem, other, chest, silo));
+                this.helper.runAfterDelay(tick, () -> this.disturb(kind, tick, golem, other, chest, archive));
             }
         }
 
         /**
          * Applies one disturbance of the kind, and schedules its end where it has one.
          */
-        private void disturb(int kind, long tick, int golem, int order, int chest, int silo) {
+        private void disturb(int kind, long tick, int golem, int order, int chest, int archive) {
             this.disturbances++;
             switch (kind) {
                 case 0 -> this.kill(golem, tick);
@@ -321,7 +424,7 @@ public final class ProductionRandomGameTests {
                 case 5 -> this.cancel(order, tick, false);
                 case 6 -> this.cancel(order, tick, true);
                 case 7 -> this.addOrder(tick);
-                case 8 -> this.breakSilo(silo, tick);
+                case 8 -> this.breakArchive(archive, tick);
                 case 9 -> this.sleepBoard(tick);
                 case 10 -> this.startByHand(order, tick);
                 default -> this.saveCheck(tick);
@@ -454,18 +557,42 @@ public final class ProductionRandomGameTests {
             this.publishOrders();
         }
 
-        /** A silo is broken, its items drop with it, and it is placed again after a while, unlinked and empty. */
-        private void breakSilo(int index, long tick) {
-            BlockPos absolute = this.silos.get(index);
-            if (!(this.level.getBlockEntity(absolute) instanceof SiloBlockEntity)) {
+        /** The three slate positions of a 2x2 wall with its index at this absolute bottom-left position, facing south. */
+        private List<BlockPos> slates(BlockPos index) {
+            return List.of(index.above(), index.east().above(), index.east());
+        }
+
+        /**
+         * A slate of an archive wall is broken: its own items drop with it, the wall unforms, and after a while the whole wall is placed again empty at the
+         * same index and linked. The ledger counts the dropped items on the ground.
+         */
+        private void breakArchive(int index, long tick) {
+            BlockPos absolute = this.archives.get(index);
+            Optional<ArchiveWall> wall = ArchiveWalls.wallAtIndex(this.level, absolute);
+            if (wall.isEmpty()) {
                 return;
             }
-            this.note(tick, "break silo " + index);
-            this.helper.setBlock(SILOS[index], Blocks.AIR);
+            List<BlockPos> slates = this.slates(absolute);
+            List<BlockPos> present = slates.stream().filter(pos -> this.level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity).toList();
+            if (present.isEmpty()) {
+                return;
+            }
+            // Break a claimed or used slate when there is one, otherwise any slate, so the conservation ledger sees real contents
+            List<BlockPos> loaded = present.stream().filter(pos -> this.level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity slate
+                    && (slate.used() > 0 || slate.owner().isPresent())).toList();
+            List<BlockPos> choice = loaded.isEmpty() ? present : loaded;
+            BlockPos broken = choice.get(this.random.nextInt(choice.size()));
+            this.note(tick, "break slate " + broken.subtract(this.helper.absolutePos(BlockPos.ZERO)).toShortString() + " of archive " + index);
+            this.helper.setBlock(broken.subtract(this.helper.absolutePos(BlockPos.ZERO)), Blocks.AIR);
             this.helper.runAfterDelay(tick + 60, () -> {
-                if (!(this.level.getBlockEntity(absolute) instanceof SiloBlockEntity)) {
-                    this.note(tick + 60, "place silo " + index + " again");
-                    WorkshopBuiltPartsGameTests.placeSilo(this.helper, SILOS[index]);
+                for (BlockPos block : List.of(absolute, absolute.above(), absolute.east(), absolute.east().above())) {
+                    this.helper.setBlock(block.subtract(this.helper.absolutePos(BlockPos.ZERO)), Blocks.AIR);
+                }
+                this.note(tick + 60, "place archive " + index + " again");
+                WorkshopBuiltPartsGameTests.placeArchiveWall(this.helper, ARCHIVES[index]);
+                Optional<Workshop> workshop = Workshops.of(this.level).get(this.workshop);
+                if (workshop.isPresent() && workshop.get().partAt(absolute).isEmpty()) {
+                    this.link(absolute);
                 }
             });
         }
@@ -510,7 +637,7 @@ public final class ProductionRandomGameTests {
         }
 
         /**
-         * The ledger on a tick: the logs everywhere are the start's, the productions keep the record's rules, the silos and the claims agree with them.
+         * The ledger on a tick: the logs everywhere are the start's, the productions keep the record's rules, the archives and the claims agree with them.
          */
         private void check(long tick) {
             for (Production production : this.productions()) {
@@ -533,44 +660,35 @@ public final class ProductionRandomGameTests {
                         (ok, what) -> this.require(ok, what + " at tick " + tick));
             }
             this.owners(tick);
-            for (GolemEntity golem : this.golems) {
-                if (golem.isRemoved()) {
-                    continue;
-                }
-                Optional<Productions.Claim> claim = Productions.claimOf(golem.getUUID());
-                if (claim.isPresent()) {
-                    Optional<Production> owner = Productions.of(this.level, claim.get().order());
-                    this.require(owner.isPresent() && owner.get().stage() == Production.Stage.COLLECTING,
-                            "A claim is only held for a collecting production at tick " + tick);
-                }
-            }
         }
 
         /**
-         * A silo keeps its owner only while the owner's production names it, and holds items only with an owner. A silo that is wrong for longer than
+         * An archive keeps its owner only while the owner's production names it, and holds items only with an owner. An archive that is wrong for longer than
          * {@link #GRACE} ticks is a fault.
          */
         private void owners(long tick) {
-            for (BlockPos pos : this.silos) {
-                Optional<SiloBlockEntity> silo = this.silo(pos);
-                if (silo.isEmpty()) {
-                    this.strays.remove(pos);
-                    continue;
-                }
-                boolean ok;
-                if (silo.get().owner().isPresent()) {
-                    Optional<Production> owner = Productions.of(this.level, silo.get().owner().get());
-                    ok = owner.isPresent() && owner.get().silos().contains(pos);
-                } else {
-                    ok = silo.get().used() == 0;
-                }
-                if (ok) {
-                    this.strays.remove(pos);
-                } else {
-                    int since = this.strays.merge(pos, 1, Integer::sum);
-                    if (since > GRACE) {
-                        this.fail("A silo keeps an owner without its production, or holds items without an owner, at tick " + tick + ": owner "
-                                + silo.get().owner() + ", items " + silo.get().used());
+            for (BlockPos index : this.archives) {
+                for (BlockPos pos : this.slates(index)) {
+                    Optional<ArchiveSlateBlockEntity> archive = this.archive(pos);
+                    if (archive.isEmpty()) {
+                        this.strays.remove(pos);
+                        continue;
+                    }
+                    boolean ok;
+                    if (archive.get().owner().isPresent()) {
+                        Optional<Production> owner = Productions.of(this.level, archive.get().owner().get());
+                        ok = owner.isPresent() && owner.get().slates().contains(pos);
+                    } else {
+                        ok = archive.get().used() == 0;
+                    }
+                    if (ok) {
+                        this.strays.remove(pos);
+                    } else {
+                        int since = this.strays.merge(pos, 1, Integer::sum);
+                        if (since > GRACE) {
+                            this.fail("A slate keeps an owner without its production, or holds items without an owner, at tick " + tick + ": owner "
+                                    + archive.get().owner() + ", items " + archive.get().used());
+                        }
                     }
                 }
             }
@@ -583,20 +701,14 @@ public final class ProductionRandomGameTests {
             for (Production production : this.productions()) {
                 this.require(production.stage() != Production.Stage.RETURNING,
                         "No production is still returning after the disturbances, got " + production.order() + " in " + production.stage());
-                if (production.stage() == Production.Stage.COLLECTING) {
-                    this.require(!Productions.missingOf(this.level, production).isEmpty(),
-                            "A collecting production names the items it waits for, got " + production.order() + " with " + this.golemStates(production.storage())
-                                    + ", silos " + production.silos() + ", collected " + production.collected() + ", carried " + production.carried());
-                }
-                for (var carry : production.carried()) {
-                    Optional<GolemEntity> golem = this.golem(carry.golem());
-                    this.require(golem.isPresent() && golem.get().getLoad() != null && golem.get().getLoad().order().equals(production.order()),
-                            "A carry belongs to a golem that carries it");
-                }
-            }
-            for (GolemEntity golem : this.golems) {
-                if (!golem.isRemoved() && golem.getLoad() != null) {
-                    this.require(Productions.of(this.level, golem.getLoad().order()).isPresent(), "A load of a golem has a production");
+                if (!Productions.missingOf(this.level, production).isEmpty()) {
+                    Optional<Workshop> open = Workshops.of(this.level).get(this.workshop);
+                    open.flatMap(workshop -> workshop.order(production.order()).map(order -> OrderAccounting.stateOf(this.level, workshop, order)))
+                            .ifPresent(state -> this.require(state == OrderAccounting.State.WAITING_INGREDIENTS || state == OrderAccounting.State.ASLEEP,
+                                    "A production that lacks raws shows waiting ingredients, got " + state + " for " + production.order()
+                                            + " missing " + Productions.missingOf(this.level, production) + " with "
+                                            + this.golemStates(production.storage()) + ", archives " + production.slates() + ", fetched "
+                                            + production.fetched()));
                 }
             }
             if (this.crafting) {
@@ -625,8 +737,6 @@ public final class ProductionRandomGameTests {
                         .append(golem.getSpec().job().isPresent() ? " job" : " no-job")
                         .append(" storage=").append(golem.sharedStorage().map(found -> found.equals(storage) ? "same" : "other").orElse("none"))
                         .append(" run=").append(golem.getCraftRun() == null ? "none" : golem.getCraftRun().toString().substring(0, Math.min(160, golem.getCraftRun().toString().length())))
-                        .append(" load=").append(golem.getLoad())
-                        .append(" claim=").append(Productions.claimOf(golem.getUUID()).map(claim -> claim.count() + "@" + claim.container()).orElse("none"))
                         .append(" pouch=").append(logsIn(golem)).append(']');
             }
             return text.toString();
@@ -667,15 +777,15 @@ public final class ProductionRandomGameTests {
             return change;
         }
 
-        /** The logs everywhere: containers, silos, pouches (parked ones too), the ground, and the player's inventory. */
+        /** The logs everywhere: containers, archives, pouches (parked ones too), the ground, and the player's inventory. */
         private int logs() {
             int containers = 0;
             for (Container container : WorkshopLedgerGameTests.containersIn(this.helper, new BlockPos(-4, 0, -4), new BlockPos(12, 8, 12))) {
                 containers += countLogs(container);
             }
-            int silos = 0;
-            for (BlockPos pos : this.silos) {
-                silos += this.siloCount(pos, new ItemStack(Items.OAK_LOG));
+            int archives = 0;
+            for (BlockPos pos : this.archives) {
+                archives += this.archiveCount(pos, new ItemStack(Items.OAK_LOG));
             }
             int golems = 0;
             for (GolemEntity golem : this.golems) {
@@ -694,18 +804,22 @@ public final class ProductionRandomGameTests {
                 }
             }
             int inventory = countLogs(this.player.getInventory());
-            this.parts = "containers " + containers + ", silos " + silos + ", golems " + golems + ", parked " + parked + ", ground " + ground
+            this.parts = "containers " + containers + ", archives " + archives + ", golems " + golems + ", parked " + parked + ", ground " + ground
                     + ", player " + inventory;
-            return containers + silos + golems + parked + ground + inventory;
+            return containers + archives + golems + parked + ground + inventory;
         }
 
-        private int siloCount(BlockPos pos, ItemStack kind) {
-            return this.silo(pos).map(silo -> silo.count(kind)).orElse(0);
+        private int archiveCount(BlockPos index, ItemStack kind) {
+            int total = 0;
+            for (BlockPos pos : this.slates(index)) {
+                total += this.archive(pos).map(archive -> archive.count(kind)).orElse(0);
+            }
+            return total;
         }
 
-        private Optional<SiloBlockEntity> silo(BlockPos pos) {
-            if (this.level.isLoaded(pos) && this.level.getBlockEntity(pos) instanceof SiloBlockEntity silo) {
-                return Optional.of(silo);
+        private Optional<ArchiveSlateBlockEntity> archive(BlockPos pos) {
+            if (this.level.isLoaded(pos) && this.level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity archive) {
+                return Optional.of(archive);
             }
             return Optional.empty();
         }

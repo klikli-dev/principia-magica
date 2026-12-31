@@ -1,0 +1,262 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/archive_frame",
+    "frame": "principiamagica:block/archive_frame",
+    "post": "principiamagica:block/archive_post"
+  },
+  "elements": [
+    {
+      "name": "cornice_fillet_front",
+      "from": [
+        0,
+        16,
+        -0.75
+      ],
+      "to": [
+        16,
+        17,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            16,
+            4
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            12.75
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            16,
+            13.75
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_fillet_back",
+      "from": [
+        0,
+        16,
+        8
+      ],
+      "to": [
+        16,
+        17,
+        16.75
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            3,
+            16,
+            4
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            12.75
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            16,
+            13.75
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_frieze_front",
+      "from": [
+        0,
+        17,
+        -1.25
+      ],
+      "to": [
+        16,
+        19,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            13.25
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            16,
+            14
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_frieze_back",
+      "from": [
+        0,
+        17,
+        8
+      ],
+      "to": [
+        16,
+        19,
+        17.25
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            13.25
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            16,
+            14
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_slab_front",
+      "from": [
+        0,
+        19,
+        -2
+      ],
+      "to": [
+        16,
+        20,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            14
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            16,
+            14
+          ],
+          "texture": "#frame"
+        }
+      }
+    },
+    {
+      "name": "cornice_slab_back",
+      "from": [
+        0,
+        19,
+        8
+      ],
+      "to": [
+        16,
+        20,
+        18
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "texture": "#frame"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            14
+          ],
+          "texture": "#frame"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            16,
+            14
+          ],
+          "texture": "#frame"
+        }
+      }
+    }
+  ]
+}

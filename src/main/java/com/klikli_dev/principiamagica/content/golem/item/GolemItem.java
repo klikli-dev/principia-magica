@@ -19,7 +19,6 @@ import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression
 import com.klikli_dev.principiamagica.content.golem.spec.GolemMaterial;
 import com.klikli_dev.principiamagica.content.golem.spec.GolemSpec;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
-import com.klikli_dev.principiamagica.content.golem.workplace.shared.GroupKind;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedMembership;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.SharedStorages;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
@@ -127,7 +126,6 @@ public class GolemItem extends Item implements GeoItem {
         Workplace stored = stack.get(DataComponentRegistry.GOLEM_WORKPLACE.get());
         if (stored != null) {
             golem.updateWorkplace(current -> StylusActions.forDimension(stored, serverLevel.dimension()));
-            golem.upgradeOwnLinks();
         }
 
         // A golem picked up from a board's workshop rejoins it under its new id if the workshop still exists.
@@ -142,28 +140,12 @@ public class GolemItem extends Item implements GeoItem {
                 golem.updateWorkplace(current -> current.withLinks(List.of()));
             }
         } else {
-            // A golem picked up before PRINCIPIA-80 carries GOLEM_SHARED_STORAGE. Crafting golems never rejoin SharedStorages:
-            // if the legacy storage belongs to a board's workshop they join that workshop; otherwise they keep their own links.
+            // A storage golem picked up while a member is a member again, under its new id. A storage that was deleted meanwhile is not joined, and the
+            // golem keeps its own copy of the links.
             SharedMembership membership = stack.get(DataComponentRegistry.GOLEM_SHARED_STORAGE.get());
-            if (membership != null) {
-                if (golem.groupKind().equals(Optional.of(GroupKind.CRAFTING))) {
-                    Workshops workshops = Workshops.of(serverLevel);
-                    Optional<UUID> boardWorkshop = workshops.byStorage(membership.storage())
-                            .filter(found -> found.board().isPresent())
-                            .map(found -> found.id());
-                    if (SharedStorages.of(serverLevel).contains(membership.storage())) {
-                        SharedStorages.of(serverLevel).removeMember(membership.storage(), membership.member());
-                    }
-                    if (boardWorkshop.isPresent()) {
-                        workshops.replaceMember(boardWorkshop.get(), membership.member(), golem.getUUID());
-                        golem.attachWorkshop(boardWorkshop.get());
-                    }
-                } else if (SharedStorages.of(serverLevel).contains(membership.storage())) {
-                    // A storage golem picked up while a member is a member again, under its new id. A storage that was deleted meanwhile is not joined, and the
-                    // golem keeps its own copy of the links.
-                    SharedStorages.of(serverLevel).replaceMember(membership.storage(), membership.member(), golem.getUUID());
-                    golem.attachSharedStorage(membership.storage(), golem.resolvedWorkplace(serverLevel).orElse(Workplace.EMPTY).links());
-                }
+            if (membership != null && golem.usesSharedLinks() && SharedStorages.of(serverLevel).contains(membership.storage())) {
+                SharedStorages.of(serverLevel).replaceMember(membership.storage(), membership.member(), golem.getUUID());
+                golem.attachSharedStorage(membership.storage(), golem.resolvedWorkplace(serverLevel).orElse(Workplace.EMPTY).links());
             }
         }
 

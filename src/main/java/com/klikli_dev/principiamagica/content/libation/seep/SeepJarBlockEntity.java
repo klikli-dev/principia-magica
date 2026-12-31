@@ -868,19 +868,12 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
                 .map(BlockPos::immutable)
                 .toList();
         this.streamTargets = streams;
-        this.streamFlow = input.getIntOr("stream_flow", 0);
         Map<BlockPos, Integer> flows = new LinkedHashMap<>();
         for (StreamFlow flow : input.listOrEmpty("stream_flows", StreamFlow.CODEC)) {
             flows.put(flow.target(), flow.flow());
         }
-        if (flows.isEmpty() && !streams.isEmpty() && this.streamFlow > 0) {
-            // A save from before the per-receiver flows: the total is all it kept, so split it evenly.
-            int share = this.streamFlow / streams.size();
-            for (BlockPos target : streams) {
-                flows.put(target, share);
-            }
-        }
         this.streamFlows = Map.copyOf(flows);
+        this.streamFlow = flows.values().stream().mapToInt(Integer::intValue).sum();
         this.streaming = input.getBooleanOr("streaming", false);
         this.inFlight.clear();
         this.inFlight.addAll(input.listOrEmpty("in_flight", PendingDelivery.CODEC).stream().toList());
@@ -897,7 +890,6 @@ public class SeepJarBlockEntity extends LibationBlockEntity {
         for (BlockPos target : this.streamTargets) {
             streams.add(target);
         }
-        output.putInt("stream_flow", this.streamFlow);
         var flows = output.list("stream_flows", StreamFlow.CODEC);
         for (Map.Entry<BlockPos, Integer> flow : this.streamFlows.entrySet()) {
             flows.add(new StreamFlow(flow.getKey(), flow.getValue()));

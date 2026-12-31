@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/water_clock_water",
+    "water": "principiamagica:block/water_clock_water"
+  },
+  "elements": [
+    {
+      "name": "water_core",
+      "from": [
+        5,
+        6.7,
+        5
+      ],
+      "to": [
+        11,
+        6.7,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5,
+            6,
+            11,
+            10
+          ],
+          "texture": "#water"
+        }
+      },
+      "light_emission": 15
+    },
+    {
+      "name": "water_n1",
+      "from": [
+        6,
+        6.7,
+        4
+      ],
+      "to": [
+        10,
+        6.7,
+        5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6,
+            5,
+            10,
+            6
+          ],
+          "texture": "#water"
+        }
+      },
+      "light_emission": 15
+    },
+    {
+      "name": "water_s1",
+      "from": [
+        6,
+        6.7,
+        9
+      ],
+      "to": [
+        10,
+        6.7,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6,
+            10,
+            10,
+            11
+          ],
+          "texture": "#water"
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}

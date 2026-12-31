@@ -7,7 +7,6 @@ package com.klikli_dev.principiamagica.content.golem.job.crafting;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemStatus;
-import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.job.GolemJob;
 import com.klikli_dev.principiamagica.content.golem.job.SapEffect;
 import com.klikli_dev.principiamagica.content.golem.job.WorkTargetFinder;
@@ -18,7 +17,6 @@ import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 import java.util.Optional;
@@ -89,31 +87,12 @@ public final class CraftingJob implements GolemJob {
     }
 
     /**
-     * A run saved by PRINCIPIA-4 holds the result alone, with a blank pattern. It takes the pattern of the golem's own tablet if that tablet still
-     * makes the run's result, and otherwise the run ends, as it did before runs carried their tablet.
-     */
-    private static void repairLegacyRun(ServerLevel level, GolemEntity golem) {
-        CraftRun run = golem.getCraftRun();
-        if (run == null || run.tablet().map(tablet -> !tablet.isBlankPattern()).orElse(true)) {
-            return;
-        }
-
-        TabletRecipe own = TabletRecipes.resolve(level, RecipeTabletItem.recipeOf(golem.getTablet()));
-        if (own.recipe().isPresent() && ItemStack.matches(own.result(), run.result())) {
-            golem.setCraftRun(run.withTablet(own));
-        } else {
-            golem.endCraftRun();
-        }
-    }
-
-    /**
      * Without a written tablet, or with a tablet whose recipe is gone, the golem cannot craft. Without a supply container it has nothing to craft
      * from, without a deposit container nowhere to put it. The other reasons (no stock target, missing ingredients, no room) come from the
      * behaviours, which report them while they run.
      */
     @Override
     public Optional<GolemStatus> setupProblem(ServerLevel level, GolemEntity golem) {
-        repairLegacyRun(level, golem);
         CraftPlanning.endIfOrderGone(level, golem);
         CraftPlanning.trimRun(level, golem);
 
@@ -144,9 +123,8 @@ public final class CraftingJob implements GolemJob {
     public List<BehaviorControl<? super GolemEntity>> createJobBehaviours() {
         // Collecting comes after the gathering: a golem that can start a run starts it, and collects only when it has nothing else to do
         // Fetching from stock comes before gathering, so a golem that can fetch an order's items does not start a craft for them
-        // The raw items of a production are carried after the machines' output and before any new run, see CollectForProduction
         // The contents of a returning production go back to storage right after the leftovers, see ReturnProduction
-        return List.of(new DeliverCrafted(), new ReturnLeftovers(), new ReturnProduction(), new CollectMachine(false), new CollectForProduction(),
+        return List.of(new DeliverCrafted(), new ReturnLeftovers(), new ReturnProduction(), new CollectMachine(false),
                 new CraftForProduction(), new CraftOnce(), new FeedMachine(), new FetchForOrder(), new GatherIngredients(), new CollectMachine(true));
     }
 }

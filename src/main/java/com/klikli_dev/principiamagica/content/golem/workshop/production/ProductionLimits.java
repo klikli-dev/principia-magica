@@ -46,9 +46,9 @@ public final class ProductionLimits {
     public static final int MAX_COUNT = 65536;
 
     /**
-     * The most silo space a plan needs, see {@link ProductionPlan#silo()}.
+     * The most archive slots a plan needs, see {@link ProductionPlan#slots()}.
      */
-    public static final int MAX_SILO = 65536;
+    public static final int MAX_SLOTS = 65536;
 
     /**
      * The most ledger entries the search holds at once: the stock kinds and the items the steps produce.

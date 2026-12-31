@@ -4,9 +4,9 @@
 
 package com.klikli_dev.principiamagica.content.golem.workshop;
 
-import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveIndexBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.ScribalOrreryBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -31,17 +31,18 @@ public enum PartKind implements StringRepresentable {
      */
     MACHINE,
     /**
-     * A silo: the stock of the workshop, linked by its lower half. Clicking either half links or unlinks the silo, see {@link SiloBlock}.
+     * A Slate Archive wall: the stock of the workshop, linked by its one index block. Clicking any block of a formed wall resolves to
+     * the index, see {@link ArchiveIndexBlock}.
      */
-    SILO,
+    ARCHIVE,
     /**
      * A work mat: the seat of one golem at the workshop, see {@link WorkMatBlock}.
      */
     MAT,
     /**
-     * A planning desk: a low desk of the workshop, see {@link PlanningDeskBlock}.
+     * A scribal orrery: the planning capacity of the workshop, see {@link ScribalOrreryBlock}.
      */
-    DESK;
+    ORRERY;
 
     public static final Codec<PartKind> CODEC = StringRepresentable.fromEnum(PartKind::values);
 

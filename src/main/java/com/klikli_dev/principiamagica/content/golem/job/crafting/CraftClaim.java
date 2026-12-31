@@ -15,8 +15,6 @@ import java.util.Objects;
  * A golem's claim on the stock of a container, or on an order, while its run is open. Kept in the shared storage per member, so the other golems
  * of the storage see the items that are on their way, and an unloaded golem's claim still counts. A golem that runs alone keeps its claim in its
  * run only.
- * <p>
- * The PRINCIPIA-4 form of a claim names the container alone, and loads as a stock purpose of that container.
  *
  * @param purpose   what the items are for, see {@link CraftPurpose}
  * @param result    the item, a stack of one
@@ -29,30 +27,11 @@ public record CraftClaim(CraftPurpose purpose, ItemStack result, int remaining) 
      */
     public static final int MAX_REMAINING = 4096;
 
-    /**
-     * The PRINCIPIA-4 form, read only: the container of a stock purpose.
-     */
-    private record Legacy(BlockPos container, ItemStack result, int remaining) {
-
-        private static final Codec<Legacy> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                BlockPos.CODEC.fieldOf("container").forGetter(Legacy::container),
-                ItemStack.OPTIONAL_CODEC.fieldOf("result").forGetter(Legacy::result),
-                Codec.intRange(0, MAX_REMAINING).fieldOf("remaining").forGetter(Legacy::remaining)
-        ).apply(instance, Legacy::new));
-    }
-
-    private static final Codec<CraftClaim> CURRENT = RecordCodecBuilder.create(instance -> instance.group(
+    public static final Codec<CraftClaim> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             CraftPurpose.CODEC.fieldOf("purpose").forGetter(CraftClaim::purpose),
             ItemStack.OPTIONAL_CODEC.fieldOf("result").forGetter(CraftClaim::result),
             Codec.intRange(0, MAX_REMAINING).fieldOf("remaining").forGetter(CraftClaim::remaining)
     ).apply(instance, CraftClaim::new));
-
-    /**
-     * Writes the purpose form. Reads the purpose form, or the PRINCIPIA-4 form with the container alone.
-     */
-    public static final Codec<CraftClaim> CODEC = CURRENT.withAlternative(Legacy.CODEC.xmap(
-            legacy -> new CraftClaim(new CraftPurpose.Stock(legacy.container()), legacy.result(), legacy.remaining()),
-            claim -> new Legacy(claim.container(), claim.result(), claim.remaining())));
 
     public CraftClaim {
         result = result.isEmpty() ? ItemStack.EMPTY : result.copyWithCount(1);

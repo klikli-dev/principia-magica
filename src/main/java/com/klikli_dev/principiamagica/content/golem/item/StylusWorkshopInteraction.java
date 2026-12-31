@@ -60,7 +60,7 @@ final class StylusWorkshopInteraction {
      * @return whether the click is a board or a part click, and so handled here and not as a work area corner or container link
      */
     static boolean interact(ServerLevel level, ServerPlayer player, GolemEntity golem, BlockPos clicked, Direction face, boolean sneaking) {
-        // A silo's upper half is its lower half's part, see WorkshopParts.linkPosition
+        // Any block of a formed archive wall resolves to its index, see WorkshopParts.linkPosition
         BlockPos pos = WorkshopParts.linkPosition(level, clicked);
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof OrderBoardBlock) {
@@ -312,6 +312,9 @@ final class StylusWorkshopInteraction {
             case NOT_A_PART -> fail(level, part, player, "message.principiamagica.workshop.not_a_part");
             case LINKED_ELSEWHERE -> fail(level, part, player, "message.principiamagica.workshop.part_linked_elsewhere");
             case FULL -> fail(level, part, player, "message.principiamagica.workshop.full", Workshop.MAX_PARTS);
+            case ARCHIVE_NEEDS_RECTANGLE -> fail(level, part, player, "message.principiamagica.workshop.archive.needs_rectangle");
+            case ARCHIVE_ONLY_ONE_INDEX -> fail(level, part, player, "message.principiamagica.workshop.archive.only_one_index");
+            case ARCHIVE_TOO_LARGE -> fail(level, part, player, "message.principiamagica.workshop.archive.too_large");
         }
     }
 

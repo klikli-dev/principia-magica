@@ -62,7 +62,7 @@ public final class ProductionStockEndGameTests {
     }
 
     private static UUID placeOrder(ProductionStockScene scene, Item item, int amount) {
-        Order order = new Order(UUID.randomUUID(), new ItemStack(item), amount, 0, Optional.empty(), Optional.empty(), 0L);
+        Order order = new Order(UUID.randomUUID(), new ItemStack(item), amount, 0, Optional.empty(), Optional.empty(), 0L, false);
         Workshops.of(scene.level).update(scene.workshop, workshop -> workshop.withOrders(List.of(order)));
         return order.id();
     }
@@ -79,7 +79,7 @@ public final class ProductionStockEndGameTests {
         ProductionStockScene scene = sticksFromLogs(helper);
         UUID[] order = {null};
         StockOrder[] first = {null};
-        boolean[] done = once(scene, AFTER_REST, Production.Stage.COLLECTING, found -> {
+        boolean[] done = once(scene, AFTER_REST, Production.Stage.CRAFTING, found -> {
             first[0] = found.stock().orElseThrow();
             order[0] = placeOrder(found, Items.CHEST, 1);
         });
@@ -106,9 +106,18 @@ public final class ProductionStockEndGameTests {
     public static void orderWaitsForACraftingProduction(GameTestHelper helper) {
         ProductionStockScene scene = sticksFromLogs(helper);
         UUID[] order = {null};
-        boolean[] done = once(scene, FINISH, Production.Stage.CRAFTING, found -> order[0] = placeOrder(found, Items.CHEST, 1));
+        boolean[] done = {false};
+        scene.checkUntil(FINISH);
+        for (int tick = 1; tick < FINISH; tick++) {
+            helper.runAfterDelay(tick, () -> {
+                if (!done[0] && scene.production().map(production -> !production.finished().isEmpty()).orElse(false)) {
+                    done[0] = true;
+                    order[0] = placeOrder(scene, Items.CHEST, 1);
+                }
+            });
+        }
         helper.runAfterDelay(FINISH, () -> {
-            helper.assertTrue(done[0], "The stock production crafted");
+            helper.assertTrue(done[0], "The stock production consumed something by crafting");
             helper.assertTrue(scene.in(ProductionStockScene.FIRST_TARGET, Items.STICK) == 16, "The sticks are finished, got "
                     + scene.in(ProductionStockScene.FIRST_TARGET, Items.STICK) + ", production " + scene.production());
             helper.assertTrue(delivered(scene, order[0]), "And the order is made, open orders " + scene.workshop().orders());
@@ -122,7 +131,7 @@ public final class ProductionStockEndGameTests {
     public static void loweredTargetEndsTheProduction(GameTestHelper helper) {
         ProductionStockScene scene = sticksFromLogs(helper);
         UUID[] first = {null};
-        boolean[] done = once(scene, AFTER_REST, Production.Stage.COLLECTING, found -> {
+        boolean[] done = once(scene, AFTER_REST, Production.Stage.CRAFTING, found -> {
             first[0] = found.stock().orElseThrow().order().id();
             Workshops.of(found.level).update(found.workshop, w -> w.withStockTarget(new ItemStack(Items.STICK), 8));
         });
@@ -153,7 +162,7 @@ public final class ProductionStockEndGameTests {
      */
     public static void brokenContainerEndsTheProduction(GameTestHelper helper) {
         ProductionStockScene scene = sticksFromLogs(helper);
-        boolean[] done = once(scene, FINISH, Production.Stage.COLLECTING,
+        boolean[] done = once(scene, FINISH, Production.Stage.CRAFTING,
                 found -> helper.setBlock(ProductionStockScene.FIRST_TARGET, Blocks.AIR));
         endsWithEverythingBack(scene, done);
     }

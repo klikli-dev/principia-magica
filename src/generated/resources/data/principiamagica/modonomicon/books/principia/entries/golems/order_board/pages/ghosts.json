@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "ghosts",
+  "show_title_separator": true,
+  "sort_number": 6,
+  "text": "book.principiamagica.principia.golems.order_board.ghosts.text",
+  "title": "book.principiamagica.principia.golems.order_board.ghosts.title"
+}

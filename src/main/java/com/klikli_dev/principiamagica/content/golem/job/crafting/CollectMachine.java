@@ -81,10 +81,6 @@ public class CollectMachine extends MoveToAndInteract {
      */
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
-        if (golem.getLoad() != null) {
-            // A golem carrying a production's raw items only delivers them, see CollectForProduction
-            return Optional.empty();
-        }
         if (ProductionCrafts.working(level, golem.getUUID())) {
             return Optional.empty();
         }

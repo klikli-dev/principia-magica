@@ -7,17 +7,17 @@ package com.klikli_dev.principiamagica.datagen.loot;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
+
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.content.seal.SealItem;
 import com.klikli_dev.principiamagica.content.seal.SealKind;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
@@ -52,14 +52,18 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         // The board and the shelf drop with their name; a shelf's tablets are dropped by its block entity when it is removed
         this.dropSelf(BlockRegistry.ORDER_BOARD.get());
         this.dropSelf(BlockRegistry.TABLET_SHELF.get());
-        // A silo drops its item from the lower half only, once: the upper half is the other half of the same silo. Its contents drop with the lower half's
-        // block entity, see SiloBlockEntity.
+        // Archive slates and the index drop themselves; a slate drops its own contents with its block entity, see ArchiveSlateBlockEntity.
+        this.dropSelf(BlockRegistry.ARCHIVE_SLATE.get());
+        this.dropSelf(BlockRegistry.ARCHIVE_INDEX.get());
         this.dropSelf(BlockRegistry.WORK_MAT.get());
-        this.dropSelf(BlockRegistry.PLANNING_DESK.get());
+        this.dropSelf(BlockRegistry.SCRIBAL_ORRERY.get());
+        this.dropSelf(BlockRegistry.WATER_CLOCK.get());
+        this.dropSelf(BlockRegistry.ASTROLABE_RING.get());
+        this.dropSelf(BlockRegistry.SLATE_PILLAR.get());
+        this.dropSelf(BlockRegistry.SLATE_RELIEF.get());
+        this.dropSelf(BlockRegistry.SLATE_RELIEF_INLAID.get());
+        this.dropSelf(BlockRegistry.SLATE_RELIEF_GILDED.get());
         this.dropSelf(BlockRegistry.COURTYARD_PAVING.get());
-        this.add(BlockRegistry.CLAY_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.CLAY_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
-        this.add(BlockRegistry.PITCH_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.PITCH_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
-        this.add(BlockRegistry.GLAZED_SILO.get(), this.createSinglePropConditionTable(BlockRegistry.GLAZED_SILO.get(), SiloBlock.HALF, DoubleBlockHalf.LOWER));
         this.add(BlockRegistry.IMBUING_TROUGH.get(), this.createImbuingTroughTable());
         this.add(BlockRegistry.WABET_BASIN.get(), this.createLibationContainerTable(BlockRegistry.WABET_BASIN.get()));
         this.add(BlockRegistry.STEEPING_JAR.get(), this.createLibationContainerTable(BlockRegistry.STEEPING_JAR.get()));
@@ -229,11 +233,16 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.GLAZED_COFFER.get(),
                 BlockRegistry.ORDER_BOARD.get(),
                 BlockRegistry.TABLET_SHELF.get(),
-                BlockRegistry.CLAY_SILO.get(),
-                BlockRegistry.PITCH_SILO.get(),
-                BlockRegistry.GLAZED_SILO.get(),
+                BlockRegistry.ARCHIVE_SLATE.get(),
+                BlockRegistry.ARCHIVE_INDEX.get(),
                 BlockRegistry.WORK_MAT.get(),
-                BlockRegistry.PLANNING_DESK.get(),
+                BlockRegistry.SCRIBAL_ORRERY.get(),
+                BlockRegistry.WATER_CLOCK.get(),
+                BlockRegistry.ASTROLABE_RING.get(),
+                BlockRegistry.SLATE_PILLAR.get(),
+                BlockRegistry.SLATE_RELIEF.get(),
+                BlockRegistry.SLATE_RELIEF_INLAID.get(),
+                BlockRegistry.SLATE_RELIEF_GILDED.get(),
                 BlockRegistry.COURTYARD_PAVING.get(),
                 BlockRegistry.CLAY_SEAL.get(),
                 BlockRegistry.CLAY_ATTRIBUTE_SEAL.get(),

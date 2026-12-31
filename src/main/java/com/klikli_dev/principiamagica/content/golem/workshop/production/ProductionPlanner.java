@@ -36,9 +36,13 @@ import java.util.TreeSet;
  * The stock of the target may fill a cell, as any stock does: the target delivered is always the root's own output, so a stock block may make the
  * ingots that make the block.
  * <p>
- * Silo space: a plan's silo is the raw items plus, over all steps, the most each step adds beyond what it takes. A silo holds the raw items from the
- * start, a step takes its inputs out when it starts and puts its outputs in when it finishes, so at any moment the silo holds at most the raw items
- * plus what the finished steps added beyond what they took: the bound is safe for every order, parallel or not.
+ * Archive slots: raw items never enter the archives; they stay in storage until a golem fetches them, so they need no archive slots. A plan's slot requirement
+ * is the sum over every kind its steps produce of ceil(total produced count of that kind / that item's maximum stack size). The steps follow the rule
+ * that a step starts only after every step that produces its inputs has fully finished, so the consumption of a kind cannot begin before all of its
+ * producers are done. Therefore, if delivery is blocked and nothing is consumed yet, all items the plan ever produces of a kind can be in the archives at
+ * once: budgeting that total in full stacks needs no more than the computed slots. Producers never wait for consumers, so the bound is safe against
+ * deadlock. Deadlock is also avoided when a plan claims several archives: each extra vessel can leave one extra partial stack per produced kind, so
+ * {@link ProductionPlan#slotsFor(int)} allows one extra slot per produced kind per additional vessel.
  * <p>
  * When no method completes, the plan names what is missing, see {@link #explainItem}: an item that can be made within the depth is replaced by the
  * items it needs, the lowest ones that stock could bring.
@@ -613,59 +617,106 @@ public final class ProductionPlanner {
             if (craft == draft.crafts) {
                 return true;
             }
-            return this.pickCell(method, draft, left, picks, craft, 0, producer, remainders);
-        }
-
-        private boolean pickCell(Method method, Draft draft, int[][] left, ItemStack[] picks, int craft, int cell, int producer,
-                                 List<Movement> remainders) {
-            if (cell == picks.length) {
-                if (!this.spend(1)) {
-                    return false;
-                }
-                Optional<List<ItemStack>> outputs = method.crafting().apply(List.of(picks));
-                if (outputs.isEmpty() || outputs.get().isEmpty()) {
-                    return false;
-                }
-                int mark = remainders.size();
-                for (int output = 1; output < outputs.get().size(); output++) {
-                    ItemStack extra = outputs.get().get(output);
-                    if (!extra.isEmpty()) {
-                        remainders.add(new Movement(extra.copyWithCount(1), extra.getCount(), producer));
+            int cells = picks.length;
+            int depthCap = (int) Math.min((long) draft.crafts * (cells + 1) + 2, 1_000_000L);
+            int[] frameCraft = new int[depthCap];
+            int[] frameCell = new int[depthCap];
+            int[] frameNextKind = new int[depthCap];
+            int[] frameMark = new int[depthCap];
+            boolean[] frameWaiting = new boolean[depthCap];
+            int top = 0;
+            frameCraft[0] = craft;
+            frameCell[0] = 0;
+            while (top >= 0) {
+                int currentCraft = frameCraft[top];
+                int currentCell = frameCell[top];
+                if (currentCell == cells) {
+                    if (frameWaiting[top]) {
+                        while (remainders.size() > frameMark[top]) {
+                            remainders.remove(remainders.size() - 1);
+                        }
+                        top--;
+                        this.restoreCell(left, picks, frameCell, frameNextKind, top, cells);
+                        if (this.exhausted) {
+                            return false;
+                        }
+                        continue;
                     }
-                }
-                if (this.partition(method, draft, left, picks, craft + 1, producer, remainders)) {
-                    return true;
-                }
-                while (remainders.size() > mark) {
-                    remainders.remove(remainders.size() - 1);
-                }
-                return false;
-            }
-
-            List<Movement> kinds = draft.takes.get(cell);
-            for (int index = 0; index < kinds.size(); index++) {
-                if (left[cell][index] == 0) {
+                    if (!this.spend(1)) {
+                        return false;
+                    }
+                    Optional<List<ItemStack>> outputs = method.crafting().apply(List.of(picks));
+                    if (outputs.isEmpty() || outputs.get().isEmpty()) {
+                        top--;
+                        this.restoreCell(left, picks, frameCell, frameNextKind, top, cells);
+                        continue;
+                    }
+                    frameMark[top] = remainders.size();
+                    for (int output = 1; output < outputs.get().size(); output++) {
+                        ItemStack extra = outputs.get().get(output);
+                        if (!extra.isEmpty()) {
+                            remainders.add(new Movement(extra.copyWithCount(1), extra.getCount(), producer));
+                        }
+                    }
+                    if (currentCraft + 1 == draft.crafts) {
+                        return true;
+                    }
+                    frameWaiting[top] = true;
+                    top++;
+                    frameCraft[top] = currentCraft + 1;
+                    frameCell[top] = 0;
+                    frameNextKind[top] = 0;
+                    frameMark[top] = 0;
+                    frameWaiting[top] = false;
                     continue;
                 }
-                if (!this.spend(1)) {
-                    return false;
+
+                List<Movement> kinds = draft.takes.get(currentCell);
+                boolean descended = false;
+                while (frameNextKind[top] < kinds.size()) {
+                    int index = frameNextKind[top]++;
+                    if (left[currentCell][index] == 0) {
+                        continue;
+                    }
+                    if (!this.spend(1)) {
+                        return false;
+                    }
+                    left[currentCell][index]--;
+                    picks[currentCell] = kinds.get(index).key().copyWithCount(1);
+                    top++;
+                    frameCraft[top] = currentCraft;
+                    frameCell[top] = currentCell + 1;
+                    frameNextKind[top] = 0;
+                    frameMark[top] = 0;
+                    frameWaiting[top] = false;
+                    descended = true;
+                    break;
                 }
-                left[cell][index]--;
-                picks[cell] = kinds.get(index).key().copyWithCount(1);
-                if (this.pickCell(method, draft, left, picks, craft, cell + 1, producer, remainders)) {
-                    return true;
+                if (descended) {
+                    continue;
                 }
-                left[cell][index]++;
+                picks[currentCell] = ItemStack.EMPTY;
+                top--;
+                this.restoreCell(left, picks, frameCell, frameNextKind, top, cells);
                 if (this.exhausted) {
                     return false;
                 }
             }
-            picks[cell] = ItemStack.EMPTY;
             return false;
         }
 
+        private void restoreCell(int[][] left, ItemStack[] picks, int[] frameCell, int[] frameNextKind, int top, int cells) {
+            if (top < 0 || frameCell[top] >= cells || frameNextKind[top] <= 0) {
+                return;
+            }
+            int cell = frameCell[top];
+            int index = frameNextKind[top] - 1;
+            left[cell][index]++;
+            picks[cell] = ItemStack.EMPTY;
+        }
+
         /**
-         * The plan of the search's answer: steps sorted deepest first, the stock taken, the surplus left, and the silo space.
+         * The plan of the search's answer: steps sorted deepest first, the stock taken, the surplus left, and the archive slots.
          */
         private ProductionPlan complete(State state, ItemStack target, int amount) {
             List<Integer> order = new ArrayList<>();
@@ -684,7 +735,6 @@ public final class ProductionPlanner {
             List<Movement> raw = new ArrayList<>();
             List<Step> steps = new ArrayList<>();
             int depth = 0;
-            long silo = 0;
             for (int old : order) {
                 Draft draft = state.drafts.get(old);
                 Method method = this.methods.get(draft.method);
@@ -710,7 +760,6 @@ public final class ProductionPlanner {
                 steps.add(new Step(method.id(), method.machine(), draft.crafts, draft.level, amounts(consumes), amounts(produces),
                         List.copyOf(after)));
                 depth = Math.max(depth, draft.level);
-                silo += Math.max(0, total(produces) - total(consumes));
             }
 
             List<Movement> surplus = new ArrayList<>();
@@ -727,12 +776,12 @@ public final class ProductionPlanner {
             }
             surplus.removeIf(left -> left.count() == 0);
 
-            silo += total(raw);
-            if (raw.size() > ProductionLimits.MAX_KINDS || surplus.size() > ProductionLimits.MAX_KINDS || silo > ProductionLimits.MAX_SILO
+            int slots = ProductionPlan.slotCountFor(steps);
+            if (raw.size() > ProductionLimits.MAX_KINDS || surplus.size() > ProductionLimits.MAX_KINDS || slots > ProductionLimits.MAX_SLOTS
                     || total(raw) > ProductionLimits.MAX_COUNT || steps.size() > ProductionLimits.MAX_STEPS) {
                 return tooLarge(target, amount, this.work).plan();
             }
-            return new ProductionPlan(ProductionPlan.Outcome.COMPLETE, target, amount, depth, state.crafts(), (int) silo, amounts(raw), steps,
+            return new ProductionPlan(ProductionPlan.Outcome.COMPLETE, target, amount, depth, state.crafts(), slots, amounts(raw), steps,
                     List.of(), amounts(surplus));
         }
 

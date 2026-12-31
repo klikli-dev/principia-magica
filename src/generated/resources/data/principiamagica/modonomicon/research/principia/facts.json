@@ -52,7 +52,7 @@
       },
       "group": "modonomicon:knowledge",
       "icon": {
-        "id": "principiamagica:planning_desk"
+        "id": "principiamagica:scribal_orrery"
       },
       "title": {
         "translate": "research_fact.principiamagica.golem_planning"
@@ -90,7 +90,7 @@
       },
       "group": "modonomicon:knowledge",
       "icon": {
-        "id": "principiamagica:recipe_tablet"
+        "id": "principiamagica:astrolabe_ring"
       },
       "title": {
         "translate": "research_fact.principiamagica.golem_long_planning"

@@ -23,12 +23,13 @@ public class LongPlanningEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "the long account");
-        this.notebookPage("notebook", "Some things take many steps to make, from the raw material to the finished piece. Further study lets a planning desk carry such plans.");
+        this.notebookPage("notebook", "Some things take many steps to make, from the raw material to the finished piece. Further study lets a scribal orrery carry such plans. Astrolabe rings placed around an orrery add one plan depth each, and a ring mirrored through the orrery's centre at the same height as another ring adds one more, but the owner's research caps the depth the orrery can use.");
+        this.craftingTab("ring", "Astrolabe Ring", "astrolabe_ring");
         this.stage("long_planning", s -> s
                 .fact(PrincipiaResearch.GOLEM_LONG_PLANNING)
                 .title("Learn long plans")
-                .icon(ItemRegistry.RECIPE_TABLET.get()));
-        this.notebookPage("learned", "Golems of your workshops that have a planning desk now follow plans of up to eight steps.");
+                .icon(ItemRegistry.ASTROLABE_RING.get()));
+        this.notebookPage("learned", "Your workshops' scribal orreries now plan up to eight steps deep. Research caps an orrery's depth at three steps before this study, five after the first and eight after this one.");
     }
 
     @Override
@@ -43,7 +44,7 @@ public class LongPlanningEntry extends PrincipiaEntryProvider {
 
     @Override
     protected BookIconModel entryIcon() {
-        return BookIconModel.create(ItemRegistry.RECIPE_TABLET.get());
+        return BookIconModel.create(ItemRegistry.ASTROLABE_RING.get());
     }
 
     @Override

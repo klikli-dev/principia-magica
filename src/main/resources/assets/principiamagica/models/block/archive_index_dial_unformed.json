@@ -1,0 +1,7 @@
+{
+  "parent": "principiamagica:block/archive_index_dial",
+  "textures": {
+    "particle": "principiamagica:block/archive_side_unformed",
+    "brass": "principiamagica:block/archive_index_brass_unformed"
+  }
+}

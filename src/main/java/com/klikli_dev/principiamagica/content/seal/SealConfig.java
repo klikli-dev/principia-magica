@@ -151,8 +151,6 @@ public sealed interface SealConfig permits SealConfig.ItemsSettings, SealConfig.
     /**
      * The settings of an item seal: its Items filter, the library's list filter. Its entries, its allow or deny mode (Invert Filter), and whether
      * entries match the item's data components (Match item data). A filter with no entries does not filter.
-     * <p>
-     * Any legacy {@code stock} field present in old saves is ignored on load.
      *
      * @param items the Items filter
      */

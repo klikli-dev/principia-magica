@@ -8,7 +8,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -74,7 +74,7 @@ public final class ProductionRecipeGameTests {
      * An order of one item: the item as result, one of it.
      */
     private static Order orderOf(ItemStack result) {
-        return new Order(UUID.randomUUID(), result, 1, 0, Optional.empty(), Optional.empty(), 0L);
+        return new Order(UUID.randomUUID(), result, 1, 0, Optional.empty(), Optional.empty(), 0L, false);
     }
 
     /**
@@ -89,10 +89,10 @@ public final class ProductionRecipeGameTests {
     }
 
     /**
-     * @return whether the silo of the scene holds nothing
+     * @return whether the archive of the scene holds nothing
      */
-    private static boolean siloEmpty(ProductionHandoverGameTests.Scene scene) {
-        return scene.level().getBlockEntity(scene.silo()) instanceof SiloBlockEntity silo && silo.used() == 0;
+    private static boolean archiveEmpty(ProductionHandoverGameTests.Scene scene) {
+        return scene.level().getBlockEntity(scene.archive()) instanceof ArchiveSlateBlockEntity archive && archive.used() == 0;
     }
 
     /**
@@ -116,7 +116,7 @@ public final class ProductionRecipeGameTests {
                     + Productions.of(scene.level(), order.id()));
             helper.assertTrue(countIn(helper, TARGET, Items.WOODEN_PICKAXE) == 1, "The order's place holds the pickaxe, got "
                     + countIn(helper, TARGET, Items.WOODEN_PICKAXE));
-            helper.assertTrue(siloEmpty(scene), "The silo is empty once the production returns");
+            helper.assertTrue(archiveEmpty(scene), "The archive is empty once the production returns");
             helper.assertTrue(storedCount(helper, Items.STICK) == 2, "The two surplus sticks are back in the storage, got "
                     + storedCount(helper, Items.STICK));
             helper.assertTrue(storedCount(helper, Items.OAK_PLANKS) == 0, "All five planks are used, got " + storedCount(helper, Items.OAK_PLANKS));
@@ -150,7 +150,7 @@ public final class ProductionRecipeGameTests {
             helper.assertTrue(storedCount(helper, Items.BUCKET) == 3, "The three buckets are back in the storage, got " + storedCount(helper, Items.BUCKET));
             helper.assertTrue(storedCount(helper, Items.SUGAR_CANE) == 0, "The sugar cane is all made into sugar, got "
                     + storedCount(helper, Items.SUGAR_CANE));
-            helper.assertTrue(siloEmpty(scene), "The silo is empty once the production returns");
+            helper.assertTrue(archiveEmpty(scene), "The archive is empty once the production returns");
             helper.succeed();
         });
     }
@@ -192,7 +192,7 @@ public final class ProductionRecipeGameTests {
             helper.assertTrue(storedCount(helper, Items.OAK_LOG) == 0, "Both logs are crafted into planks");
             helper.assertTrue(storedCount(helper, Items.OAK_PLANKS) == 3, "The planks the chest did not need are back in the storage, got "
                     + storedCount(helper, Items.OAK_PLANKS));
-            helper.assertTrue(siloEmpty(scene), "The silo is empty once the production returns");
+            helper.assertTrue(archiveEmpty(scene), "The archive is empty once the production returns");
             helper.succeed();
         });
     }
@@ -221,7 +221,7 @@ public final class ProductionRecipeGameTests {
                     + Productions.of(scene.level(), order.id()));
             helper.assertTrue(countIn(helper, TARGET, Items.WOODEN_HOE) == 1, "The order's place holds the hoe, got "
                     + countIn(helper, TARGET, Items.WOODEN_HOE));
-            helper.assertTrue(siloEmpty(scene), "The silo is empty once the production returns");
+            helper.assertTrue(archiveEmpty(scene), "The archive is empty once the production returns");
             helper.assertTrue(storedCount(helper, Items.STICK) == 2, "The two surplus sticks are back in the storage, got "
                     + storedCount(helper, Items.STICK));
             helper.succeed();
@@ -230,7 +230,7 @@ public final class ProductionRecipeGameTests {
 
     /**
      * A chest of planks for the player, not a container: the order goes to the player's delivery record, and the record holds the chest, waiting for
-     * its pickup. No chest goes into the order's place, and the silo is empty.
+     * its pickup. No chest goes into the order's place, and the archive is empty.
      */
     public static void orderToThePlayerGoesThroughTheRecord(GameTestHelper helper) {
         ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 2,
@@ -245,7 +245,7 @@ public final class ProductionRecipeGameTests {
             helper.assertTrue(countIn(helper, TARGET, Items.CHEST) == 0, "No chest goes into the order's place, got " + countIn(helper, TARGET, Items.CHEST));
             helper.assertTrue(WorkshopToPlayerGameTests.recordedFor(scene.level(), scene.workshop()) == 1,
                     "The delivery record holds the chest, got " + WorkshopToPlayerGameTests.recordedFor(scene.level(), scene.workshop()));
-            helper.assertTrue(siloEmpty(scene), "The silo is empty once the production returns");
+            helper.assertTrue(archiveEmpty(scene), "The archive is empty once the production returns");
             helper.succeed();
         });
     }
@@ -295,7 +295,7 @@ public final class ProductionRecipeGameTests {
             helper.assertTrue(woke[0], "The workshop wakes after its sleep");
             helper.assertTrue(Productions.of(level, order.id()).isEmpty(), "The production is done and gone, got " + Productions.of(level, order.id()));
             helper.assertTrue(countIn(helper, TARGET, Items.CHEST) == 1, "The order's place holds the chest, got " + countIn(helper, TARGET, Items.CHEST));
-            helper.assertTrue(siloEmpty(scene), "The silo is empty once the production returns");
+            helper.assertTrue(archiveEmpty(scene), "The archive is empty once the production returns");
             helper.succeed();
         });
     }

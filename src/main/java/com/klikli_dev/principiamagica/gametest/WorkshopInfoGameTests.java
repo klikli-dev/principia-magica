@@ -24,6 +24,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopRecipes;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveStructure;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -42,6 +43,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
@@ -77,13 +79,16 @@ public final class WorkshopInfoGameTests {
                         OrderAccounting.State.CRAFTING, true, 3, Optional.of(new WorkshopInfo.Progress(1, 4)))), 2, 3,
                         new MachineCounts(2, 1)),
                 new WorkshopInfo.OrderBoard(Optional.empty(), 0, 0, new MachineCounts(0, 0)),
-                new WorkshopInfo.PlanningDesk(5, 4),
+                new WorkshopInfo.Orrery(1, 4, 5, 5, false, 2, 1, 1),
+                new WorkshopInfo.WaterClock(false, Optional.empty(), 0.0F),
+                new WorkshopInfo.WaterClock(true, Optional.empty(), 0.0F),
+                new WorkshopInfo.WaterClock(true, Optional.of(new ItemStack(Items.CHEST, 1)), 0.4F),
                 new WorkshopInfo.WorkMat(Optional.of(new WorkshopInfo.MatHolder("Kli", Optional.of(new ItemStack(Items.OAK_PLANKS, 1))))),
                 new WorkshopInfo.WorkMat(Optional.empty()),
                 new WorkshopInfo.TabletShelf(3, 9, 4, new ItemStack(Items.CHEST, 1)),
                 new WorkshopInfo.TabletShelf(0, 9, -1, ItemStack.EMPTY),
-                new WorkshopInfo.Silo(12, 64, Optional.of(new ItemStack(Items.CHEST, 1))),
-                new WorkshopInfo.Silo(0, 64, Optional.empty()),
+                new WorkshopInfo.Archive(true, true, 3, 2, 12, 54, 2, ArchiveStructure.Reason.NONE),
+                new WorkshopInfo.Archive(false, false, 0, 0, 0, 0, 0, ArchiveStructure.Reason.NEEDS_RECTANGLE),
                 new WorkshopInfo.Seal(true, SealKind.ATTRIBUTES, 2, false, true),
                 new WorkshopInfo.Machine(Optional.of(new WorkshopInfo.MachineBatchInfo(new ItemStack(Items.IRON_INGOT, 1), 3, 8))),
                 new WorkshopInfo.Machine(Optional.empty()));
@@ -444,7 +449,7 @@ public final class WorkshopInfoGameTests {
     }
 
     /**
-     * A linked planning desk says it is not linked before it links, and a linked work mat is free until a golem holds it, when it shows
+     * A linked scribal orrery says it is not linked before it links, and a linked work mat is free until a golem holds it, when it shows
      * what the golem crafts.
      */
     public static void builderLinkedDeskAndMat(GameTestHelper helper) {
@@ -453,7 +458,7 @@ public final class WorkshopInfoGameTests {
         BlockPos mat = new BlockPos(6, 2, 2);
         BlockPos desk = new BlockPos(6, 2, 4);
         helper.setBlock(mat, BlockRegistry.WORK_MAT.get());
-        helper.setBlock(desk, BlockRegistry.PLANNING_DESK.get());
+        helper.setBlock(desk, BlockRegistry.SCRIBAL_ORRERY.get());
         ServerLevel level = helper.getLevel();
         BlockPos board = helper.absolutePos(new BlockPos(4, 2, 0));
         BlockPos matAbs = helper.absolutePos(mat);
@@ -461,7 +466,7 @@ public final class WorkshopInfoGameTests {
 
         helper.assertTrue(WorkshopInfoBuilder.of(level, deskAbs, new Vec3(6.5, 2.5, 4.5))
                         .equals(Optional.of(new WorkshopInfo.Unlinked())),
-                "An unlinked planning desk says it is not linked");
+                "An unlinked scribal orrery says it is not linked");
 
         GolemEntity golem = WorkshopLinkGameTests.golem(helper, new BlockPos(0, 2, 0));
         ServerPlayer player = WorkshopLinkGameTests.owner(helper, golem);
@@ -470,10 +475,12 @@ public final class WorkshopInfoGameTests {
         helper.assertTrue(WorkshopBoards.togglePart(player, level, board, matAbs, golem) == WorkshopBoards.PartResult.LINKED,
                 "The work mat links");
         helper.assertTrue(WorkshopBoards.togglePart(player, level, board, deskAbs, golem) == WorkshopBoards.PartResult.LINKED,
-                "The planning desk links");
+                "The scribal orrery links");
 
-        helper.assertTrue(WorkshopInfoBuilder.of(level, deskAbs, new Vec3(6.5, 2.5, 4.5)).orElseThrow() instanceof WorkshopInfo.PlanningDesk,
-                "A linked planning desk shows its plan numbers");
+        WorkshopInfo.Orrery orrery = (WorkshopInfo.Orrery) WorkshopInfoBuilder.of(level, deskAbs, new Vec3(6.5, 2.5, 4.5)).orElseThrow();
+        helper.assertTrue(orrery.usedOrders() == 0 && orrery.totalOrders() == 1 && orrery.depth() == 3 && orrery.depthCap() == 3
+                        && !orrery.depthCapped() && orrery.clocks() == 0 && orrery.rings() == 0 && orrery.mirroredPairs() == 0,
+                "A linked orrery shows its plan numbers, it is " + orrery);
         helper.assertTrue(WorkshopInfoBuilder.of(level, matAbs, new Vec3(6.5, 2.5, 2.5))
                         .equals(Optional.of(new WorkshopInfo.WorkMat(Optional.empty()))),
                 "A linked work mat with no golem on it is free");
@@ -497,53 +504,98 @@ public final class WorkshopInfoGameTests {
         helper.succeed();
     }
 
-    // --- builder: silos, machines, board, production mat, first-order cache ---
+    // --- builder: archives, machines, board, production mat, first-order cache ---
 
-    private static WorkshopInfo.Silo siloAt(GameTestHelper helper, BlockPos lower, BlockPos asked) {
-        return (WorkshopInfo.Silo) WorkshopInfoBuilder.of(helper.getLevel(), asked,
+    /**
+     * The orrery rows show parallel orders in use and total, depth, water clocks, rings and mirrored pairs, and a research cap row only when the
+     * research lowers the depth.
+     */
+    public static void orreryRowsShowCapacityAndResearchCap(GameTestHelper helper) {
+        List<InfoRow> capped = WorkshopInfo.rows(new WorkshopInfo.Orrery(2, 4, 5, 5, true, 3, 2, 1), true);
+        helper.assertTrue(capped.size() == 6, "An orrery capped by research has six rows including the cap, got " + capped);
+        for (String key : List.of("hud.principiamagica.workshop.orrery.orders", "hud.principiamagica.workshop.orrery.depth",
+                "hud.principiamagica.workshop.orrery.depth_capped", "hud.principiamagica.workshop.orrery.clocks",
+                "hud.principiamagica.workshop.orrery.rings", "hud.principiamagica.workshop.orrery.pairs")) {
+            helper.assertTrue(capped.stream().anyMatch(row -> row.text().getContents() instanceof TranslatableContents text && text.getKey().equals(key)),
+                    "The orrery rows show " + key + ", got " + capped);
+        }
+        List<InfoRow> uncapped = WorkshopInfo.rows(new WorkshopInfo.Orrery(1, 2, 3, 5, false, 1, 0, 0), true);
+        helper.assertTrue(uncapped.size() == 5
+                        && uncapped.stream().noneMatch(row -> row.text().getContents() instanceof TranslatableContents text
+                        && text.getKey().equals("hud.principiamagica.workshop.orrery.depth_capped")),
+                "An uncapped orrery does not show the research cap row, got " + uncapped);
+        helper.succeed();
+    }
+
+    /**
+     * The water clock rows say that no orrery is in range, that it is idle, or show the tracked item with its progress bar.
+     */
+    public static void waterClockRowsShowStates(GameTestHelper helper) {
+        List<InfoRow> noOrrery = WorkshopInfo.rows(new WorkshopInfo.WaterClock(false, Optional.empty(), 0.0F), true);
+        helper.assertTrue(noOrrery.size() == 1 && hasKey(noOrrery.getFirst(), "hud.principiamagica.workshop.water_clock.no_orrery"),
+                "A clock without an orrery says so, got " + noOrrery);
+        List<InfoRow> idle = WorkshopInfo.rows(new WorkshopInfo.WaterClock(true, Optional.empty(), 0.0F), true);
+        helper.assertTrue(idle.size() == 1 && hasKey(idle.getFirst(), "hud.principiamagica.workshop.water_clock.idle"),
+                "A clock with an orrery and no order is idle, got " + idle);
+        List<InfoRow> tracking = WorkshopInfo.rows(
+                new WorkshopInfo.WaterClock(true, Optional.of(new ItemStack(Items.CHEST, 1)), 0.4F), true);
+        helper.assertTrue(tracking.size() == 1 && tracking.getFirst().hasItem() && tracking.getFirst().item().is(Items.CHEST)
+                        && tracking.getFirst().hasBar() && Math.abs(tracking.getFirst().barFraction() - 0.4F) < 1.0E-5F
+                        && hasKey(tracking.getFirst(), "hud.principiamagica.workshop.water_clock.tracking"),
+                "A tracking clock shows its item and progress, got " + tracking);
+        helper.succeed();
+    }
+
+    private static boolean hasKey(InfoRow row, String key) {
+        return row.text().getContents() instanceof TranslatableContents text && text.getKey().equals(key);
+    }
+
+    private static WorkshopInfo.Archive archiveAt(GameTestHelper helper, BlockPos asked) {
+        return (WorkshopInfo.Archive) WorkshopInfoBuilder.of(helper.getLevel(), asked,
                 new Vec3(asked.getX() + 0.5, asked.getY() + 0.5, asked.getZ() + 0.5)).orElseThrow();
     }
 
     /**
-     * A linked silo of a started chest production: the upper and lower half answer the same, and the answer names the producing order's item.
+     * A linked archive wall of a started chest production: the index and a slate answer the same formed size, capacity and order count.
      */
-    public static void builderSiloHalvesWithOrder(GameTestHelper helper) {
+    public static void builderArchiveHalvesWithOrder(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         addOrder(scene, order);
         helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "The chest production starts");
-        BlockPos lower = helper.absolutePos(new BlockPos(8, 2, 0));
-        WorkshopInfo.Silo fromLower = siloAt(helper, lower, lower);
-        WorkshopInfo.Silo fromUpper = siloAt(helper, lower, lower.above());
-        helper.assertTrue(fromLower.used() == fromUpper.used() && fromLower.capacity() == fromUpper.capacity()
-                        && fromLower.orderItem().isPresent() && fromUpper.orderItem().isPresent()
-                        && fromLower.orderItem().get().is(Items.CHEST) && fromUpper.orderItem().get().is(Items.CHEST),
-                "Both halves answer the same, naming the chest order, they are " + fromLower + " and " + fromUpper);
+        BlockPos index = helper.absolutePos(new BlockPos(8, 2, 0));
+        WorkshopInfo.Archive fromIndex = archiveAt(helper, index);
+        WorkshopInfo.Archive fromSlate = archiveAt(helper, index.above());
+        helper.assertTrue(fromIndex.formed() && fromIndex.linked() && fromIndex.width() == 2 && fromIndex.height() == 2
+                        && fromIndex.capacity() == 27 && fromIndex.orders() == 1 && fromIndex.used() == fromSlate.used()
+                        && fromSlate.equals(fromIndex),
+                "The index and the slate answer the same wall with one order, they are " + fromIndex + " and " + fromSlate);
         helper.succeed();
     }
 
     /**
-     * A linked silo with no order owning it answers without an order item.
+     * A linked archive wall with no order using it answers with no orders.
      */
-    public static void builderSiloWithoutOrder(GameTestHelper helper) {
+    public static void builderArchiveWithoutOrder(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
-        WorkshopInfo.Silo info = siloAt(helper, helper.absolutePos(new BlockPos(8, 2, 0)), helper.absolutePos(new BlockPos(8, 2, 0)));
-        helper.assertTrue(info.orderItem().isEmpty(), "A silo without an order names no item, it is " + info);
+        ProductionStartGameTests.linkArchive(helper, scene);
+        WorkshopInfo.Archive info = archiveAt(helper, helper.absolutePos(new BlockPos(8, 2, 0)));
+        helper.assertTrue(info.formed() && info.linked() && info.orders() == 0 && info.used() == 0,
+                "An archive wall without an order has no order and no used slots, it is " + info);
         helper.succeed();
     }
 
     /**
-     * A silo that no workshop links answers as unlinked.
+     * An archive wall that no workshop links answers with its formed size and not linked.
      */
-    public static void builderSiloNotLinked(GameTestHelper helper) {
+    public static void builderArchiveNotLinked(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
-        WorkshopBuiltPartsGameTests.placeSilo(helper, new BlockPos(6, 2, 0));
-        helper.assertTrue(WorkshopInfoBuilder.of(helper.getLevel(), helper.absolutePos(new BlockPos(6, 2, 0)),
-                        new Vec3(6.5, 2.5, 0.5)).equals(Optional.of(new WorkshopInfo.Unlinked())),
-                "An unlinked silo says it is not linked");
+        WorkshopBuiltPartsGameTests.placeArchiveWall(helper, new BlockPos(6, 2, 0));
+        WorkshopInfo.Archive info = archiveAt(helper, helper.absolutePos(new BlockPos(6, 2, 0)));
+        helper.assertTrue(info.formed() && !info.linked() && info.width() == 2 && info.height() == 2 && info.capacity() == 27,
+                "An unlinked archive wall still shows its formed size and says it is not linked, it is " + info);
         helper.succeed();
     }
 
@@ -645,8 +697,8 @@ public final class WorkshopInfoGameTests {
         helper.assertTrue(WorkshopLinkGameTests.connectForTest(player, level, board, second) == WorkshopBoards.ConnectResult.CONNECTED, "The second golem connects");
         helper.assertTrue(WorkshopBoards.togglePart(player, level, board, furnace, first) == WorkshopBoards.PartResult.LINKED, "The furnace is marked");
         UUID workshop = WorkshopBoards.at(level, board).orElseThrow().id();
-        Order finished = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 1, 1, Optional.empty(), Optional.empty(), 0L);
-        Order active = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 2, 0, Optional.empty(), Optional.empty(), 0L);
+        Order finished = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 1, 1, Optional.empty(), Optional.empty(), 0L, false);
+        Order active = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 2, 0, Optional.empty(), Optional.empty(), 0L, false);
         Workshops.of(level).update(workshop, found -> found.withOrders(List.of(finished, active)));
         FurnaceScene scene = new FurnaceScene(level, player, first, board, furnace, workshop);
         furnaceSet(scene, 1, new ItemStack(Items.COAL, 1));
@@ -666,7 +718,7 @@ public final class WorkshopInfoGameTests {
      */
     public static void builderMatOnProductionStep(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         addOrder(scene, order);
@@ -675,7 +727,7 @@ public final class WorkshopInfoGameTests {
         BlockPos mat = helper.absolutePos(new BlockPos(8, 2, 2));
         helper.assertTrue(WorkReservations.tryReserve(scene.level(), mat, scene.golem().getUUID(), 100), "The golem holds the mat");
         Workshops.of(scene.level()).putProduction(production.withStage(Production.Stage.CRAFTING)
-                .withWorking(List.of(new Work(scene.golem().getUUID(), mat, 0, 0, 0, 1, List.of()))));
+                .withWorking(List.of(new Work(scene.golem().getUUID(), mat, 0, 0, 0, 1, List.of(), List.of()))));
         WorkshopInfo.WorkMat info = (WorkshopInfo.WorkMat) WorkshopInfoBuilder.of(scene.level(), mat,
                 new Vec3(mat.getX() + 0.5, mat.getY() + 0.5, mat.getZ() + 0.5)).orElseThrow();
         ItemStack expected = production.plan().steps().get(0).produces().getFirst().item().copyWithCount(1);
@@ -700,7 +752,7 @@ public final class WorkshopInfoGameTests {
         BlockPos board = helper.absolutePos(new BlockPos(4, 2, 0));
         helper.assertTrue(WorkshopLinkGameTests.connectForTest(player, level, board, golem) == WorkshopBoards.ConnectResult.CONNECTED, "The golem connects");
         UUID workshop = WorkshopBoards.at(level, board).orElseThrow().id();
-        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 0L);
+        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 0L, false);
         Workshops.of(level).update(workshop, found -> found.withOrders(List.of(order)));
         WorkshopInfoBuilder.forget(order.id());
         helper.assertTrue(firstState(helper, board) == OrderAccounting.State.NO_STORAGE, "Without storage links the order has no storage");

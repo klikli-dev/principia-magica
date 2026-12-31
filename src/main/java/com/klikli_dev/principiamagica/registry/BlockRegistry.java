@@ -22,9 +22,12 @@ import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferTier;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloTier;
-import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveIndexBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.AstrolabeRingBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.ScribalOrreryBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.WaterClockBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.decor.SlatePillarBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
@@ -166,32 +169,23 @@ public class BlockRegistry {
                     .sound(SoundType.STONE));
 
     /**
-     * The silos of a workshop, see {@link SiloBlock}: two blocks high, the contents in the lower half. The tiers share their look and hardness, clay-like
-     * as the coffers do, and differ in size.
+     * The Slate Archive wall: archive slates hold the intermediate items, see {@link ArchiveSlateBlock}, and the archive index is the
+     * one block players link to the order board, see {@link ArchiveIndexBlock}. Both are full cubes.
      */
-    public static final DeferredBlock<SiloBlock> CLAY_SILO = BLOCKS.registerBlock("clay_silo",
-            properties -> new SiloBlock(properties, SiloTier.CLAY),
+    public static final DeferredBlock<ArchiveSlateBlock> ARCHIVE_SLATE = BLOCKS.registerBlock("archive_slate", ArchiveSlateBlock::new,
             () -> BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.TERRACOTTA_ORANGE)
-                    .strength(HARDNESS)
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F, 6.0F)
                     .sound(SoundType.STONE)
                     .noOcclusion());
 
-    public static final DeferredBlock<SiloBlock> PITCH_SILO = BLOCKS.registerBlock("pitch_silo",
-            properties -> new SiloBlock(properties, SiloTier.PITCH_LINED),
+    public static final DeferredBlock<ArchiveIndexBlock> ARCHIVE_INDEX = BLOCKS.registerBlock("archive_index", ArchiveIndexBlock::new,
             () -> BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_BLACK)
-                    .strength(HARDNESS)
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F, 6.0F)
                     .sound(SoundType.STONE)
-                    .noOcclusion());
-
-    public static final DeferredBlock<SiloBlock> GLAZED_SILO = BLOCKS.registerBlock("glazed_silo",
-            properties -> new SiloBlock(properties, SiloTier.GLAZED),
-            () -> BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
-                    .strength(HARDNESS)
-                    .sound(SoundType.STONE)
-                    .noOcclusion());
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(ArchiveIndexBlock.ACTIVE) ? 9 : 0));
 
     /**
      * The work mat of a workshop, see {@link WorkMatBlock}: a flat mat, the seat of one golem.
@@ -204,14 +198,67 @@ public class BlockRegistry {
                     .noOcclusion());
 
     /**
-     * The planning desk of a workshop, see {@link PlanningDeskBlock}: a low desk, one block, with no logic.
+     * The scribal orrery of a workshop, see {@link ScribalOrreryBlock}: the clay slate library that counts the water clocks and rings around it.
      */
-    public static final DeferredBlock<PlanningDeskBlock> PLANNING_DESK = BLOCKS.registerBlock("planning_desk", PlanningDeskBlock::new,
+    public static final DeferredBlock<ScribalOrreryBlock> SCRIBAL_ORRERY = BLOCKS.registerBlock("scribal_orrery", ScribalOrreryBlock::new,
             () -> BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.TERRACOTTA_YELLOW)
+                    .mapColor(MapColor.STONE)
                     .strength(2.0F)
-                    .sound(SoundType.WOOD)
+                    .sound(SoundType.STONE)
                     .noOcclusion());
+
+    /**
+     * A water clock around a scribal orrery, see {@link WaterClockBlock}: a clepsydra standing on the floor.
+     */
+    public static final DeferredBlock<WaterClockBlock> WATER_CLOCK = BLOCKS.registerBlock("water_clock", WaterClockBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(1.5F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(WaterClockBlock.TRACKING) ? 7 : 0));
+
+    /**
+     * An astrolabe ring around a scribal orrery, see {@link AstrolabeRingBlock}: a floating ring that needs no support and has no collision.
+     */
+    public static final DeferredBlock<AstrolabeRingBlock> ASTROLABE_RING = BLOCKS.registerBlock("astrolabe_ring", AstrolabeRingBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(1.5F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .noCollision());
+
+    /**
+     * Decorative slate pillar, see {@link SlatePillarBlock}.
+     */
+    public static final DeferredBlock<SlatePillarBlock> SLATE_PILLAR = BLOCKS.registerBlock("slate_pillar", SlatePillarBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    /**
+     * Decorative slate reliefs, each with one fixed carving.
+     */
+    public static final DeferredBlock<Block> SLATE_RELIEF = BLOCKS.registerBlock("slate_relief", Block::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F)
+                    .sound(SoundType.STONE));
+
+    public static final DeferredBlock<Block> SLATE_RELIEF_INLAID = BLOCKS.registerBlock("slate_relief_inlaid", Block::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F)
+                    .sound(SoundType.STONE));
+
+    public static final DeferredBlock<Block> SLATE_RELIEF_GILDED = BLOCKS.registerBlock("slate_relief_gilded", Block::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(1.5F)
+                    .sound(SoundType.STONE));
 
     /**
      * The courtyard paving of a workshop: a decorative stone cube, drawn in three looks, see the blockstate.

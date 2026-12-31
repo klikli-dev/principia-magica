@@ -172,11 +172,9 @@ public final class BoardSnapshots {
      */
     static WorkshopSnapshot.StandingRow.Making making(ServerLevel level, Production production) {
         return switch (production.stage()) {
-            case COLLECTING -> new WorkshopSnapshot.StandingRow.Making(OrderAccounting.State.COLLECTING,
-                    new OrderRow.Progress(Productions.collectedTotal(production), Productions.neededTotal(production)));
             case CRAFTING, DELIVERING -> new WorkshopSnapshot.StandingRow.Making(OrderAccounting.State.CRAFTING, craftProgress(production));
             case RETURNING -> new WorkshopSnapshot.StandingRow.Making(OrderAccounting.State.RETURNING,
-                    new OrderRow.Progress(Productions.siloedTotal(level, production), Productions.heldUnstoredOf(level, production)));
+                    new OrderRow.Progress(Productions.archiveTotal(level, production), Productions.heldUnstoredOf(level, production)));
         };
     }
 
@@ -212,9 +210,10 @@ public final class BoardSnapshots {
                 missing = Productions.missingOf(level, production.get()).stream()
                         .map(amount -> amount.item().copyWithCount(amount.count())).toList();
                 Production found = production.get();
-                // Crafting and delivering show the crafts; collecting shows what the silos took in
-                progress = Optional.of(found.stage() == Production.Stage.CRAFTING || found.stage() == Production.Stage.DELIVERING ? craftProgress(found)
-                        : new OrderRow.Progress(Productions.collectedTotal(found), Productions.neededTotal(found)));
+                // Crafting and delivering show the crafts; a returning production shows what is still to return
+                progress = Optional.of(found.stage() == Production.Stage.RETURNING
+                        ? new OrderRow.Progress(Productions.archiveTotal(level, found), Productions.heldUnstoredOf(level, found))
+                        : craftProgress(found));
             }
             rows.add(new OrderRow(order.id(), order.result(), order.amount(), order.delivered(), order.target(), known.state(), missing, order.toPlayer(),
                     progress, false));
@@ -227,7 +226,7 @@ public final class BoardSnapshots {
                     || open.stream().anyMatch(order -> order.id().equals(production.order()))) {
                 continue;
             }
-            OrderRow.Progress returning = new OrderRow.Progress(Productions.siloedTotal(level, production), Productions.heldUnstoredOf(level, production));
+            OrderRow.Progress returning = new OrderRow.Progress(Productions.archiveTotal(level, production), Productions.heldUnstoredOf(level, production));
             rows.add(new OrderRow(production.order(), production.plan().target(), production.plan().amount(), 0, Optional.empty(),
                     OrderAccounting.State.RETURNING, List.of(), false, Optional.of(returning), true));
         }

@@ -1,0 +1,337 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/water_clock_brass",
+    "brass": "principiamagica:block/water_clock_brass"
+  },
+  "elements": [
+    {
+      "name": "float",
+      "from": [
+        7,
+        6.5,
+        7.25
+      ],
+      "to": [
+        9,
+        7.2,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            2,
+            2.7
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            2,
+            2.7
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            2,
+            2.7
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            2,
+            2.7
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            2,
+            4
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            2,
+            4
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "rod",
+      "from": [
+        7.7,
+        7.2,
+        8.2
+      ],
+      "to": [
+        8.3,
+        11.3,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            6.1
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            6.1
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            6.1
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            6.1
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            2.6
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            2.6
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "pointer_arm",
+      "from": [
+        7.7,
+        10.8,
+        8.8
+      ],
+      "to": [
+        8.3,
+        11.3,
+        11.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            2,
+            2.7,
+            2.5
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            2.7,
+            2.5
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            4.7
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            4.7
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "pointer_bar",
+      "from": [
+        5,
+        10.75,
+        11.5
+      ],
+      "to": [
+        11,
+        11.35,
+        12.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            6,
+            2.6
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            6,
+            2.6
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            2.6
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            0.6,
+            2.6
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            6,
+            2.6
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            6,
+            2.6
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "pointer_gem",
+      "from": [
+        7.1,
+        10.15,
+        11.2
+      ],
+      "to": [
+        8.9,
+        11.95,
+        12.3
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            8,
+            6,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            4,
+            8,
+            6,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            4,
+            8,
+            6,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            4,
+            8,
+            6,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            4,
+            8,
+            6,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            4,
+            8,
+            6,
+            10
+          ],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

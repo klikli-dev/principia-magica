@@ -363,7 +363,7 @@ public class SealBlockGameTests {
     }
 
     /**
-     * A seal placed before the badge existed has a display that does not change, but no badge. The next refresh sets it.
+     * A seal whose block state lost its badge while the display did not change gets the badge back on the next refresh.
      */
     public static void sealBadgeIsSetOnUnchangedDisplay(GameTestHelper helper) {
         sealOnChest(helper, deniedItemsOf(new ItemStack(Items.STONE)));

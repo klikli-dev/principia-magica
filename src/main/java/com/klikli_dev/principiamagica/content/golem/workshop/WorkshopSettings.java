@@ -47,13 +47,6 @@ public record WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst,
             BlockPos.CODEC.optionalFieldOf("pickup").forGetter(WorkshopSettings::pickup)
     ).apply(instance, WorkshopSettings::new));
 
-    /**
-     * The settings before the pickup chest existed: none is set.
-     */
-    public WorkshopSettings(Optional<BlockPos> delivery, boolean ordersFirst, List<ItemStack> favourites) {
-        this(delivery, ordersFirst, favourites, Optional.empty());
-    }
-
     public WorkshopSettings {
         delivery = delivery == null ? Optional.empty() : delivery;
         favourites = List.copyOf(favourites == null ? List.of() : favourites);

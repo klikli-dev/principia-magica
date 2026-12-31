@@ -23,21 +23,22 @@ import java.util.Optional;
  * A complete plan delivers {@link #amount} of the target. The balance holds for every exact item: what the stock gives plus what the steps make,
  * minus what the steps take, is what is left over, plus the amount of the target that is delivered.
  * <p>
- * The steps are in a valid order: every step comes after the steps it depends on. The {@link #silo} is the room the plan needs, see
- * {@link ProductionPlanner}.
+ * The steps are in a valid order: every step comes after the steps it depends on. The {@link #slots} is the room the plan needs in the order's
+ * archives, see {@link ProductionPlanner}.
  *
  * @param outcome  whether the plan is complete, missing items, or too large
  * @param target   the item, a stack of one
  * @param amount   how many of the target the plan delivers
  * @param depth    the deepest step of the plan, at most {@link ProductionLimits#MAX_DEPTH}; zero for a plan that is not complete
  * @param crafts   how many crafts the steps run, all together
- * @param silo     the silo space the plan needs: the raw items, and the most the steps add beyond what they take, see {@link ProductionPlanner}
+ * @param slots    the archive slots the plan needs: per produced kind, ceil(total produced count / the kind's max stack size), raws excluded, see
+ *                 {@link ProductionPlanner}
  * @param raw      what the plan takes from the stock, per exact item
  * @param steps    the steps, in a valid order
  * @param missing  what is neither in stock nor craftable, per exact item, for a plan that is missing items
  * @param surplus  what is left over at the end, per exact item, without the delivered amount of the target
  */
-public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int depth, int crafts, int silo, List<Amount> raw, List<Step> steps,
+public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int depth, int crafts, int slots, List<Amount> raw, List<Step> steps,
                              List<Amount> missing, List<Amount> surplus) {
 
     /**
@@ -80,11 +81,11 @@ public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int 
      * @param depth   the depth the plan uses
      * @param crafts  how many crafts the steps run
      * @param steps   how many steps the plan has
-     * @param silo    the silo space the plan needs
+     * @param slots   the archive slots the plan needs
      * @param raw     how many items the plan takes from the stock, all kinds together
      * @param missing how many items are missing, all kinds together
      */
-    public record Summary(Outcome outcome, ItemStack target, int amount, int depth, int crafts, int steps, int silo, int raw, int missing) {
+    public record Summary(Outcome outcome, ItemStack target, int amount, int depth, int crafts, int steps, int slots, int raw, int missing) {
 
         public static final Codec<Summary> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Outcome.CODEC.fieldOf("outcome").forGetter(Summary::outcome),
@@ -93,7 +94,7 @@ public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int 
                 Codec.intRange(0, ProductionLimits.MAX_DEPTH).fieldOf("depth").forGetter(Summary::depth),
                 Codec.intRange(0, ProductionLimits.MAX_CRAFTS).fieldOf("crafts").forGetter(Summary::crafts),
                 Codec.intRange(0, ProductionLimits.MAX_STEPS).fieldOf("steps").forGetter(Summary::steps),
-                Codec.intRange(0, ProductionLimits.MAX_SILO).fieldOf("silo").forGetter(Summary::silo),
+                Codec.intRange(0, ProductionLimits.MAX_SLOTS).fieldOf("slots").forGetter(Summary::slots),
                 Codec.intRange(0, Integer.MAX_VALUE).fieldOf("raw").forGetter(Summary::raw),
                 Codec.intRange(0, Integer.MAX_VALUE).fieldOf("missing").forGetter(Summary::missing)
         ).apply(instance, Summary::new));
@@ -105,7 +106,7 @@ public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int 
             Codec.intRange(0, ProductionLimits.MAX_AMOUNT).fieldOf("amount").forGetter(ProductionPlan::amount),
             Codec.intRange(0, ProductionLimits.MAX_DEPTH).fieldOf("depth").forGetter(ProductionPlan::depth),
             Codec.intRange(0, ProductionLimits.MAX_CRAFTS).fieldOf("crafts").forGetter(ProductionPlan::crafts),
-            Codec.intRange(0, ProductionLimits.MAX_SILO).fieldOf("silo").forGetter(ProductionPlan::silo),
+            Codec.intRange(0, ProductionLimits.MAX_SLOTS).fieldOf("slots").forGetter(ProductionPlan::slots),
             ProductionCodecs.bounded(Amount.CODEC, ProductionLimits.MAX_KINDS).fieldOf("raw").forGetter(ProductionPlan::raw),
             ProductionCodecs.bounded(Step.CODEC, ProductionLimits.MAX_STEPS).fieldOf("steps").forGetter(ProductionPlan::steps),
             ProductionCodecs.bounded(Amount.CODEC, ProductionLimits.MAX_KINDS).fieldOf("missing").forGetter(ProductionPlan::missing),
@@ -129,13 +130,83 @@ public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int 
      * @return the compact view of the plan, see {@link Summary}
      */
     public Summary summary() {
-        return new Summary(this.outcome, this.target, this.amount, this.depth, this.crafts, this.steps.size(), this.silo, total(this.raw),
+        return new Summary(this.outcome, this.target, this.amount, this.depth, this.crafts, this.steps.size(), this.slots, total(this.raw),
                 total(this.missing));
     }
 
     /**
+     * @return the archive slots the produced kinds of the steps need together: for each exact kind the steps produce, ceil(total produced count / the
+     * kind's maximum stack size). Raw items are not counted: they stay in storage until a golem fetches them.
+     */
+    public static int slotCountFor(List<Step> steps) {
+        List<ItemStack> kinds = new ArrayList<>();
+        List<Long> counts = new ArrayList<>();
+        for (Step step : steps) {
+            for (Amount made : step.produces()) {
+                int found = indexOf(kinds, made.item());
+                if (found < 0) {
+                    kinds.add(made.item().copyWithCount(1));
+                    counts.add((long) made.count());
+                } else {
+                    counts.set(found, counts.get(found) + made.count());
+                }
+            }
+        }
+        long slots = 0;
+        for (int index = 0; index < kinds.size(); index++) {
+            long max = Math.max(1, kinds.get(index).getMaxStackSize());
+            slots += (counts.get(index) + max - 1) / max;
+            if (slots > Integer.MAX_VALUE) {
+                return Integer.MAX_VALUE;
+            }
+        }
+        return (int) slots;
+    }
+
+    /**
+     * @return the number of distinct produced kinds of the steps: the kinds that count slots in an archive
+     */
+    public static int producedKindCount(List<Step> steps) {
+        List<ItemStack> kinds = new ArrayList<>();
+        for (Step step : steps) {
+            for (Amount made : step.produces()) {
+                if (indexOf(kinds, made.item()) < 0) {
+                    kinds.add(made.item().copyWithCount(1));
+                }
+            }
+        }
+        return kinds.size();
+    }
+
+    private static int indexOf(List<ItemStack> kinds, ItemStack kind) {
+        for (int index = 0; index < kinds.size(); index++) {
+            if (ItemStack.isSameItemSameComponents(kinds.get(index), kind)) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * @return how many distinct produced kinds of this plan count slots in an archive
+     */
+    public int producedKinds() {
+        return producedKindCount(this.steps);
+    }
+
+    /**
+     * @return the slots a plan needs when it claims the given number of archives. Besides {@link #slots}, each additional vessel can split every produced
+     * kind once more, so up to one extra slot per produced kind per additional vessel is allowed for fragmentation.
+     */
+    public int slotsFor(int vessels) {
+        long extra = (long) Math.max(0, vessels - 1) * this.producedKinds();
+        long total = this.slots + extra;
+        return total > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) total;
+    }
+
+    /**
      * @return what is wrong with the plan, or empty if the plan keeps every rule the planner keeps: the bounds, the depth, the order of the steps, the
-     * balance of every item and the silo space. A plan that fails this is not used; a saved one that fails it is dropped alone.
+     * balance of every item and the archive slot space. A plan that fails this is not used; a saved one that fails it is dropped alone.
      */
     public Optional<String> problem() {
         if (this.target.isEmpty()) {
@@ -152,13 +223,13 @@ public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int 
             case MISSING -> this.missing.isEmpty() ? Optional.of("a plan that is missing items names them")
                     : this.holdsNothingElse() ? Optional.empty() : Optional.of("a missing plan holds no steps");
             case TOO_LARGE -> this.missing.isEmpty() && this.holdsNothingElse() && this.amount >= 0 && this.depth == 0 && this.crafts == 0
-                    && this.silo == 0 && this.steps.isEmpty() ? Optional.empty() : Optional.of("a too large plan holds nothing");
+                    && this.slots == 0 && this.steps.isEmpty() ? Optional.empty() : Optional.of("a too large plan holds nothing");
             case COMPLETE -> this.completeProblem();
         };
     }
 
     private boolean holdsNothingElse() {
-        return this.steps.isEmpty() && this.raw.isEmpty() && this.surplus.isEmpty() && this.depth == 0 && this.crafts == 0 && this.silo == 0;
+        return this.steps.isEmpty() && this.raw.isEmpty() && this.surplus.isEmpty() && this.depth == 0 && this.crafts == 0 && this.slots == 0;
     }
 
     private Optional<String> completeProblem() {
@@ -166,7 +237,7 @@ public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int 
             return Optional.of("a complete plan misses nothing");
         }
         if (this.steps.isEmpty()) {
-            return this.amount == 0 && this.depth == 0 && this.crafts == 0 && this.raw.isEmpty() && this.surplus.isEmpty() && this.silo == 0
+            return this.amount == 0 && this.depth == 0 && this.crafts == 0 && this.raw.isEmpty() && this.surplus.isEmpty() && this.slots == 0
                     ? Optional.empty() : Optional.of("a plan without steps delivers nothing");
         }
 
@@ -174,10 +245,8 @@ public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int 
         int craftSum = 0;
         Tally balance = new Tally();
         Tally produced = new Tally();
-        long siloNeeded = 0;
         for (Amount raw : this.raw) {
             balance.add(raw.item(), raw.count());
-            siloNeeded += raw.count();
         }
         for (int index = 0; index < this.steps.size(); index++) {
             Step step = this.steps.get(index);
@@ -189,18 +258,13 @@ public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int 
                 }
             }
 
-            Tally in = new Tally();
-            Tally out = new Tally();
             for (Amount consumed : step.consumes()) {
                 balance.add(consumed.item(), -consumed.count());
-                in.add(consumed.item(), consumed.count());
             }
             for (Amount made : step.produces()) {
                 balance.add(made.item(), made.count());
-                out.add(made.item(), made.count());
                 produced.add(made.item(), made.count());
             }
-            siloNeeded += Math.max(0, out.total() - in.total());
         }
         for (Amount left : this.surplus) {
             balance.add(left.item(), -left.count());
@@ -221,8 +285,9 @@ public record ProductionPlan(Outcome outcome, ItemStack target, int amount, int 
         if (!balance.allZero()) {
             return Optional.of("the items of the plan do not balance");
         }
-        if (siloNeeded != this.silo || this.silo > ProductionLimits.MAX_SILO) {
-            return Optional.of("the silo space is not the one the steps need");
+        int requiredSlots = slotCountFor(this.steps);
+        if (requiredSlots != this.slots || this.slots > ProductionLimits.MAX_SLOTS) {
+            return Optional.of("the slot space is not the one the steps need");
         }
         return Optional.empty();
     }

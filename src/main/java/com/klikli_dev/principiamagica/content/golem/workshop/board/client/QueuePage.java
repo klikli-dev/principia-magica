@@ -130,8 +130,8 @@ final class QueuePage {
     static boolean needsPlayer(OrderAccounting.State state) {
         return switch (state) {
             case NO_GOLEM, NO_STORAGE, NO_RECIPE, NO_TARGET, NO_ACCEPTOR, UNREACHABLE, NO_ROOM, WAITING_INGREDIENTS,
-                 NO_MACHINE, NEEDS_MAT, NEEDS_SILO, WAITING_SILO_SPACE, PLAN_TOO_LARGE,
-                 UNREACHABLE_MAT, UNREACHABLE_MACHINE, UNREACHABLE_SILO, UNREACHABLE_CONTAINER, ASLEEP -> true;
+                 NO_MACHINE, NEEDS_MAT, NEEDS_ARCHIVE, WAITING_ARCHIVE_SPACE, PLAN_TOO_LARGE,
+                 UNREACHABLE_MAT, UNREACHABLE_MACHINE, UNREACHABLE_ARCHIVE, UNREACHABLE_CONTAINER, ASLEEP -> true;
             default -> false;
         };
     }

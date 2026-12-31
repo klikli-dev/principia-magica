@@ -33,10 +33,6 @@ import java.util.Optional;
 public record GolemStorage(ItemStack hand, ItemStack back, List<ItemStack> extra, ItemStack tablet, CraftPouch pouch, Optional<CraftRun> run,
                            int craftAmount, boolean craftUnlimited, Optional<BlockPos> workstation, Optional<MachineBatch> ownBatch) {
 
-    public GolemStorage(ItemStack hand, ItemStack back, List<ItemStack> extra, ItemStack tablet, CraftPouch pouch, Optional<CraftRun> run) {
-        this(hand, back, extra, tablet, pouch, run, 0, false, Optional.empty(), Optional.empty());
-    }
-
     public static final Codec<GolemStorage> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ItemStack.OPTIONAL_CODEC.fieldOf("hand").forGetter(GolemStorage::hand),
             ItemStack.OPTIONAL_CODEC.fieldOf("back").forGetter(GolemStorage::back),

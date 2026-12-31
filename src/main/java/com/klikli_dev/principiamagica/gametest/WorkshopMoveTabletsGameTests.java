@@ -482,7 +482,7 @@ public final class WorkshopMoveTabletsGameTests {
         BlockPos chestPos = helper.absolutePos(CHEST);
         WorkshopBoards.toggleContainer(owner, level, Workshops.of(level).get(workshop.id()).orElseThrow(), chestPos, null, false);
 
-        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L);
+        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L, false);
         StockTarget stock = new StockTarget(new ItemStack(Items.TORCH), 8);
         Workshops.of(level).update(workshop.id(), current -> current.withOrders(List.of(order)).withStockTargets(List.of(stock)));
 

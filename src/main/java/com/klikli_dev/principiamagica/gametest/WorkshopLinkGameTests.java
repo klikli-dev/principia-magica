@@ -440,19 +440,23 @@ public class WorkshopLinkGameTests {
         StorageGameTests.buildFloor(helper);
         placeBoard(helper, BOARD_POS);
         placeShelf(helper, SHELF_POS);
+        WorkshopBuiltPartsGameTests.placeArchiveWall(helper, new BlockPos(6, 2, 2));
+        helper.setBlock(new BlockPos(8, 2, 0), BlockRegistry.SCRIBAL_ORRERY.get());
         GolemEntity golem = golem(helper, GOLEM_POS);
         ServerPlayer player = owner(helper, golem);
         ServerLevel level = helper.getLevel();
         BlockPos board = helper.absolutePos(BOARD_POS);
         WorkshopBoards.connect(player, level, board, golem);
         WorkshopBoards.togglePart(player, level, board, helper.absolutePos(SHELF_POS), golem);
+        WorkshopBoards.togglePart(player, level, board, helper.absolutePos(new BlockPos(6, 2, 2)), golem);
+        WorkshopBoards.togglePart(player, level, board, helper.absolutePos(new BlockPos(8, 2, 0)), golem);
 
         Workshop before = workshopAt(helper, BOARD_POS).orElseThrow();
         Codec<Workshops> codec = Workshops.CODEC;
         Workshops saved = codec.parse(NbtOps.INSTANCE, codec.encodeStart(NbtOps.INSTANCE, Workshops.of(level)).getOrThrow()).getOrThrow();
         Workshop loaded = saved.get(before.id()).orElseThrow();
         helper.assertTrue(loaded.equals(before), "The workshop with its parts and owner saves and loads");
-        helper.assertTrue(loaded.parts().size() == 1, "The shelf stays linked");
+        helper.assertTrue(loaded.parts().size() == 3, "The shelf, archive and orrery stay linked");
         helper.succeed();
     }
 }

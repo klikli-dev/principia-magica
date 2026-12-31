@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:brick",
+    "C": "minecraft:clay_ball"
+  },
+  "pattern": [
+    "BC",
+    "CB"
+  ],
+  "result": {
+    "count": 4,
+    "id": "principiamagica:archive_slate"
+  }
+}

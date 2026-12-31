@@ -554,29 +554,7 @@ public class SharedStorageGameTests {
         helper.succeed();
     }
 
-    /**
-     * Data saved without a member list or dimension, as before they existed, loads: the storage is kept with no members, in the overworld.
-     */
-    public static void sharedStorageCodecLoadsOldFormat(GameTestHelper helper) {
-        SharedStorages data = new SharedStorages();
-        UUID storage = UUID.randomUUID();
-        data.create(storage, Level.NETHER, List.of(link(helper, CATCH_ALL_POS, ContainerRole.CATCH_ALL)), UUID.randomUUID());
-        Tag encoded = SharedStorages.CODEC.encodeStart(NbtOps.INSTANCE, data).result().orElseThrow();
-        for (Tag entry : ((ListTag) encoded)) {
-            CompoundTag compound = (CompoundTag) entry;
-            compound.remove("members");
-            compound.remove("dimension");
-        }
-
-        SharedStorages loaded = SharedStorages.CODEC.parse(NbtOps.INSTANCE, encoded).result().orElseThrow();
-        helper.assertTrue(loaded.contains(storage), "The old storage should still load");
-        helper.assertTrue(loaded.members(storage).isEmpty(), "An old storage has no members, has " + loaded.members(storage));
-        helper.assertTrue(Level.OVERWORLD.equals(loaded.dimension(storage).orElse(null)), "An old storage is in the overworld");
-        helper.assertTrue(loaded.links(storage).orElse(List.of()).size() == 1, "The old storage keeps its links");
-        helper.succeed();
-    }
-
-    // Helpers
+        // Helpers
 
     private static void buildFloor(GameTestHelper helper) {
         for (int x = 0; x <= 7; x++) {

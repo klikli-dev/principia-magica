@@ -37,7 +37,7 @@ public final class ProductionAccountingGameTests {
      */
     public static void startedOrderIsBusyAndCollecting(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ServerLevel level = scene.level();
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
@@ -47,7 +47,7 @@ public final class ProductionAccountingGameTests {
         helper.assertTrue(OrderAccounting.free(level, scene.workshop(), order) == 0,
                 "A production leaves nothing free for a run, got " + OrderAccounting.free(level, scene.workshop(), order));
         State state = OrderAccounting.stateOf(level, scene.workshop(), order);
-        helper.assertTrue(state == State.COLLECTING, "The order is collecting, got " + state);
+        helper.assertTrue(state == State.CRAFTING, "The order is crafting, got " + state);
         helper.succeed();
     }
 
@@ -56,7 +56,7 @@ public final class ProductionAccountingGameTests {
      */
     public static void missingReservedItemsAreWaiting(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ServerLevel level = scene.level();
         Order order = scene.order(new ItemStack(Items.CHEST), 1);

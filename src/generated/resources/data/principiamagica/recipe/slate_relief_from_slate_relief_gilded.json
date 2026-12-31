@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "principiamagica:slate_relief_gilded",
+  "result": {
+    "id": "principiamagica:slate_relief"
+  }
+}

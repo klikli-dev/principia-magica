@@ -33,10 +33,10 @@ public class Config {
             .define("couriers", true);
 
     /**
-     * Whether golems craft missing intermediates of an order in steps, through silos and work mats, see the productions of the workshop.
+     * Whether golems craft missing intermediates of an order in steps, through archives and work mats, see the productions of the workshop.
      */
     public static final ModConfigSpec.BooleanValue MULTI_STEP_CRAFTING = BUILDER
-            .comment("Whether golems of a workshop with a silo and a work mat craft the missing items of an order in several steps.",
+            .comment("Whether golems of a workshop with an archive and a work mat craft the missing items of an order in several steps.",
                     "Off: orders are crafted in one step, and running multi-step orders return their items to the storage.")
             .define("multiStepCrafting", true);
 

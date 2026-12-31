@@ -90,9 +90,6 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.GLAZED_COFFER.get())
                 .add(BlockRegistry.ORDER_BOARD.get())
                 .add(BlockRegistry.TABLET_SHELF.get())
-                .add(BlockRegistry.CLAY_SILO.get())
-                .add(BlockRegistry.PITCH_SILO.get())
-                .add(BlockRegistry.GLAZED_SILO.get())
                 .add(BlockRegistry.MERIDIAN_DAIS.get())
                 .add(BlockRegistry.CELESTIAL_COLLECTOR.get())
                 .add(BlockRegistry.RELAY_MIRROR.get())
@@ -102,12 +99,20 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.ALABASTER_OBELISK.get())
                 .add(BlockRegistry.BRASS_OBELISK.get())
                 .add(BlockRegistry.LAPIS_OBELISK.get())
-                .add(BlockRegistry.MOONVEIL_LAMP.get());
+                .add(BlockRegistry.MOONVEIL_LAMP.get())
+                .add(BlockRegistry.ARCHIVE_SLATE.get())
+                .add(BlockRegistry.ARCHIVE_INDEX.get())
+                .add(BlockRegistry.SCRIBAL_ORRERY.get())
+                .add(BlockRegistry.WATER_CLOCK.get())
+                .add(BlockRegistry.ASTROLABE_RING.get())
+                .add(BlockRegistry.SLATE_PILLAR.get())
+                .add(BlockRegistry.SLATE_RELIEF.get())
+                .add(BlockRegistry.SLATE_RELIEF_INLAID.get())
+                .add(BlockRegistry.SLATE_RELIEF_GILDED.get());
 
-        // The desk is wooden furniture: an axe and a pickaxe both break it quickly, and it drops with either, or by hand.
+        // The scribe's desk is wooden furniture: an axe and a pickaxe both break it quickly, and it drops with either, or by hand.
         this.tag(BlockTags.MINEABLE_WITH_AXE)
-                .add(BlockRegistry.SCRIBES_DESK.get())
-                .add(BlockRegistry.PLANNING_DESK.get());
+                .add(BlockRegistry.SCRIBES_DESK.get());
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(BlockRegistry.SCRIBES_DESK.get());
 

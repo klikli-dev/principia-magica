@@ -36,12 +36,12 @@ public final class ProductionStockSavingGameTests {
     }
 
     private static StockOrder stockOrder() {
-        Order order = new Order(ORDER, new ItemStack(Items.OAK_PLANKS), 4, 0, Optional.of(CONTAINER), Optional.empty(), 7L);
+        Order order = new Order(ORDER, new ItemStack(Items.OAK_PLANKS), 4, 0, Optional.of(CONTAINER), Optional.empty(), 7L, false);
         return new StockOrder(order, new ItemStack(Items.OAK_PLANKS), 16);
     }
 
     private static Workshop workshop() {
-        Order player = new Order(PLAYER_ORDER, new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 1L);
+        Order player = new Order(PLAYER_ORDER, new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 1L, false);
         return Workshop.empty(WORKSHOP).withOrders(List.of(player)).withStock(Optional.of(stockOrder()));
     }
 
@@ -66,7 +66,7 @@ public final class ProductionStockSavingGameTests {
 
     /**
      * The stock order is saved with its production and loads with it. Without its production, or with an item that does not load, the stock order
-     * alone is dropped. A workshop saved before stock orders loads without one.
+     * alone is dropped.
      */
     public static void savesWithItsProduction(GameTestHelper helper) {
         Workshops data = new Workshops();
@@ -88,9 +88,6 @@ public final class ProductionStockSavingGameTests {
         Workshop kept = Workshop.CODEC.parse(NbtOps.INSTANCE, damaged).getOrThrow();
         helper.assertTrue(kept.stock().isEmpty() && kept.orders().size() == 1, "A stock order that does not load is dropped alone: " + kept);
 
-        CompoundTag old = (CompoundTag) Workshop.CODEC.encodeStart(NbtOps.INSTANCE, workshop().withStock(Optional.empty())).getOrThrow();
-        old.remove("stock_order");
-        helper.assertTrue(Workshop.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow().stock().isEmpty(), "An old save has no stock order");
         helper.succeed();
     }
 }

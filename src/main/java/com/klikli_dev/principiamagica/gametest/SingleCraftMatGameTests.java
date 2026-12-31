@@ -152,7 +152,7 @@ public class SingleCraftMatGameTests {
      */
     public static void productionAndSingleCraftShareTheMat(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 64));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         linkMat(helper, scene);
         // The producer only claims by hand: it never acts on its own
         GolemEntity producer = scene.golem();
@@ -160,9 +160,6 @@ public class SingleCraftMatGameTests {
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         Workshops.of(scene.level()).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
         helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "The chest starts");
-        // The logs are put into the silo by hand: the production crafts from them at once
-        ProductionStartGameTests.silo(helper).insert(new ItemStack(Items.OAK_LOG, 2), 2);
-        helper.assertTrue(Productions.collect(scene.level(), order.id(), new ItemStack(Items.OAK_LOG), 2) == 2, "The logs are collected");
         Productions.enableCraftingFor(scene.id());
         helper.assertTrue(ProductionCrafts.claim(scene.level(), producer, scene.workshop()).isPresent(), "The production claims the mat");
 

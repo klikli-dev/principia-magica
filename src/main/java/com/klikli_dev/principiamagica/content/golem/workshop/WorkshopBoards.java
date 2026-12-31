@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.shared.GroupKind;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveStructure;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.SavedBoardLinks;
 import net.minecraft.core.BlockPos;
@@ -88,7 +89,13 @@ public final class WorkshopBoards {
         /** The workshop links its maximum number of parts already. */
         FULL,
         /** The machine is linked to another workshop of this dimension. A machine has one workshop; unlink it there first. */
-        LINKED_ELSEWHERE
+        LINKED_ELSEWHERE,
+        /** An unformed archive wall needs a filled rectangle of at least 2 by 2 to form. */
+        ARCHIVE_NEEDS_RECTANGLE,
+        /** An unformed archive wall needs exactly one index block. */
+        ARCHIVE_ONLY_ONE_INDEX,
+        /** An unformed archive wall is wider than 5 or taller than 4 blocks. */
+        ARCHIVE_TOO_LARGE
     }
 
     private WorkshopBoards() {
@@ -150,7 +157,7 @@ public final class WorkshopBoards {
         List<GolemEntity> golems = OrderAccounting.loadedGolems(level, found.get());
         // The records of the workshop outlive it: they are completed, and the player takes them at any order board, see DeliveryRecords.abandon
         DeliveryRecords.abandon(level, workshopId);
-        // The productions go with the workshop: nothing is left to return their items, which stay in their silos
+        // The productions go with the workshop: nothing is left to return their items, which stay in their archives
         Productions.dissolveOf(level, workshopId);
         for (GolemEntity golem : golems) {
             golem.leaveWorkshopWithoutSync();
@@ -229,7 +236,7 @@ public final class WorkshopBoards {
      * @param selected the golem selected on the stylus, or null if the board is selected
      */
     public static PartResult togglePart(ServerPlayer player, ServerLevel level, BlockPos board, BlockPos clicked, @Nullable GolemEntity selected) {
-        // A silo's upper half is linked through its lower half, so both halves link and unlink the same part
+        // An archive's upper half is linked through its lower half, so both halves link and unlink the same part
         BlockPos part = WorkshopParts.linkPosition(level, clicked);
         Optional<Workshop> found = at(level, board);
         if (found.isEmpty()) {
@@ -254,7 +261,20 @@ public final class WorkshopBoards {
         }
 
         if (!WorkshopParts.inRange(board, part)) {
-            return workshop.partAt(part).isPresent() ? unlink(level, workshop, part) : PartResult.OUT_OF_RANGE;
+            if (workshop.partAt(part).isPresent()) {
+                return unlink(level, workshop, part);
+            }
+            // An archive click resolves to its index when formed; an unformed block uses the clicked position
+            Optional<ArchiveStructure.Reason> problem = WorkshopParts.archiveProblem(level, clicked);
+            if (problem.isPresent()) {
+                return archiveResult(problem.get());
+            }
+            return PartResult.OUT_OF_RANGE;
+        }
+
+        Optional<ArchiveStructure.Reason> archiveProblem = WorkshopParts.archiveProblem(level, clicked);
+        if (archiveProblem.isPresent() && workshop.partAt(part).isEmpty()) {
+            return archiveResult(archiveProblem.get());
         }
 
         if (workshop.partAt(part).isPresent()) {
@@ -271,7 +291,7 @@ public final class WorkshopBoards {
             return PartResult.FULL;
         }
 
-        if (kind.get() == PartKind.MACHINE && linkedToAnotherWorkshop(level, workshop, part)) {
+        if ((kind.get() == PartKind.MACHINE || kind.get() == PartKind.ARCHIVE) && linkedToAnotherWorkshop(level, workshop, part)) {
             return PartResult.LINKED_ELSEWHERE;
         }
 
@@ -286,6 +306,14 @@ public final class WorkshopBoards {
         }
         Workshops.of(level).put(updated.withParts(parts));
         return PartResult.LINKED;
+    }
+
+    private static PartResult archiveResult(ArchiveStructure.Reason reason) {
+        return switch (reason) {
+            case TOO_LARGE -> PartResult.ARCHIVE_TOO_LARGE;
+            case ONLY_ONE_INDEX -> PartResult.ARCHIVE_ONLY_ONE_INDEX;
+            case NEEDS_RECTANGLE, NONE -> PartResult.ARCHIVE_NEEDS_RECTANGLE;
+        };
     }
 
     /**
@@ -542,9 +570,9 @@ public final class WorkshopBoards {
             settings = settings.withPickup(Optional.empty());
         }
 
-        Workshop updated = new Workshop(workshop.id(), workshop.board(), Optional.empty(), restoredLinks, List.of(),
-                restoredParts, workshop.orders(), workshop.stock(), workshop.finished(), settings, workshop.owner(),
-                workshop.research(), saved.hadSilo());
+        Workshop updated = new Workshop(workshop.id(), workshop.board(), restoredLinks, List.of(), restoredParts, workshop.orders(),
+                workshop.stock(), workshop.stockTargets(), workshop.finished(), settings, workshop.owner(), workshop.research(),
+                saved.hadArchive());
         Workshops.of(level).put(updated);
         player.sendOverlayMessage(Component.translatable("message.principiamagica.workshop.board_restored", restored, skipped));
         return new RestoreResult(RestoreOutcome.RESTORED, restored, skipped);

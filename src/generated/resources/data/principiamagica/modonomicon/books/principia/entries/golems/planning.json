@@ -20,7 +20,7 @@
   },
   "description": "book.principiamagica.principia.golems.planning.description",
   "icon": {
-    "id": "principiamagica:planning_desk"
+    "id": "principiamagica:scribal_orrery"
   },
   "id": "principiamagica:golems/planning",
   "marker_condition": {

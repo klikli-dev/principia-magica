@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.golem.workshop;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWall;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.PlanPreview;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
@@ -27,7 +28,7 @@ import java.util.UUID;
 
 /**
  * What the order board shows of an order's production before it is placed. It plans as {@link Productions#tryStart} does, with the same bounds on
- * the planner's work, and changes nothing: no silo is owned, no item reserved, no production saved.
+ * the planner's work, and changes nothing: no archive is owned, no item reserved, no production saved.
  */
 public final class ProductionPreviews {
 
@@ -39,7 +40,7 @@ public final class ProductionPreviews {
      * @param workshop the workshop
      * @param item     the item asked for
      * @param amount   the amount the order would have, in whole crafts
-     * @return the plan of the order; empty when the golems make it in one step, or productions are off for the workshop. A workshop without a silo or
+     * @return the plan of the order; empty when the golems make it in one step, or productions are off for the workshop. A workshop without an archive or
      * without a work mat gets only the hint that both would let the golems make it, when a two step plan is complete.
      */
     public static Optional<PlanPreview> of(ServerLevel level, Workshop workshop, ItemStack item, int amount) {
@@ -67,21 +68,22 @@ public final class ProductionPreviews {
         }
 
         List<Method> methods = WorkshopProductions.methodsOf(level, workshop);
-        boolean parts = linked(workshop, PartKind.SILO) && linked(workshop, PartKind.MAT);
+        boolean parts = linked(workshop, PartKind.ARCHIVE) && linked(workshop, PartKind.MAT);
         ProductionPlan plan = plan(stock, methods, item, amount, parts ? Productions.depthOf(level, workshop) : Productions.DEPTH);
         if (!parts) {
             return plan.outcome() == ProductionPlan.Outcome.COMPLETE ? Optional.of(PlanPreview.needsParts()) : Optional.empty();
         }
 
-        List<BlockPos> silos = Productions.loadedSilos(level, workshop);
-        int free = Productions.freeSpaces(level, silos).stream().mapToInt(Productions.Space::free).sum();
+        List<ArchiveWall> walls = Productions.loadedWalls(level, workshop);
+        List<Productions.WallSpace> spaces = Productions.freeSpaces(level, walls);
+        int free = spaces.stream().mapToInt(Productions.WallSpace::freeSlots).sum();
 
         if (plan.outcome() == ProductionPlan.Outcome.MISSING) {
             return missing(level, workshop, stock, methods, plan, item, amount, free, index);
         }
         return Optional.of(switch (plan.outcome()) {
             case TOO_LARGE -> shown(PlanPreview.Blocker.TOO_LARGE, plan, stock, free, item, amount, index);
-            default -> shown(blockerOf(level, workshop, plan, silos), plan, stock, free, item, amount, index);
+            default -> shown(blockerOf(level, workshop, plan, walls, spaces), plan, stock, free, item, amount, index);
         });
     }
 
@@ -96,19 +98,20 @@ public final class ProductionPreviews {
     /**
      * Why a complete plan would not start now, in the order a player would fix it.
      */
-    private static PlanPreview.Blocker blockerOf(ServerLevel level, Workshop workshop, ProductionPlan plan, List<BlockPos> silos) {
-        if (silos.isEmpty()) {
-            return PlanPreview.Blocker.NO_SILO;
+    private static PlanPreview.Blocker blockerOf(ServerLevel level, Workshop workshop, ProductionPlan plan, List<ArchiveWall> walls,
+                                                 List<Productions.WallSpace> spaces) {
+        if (walls.isEmpty()) {
+            return PlanPreview.Blocker.NO_ARCHIVE;
         }
         if (plan.steps().stream().anyMatch(step -> !step.machine())
                 && workshop.parts().stream().noneMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()))) {
             return PlanPreview.Blocker.NO_MAT;
         }
-        if (Productions.collectingIn(level, workshop.id()) >= Productions.placesOf(level, workshop) || !Workshops.of(level).hasRoomForProduction()) {
+        if (Productions.activeIn(level, workshop.id()) >= Productions.placesOf(level, workshop) || !Workshops.of(level).hasRoomForProduction()) {
             return PlanPreview.Blocker.NO_PLACE;
         }
-        if (Productions.chooseSilos(Productions.freeSpaces(level, silos), plan.silo()).isEmpty()) {
-            return PlanPreview.Blocker.SILO_SPACE;
+        if (Productions.chooseSlates(spaces, plan.slots(), plan.producedKinds()).isEmpty()) {
+            return PlanPreview.Blocker.ARCHIVE_SPACE;
         }
         return PlanPreview.Blocker.NONE;
     }
@@ -171,7 +174,7 @@ public final class ProductionPreviews {
 
         // Steps as the player sees them: the planner may split one item over several
         int steps = plan.steps().isEmpty() ? 0 : make.size() + 1;
-        return new PlanPreview(blocker, plan.crafts(), steps, plan.silo(), free, entries(fromStock),
+        return new PlanPreview(blocker, plan.crafts(), steps, plan.slots(), free, entries(fromStock),
                 List.copyOf(make.subList(0, Math.min(make.size(), PlanPreview.MAX_ITEMS))), missingEntries(lacking, storage),
                 List.copyOf(tree.nodes), tree.cut);
     }

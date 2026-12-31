@@ -22,6 +22,7 @@ import com.klikli_dev.principiamagica.network.messages.MessageSetGolemMode;
 import com.klikli_dev.principiamagica.network.messages.MessageSetJobOption;
 import com.klikli_dev.principiamagica.network.messages.MessageSightPreview;
 import com.klikli_dev.principiamagica.network.messages.MessageOpenOrderBoard;
+import com.klikli_dev.principiamagica.network.messages.MessageOrreryPlace;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopAction;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopHighlights;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopMoveResult;
@@ -86,6 +87,7 @@ public class Networking {
         registrar.playToServer(MessageWorkshopAction.TYPE, MessageWorkshopAction.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageWorkshopPlace.TYPE, MessageWorkshopPlace.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageOpenOrderBoard.TYPE, MessageOpenOrderBoard.STREAM_CODEC, MessageHandler::handle);
+        registrar.playToServer(MessageOrreryPlace.TYPE, MessageOrreryPlace.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageWorkshopPreviewRequest.TYPE, MessageWorkshopPreviewRequest.STREAM_CODEC, MessageHandler::handle);
         registrar.playToServer(MessageWorkshopInfoRequest.TYPE, MessageWorkshopInfoRequest.STREAM_CODEC, MessageHandler::handle);
     }

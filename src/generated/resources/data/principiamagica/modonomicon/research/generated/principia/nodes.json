@@ -551,7 +551,7 @@
       {
         "display": {
           "icon": {
-            "id": "principiamagica:planning_desk"
+            "id": "principiamagica:scribal_orrery"
           },
           "title": {
             "translate": "book.principiamagica.principia.golems.planning.stage.planning.title"
@@ -573,7 +573,7 @@
       {
         "display": {
           "icon": {
-            "id": "principiamagica:recipe_tablet"
+            "id": "principiamagica:astrolabe_ring"
           },
           "title": {
             "translate": "book.principiamagica.principia.golems.long_planning.stage.long_planning.title"

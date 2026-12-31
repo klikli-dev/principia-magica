@@ -95,8 +95,8 @@ final class PlanViews {
         if (!plan.tree().isEmpty()) {
             MutableComponent tip = Component.empty()
                     .append(Component.translatable(KEY + "steps_crafts", plan.steps(), plan.crafts()));
-            if (plan.siloNeeded() > 0) {
-                tip.append(Component.literal("\n")).append(Component.translatable(KEY + "silo", plan.siloNeeded(), plan.siloFree()));
+            if (plan.slotsNeeded() > 0) {
+                tip.append(Component.literal("\n")).append(Component.translatable(KEY + "archive", plan.slotsNeeded(), plan.slotsFree()));
             }
             tip.append(Component.literal("\n")).append(Component.translatable(KEY + "button.tooltip"));
             page.iconButton(OrderBoardLayout.PLAN_BUTTON, "icon_orders", tip, true, () -> {
@@ -116,12 +116,12 @@ final class PlanViews {
                 : tooltip;
     }
 
-    private static void silo(BoardPage page, OrderBoardLayout.Box box, PlanPreview plan) {
-        if (plan.siloNeeded() <= 0) {
+    private static void archive(BoardPage page, OrderBoardLayout.Box box, PlanPreview plan) {
+        if (plan.slotsNeeded() <= 0) {
             return;
         }
-        Component silo = Component.translatable(KEY + "silo", plan.siloNeeded(), plan.siloFree());
-        page.text(box, silo, Component.translatable(KEY + "silo.tooltip"), GuiStyles.TEXT_SECONDARY);
+        Component line = Component.translatable(KEY + "archive", plan.slotsNeeded(), plan.slotsFree());
+        page.text(box, line, Component.translatable(KEY + "archive.tooltip"), GuiStyles.TEXT_SECONDARY);
     }
 
     /**
@@ -157,7 +157,7 @@ final class PlanViews {
             page.screen.requestRebuild();
         });
 
-        silo(page, OrderBoardLayout.TREE_SILO, plan);
+        archive(page, OrderBoardLayout.TREE_ARCHIVE, plan);
     }
 
     private static void row(BoardPage page, PlanPreview.Node node, int top) {

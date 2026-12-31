@@ -56,10 +56,6 @@ public class GatherIngredients extends MoveToAndInteract {
 
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
-        if (golem.getLoad() != null) {
-            // A golem carrying a production's raw items only delivers them, see CollectForProduction
-            return Optional.empty();
-        }
         Optional<Workplace> workplace = golem.getWorkplace(level);
         if (workplace.isEmpty()) {
             return Optional.empty();

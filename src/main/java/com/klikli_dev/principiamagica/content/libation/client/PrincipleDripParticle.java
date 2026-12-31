@@ -52,6 +52,9 @@ public class PrincipleDripParticle extends SingleQuadParticle {
         this.hasPhysics = false;
         int color = options.color();
         this.setColor(((color >> 16) & 0xFF) * COLOR_SCALE, ((color >> 8) & 0xFF) * COLOR_SCALE, (color & 0xFF) * COLOR_SCALE);
+        if (options.size() != PrincipleDripOptions.DEFAULT_SIZE) {
+            this.scale(options.size());
+        }
     }
 
     @Override

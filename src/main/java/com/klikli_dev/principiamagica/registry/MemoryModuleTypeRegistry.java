@@ -67,7 +67,7 @@ public class MemoryModuleTypeRegistry {
      * Set when the crafting golem found nothing to take for a production, or could not take it. It rescans only now and then.
      */
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_COLLECT_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_collect_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
-    /** Pauses a golem's scans for the silos of a returning production. Its own, so the leftovers' cooldown is not shared. */
+    /** Pauses a golem's scans for the archives of a returning production. Its own, so the leftovers' cooldown is not shared. */
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_PRODUCTION_RETURN_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_production_return_cooldown", () -> new MemoryModuleType<>(Optional.empty()));
 
     public static final DeferredHolder<MemoryModuleType<?>, MemoryModuleType<Integer>> CRAFT_PRODUCTION_WORK_COOLDOWN = MEMORY_MODULE_TYPES.register("craft_production_work_cooldown", () -> new MemoryModuleType<>(Optional.empty()));

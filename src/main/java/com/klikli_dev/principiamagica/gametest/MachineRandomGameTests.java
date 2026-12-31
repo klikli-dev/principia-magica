@@ -145,7 +145,7 @@ public final class MachineRandomGameTests {
         for (GolemEntity golem : golems) {
             out.append("{alive=").append(golem.isAlive()).append(" removed=").append(golem.isRemoved()).append(" status=")
                     .append(golem.getStatus()).append(" pouch=").append(stacks(golem.getPouch().stacks())).append(" run=")
-                    .append(golem.getCraftRun()).append(" ownBatch=").append(golem.getOwnBatch()).append(" load=").append(golem.getLoad()).append("},");
+                    .append(golem.getCraftRun()).append(" ownBatch=").append(golem.getOwnBatch()).append("},");
         }
         return out.append("]").toString();
     }

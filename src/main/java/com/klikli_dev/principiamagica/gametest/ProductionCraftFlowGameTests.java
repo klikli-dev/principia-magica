@@ -18,7 +18,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Producti
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -76,7 +76,7 @@ public final class ProductionCraftFlowGameTests {
     }
 
     /**
-     * The chest of the scene holds the crafted chest, which the order takes straight to its container, and the production then returns: the silo is
+     * The chest of the scene holds the crafted chest, which the order takes straight to its container, and the production then returns: the archive is
      * empty and the production is gone.
      */
     public static void craftedTargetGoesToTheOrdersChest(GameTestHelper helper) {
@@ -102,7 +102,7 @@ public final class ProductionCraftFlowGameTests {
         helper.runAfterDelay(END - 1, () -> {
             helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order's chest holds the crafted chest, got " + chestCount(helper, TARGET, Items.CHEST));
             helper.assertTrue(Productions.of(scene.level(), order.id()).isEmpty(), "The production is done and gone, got " + Productions.of(scene.level(), order.id()));
-            helper.assertTrue(scene.logsInSilo() == 0, "The silo is empty once the production returns, got " + scene.logsInSilo());
+            helper.assertTrue(scene.logsInArchive() == 0, "The archive is empty once the production returns, got " + scene.logsInArchive());
             helper.succeed();
         });
     }
@@ -116,7 +116,7 @@ public final class ProductionCraftFlowGameTests {
                 List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 2)),
                         new ProductionHandoverGameTests.Chest(SEALED_TARGET, SealGameTests.itemsConfig(Items.COBBLESTONE))));
         Order order = new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.of(helper.absolutePos(SEALED_TARGET)),
-                Optional.empty(), 0L);
+                Optional.empty(), 0L, false);
         startCrafting(helper, scene, order);
         helper.runAfterDelay(END - 1, () -> {
             int delivered = chestCount(helper, SEALED_TARGET, Items.CHEST);
@@ -128,7 +128,7 @@ public final class ProductionCraftFlowGameTests {
 
     /**
      * A two-step production (chest order of 4, so the chest step is 4 crafts in one work) at one mat: the golem is never seated and never crafts
-     * while not on the mat block (fetching from chest or silo, storing in silo, delivering, or walking onto the mat), stays seated on the mat centre
+     * while not on the mat block (fetching from chest or archive, storing in archive, delivering, or walking onto the mat), stays seated on the mat centre
      * without a break from its first seated tick of that 4-craft work through its last craft (making one trip to store instead of one per craft), and
      * stands within 5 ticks of the order finishing and stays standing for 40 ticks.
      */
@@ -313,8 +313,14 @@ public final class ProductionCraftFlowGameTests {
                 List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_PLANKS, 37)),
                         new ProductionHandoverGameTests.Chest(TARGET, null)),
                 List.of(pickaxeTablet));
+        // 9 unstackable pickaxes need 9 slots plus one for sticks: a clay archive alone has only 9, so link a second one
+        BlockPos secondArchive = new BlockPos(8, 2, 4);
+        WorkshopBuiltPartsGameTests.placeArchiveWall(helper, secondArchive);
+        BlockPos boardPos = Workshops.of(scene.level()).get(scene.workshop()).orElseThrow().board().orElseThrow().pos();
+        helper.assertTrue(WorkshopBoards.togglePart(scene.players().getFirst(), scene.level(), boardPos, helper.absolutePos(secondArchive),
+                scene.golems().getFirst()) == WorkshopBoards.PartResult.LINKED, "A second archive links for the pickaxe slots");
         WorkshopRecipeGameTests.shelf(helper).addTablet(stickTablet);
-        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.WOODEN_PICKAXE), 9, 0, Optional.empty(), Optional.empty(), 0L);
+        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.WOODEN_PICKAXE), 9, 0, Optional.empty(), Optional.empty(), 0L, false);
         Workshops.of(scene.level()).update(scene.workshop(), workshop -> workshop.withOrders(List.of(order)));
         Map<Item, Integer> start = ProductionLedger.start(helper, scene.golems(), scene.players(), scene.workshop(),
                 List.of(Items.OAK_PLANKS, Items.STICK, Items.WOODEN_PICKAXE));
@@ -548,10 +554,10 @@ public final class ProductionCraftFlowGameTests {
         List<Step> steps = new ArrayList<>(plan.steps());
         Step planned = steps.get(index);
         steps.set(index, new Step("gone#0", planned.machine(), planned.crafts(), planned.level(), planned.consumes(), planned.produces(), planned.after()));
-        ProductionPlan changed = new ProductionPlan(plan.outcome(), plan.target(), plan.amount(), plan.depth(), plan.crafts(), plan.silo(), plan.raw(),
+        ProductionPlan changed = new ProductionPlan(plan.outcome(), plan.target(), plan.amount(), plan.depth(), plan.crafts(), plan.slots(), plan.raw(),
                 steps, plan.missing(), plan.surplus());
         Workshops.of(level).putProduction(new Production(production.order(), production.workshop(), production.storage(), changed, production.stage(),
-                production.silos(), production.collected(), production.carried(), production.finished(), production.working()));
+                production.slates(), production.fetched(), production.finished(), production.working(), production.running()));
     }
 
     /** The position of the second work mat of the scenes with two mats, beside the first, see {@link ProductionHandoverGameTests}. */
@@ -561,7 +567,7 @@ public final class ProductionCraftFlowGameTests {
     private static final BlockPos BOARD = new BlockPos(4, 2, 0);
 
     /** The first work mat of the handover scenes, relative to the test. */
-    private static final BlockPos MAT = new BlockPos(8, 2, 2);
+    private static final BlockPos MAT = new BlockPos(8, 2, 6);
 
     /**
      * Places a work mat at the position and links it to the workshop, or unlinks it when it is linked already: the player's board toggle.
@@ -636,15 +642,15 @@ public final class ProductionCraftFlowGameTests {
         });
     }
 
-    /** The ticks the target waits in its silo before the place comes back, see {@link #targetWaitsInSiloForAPlace}. */
+    /** The ticks the target waits in its archive before the place comes back, see {@link #targetWaitsInArchiveForAPlace}. */
     private static final int WAIT_TICKS = 100;
 
     /**
-     * The target has no place when a golem holds it: the place is taken away at that moment. The target goes back into a silo, the golem and its mat are
+     * The target has no place when a golem holds it: the place is taken away at that moment. The target goes back into an archive, the golem and its mat are
      * free, and the production waits in DELIVERING. The order shows the blocker a single-step order shows, and nothing starts anew. Saved and loaded while
-     * it waits. When the place is back, a golem delivers the target from the silo, and the production is done.
+     * it waits. When the place is back, a golem delivers the target from the archive, and the production is done.
      */
-    public static void targetWaitsInSiloForAPlace(GameTestHelper helper) {
+    public static void targetWaitsInArchiveForAPlace(GameTestHelper helper) {
         ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 2,
                 List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 4)),
                         new ProductionHandoverGameTests.Chest(TARGET, null)));
@@ -679,21 +685,21 @@ public final class ProductionCraftFlowGameTests {
             });
         }
         helper.runAfterDelay(END - 1, () -> {
-            helper.assertTrue(waitingSince[0] >= 0, "The target waited in its silo for a place");
+            helper.assertTrue(waitingSince[0] >= 0, "The target waited in its archive for a place");
             helper.assertTrue(chestCount(helper, TARGET, Items.CHEST) == 1, "The order got the chest once the place is back, got "
                     + chestCount(helper, TARGET, Items.CHEST));
-            helper.assertTrue(siloCount(scene, Items.CHEST) == 0, "The silo is empty once the target is delivered, got " + siloCount(scene, Items.CHEST));
+            helper.assertTrue(archiveCount(scene, Items.CHEST) == 0, "The archive is empty once the target is delivered, got " + archiveCount(scene, Items.CHEST));
             helper.assertTrue(Productions.of(level, id).isEmpty(), "The production is done and gone, got " + Productions.of(level, id));
             helper.succeed();
         });
     }
 
     /**
-     * The target is made while its place is full and its silo is full: nothing takes it, neither a place nor a silo with room. The planner leaves room for
+     * The target is made while its place is full and its archive is full: nothing takes it, neither a place nor an archive with room. The planner leaves room for
      * every result, so this is a fault, and the production must not pin its golem and mat: it ends, no golem holds work, and the mat is free again. The
-     * filler is dirt, which nothing returns, so the production's silo keeps it: the scene checks the golem and the mat, not the return.
+     * filler is dirt, which nothing returns, so the production's archive keeps it: the scene checks the golem and the mat, not the return.
      */
-    public static void fullPlaceAndSiloEndTheProduction(GameTestHelper helper) {
+    public static void fullPlaceAndArchiveEndTheProduction(GameTestHelper helper) {
         ProductionHandoverGameTests.Scene scene = ProductionHandoverGameTests.build(helper, 2,
                 List.of(new ProductionHandoverGameTests.Chest(CHEST, null, new ItemStack(Items.OAK_LOG, 4)),
                         new ProductionHandoverGameTests.Chest(TARGET, null)));
@@ -706,13 +712,13 @@ public final class ProductionCraftFlowGameTests {
             helper.runAfterDelay(tick, () -> {
                 if (!filled[0] && Productions.of(level, id).map(ProductionCraftFlowGameTests::holdsTarget).orElse(false)) {
                     fillWith(helper, TARGET);
-                    filled[0] = scene.level().getBlockEntity(scene.silo()) instanceof SiloBlockEntity silo
-                            && silo.insert(new ItemStack(Items.DIRT), silo.freeSpace()) > 0;
+                    filled[0] = scene.level().getBlockEntity(scene.archive()) instanceof ArchiveSlateBlockEntity archive
+                            && archive.insert(new ItemStack(Items.DIRT), archive.freeSlots() * 64) > 0;
                 }
             });
         }
         helper.runAfterDelay(END - 1, () -> {
-            helper.assertTrue(filled[0], "A golem held the target while the place and the silo were full");
+            helper.assertTrue(filled[0], "A golem held the target while the place and the archive were full");
             helper.assertTrue(scene.golems().stream().noneMatch(ProductionCrafts::working), "No golem holds the target with its mat: it is stranded no more");
             helper.assertTrue(Productions.of(level, id).map(production -> production.stage() != Production.Stage.CRAFTING).orElse(true),
                     "The production that could not deliver is not crafting any more, got " + Productions.of(level, id));
@@ -734,14 +740,14 @@ public final class ProductionCraftFlowGameTests {
     }
 
     /**
-     * What the target waiting for a place shows: DELIVERING, the target in its silo, no golem holding work, a free mat, the order's blocker, and no
+     * What the target waiting for a place shows: DELIVERING, the target in its archive, no golem holding work, a free mat, the order's blocker, and no
      * other production started for the workshop.
      */
     private static void assertWaiting(GameTestHelper helper, ProductionHandoverGameTests.Scene scene, UUID order) {
         ServerLevel level = scene.level();
         Production production = Productions.of(level, order).orElse(null);
         helper.assertTrue(production != null && production.stage() == Production.Stage.DELIVERING, "The production waits in DELIVERING, got " + production);
-        helper.assertTrue(siloCount(scene, Items.CHEST) == 1, "The target waits in its silo, got " + siloCount(scene, Items.CHEST));
+        helper.assertTrue(archiveCount(scene, Items.CHEST) == 1, "The target waits in its archive, got " + archiveCount(scene, Items.CHEST));
         helper.assertTrue(scene.golems().stream().noneMatch(ProductionCrafts::working), "No golem holds the target while it waits");
         var workshop = Workshops.of(level).get(scene.workshop()).orElseThrow();
         helper.assertTrue(ProductionCrafts.anyFreeMat(level, workshop), "The mat is free while the target waits");
@@ -759,10 +765,10 @@ public final class ProductionCraftFlowGameTests {
     }
 
     /**
-     * Counts the items of the kind in the silo of the scene.
+     * Counts the items of the kind in the archive of the scene.
      */
-    private static int siloCount(ProductionHandoverGameTests.Scene scene, Item item) {
-        return scene.level().getBlockEntity(scene.silo()) instanceof SiloBlockEntity silo ? silo.count(new ItemStack(item)) : 0;
+    private static int archiveCount(ProductionHandoverGameTests.Scene scene, Item item) {
+        return scene.level().getBlockEntity(scene.archive()) instanceof ArchiveSlateBlockEntity archive ? archive.count(new ItemStack(item)) : 0;
     }
 
     /**

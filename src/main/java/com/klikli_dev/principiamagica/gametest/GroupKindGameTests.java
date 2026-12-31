@@ -37,8 +37,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Gametests of the kinds of link groups: storage golems and crafting golems never share links, a change of axiom leaves the group, and a group
- * saved before the kinds existed is read as its golems read it.
+ * Gametests of the kinds of link groups: storage golems and crafting golems never share links, and a change of axiom leaves the group.
  */
 public class GroupKindGameTests {
     private static final BlockPos FIRST_GOLEM_POS = new BlockPos(0, 2, 0);
@@ -100,69 +99,7 @@ public class GroupKindGameTests {
         helper.succeed();
     }
 
-    /**
-     * A mixed group saved before the kinds existed, used by a workshop: the workshop migrates the crafting golem onto the workshop (with upgraded
-     * roles), and the storage golem moves to a storage group of its own with its links as they were.
-     */
-    public static void oldMixedGroupSplits(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        StorageGameTests.buildFloor(helper);
-        for (BlockPos pos : List.of(A_POS, B_POS, C_POS)) {
-            StorageGameTests.chest(helper, pos);
-        }
-        List<ContainerLink> old = List.of(CraftingGameTests.link(helper, A_POS, ContainerRole.SORTED),
-                CraftingGameTests.link(helper, B_POS, ContainerRole.CATCH_ALL), CraftingGameTests.link(helper, C_POS, ContainerRole.INTAKE));
-        GolemEntity crafter = CraftingGameTests.craftingGolem(helper, FIRST_GOLEM_POS, old, CraftingGameTests.torchTablet(helper));
-        GolemEntity sorter = storageGolem(helper, SECOND_GOLEM_POS, old);
-
-        UUID group = UUID.randomUUID();
-        SharedStorages data = SharedStorages.of(level);
-        data.create(group, level.dimension(), old, crafter.getUUID());
-        data.addMember(group, sorter.getUUID());
-        Workshop workshop = Workshop.empty(UUID.randomUUID())
-                .withBoard(Optional.of(GlobalPos.of(level.dimension(), helper.absolutePos(A_POS).above())))
-                .withStorage(Optional.of(group));
-        Workshops.of(level).put(workshop);
-        GolemEntity loadedSorter = reloadAsMember(helper, sorter, group);
-        GolemEntity loadedCrafter = reloadAsMember(helper, crafter, group);
-
-        List<ContainerLink> upgraded = List.of(CraftingGameTests.link(helper, A_POS, ContainerRole.BOTH),
-                CraftingGameTests.link(helper, B_POS, ContainerRole.BOTH), CraftingGameTests.link(helper, C_POS, ContainerRole.SUPPLY));
-        helper.runAfterDelay(5, () -> {
-            helper.assertTrue(loadedCrafter.workshop().equals(Optional.of(workshop.id())), "The crafter migrates to the workshop");
-            helper.assertTrue(links(helper, loadedCrafter).equals(upgraded), "Its links have the new roles, they are " + links(helper, loadedCrafter));
-            UUID split = GroupKind.STORAGE.splitOf(group);
-            helper.assertTrue(loadedSorter.sharedStorage().equals(Optional.of(split)), "The storage golem moves on, it is in " + loadedSorter.sharedStorage());
-            helper.assertTrue(links(helper, loadedSorter).equals(old), "It keeps its links, it has " + links(helper, loadedSorter));
-            helper.assertTrue(data.members(split).equals(List.of(loadedSorter.getUUID())), "The new group lists the storage golem only");
-            helper.assertTrue(data.kind(split).equals(Optional.of(GroupKind.STORAGE)), "The new group is a storage group");
-            helper.assertTrue(Workshops.of(level).get(workshop.id()).orElseThrow().links().equals(upgraded), "The workshop owns the upgraded links");
-            Workshops.of(level).remove(workshop.id());
-            helper.succeed();
-        });
-    }
-
-    /**
-     * Saves the golem as a member of the group, as a save from before the kinds existed holds it, and loads it again.
-     */
-    private static GolemEntity reloadAsMember(GameTestHelper helper, GolemEntity golem, UUID group) {
-        ServerLevel level = helper.getLevel();
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
-        golem.saveWithoutId(output);
-        CompoundTag saved = output.buildResult();
-        saved.store("SharedStorage", UUIDUtil.CODEC, group);
-        saved.store("SharedMember", UUIDUtil.CODEC, golem.getUUID());
-        Vec3 pos = golem.position();
-        golem.markPickedUp();
-        golem.discard();
-        GolemEntity loaded = EntityTypeRegistry.GOLEM.get().create(level, EntitySpawnReason.LOAD);
-        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
-        loaded.snapTo(pos.x, pos.y, pos.z, golem.getYRot(), 0.0F);
-        level.addFreshEntity(loaded);
-        return loaded;
-    }
-
-    private static GolemEntity storageGolem(GameTestHelper helper, BlockPos rel, List<ContainerLink> links) {
+            private static GolemEntity storageGolem(GameTestHelper helper, BlockPos rel, List<ContainerLink> links) {
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, rel, List.of(), ItemStack.EMPTY);
         golem.installJob(PrincipiaMagicaRegistries.GOLEM_JOB.get(StorageJob.KEY).orElseThrow(), null, null);
         golem.updateWorkplace(workplace -> workplace.withLinks(links).markInitialized());

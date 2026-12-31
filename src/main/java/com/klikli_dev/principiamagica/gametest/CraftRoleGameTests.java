@@ -148,7 +148,7 @@ public class CraftRoleGameTests {
                 CraftingGameTests.link(helper, SUPPLY_POS, ContainerRole.SUPPLY));
         GolemEntity golem = CraftingGameTests.craftingGolem(helper, GOLEM_POS, links, CraftingGameTests.torchTablet(helper));
         ItemStack torch = new ItemStack(Items.TORCH);
-        Order order = new Order(UUID.randomUUID(), torch, 4, 0, Optional.empty(), Optional.empty(), 0L);
+        Order order = new Order(UUID.randomUUID(), torch, 4, 0, Optional.empty(), Optional.empty(), 0L, false);
 
         helper.assertTrue(placeOf(helper, golem, order, Optional.empty(), torch).equals(helper.absolutePos(FAR_POS)),
                 "The sealed chest that admits torches comes first, got " + placeOf(helper, golem, order, Optional.empty(), torch));

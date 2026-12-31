@@ -35,7 +35,7 @@ import java.util.function.IntFunction;
  * The properties of the planner, on random recipe sets and stocks from fixed seeds.
  * <ul>
  *     <li>Every complete plan is valid, and an independent simulator runs its steps in random order, a few at a time, and finds no input short, the
- *     balance right, the target reached, the silo within its bound and no raw item more than the stock holds.</li>
+ *     balance right, the target reached, the archive within its bound and no raw item more than the stock holds.</li>
  *     <li>A missing plan names what it lacks. Where {@link ProductionOracle} finds a plan within the depth, the planner must not say missing: the
  *     misses are counted and their first example is reported.</li>
  *     <li>Most cases are solvable: their stock is the leaves of a random valid tree, and some of the stock is then disturbed. The complete plans cover
@@ -267,7 +267,7 @@ public final class ProductionPropertyGameTests {
     }
 
     /**
-     * A ledger of exact items: the silo of the simulator, counted per item.
+     * A ledger of exact items: the archive of the simulator, counted per item.
      */
     static final class Ledger {
         private final List<ItemStack> keys = new ArrayList<>();
@@ -313,7 +313,7 @@ public final class ProductionPropertyGameTests {
     }
 
     /**
-     * Replays the plan: steps start when every step they depend on has finished, take their inputs from the silo, and put their outputs in when they
+     * Replays the plan: steps start when every step they depend on has finished, take their inputs from the archive, and put their outputs in when they
      * finish. Up to {@link #PARALLEL} run at once, and which one starts or finishes is random.
      *
      * @return what is wrong with the replay, or null if every rule holds
@@ -325,11 +325,13 @@ public final class ProductionPropertyGameTests {
             }
         }
 
-        Ledger silo = new Ledger();
-        for (Amount raw : plan.raw()) {
-            silo.add(raw.item(), raw.count());
+        // Raws stay in storage (not in archives); the vessel only holds produced intermediates, surplus and targets
+        Ledger raw = new Ledger();
+        for (Amount amount : plan.raw()) {
+            raw.add(amount.item(), amount.count());
         }
-        long peak = silo.total();
+        Ledger archive = new Ledger();
+        int peakSlots = 0;
 
         List<Step> steps = plan.steps();
         boolean[] started = new boolean[steps.size()];
@@ -347,22 +349,27 @@ public final class ProductionPropertyGameTests {
             if (!ready.isEmpty() && running.size() < PARALLEL && (running.isEmpty() || random.nextBoolean())) {
                 int index = ready.get(random.nextInt(ready.size()));
                 for (Amount consumed : steps.get(index).consumes()) {
-                    if (silo.count(consumed.item()) < consumed.count()) {
-                        return "Step " + index + " takes " + consumed.count() + " of " + consumed.item() + " but the silo holds "
-                                + silo.count(consumed.item());
+                    // Intermediates come from the vessel first, raws from storage
+                    int fromArchive = (int) Math.min(consumed.count(), archive.count(consumed.item()));
+                    archive.add(consumed.item(), -fromArchive);
+                    int fromRaw = consumed.count() - fromArchive;
+                    if (fromRaw > 0) {
+                        if (raw.count(consumed.item()) < fromRaw) {
+                            return "Step " + index + " takes " + consumed.count() + " of " + consumed.item() + " but vessels and stock hold too little";
+                        }
+                        raw.add(consumed.item(), -fromRaw);
                     }
-                    silo.add(consumed.item(), -consumed.count());
                 }
                 started[index] = true;
                 running.add(index);
             } else if (!running.isEmpty()) {
                 int index = running.remove(random.nextInt(running.size()));
                 for (Amount produced : steps.get(index).produces()) {
-                    silo.add(produced.item(), produced.count());
+                    archive.add(produced.item(), produced.count());
                 }
                 finished[index] = true;
                 done++;
-                peak = Math.max(peak, silo.total());
+                peakSlots = Math.max(peakSlots, slotsOf(archive));
             } else {
                 return "No step can run: the order of the steps is not valid";
             }
@@ -372,20 +379,37 @@ public final class ProductionPropertyGameTests {
         for (Amount left : plan.surplus()) {
             surplusTotal += left.count();
             long expected = left.count() + (ItemStack.isSameItemSameComponents(left.item(), new ItemStack(plan.target().getItem())) ? plan.amount() : 0);
-            if (silo.count(left.item()) != expected) {
-                return "The silo holds " + silo.count(left.item()) + " of " + left.item() + " at the end, the plan leaves " + expected;
+            long held = archive.count(left.item()) + raw.count(left.item());
+            if (held != expected) {
+                return "The archive and stock hold " + held + " of " + left.item() + " at the end, the plan leaves " + expected;
             }
         }
-        if (silo.count(plan.target()) < plan.amount()) {
-            return "The target is short: " + silo.count(plan.target()) + " of " + plan.amount();
+        long targetHeld = archive.count(plan.target()) + raw.count(plan.target());
+        if (targetHeld < plan.amount()) {
+            return "The target is short: " + targetHeld + " of " + plan.amount();
         }
-        if (silo.total() != surplusTotal + plan.amount()) {
-            return "The silo holds " + silo.total() + " at the end, the plan leaves " + (surplusTotal + plan.amount());
+        if (archive.total() + raw.total() != surplusTotal + plan.amount()) {
+            return "The archive and stock hold " + (archive.total() + raw.total()) + " at the end, the plan leaves " + (surplusTotal + plan.amount());
         }
-        if (peak > plan.silo()) {
-            return "The silo peaks at " + peak + ", the plan bounds it at " + plan.silo();
+        if (peakSlots > plan.slots()) {
+            return "The archive peaks at " + peakSlots + " slots, the plan bounds it at " + plan.slots();
         }
         return null;
+    }
+
+    /**
+     * @return the slots the produced items in the vessel use, each kind budgeted at ceil(count / its max stack size)
+     */
+    private static int slotsOf(Ledger archive) {
+        int slots = 0;
+        for (int index = 0; index < archive.keys.size(); index++) {
+            long count = archive.counts.get(index);
+            if (count > 0) {
+                long max = Math.max(1, archive.keys.get(index).getMaxStackSize());
+                slots += (int) ((count + max - 1) / max);
+            }
+        }
+        return slots;
     }
 
     private static boolean dependenciesFinished(Step step, boolean[] finished) {

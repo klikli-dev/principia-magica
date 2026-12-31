@@ -116,12 +116,12 @@ public final class WorkshopSharedPoolGameTests {
         return stack;
     }
 
-    private static void addSilo(GameTestHelper helper, ServerLevel level, UUID workshopId, BlockPos rel) {
-        helper.setBlock(rel, BlockRegistry.CLAY_SILO.get());
+    private static void addArchive(GameTestHelper helper, ServerLevel level, UUID workshopId, BlockPos rel) {
+        ArchiveTestSupport.placeWall(helper, rel);
         BlockPos pos = helper.absolutePos(rel);
         Workshops.of(level).update(workshopId, current -> {
             List<WorkshopPart> parts = new ArrayList<>(current.parts());
-            parts.add(new WorkshopPart(pos, PartKind.SILO));
+            parts.add(new WorkshopPart(pos, PartKind.ARCHIVE));
             return current.withParts(parts);
         });
     }
@@ -244,7 +244,7 @@ public final class WorkshopSharedPoolGameTests {
         Workshop workshop = connectBoard(helper, BOARD, owner, golemA, golemB);
         Workshops.of(level).setLinks(workshop.id(), links);
         WorkshopLinkGameTests.addMat(helper, helper.absolutePos(BOARD), MAT);
-        addSilo(helper, level, workshop.id(), new BlockPos(6, 2, 2));
+        addArchive(helper, level, workshop.id(), new BlockPos(6, 2, 2));
 
         WorkshopOrders.Placement placed = WorkshopOrders.place(level, workshop.id(), new ItemStack(Items.TORCH), 4, Optional.empty(), Optional.empty());
         helper.assertTrue(placed.result() == WorkshopOrders.PlaceResult.PLACED, "Torch order should be placed");

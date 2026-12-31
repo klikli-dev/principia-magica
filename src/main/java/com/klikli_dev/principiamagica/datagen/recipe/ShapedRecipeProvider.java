@@ -154,24 +154,38 @@ public class ShapedRecipeProvider implements DataProvider {
                 List.of("BBB", "BPB", "BBB"),
                 Map.of('B', Ingredient.of(Items.BRICK), 'P', Ingredient.of(this.items.getOrThrow(ItemTags.PLANKS))));
 
-        // The silos: a ring of bricks for clay, a ring of pitch around a clay silo for pitch-lined, and a ring of terracotta, the glaze, around a
-        // pitch-lined silo for glazed. Each tier is made from the one before it, as the coffers are imbued from one another.
-        this.shapedIngredients(consumer, ItemRegistry.CLAY_SILO.get(),
-                List.of("BBB", "B B", "BBB"),
-                Map.of('B', Ingredient.of(Items.BRICK)));
+        // The Slate Archive: clay and brick based slates in batches, affordable at the golem stage, and the index with copper and lapis.
+        this.recipe(consumer, PrincipiaMagica.loc("archive_slate"), ItemRegistry.ARCHIVE_SLATE.get(), 4, DataComponentPatch.EMPTY,
+                List.of("BC", "CB"),
+                Map.of('B', Ingredient.of(Items.BRICK), 'C', Ingredient.of(Items.CLAY_BALL)));
 
-        this.shapedIngredients(consumer, ItemRegistry.PITCH_SILO.get(),
-                List.of("PPP", "PSP", "PPP"),
-                Map.of('P', Ingredient.of(ItemRegistry.PITCH.get()), 'S', Ingredient.of(ItemRegistry.CLAY_SILO.get())));
+        this.shaped(consumer, ItemRegistry.ARCHIVE_INDEX.get(),
+                List.of(" L ", "BCB", "BBB"),
+                Map.of('L', Items.LAPIS_LAZULI, 'B', Items.BRICK, 'C', Items.COPPER_INGOT));
 
-        this.shapedIngredients(consumer, ItemRegistry.GLAZED_SILO.get(),
-                List.of("TTT", "TST", "TTT"),
-                Map.of('T', Ingredient.of(Items.TERRACOTTA), 'S', Ingredient.of(ItemRegistry.PITCH_SILO.get())));
+        // The clay slate library: fired clay bricks, copper and lapis. Brass belongs to the later metal refining, after the golem workshop stage,
+        // so the early mechanism uses copper instead of brass.
+        this.shaped(consumer, ItemRegistry.SCRIBAL_ORRERY.get(),
+                List.of(" L ", "BCB", "BBB"),
+                Map.of('L', Items.LAPIS_LAZULI, 'B', Items.BRICK, 'C', Items.COPPER_INGOT));
 
-        // Bricks laid on two sticks: a low desk, as the plans are laid out on fired clay
-        this.shaped(consumer, ItemRegistry.PLANNING_DESK.get(),
-                List.of("BBB", "S S"),
-                Map.of('B', Items.BRICK, 'S', Items.STICK));
+        // The water clock uses fired clay bricks, copper and lapis, with a water bucket that leaves the bucket behind.
+        this.shaped(consumer, ItemRegistry.WATER_CLOCK.get(),
+                List.of("BCB", "BLB", " W "),
+                Map.of('B', Items.BRICK, 'C', Items.COPPER_INGOT, 'L', Items.LAPIS_LAZULI, 'W', Items.WATER_BUCKET));
+
+        this.shaped(consumer, ItemRegistry.ASTROLABE_RING.get(),
+                List.of("C C", " L ", "C C"),
+                Map.of('C', Items.COPPER_INGOT, 'L', Items.LAPIS_LAZULI));
+
+        // Cheap decoration, several at a time: deepslate pillars and carved stone reliefs.
+        this.recipe(consumer, PrincipiaMagica.loc("slate_pillar"), ItemRegistry.SLATE_PILLAR.get(), 4, DataComponentPatch.EMPTY,
+                List.of("DD", "DD"),
+                Map.of('D', Ingredient.of(Items.DEEPSLATE)));
+
+        this.recipe(consumer, PrincipiaMagica.loc("slate_relief"), ItemRegistry.SLATE_RELIEF.get(), 4, DataComponentPatch.EMPTY,
+                List.of("SS", "SS"),
+                Map.of('S', Ingredient.of(Items.STONE_BRICKS)));
 
         // Four stone bricks in a square lay one stretch of courtyard paving
         this.shaped(consumer, ItemRegistry.COURTYARD_PAVING.get(),

@@ -32,19 +32,18 @@ public final class ProductionOrderRowGameTests {
     }
 
     /**
-     * A chest production with one log in its silo is cancelled: its row is RETURNING with one item to return. A second cancel leaves the production and
+     * A chest production with one log in its archive is cancelled: its row is RETURNING with one item to return. A second cancel leaves the production and
      * the row as they were. A new order of the chest is a second row next to it.
      */
     public static void returningRowKeepsItsCountAndReorderAddsARow(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         addOrder(scene, order);
         Productions.Result result = scene.tryStart(order);
         helper.assertTrue(result.start() == Start.STARTED, "The chest starts, got " + result + " (productions=" + Workshops.of(scene.level()).productions().size() + ")");
-        Productions.collect(scene.level(), order.id(), new ItemStack(Items.OAK_LOG), 1);
-        helper.assertTrue(ProductionStartGameTests.silo(helper).insert(new ItemStack(Items.OAK_LOG), 1) == 1, "A log goes into the silo");
+        helper.assertTrue(ProductionStartGameTests.archiveSlate(helper).insert(new ItemStack(Items.OAK_LOG), 1) == 1, "A log goes into the archive");
 
         WorkshopOrders.cancel(scene.level(), scene.id(), order.id());
         OrderRow row = rowOf(helper, scene.level(), scene.id(), order.id());

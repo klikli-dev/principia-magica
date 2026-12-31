@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -503,7 +504,7 @@ public final class ProductionPlannerGameTests {
     }
 
     /**
-     * A damaged plan is refused on its own: a step that depends on a later one, a silo space that is not the steps', a surplus that does not balance,
+     * A damaged plan is refused on its own: a step that depends on a later one, an archive space that is not the steps', a surplus that does not balance,
      * an empty count. In a list of plans the damaged one is dropped and the others load.
      */
     public static void productionDamagedPlansAreRefused(GameTestHelper helper) {
@@ -511,13 +512,13 @@ public final class ProductionPlannerGameTests {
         helper.assertTrue(good.problem().isEmpty(), "The planner's plan is valid: " + good.problem());
 
         List<ProductionPlan> damaged = List.of(
-                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts(), good.silo() + 1, good.raw(), good.steps(),
+                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts(), good.slots() + 1, good.raw(), good.steps(),
                         good.missing(), good.surplus()),
-                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts(), good.silo(), good.raw(),
+                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts(), good.slots(), good.raw(),
                         List.of(good.steps().get(2), good.steps().get(1), good.steps().get(0)), good.missing(), good.surplus()),
-                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts(), good.silo(), good.raw(), good.steps(),
+                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts(), good.slots(), good.raw(), good.steps(),
                         good.missing(), List.of(new Amount(new ItemStack(Items.STICK), 1))),
-                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts() + 1, good.silo(), good.raw(), good.steps(),
+                new ProductionPlan(good.outcome(), good.target(), good.amount(), good.depth(), good.crafts() + 1, good.slots(), good.raw(), good.steps(),
                         good.missing(), good.surplus()));
         for (ProductionPlan bad : damaged) {
             Tag tag = ProductionPlan.CODEC.encodeStart(NbtOps.INSTANCE, bad).getOrThrow();
@@ -533,6 +534,24 @@ public final class ProductionPlannerGameTests {
     }
 
     /**
+     * A plan whose crafting check has many cells and many crafts walks its partition iteratively, so it does not overflow the stack.
+     */
+    public static void productionManyCraftingCheckCellsDoNotOverflow(GameTestHelper helper) {
+        List<Cell> cells = new ArrayList<>();
+        Cell planks = cell(1, Items.OAK_PLANKS);
+        for (int index = 0; index < 8; index++) {
+            cells.add(planks);
+        }
+        Method chest = new Method("chest", false, cells, List.of(new ItemStack(Items.CHEST)), picks ->
+                picks.size() == 8 && picks.stream().allMatch(stack -> stack.is(Items.OAK_PLANKS))
+                        ? Optional.of(List.of(new ItemStack(Items.CHEST))) : Optional.empty());
+        ProductionPlan plan = plan(List.of(stack(Items.OAK_PLANKS, 2400)), List.of(chest), Items.CHEST, 300, 1).plan();
+        helper.assertTrue(plan.outcome() == ProductionPlan.Outcome.COMPLETE && plan.crafts() == 300 && plan.steps().size() == 1,
+                "A three hundred chest plan with an eight cell crafting check completes, got " + plan.outcome() + " with " + plan.crafts() + " crafts");
+        helper.succeed();
+    }
+
+    /**
      * The compact view has the numbers of the plan.
      */
     public static void productionSummaryMatchesPlan(GameTestHelper helper) {
@@ -540,7 +559,7 @@ public final class ProductionPlannerGameTests {
         ProductionPlan.Summary summary = plan.summary();
         helper.assertTrue(summary.outcome() == plan.outcome() && summary.depth() == 3 && summary.crafts() == 3 && summary.steps() == 3,
                 "The summary has the outcome, the depth, the crafts and the steps, got " + summary);
-        helper.assertTrue(summary.raw() == 2 && summary.missing() == 0 && summary.silo() == plan.silo(), "The raw count and the silo match, got " + summary);
+        helper.assertTrue(summary.raw() == 2 && summary.missing() == 0 && summary.slots() == plan.slots(), "The raw count and the archive match, got " + summary);
         DataResult<Tag> encoded = ProductionPlan.Summary.CODEC.encodeStart(NbtOps.INSTANCE, summary);
         helper.assertTrue(encoded.result().isPresent(), "The summary has a saved form");
         helper.succeed();

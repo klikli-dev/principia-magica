@@ -68,26 +68,27 @@ public class WorkshopLoadingGameTests {
         UUID third = UUID.randomUUID();
         WorkshopPart shelfA = new WorkshopPart(new BlockPos(1, 2, 3), PartKind.SHELF);
         WorkshopPart shelfB = new WorkshopPart(new BlockPos(5, 2, 3), PartKind.SHELF);
-        Order kept = new Order(UUID.randomUUID(), new ItemStack(Items.GLASS), 2, 0, Optional.empty(), Optional.empty(), 0L);
-        Order lost = new Order(UUID.randomUUID(), new ItemStack(Items.STONE), 2, 0, Optional.empty(), Optional.empty(), 0L);
-        Order finished = new Order(UUID.randomUUID(), new ItemStack(Items.STONE), 1, 1, Optional.empty(), Optional.empty(), 0L);
-        WorkshopSettings settings = new WorkshopSettings(Optional.empty(), true, List.of(new ItemStack(Items.GLASS), new ItemStack(Items.STONE)));
-        Workshop one = new Workshop(first, Optional.empty(), Optional.empty(), List.of(shelfA, shelfB), List.of(lost, kept), Optional.empty(), List.of(finished),
-                settings, Optional.empty(), 0, false);
+        Order kept = new Order(UUID.randomUUID(), new ItemStack(Items.GLASS), 2, 0, Optional.empty(), Optional.empty(), 0L, false);
+        Order lost = new Order(UUID.randomUUID(), new ItemStack(Items.STONE), 2, 0, Optional.empty(), Optional.empty(), 0L, false);
+        Order finished = new Order(UUID.randomUUID(), new ItemStack(Items.STONE), 1, 1, Optional.empty(), Optional.empty(), 0L, false);
+        WorkshopSettings settings = new WorkshopSettings(Optional.empty(), true, List.of(new ItemStack(Items.GLASS), new ItemStack(Items.STONE)), Optional.empty());
+        Workshop one = new Workshop(first, Optional.empty(), List.of(), List.of(), List.of(shelfA, shelfB), List.of(lost, kept), Optional.empty(), List.of(),
+                List.of(finished), settings, Optional.empty(), 0, false);
 
         Workshops data = new Workshops();
         data.put(one);
         data.put(Workshop.empty(second));
         data.put(Workshop.empty(third));
-        ListTag root = (ListTag) Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        CompoundTag root = (CompoundTag) Workshops.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        ListTag workshops = (ListTag) root.get("workshops");
 
-        CompoundTag firstSaved = (CompoundTag) root.get(0);
+        CompoundTag firstSaved = (CompoundTag) workshops.get(0);
         ((CompoundTag) ((ListTag) firstSaved.get("parts")).get(1)).put("kind", StringTag.valueOf("nosuchkind"));
         ((CompoundTag) ((CompoundTag) ((ListTag) firstSaved.get("orders")).get(0)).get("result")).put("id", StringTag.valueOf(UNKNOWN));
         ((CompoundTag) ((CompoundTag) ((ListTag) firstSaved.get("finished")).get(0)).get("result")).put("id", StringTag.valueOf(UNKNOWN));
         CompoundTag savedSettings = (CompoundTag) firstSaved.get("settings");
         ((CompoundTag) ((ListTag) savedSettings.get("favourites")).get(1)).put("id", StringTag.valueOf(UNKNOWN));
-        ((CompoundTag) root.get(2)).put("id", StringTag.valueOf("not-a-uuid"));
+        ((CompoundTag) workshops.get(2)).put("id", StringTag.valueOf("not-a-uuid"));
 
         int before = LenientLists.dropped();
         Workshops back = Workshops.CODEC.parse(NbtOps.INSTANCE, root).getOrThrow();

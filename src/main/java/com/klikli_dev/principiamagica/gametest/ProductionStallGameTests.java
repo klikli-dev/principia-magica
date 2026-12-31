@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.MachineBatches;
 import com.klikli_dev.principiamagica.content.golem.workshop.Order;
 import com.klikli_dev.principiamagica.content.golem.workshop.OrderAccounting;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionStall;
+import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
@@ -19,6 +20,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.Producti
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
 import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +51,7 @@ public final class ProductionStallGameTests {
     private static final BlockPos RAW = new BlockPos(2, 2, 0);
     private static final BlockPos TARGET = ProductionHandoverGameTests.CATCH_ALL_REL;
     private static final BlockPos FURNACE = new BlockPos(4, 2, 4);
-    private static final BlockPos MAT = new BlockPos(8, 2, 2);
+    private static final BlockPos MAT = new BlockPos(8, 2, 6);
     /** A cell away from everything, in which a golem is walled in. */
     private static final BlockPos CELL = new BlockPos(6, 2, 6);
     /** By then a golem that makes no progress has given up once. */
@@ -59,7 +61,7 @@ public final class ProductionStallGameTests {
     }
 
     /**
-     * A golem is walled in while it carries the raw item to the silo. The board says that the silo is out of reach, and in the end the load is lost: the
+     * A golem is walled in while it carries the raw item to the archive. The board says that the archive is out of reach, and in the end the load is lost: the
      * golem holds it as leftovers, and no claim is left. Freed, it brings the item back, and the order is made.
      */
     public static void walledInWhileCarrying(GameTestHelper helper) {
@@ -70,7 +72,7 @@ public final class ProductionStallGameTests {
         GolemEntity golem = scene.scene().golems().getFirst();
         scene.start(order, List.of(Items.COBBLESTONE), () -> !lost[0]);
         scene.conserved(1, () -> true, scene::stone);
-        scene.once(() -> golem.getLoad() != null, () -> {
+        scene.once(() -> !golem.getPouch().isEmpty(), () -> {
             lost[0] = true;
             ring(helper, CELL, Blocks.STONE);
             helper.setBlock(CELL.above(2), Blocks.STONE);
@@ -79,13 +81,10 @@ public final class ProductionStallGameTests {
             golem.teleportTo(in.x, in.y, in.z);
             helper.runAfterDelay(STALLED, () -> {
                 OrderAccounting.State state = state(scene.level(), scene.workshop(), order);
-                helper.assertTrue(state == OrderAccounting.State.UNREACHABLE_SILO, "The board names the silo, got " + state);
+                helper.assertTrue(state == OrderAccounting.State.UNREACHABLE_MACHINE, "The board names the unreachable machine, got " + state);
             });
             helper.runAfterDelay(2 * STALLED, () -> {
-                helper.assertTrue(golem.getLoad() == null && Productions.claimOf(golem.getUUID()).isEmpty(), "The golem holds no load and no "
-                        + "claim, got " + golem.getLoad() + " and " + Productions.claimOf(golem.getUUID()));
-                helper.assertTrue(Productions.of(scene.level(), order.id()).map(production -> production.carried().isEmpty()).orElse(true),
-                        "Nothing is carried, got " + Productions.of(scene.level(), order.id()));
+                helper.assertTrue(golem.getPouch().isEmpty(), "The stalled golem returned its pouch raws to storage, got " + golem.getPouch().stacks());
                 released[0] = true;
                 ring(helper, CELL, Blocks.AIR);
                 helper.setBlock(CELL.above(2), Blocks.AIR);
@@ -154,7 +153,7 @@ public final class ProductionStallGameTests {
     }
 
     /**
-     * The work mat is walled off: the golem brings the logs back to the silo, and the board says that the mat is out of reach. Once the wall is gone, the
+     * The work mat is walled off: the golem brings the logs back to the archive, and the board says that the mat is out of reach. Once the wall is gone, the
      * chest is made.
      */
     public static void walledOffMatIsNamed(GameTestHelper helper) {
@@ -266,6 +265,30 @@ public final class ProductionStallGameTests {
         helper.setBlock(new BlockPos(5, 2, 3), Blocks.STONE);
         spot = ContainerAccess.standBeside(helper.getLevel(), golem, absolute);
         helper.assertTrue(spot.getY() == absolute.getY() - 2, "With a step out, a cell below is taken, got " + spot + " beside " + absolute);
+        helper.succeed();
+    }
+
+    /**
+     * A wall without any standable spot is named as out of reach even when no golem has given up a spot yet: there is no failed spot to remember.
+     */
+    public static void archiveWithoutStandableSpotIsNamedWithoutAnyFailure(GameTestHelper helper) {
+        ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
+        ProductionStartGameTests.linkArchive(helper, scene);
+        ProductionStartGameTests.linkMat(helper, scene);
+        ServerLevel level = scene.level();
+        BlockPos index = ProductionStartGameTests.archiveSlate(helper).getBlockPos().below();
+        for (int x = 0; x < 2; x++) {
+            for (int y = 0; y < 2; y++) {
+                level.setBlock(index.east(x).above(y).relative(Direction.SOUTH), Blocks.STONE.defaultBlockState(), 3);
+            }
+        }
+        Order order = scene.order(new ItemStack(Items.CHEST), 1);
+        helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "The chest starts");
+        Workshop workshop = scene.workshop();
+        OrderAccounting.State state = OrderAccounting.stateOf(level, workshop, order);
+        helper.assertTrue(state == OrderAccounting.State.UNREACHABLE_ARCHIVE,
+                "A wall without a standable spot is named as unreachable archive, got " + state);
+        ProductionCollectGameTests.cleanUp(level, scene.id(), order.id());
         helper.succeed();
     }
 

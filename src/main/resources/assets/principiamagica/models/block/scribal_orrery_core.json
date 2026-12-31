@@ -1,0 +1,577 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/scribal_orrery_core",
+    "core": "principiamagica:block/scribal_orrery_core",
+    "glyph": "principiamagica:block/scribal_orrery_glyphs"
+  },
+  "elements": [
+    {
+      "name": "seal_core",
+      "from": [
+        5.5,
+        6,
+        6.5
+      ],
+      "to": [
+        10.5,
+        10,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4,
+            5,
+            8
+          ],
+          "texture": "#core"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            5,
+            8
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            1,
+            4,
+            4,
+            8
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            1,
+            4,
+            4,
+            8
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            10,
+            8
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            5,
+            5,
+            10,
+            8
+          ],
+          "texture": "#core"
+        }
+      }
+    },
+    {
+      "name": "seal_n",
+      "from": [
+        6.5,
+        6,
+        5.5
+      ],
+      "to": [
+        9.5,
+        10,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            4,
+            4,
+            8
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            1,
+            8
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1,
+            8
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            6,
+            4,
+            9,
+            5
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            6,
+            4,
+            9,
+            5
+          ],
+          "texture": "#core"
+        }
+      }
+    },
+    {
+      "name": "seal_s",
+      "from": [
+        6.5,
+        6,
+        9.5
+      ],
+      "to": [
+        9.5,
+        10,
+        10.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            4,
+            4,
+            8
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            1,
+            8
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1,
+            8
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            6,
+            8,
+            9,
+            9
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            6,
+            8,
+            9,
+            9
+          ],
+          "texture": "#core"
+        }
+      }
+    },
+    {
+      "name": "collar_top_core",
+      "from": [
+        6.5,
+        10,
+        7.5
+      ],
+      "to": [
+        9.5,
+        11,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            4,
+            10
+          ],
+          "texture": "#core"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            4,
+            10
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            1,
+            12,
+            4,
+            13
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            1,
+            12,
+            4,
+            13
+          ],
+          "texture": "#core"
+        }
+      }
+    },
+    {
+      "name": "collar_top_n",
+      "from": [
+        7.5,
+        10,
+        6.5
+      ],
+      "to": [
+        8.5,
+        11,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            2,
+            11,
+            3,
+            12
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            2,
+            11,
+            3,
+            12
+          ],
+          "texture": "#core"
+        }
+      }
+    },
+    {
+      "name": "collar_top_s",
+      "from": [
+        7.5,
+        10,
+        8.5
+      ],
+      "to": [
+        8.5,
+        11,
+        9.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            2,
+            13,
+            3,
+            14
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            2,
+            13,
+            3,
+            14
+          ],
+          "texture": "#core"
+        }
+      }
+    },
+    {
+      "name": "collar_bottom_core",
+      "from": [
+        6.5,
+        5,
+        7.5
+      ],
+      "to": [
+        9.5,
+        6,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            4,
+            10
+          ],
+          "texture": "#core"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            4,
+            10
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            1,
+            12,
+            4,
+            13
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            1,
+            12,
+            4,
+            13
+          ],
+          "texture": "#core"
+        }
+      }
+    },
+    {
+      "name": "collar_bottom_n",
+      "from": [
+        7.5,
+        5,
+        6.5
+      ],
+      "to": [
+        8.5,
+        6,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            2,
+            11,
+            3,
+            12
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            2,
+            11,
+            3,
+            12
+          ],
+          "texture": "#core"
+        }
+      }
+    },
+    {
+      "name": "collar_bottom_s",
+      "from": [
+        7.5,
+        5,
+        8.5
+      ],
+      "to": [
+        8.5,
+        6,
+        9.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2,
+            9,
+            3,
+            10
+          ],
+          "texture": "#core"
+        },
+        "east": {
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ],
+          "texture": "#core"
+        },
+        "west": {
+          "uv": [
+            0,
+            9,
+            1,
+            10
+          ],
+          "texture": "#core"
+        },
+        "up": {
+          "uv": [
+            2,
+            13,
+            3,
+            14
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            2,
+            13,
+            3,
+            14
+          ],
+          "texture": "#core"
+        }
+      }
+    }
+  ]
+}

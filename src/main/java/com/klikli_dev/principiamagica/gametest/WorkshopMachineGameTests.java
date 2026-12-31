@@ -127,7 +127,7 @@ public class WorkshopMachineGameTests {
     }
 
     /**
-     * A part saved before machines existed loads as a shelf with no machine data, and saves the same way again.
+     * A shelf saves with no machine data and loads as the shelf it is.
      */
     public static void oldWorkshopPartLoadsAsShelf(GameTestHelper helper) {
         BlockPos shelf = helper.absolutePos(new BlockPos(8, 2, 0));
@@ -135,7 +135,7 @@ public class WorkshopMachineGameTests {
         helper.assertTrue(!(encoded instanceof CompoundTag tag && tag.contains("machine")), "A shelf saves no machine data");
 
         WorkshopPart loaded = WorkshopPart.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
-        helper.assertTrue(loaded.kind() == PartKind.SHELF && loaded.pos().equals(shelf), "The old part loads as the shelf it was");
+        helper.assertTrue(loaded.kind() == PartKind.SHELF && loaded.pos().equals(shelf), "The shelf loads as it was");
         helper.succeed();
     }
 }

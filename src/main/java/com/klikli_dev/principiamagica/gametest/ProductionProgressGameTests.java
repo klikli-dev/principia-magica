@@ -32,26 +32,23 @@ public final class ProductionProgressGameTests {
     private static final UUID OTHER_GOLEM = new UUID(9, 5);
     private static final BlockPos MAT = new BlockPos(3, 2, 5);
     private static final BlockPos OTHER_MAT = new BlockPos(3, 2, 7);
-    private static final BlockPos SILO = new BlockPos(3, 2, 3);
+    private static final BlockPos ARCHIVE = new BlockPos(3, 2, 3);
 
     private ProductionProgressGameTests() {
     }
 
     /**
-     * A production crafting the planks plan: one craft of the one step, with the given progress. Only a collecting production keeps a collected count:
-     * the log is collected then, and the crafting stages hold the log in the silos, not in the record.
+     * A production crafting the planks plan: one craft of the one step, with the given progress.
      */
     private static Production crafting(Production.Stage stage, List<Span> finished, List<Work> working) {
-        List<Amount> collected = stage == Production.Stage.COLLECTING ? List.of(new Amount(new ItemStack(Items.OAK_LOG), 1)) : List.of();
-        return new Production(ORDER, WORKSHOP, STORAGE, ProductionRecordGameTests.planksPlan(), stage, List.of(SILO), collected, List.of(), finished,
-                working);
+        return new Production(ORDER, WORKSHOP, STORAGE, ProductionRecordGameTests.planksPlan(), stage, List.of(ARCHIVE), List.of(), finished, working, List.of());
     }
 
     /**
      * A work that holds one craft of the step, and has made none.
      */
     private static Work claim(UUID golem, BlockPos mat, int start, int crafts) {
-        return new Work(golem, mat, 0, start, 0, crafts, List.of());
+        return new Work(golem, mat, 0, start, 0, crafts, List.of(), List.of());
     }
 
     /**
@@ -86,13 +83,13 @@ public final class ProductionProgressGameTests {
                 .isPresent(), "A golem holds one work");
         helper.assertTrue(problemOf(crafting(Production.Stage.CRAFTING, List.of(), List.of(claim(GOLEM, MAT, 0, 1), claim(OTHER_GOLEM, MAT, 1, 1))))
                 .isPresent(), "A mat is held by one golem");
-        helper.assertTrue(problemOf(crafting(Production.Stage.COLLECTING, List.of(), List.of(claim(GOLEM, MAT, 0, 1)))).isPresent(),
-                "Only a crafting production has work");
+        helper.assertTrue(problemOf(crafting(Production.Stage.RETURNING, List.of(), List.of(claim(GOLEM, MAT, 0, 1)))).isPresent(),
+                "Only a crafting or delivering production has work");
         helper.assertTrue(problemOf(crafting(Production.Stage.CRAFTING, List.of(new Span(0, 0, 2)), List.of())).isPresent(),
                 "A span may not pass the step's crafts");
         helper.assertTrue(problemOf(new Production(ORDER, WORKSHOP, STORAGE, ProductionRecordGameTests.planksPlan(), Production.Stage.CRAFTING,
-                List.of(SILO), List.of(new Amount(new ItemStack(Items.OAK_LOG), 1)), List.of(), List.of(), List.of())).isPresent(),
-                "A crafting production collects nothing: the silos hold the truth");
+                List.of(ARCHIVE), List.of(new Amount(new ItemStack(Items.OAK_LOG), 2)), List.of(), List.of(), List.of())).isPresent(),
+                "The fetched ledger may not pass the plan's raws");
         helper.assertTrue(problemOf(crafting(Production.Stage.CRAFTING, List.of(new Span(0, 0, 1)), List.of())).isEmpty(),
                 "A finished craft of the step is fine");
         helper.succeed();

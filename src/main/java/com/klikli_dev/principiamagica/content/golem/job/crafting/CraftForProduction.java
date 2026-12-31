@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveAccess;
 import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
@@ -33,14 +34,16 @@ import java.util.Optional;
 
 /**
  * Makes the crafts of a production's steps. An idle golem with an empty pouch claims the crafts of a ready step at a free work mat, see
- * {@link ProductionCrafts#claim}. A golem that holds a claim then runs its work: it takes the inputs of its next crafts out of the silos, crafts one
- * craft at the mat, and puts the results back into a silo with room. When the work holds nothing more, it is finished, see {@link ProductionFlow#finishWork}.
+ * {@link ProductionCrafts#claim}. A golem that holds a claim then runs its work: it fetches the inputs of its next crafts into its pouch,
+ * intermediates from the order's archive walls and raws straight from the linked supply containers of storage, crafts one craft at the mat, and
+ * puts intermediates, surplus and stuck targets back into an archive wall with room. When the work holds nothing more, it is finished, see
+ * {@link ProductionFlow#finishWork}.
  * <p>
  * A machine step goes the same way, with a machine in place of the mat: the golem feeds its inputs into the machine, and is free again. Once the
  * machine is done, an idle golem takes the results out of it and carries them as its work, see {@link ProductionMachines}. A finished machine comes
  * before a new claim.
  * <p>
- * Each step of the work is one run of this behaviour: one walk to a silo, the mat or a machine, and one interaction there.
+ * Each step of the work is one run of this behaviour: one walk to a wall access spot, the mat or a machine, and one interaction there.
  */
 public class CraftForProduction extends MoveToAndInteract {
 
@@ -55,22 +58,29 @@ public class CraftForProduction extends MoveToAndInteract {
 
     @Override
     protected ItemStack displayItem(ServerLevel level, GolemEntity golem, BlockPos target) {
+        if (ArchiveAccess.isAccessSpot(level, target)) {
+            return ArchiveAccess.displayItem(level, target);
+        }
         return blockItem(level, target);
     }
 
     @Override
     protected BlockPos approachPos(ServerLevel level, GolemEntity golem, BlockPos target) {
+        if (ArchiveAccess.isAccessSpot(level, target)) {
+            return target;
+        }
         return this.mustStandOn(level, golem, target) ? target : ContainerAccess.standBeside(level, golem, target);
     }
 
     @Override
     protected boolean mustStandOn(ServerLevel level, GolemEntity golem, BlockPos target) {
-        return this.sitsAt(level, golem, target) && ContainerAccess.isStandable(level, golem, target);
+        boolean stand = this.sitsAt(level, golem, target) || ArchiveAccess.isAccessSpot(level, target);
+        return stand && ContainerAccess.isStandable(level, golem, target);
     }
 
     @Override
     protected @Nullable Vec3 seatLookPos(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        return this.mustStandOn(level, golem, pos) ? WorkMatBlock.seatLookPos(level, pos) : null;
+        return this.sitsAt(level, golem, pos) ? WorkMatBlock.seatLookPos(level, pos) : null;
     }
 
     /**
@@ -78,7 +88,7 @@ public class CraftForProduction extends MoveToAndInteract {
      */
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
-        if (!Productions.hasAnyProduction(level) || golem.getCraftRun() != null || golem.getLoad() != null) {
+        if (!Productions.hasAnyProduction(level) || golem.getCraftRun() != null) {
             return Optional.empty();
         }
 
@@ -119,13 +129,13 @@ public class CraftForProduction extends MoveToAndInteract {
             Productions.end(level, production.order());
             return Optional.empty();
         }
-        // A claimed machine that cannot be fed any more: the claim is given up, and the inputs go back to a silo
+        // A claimed machine that cannot be fed any more: the claim is given up, and the inputs go back to an archive
         if (work.get().crafts() > 0 && ProductionMachines.machineStep(production, work.get())
                 && !ProductionMachines.feedable(level, golem, production, work.get())) {
             ProductionMachines.giveUp(level, golem, production, work.get());
             return Optional.empty();
         }
-        // Results with no place and no silo room: the production ends, so the golem and its mat are free, see ProductionFlow#stranded
+        // Results with no place and no archive room: the production ends, so the golem and its mat are free, see ProductionFlow#stranded
         if (ProductionFlow.stranded(level, golem, production)) {
             Productions.end(level, production.order());
             return Optional.empty();
@@ -147,7 +157,7 @@ public class CraftForProduction extends MoveToAndInteract {
     }
 
     /**
-     * A target is valid while the work still leads there: the silo or the mat the golem is walking to.
+     * A target is valid while the work still leads there: the archive or the mat the golem is walking to.
      */
     @Override
     protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos pos) {
@@ -162,8 +172,8 @@ public class CraftForProduction extends MoveToAndInteract {
     }
 
     /**
-     * At a silo the golem puts its results in if it holds any, and takes the inputs it lacks otherwise. At the mat it makes one craft, at a claimed
-     * machine it feeds it, and at a finished machine it takes the results.
+     * At an archive the golem puts its results in if it holds any, and takes the intermediates it lacks otherwise; at a supply container it fetches
+     * missing raws. At the mat it makes one craft, at a claimed machine it feeds it, and at a finished machine it takes the results.
      */
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
@@ -178,7 +188,7 @@ public class CraftForProduction extends MoveToAndInteract {
         if (work.isEmpty()) {
             return;
         }
-        // A delivery of the target has no crafts, and its mat is the silo it takes the target from: only a work with crafts left crafts at its mat
+        // A delivery of the target has no crafts, and its mat is the archive it takes the target from: only a work with crafts left crafts at its mat
         if (work.get().crafts() > 0 && pos.equals(work.get().mat())) {
             if (ProductionMachines.machineStep(production, work.get())) {
                 ProductionMachines.feed(level, golem, production, work.get());
@@ -189,13 +199,20 @@ public class CraftForProduction extends MoveToAndInteract {
             return;
         } else if (!work.get().outputs().isEmpty()) {
             ProductionFlow.depositOutputs(level, golem, production, pos);
+        } else if (work.get().crafts() == 0 && !work.get().raws().isEmpty()) {
+            ProductionFlow.returnRawsAt(level, golem, production, pos);
+            Optional<Production> current = Productions.of(level, production.order());
+            Optional<Work> updated = current.flatMap(found -> found.workOf(golem.getUUID()));
+            if (current.isPresent() && updated.isPresent() && ProductionFlow.done(updated.get())) {
+                ProductionFlow.finishWork(level, current.get(), updated.get());
+            }
         } else {
-            ProductionFlow.takeInputs(level, golem, production, pos);
+            ProductionFlow.fetchInputs(level, golem, production, pos);
         }
     }
 
     /**
-     * A craft takes the time of a craft at the mat, see {@link CraftPlanning#CRAFT_TICKS}; the silos take the base work time.
+     * A craft takes the time of a craft at the mat, see {@link CraftPlanning#CRAFT_TICKS}; the archives take the base work time.
      */
     @Override
     protected int breakTicks(ServerLevel level, GolemEntity golem, BlockPos target) {

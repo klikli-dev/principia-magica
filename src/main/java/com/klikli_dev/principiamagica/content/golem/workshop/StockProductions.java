@@ -11,6 +11,7 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPurpose;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.job.storage.StorageItems;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWall;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLimits;
@@ -30,7 +31,8 @@ import java.util.UUID;
 /**
  * The workshop-wide stock targets that are made in several steps: a workshop keeps a total amount of an item that no golem can make in one step
  * now, so the workshop makes it as a production of a hidden {@link StockOrder}. Everything a production does for an order, it does for that order:
- * it reserves and collects the raw items, crafts the steps and delivers to the workshop's stock destination, see {@link WorkshopStock#destinationFor}.
+ * it reserves the raw items in storage and fetches them as steps need them, crafts the steps and delivers to the workshop's stock destination, see
+ * {@link WorkshopStock#destinationFor}.
  * <p>
  * A workshop makes at most one stock target in steps at a time, and only while no order of a player has or waits for a production. While it runs,
  * what it still has to deliver counts as claimed for its item, see {@link #claimedFor}, so no single-step run fills the same gap again.
@@ -112,37 +114,37 @@ public final class StockProductions {
     /**
      * Starts a production for the first stock target of the workshop that needs one and can have it. It needs one while the workshop total lacks
      * items that no golem can make in one step now. It can have it while all linked containers are loaded, no open order of the workshop has a
-     * production, could start one, or waits for a planning place, a silo or a work mat, and while a place, a mat and a silo are free.
+     * production, could start one, or waits for a planning place, an archive or a work mat, and while a place, a mat and an archive are free.
      */
     public static void ask(ServerLevel level, Workshop workshop) {
         if (!Productions.enabledFor(workshop.id()) || !Productions.ownedBy(level, Optional.of(workshop)) || workshop.stock().isPresent()) {
             return;
         }
-        List<BlockPos> silos = Productions.loadedSilos(level, workshop);
+        List<ArchiveWall> walls = Productions.loadedWalls(level, workshop);
         List<GolemEntity> golems = OrderAccounting.craftingGolems(level, workshop);
-        if (workshop.stockTargets().isEmpty() || !WorkshopStock.allLinksLoaded(level, workshop) || silos.isEmpty() || golems.isEmpty()) {
+        if (workshop.stockTargets().isEmpty() || !WorkshopStock.allLinksLoaded(level, workshop) || walls.isEmpty() || golems.isEmpty()) {
             return;
         }
 
         if (ordersCome(level, workshop)) {
             return;
         }
-        if (Productions.collectingIn(level, workshop.id()) >= Productions.placesOf(level, workshop) || !Workshops.of(level).hasRoomForProduction()
-                || Productions.freeSpaces(level, silos).isEmpty()) {
+        if (Productions.activeIn(level, workshop.id()) >= Productions.placesOf(level, workshop) || !Workshops.of(level).hasRoomForProduction()
+                || Productions.freeSpaces(level, walls).isEmpty()) {
             return;
         }
 
         List<CraftContainer> containers = Productions.linkedContainers(level, workshop.id());
         List<Method> methods = WorkshopProductions.methodsOf(level, workshop);
         for (StockTarget entry : workshop.stockTargets()) {
-            if (tryStart(level, workshop, workshop.id(), golems, silos, containers, methods, entry) == Productions.Start.STARTED) {
+            if (tryStart(level, workshop, workshop.id(), golems, walls, containers, methods, entry) == Productions.Start.STARTED) {
                 return;
             }
         }
     }
 
     /**
-     * @return whether an open order of the workshop has a production, could start one, or waits for a planning place, a silo or a work mat
+     * @return whether an open order of the workshop has a production, could start one, or waits for a planning place, an archive or a work mat
      */
     private static boolean ordersCome(ServerLevel level, Workshop workshop) {
         for (Order order : workshop.orders()) {
@@ -150,7 +152,7 @@ public final class StockProductions {
                 continue;
             }
             switch (Productions.ask(level, workshop, order).start()) {
-                case STARTED, BUSY, NO_PLACE, NO_SILO_SPACE, NO_PARTS, NO_SILO -> {
+                case STARTED, BUSY, NO_PLACE, NO_ARCHIVE_SPACE, NO_PARTS, NO_ARCHIVE -> {
                     return true;
                 }
                 default -> {
@@ -163,7 +165,7 @@ public final class StockProductions {
     /**
      * Starts the production of one workshop-wide target, when it needs one.
      */
-    private static Productions.Start tryStart(ServerLevel level, Workshop workshop, UUID storage, List<GolemEntity> golems, List<BlockPos> silos,
+    private static Productions.Start tryStart(ServerLevel level, Workshop workshop, UUID storage, List<GolemEntity> golems, List<ArchiveWall> walls,
                                               List<CraftContainer> containers, List<Method> methods, StockTarget entry) {
         Optional<Method> method = methods.stream()
                 .filter(found -> ItemStack.isSameItemSameComponents(found.result(), entry.item()))
@@ -201,7 +203,7 @@ public final class StockProductions {
             }
         }
 
-        Productions.Start start = plan(level, workshop, storage, golems, silos, methods, method.get(), result, target, lacks);
+        Productions.Start start = plan(level, workshop, storage, golems, walls, methods, method.get(), result, target, lacks);
         if (start == Productions.Start.STARTED) {
             ASKED.remove(key);
         } else {
@@ -219,7 +221,7 @@ public final class StockProductions {
                 state.productions().stream().filter(production -> production.workshop().equals(workshop.id())).toList());
     }
 
-    private static Productions.Start plan(ServerLevel level, Workshop workshop, UUID storage, List<GolemEntity> golems, List<BlockPos> silos,
+    private static Productions.Start plan(ServerLevel level, Workshop workshop, UUID storage, List<GolemEntity> golems, List<ArchiveWall> walls,
                                           List<Method> methods, Method method, ItemStack result, int target, int lacks) {
         PLANS.merge(workshop.id(), 1, Integer::sum);
         List<ItemStack> stock = Productions.stockOf(level, storage, result);
@@ -227,17 +229,16 @@ public final class StockProductions {
             return Productions.Start.NOT_NEEDED;
         }
 
-        List<Productions.Space> spaces = Productions.freeSpaces(level, silos);
-        int free = spaces.stream().mapToInt(Productions.Space::free).sum();
+        List<Productions.WallSpace> spaces = Productions.freeSpaces(level, walls);
         int depth = Productions.depthOf(level, workshop);
         int perCraft = method.result().getCount();
         int crafts = WorkshopOrders.amountFor(lacks, perCraft) / perCraft;
 
         ProductionPlan plan = planFor(stock, methods, result, crafts * perCraft, depth);
-        if (!fits(plan, free)) {
+        if (!fits(plan, spaces)) {
             boolean tooBig = switch (plan.outcome()) {
                 case COMPLETE, TOO_LARGE -> true;
-                case MISSING -> Productions.completed(stock, methods, plan, result, crafts * perCraft, depth).silo() > free;
+                case MISSING -> !fits(Productions.completed(stock, methods, plan, result, crafts * perCraft, depth), spaces);
             };
             Optional<ProductionPlan> smaller = Optional.empty();
             int low = 1;
@@ -245,7 +246,7 @@ public final class StockProductions {
             while (low <= high) {
                 int middle = (low + high) >>> 1;
                 ProductionPlan tried = planFor(stock, methods, result, middle * perCraft, depth);
-                if (fits(tried, free)) {
+                if (fits(tried, spaces)) {
                     smaller = Optional.of(tried);
                     low = middle + 1;
                 } else {
@@ -254,7 +255,7 @@ public final class StockProductions {
             }
             if (smaller.isEmpty()) {
                 return switch (plan.outcome()) {
-                    case COMPLETE -> Productions.Start.NO_SILO_SPACE;
+                    case COMPLETE -> Productions.Start.NO_ARCHIVE_SPACE;
                     case TOO_LARGE -> Productions.Start.TOO_LARGE;
                     case MISSING -> Productions.Start.MISSING;
                 };
@@ -265,18 +266,18 @@ public final class StockProductions {
         if (plan.steps().stream().anyMatch(step -> !step.machine()) && !ProductionCrafts.anyFreeMat(level, workshop)) {
             return Productions.Start.NO_PARTS;
         }
-        Optional<List<BlockPos>> chosen = Productions.chooseSilos(spaces, plan.silo());
+        Optional<List<BlockPos>> chosen = Productions.chooseSlates(spaces, plan.slots(), plan.producedKinds());
         if (chosen.isEmpty()) {
-            return Productions.Start.NO_SILO_SPACE;
+            return Productions.Start.NO_ARCHIVE_SPACE;
         }
 
-        Order order = new Order(UUID.randomUUID(), result, plan.amount(), 0, workshop.settings().delivery(), Optional.empty(), level.getGameTime());
+        Order order = new Order(UUID.randomUUID(), result, plan.amount(), 0, workshop.settings().delivery(), Optional.empty(), level.getGameTime(), false);
         for (BlockPos pos : chosen.get()) {
-            Productions.siloAt(level, pos).orElseThrow().setOwner(Optional.of(order.id()));
+            Productions.slateAt(level, pos).orElseThrow().setOwner(Optional.of(order.id()));
         }
         Workshops data = Workshops.of(level);
         data.update(workshop.id(), current -> current.withStock(Optional.of(new StockOrder(order, result, target))));
-        data.putProduction(new Production(order.id(), workshop.id(), storage, plan, Production.Stage.COLLECTING, chosen.get(), List.of()));
+        data.putProduction(new Production(order.id(), workshop.id(), storage, plan, Production.Stage.CRAFTING, chosen.get(), List.of(), List.of(), List.of(), List.of()));
         data.wake(workshop.id());
         return Productions.Start.STARTED;
     }
@@ -285,8 +286,19 @@ public final class StockProductions {
         return ProductionPlanner.plan(stock, methods, result, amount, depth, ProductionLimits.DEFAULT_WORK).plan();
     }
 
-    private static boolean fits(ProductionPlan plan, int free) {
-        return plan.outcome() == ProductionPlan.Outcome.COMPLETE && plan.silo() <= free;
+    private static boolean fits(ProductionPlan plan, List<Productions.WallSpace> spaces) {
+        return plan.outcome() == ProductionPlan.Outcome.COMPLETE
+                && Productions.chooseSlates(spaces, plan.slots(), plan.producedKinds()).isPresent();
+    }
+
+    /**
+     * @return whether a stock production has not consumed anything yet: no craft is finished or made, and nothing runs in a machine. Only such a
+     * production gives way to an order of a player.
+     */
+    private static boolean untouched(Production production) {
+        return production.finished().isEmpty()
+                && production.working().stream().allMatch(work -> work.made() == 0)
+                && production.running().isEmpty();
     }
 
     /**
@@ -357,11 +369,11 @@ public final class StockProductions {
     }
 
     /**
-     * Whether the stock production gives way to an order of a player: it still collects, and an open order that now waits for a place, silo space or
-     * items would start without it. A production that crafts or delivers finishes.
+     * Whether the stock production gives way to an order of a player: it has not consumed anything yet, and an open order that now waits for a place,
+     * archive slots or items would start without it. A production that has finished or made crafts, or runs in a machine, finishes.
      */
     static boolean yields(ServerLevel level, Workshop workshop, Production production) {
-        if (production.stage() != Production.Stage.COLLECTING || stockOf(workshop, production).isEmpty()) {
+        if (production.stage() != Production.Stage.CRAFTING || !untouched(production) || stockOf(workshop, production).isEmpty()) {
             return false;
         }
 
@@ -372,7 +384,7 @@ public final class StockProductions {
                 continue;
             }
             Productions.Start start = Productions.ask(level, workshop, order).start();
-            if (start != Productions.Start.NO_PLACE && start != Productions.Start.NO_SILO_SPACE && start != Productions.Start.MISSING) {
+            if (start != Productions.Start.NO_PLACE && start != Productions.Start.NO_ARCHIVE_SPACE && start != Productions.Start.MISSING) {
                 continue;
             }
             Asked unhelped = UNHELPED.get(order.id());

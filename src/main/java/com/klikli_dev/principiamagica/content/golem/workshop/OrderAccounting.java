@@ -102,20 +102,20 @@ public final class OrderAccounting {
         UNREACHABLE_MAT,
         /** No golem that works gets to a machine the production needs. */
         UNREACHABLE_MACHINE,
-        /** No golem that works gets to the silos of the production. */
-        UNREACHABLE_SILO,
+        /** No golem that works gets to an archive wall the production uses. */
+        UNREACHABLE_ARCHIVE,
         /** No golem that works gets to a container the production takes from or delivers to. */
         UNREACHABLE_CONTAINER,
         /** The golems could craft the missing items in steps, but no work mat of the workshop is loaded. Appended, like the three below. */
         NEEDS_MAT,
         /** A production for the order waits for a free planning place. */
         WAITING_PLACE,
-        /** The empty silos do not hold the plan of the order's production. */
-        WAITING_SILO_SPACE,
+        /** The empty archive slates do not hold the plan of the order's production. */
+        WAITING_ARCHIVE_SPACE,
         /** The plan of the order's production is beyond the planner's bounds. */
         PLAN_TOO_LARGE,
-        /** The golems could craft the missing items in steps, but the workshop lost its silo. Appended. */
-        NEEDS_SILO;
+        /** The golems could craft the missing items in steps, but the workshop lost its archive. Appended. */
+        NEEDS_ARCHIVE;
 
         /**
          * Whether the state needs the player's action: the order is blocked on the workshop's setup or on the player, as in no golem, no
@@ -209,7 +209,7 @@ public final class OrderAccounting {
      * negative.
      */
     public static int free(ServerLevel level, Workshop workshop, Order order) {
-        // An order with a production is made from its planned silos: single-step runs see nothing free, see Productions.tryStart
+        // An order with a production is made from its planned archives: single-step runs see nothing free, see Productions.tryStart
         if (Productions.of(level, order.id()).isPresent()) {
             return 0;
         }
@@ -379,7 +379,7 @@ public final class OrderAccounting {
             return State.FINISHED;
         }
 
-        // A production collects the order's raw materials from its storage, see Productions: it is collecting, or waiting when the storage lacks them
+        // A production crafts from the storage: reserved raws that the player took make it wait and report what is missing
         Optional<Production> production = Productions.of(level, order.id());
         if (production.isPresent()) {
             Optional<State> cut = ProductionStall.unreachable(level, workshop, production.get());
@@ -389,13 +389,16 @@ public final class OrderAccounting {
             if (production.get().stage() == Production.Stage.RETURNING) {
                 return State.RETURNING;
             }
+            if (!Productions.missingOf(level, production.get()).isEmpty()) {
+                return State.WAITING_INGREDIENTS;
+            }
             if (production.get().stage() == Production.Stage.CRAFTING) {
                 return craftingState(level, production.get());
             }
             if (production.get().stage() == Production.Stage.DELIVERING) {
                 return deliveringState(lookups, workshop, production.get(), order);
             }
-            return Productions.missingOf(level, production.get()).isEmpty() ? State.COLLECTING : State.WAITING_INGREDIENTS;
+            return State.CRAFTING;
         }
 
         if (claimed(level, workshop, order.id()) > 0) {

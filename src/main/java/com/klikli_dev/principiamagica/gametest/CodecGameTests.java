@@ -98,20 +98,7 @@ public final class CodecGameTests {
         helper.succeed();
     }
 
-    /**
-     * A claim saved by PRINCIPIA-4, as the codec wrote it before claims had a purpose: the container alone. The NBT is the literal the old codec
-     * produced. It loads as a stock claim of that container.
-     */
-    public static void craftClaimLoadsPrincipia4Form(GameTestHelper helper) {
-        CompoundTag legacy = parseNbt("{container:[I;1,2,3],remaining:12,result:{count:1,id:\"minecraft:torch\"}}");
-        CraftClaim back = CraftClaim.CODEC.parse(NbtOps.INSTANCE, legacy).getOrThrow();
-        helper.assertTrue(back.purpose().equals(new CraftPurpose.Stock(new BlockPos(1, 2, 3))), "The container should load as a stock purpose, it is " + back.purpose());
-        helper.assertTrue(back.remaining() == 12 && back.result().is(Items.TORCH), "The remaining amount and the item should load, it is " + back);
-        helper.assertTrue(back.container().equals(new BlockPos(1, 2, 3)), "The container accessor should name the container, it is " + back.container());
-        helper.succeed();
-    }
-
-    /**
+        /**
      * An order's purpose and claim round trip with their id, and the extreme positions and amounts. The order's purpose is the map form, with the
      * order's id in it.
      */
@@ -178,28 +165,8 @@ public final class CodecGameTests {
         helper.succeed();
     }
 
-    /**
-     * A run saved by PRINCIPIA-4, as the codec wrote it before runs carried their tablet: the result alone and the bare position of the purpose.
-     * The NBT is the literal the old codec produced, not one made by the new codec. It loads with the result as its tablet's result and a blank
-     * pattern, until the golem fixes the pattern up from its own tablet.
-     */
-    public static void craftRunLoadsPrincipia4Form(GameTestHelper helper) {
-        CompoundTag legacy = parseNbt("{crafts:64,purpose:[I;7,8,9],result:{count:4,id:\"minecraft:torch\"},stage:1}");
-        CraftRun back = CraftRun.CODEC.parse(NbtOps.INSTANCE, legacy).getOrThrow();
-        helper.assertTrue(back.stage() == CraftStage.CRAFT && back.crafts() == 64, "The stage and crafts of a PRINCIPIA-4 run should load, it is " + back);
-        helper.assertTrue(back.purpose().container().equals(new BlockPos(7, 8, 9)), "The bare purpose position should load, it is " + back.purpose());
-        helper.assertTrue(sameStack(back.result(), new ItemStack(Items.TORCH, 4)), "The result should load, it is " + back.result());
-        helper.assertTrue(back.tablet().orElseThrow().isBlankPattern() && back.tablet().orElseThrow().recipe().isEmpty(),
-                "The tablet should load blank until the golem fixes it up, it is " + back.tablet());
-
-        Tag written = CraftRun.CODEC.encodeStart(NbtOps.INSTANCE, back).getOrThrow();
-        helper.assertTrue(written instanceof CompoundTag map && map.contains("tablet") && map.contains("purpose"),
-                "A loaded run should be written in the tablet form, it is " + written);
-        helper.succeed();
-    }
-
-    /**
-     * The purpose writes the map form, and the bare position still loads as the same purpose.
+        /**
+     * The purpose writes the map form and loads the same purpose.
      */
     public static void craftPurposeKeepsItsContainer(GameTestHelper helper) {
         CraftPurpose purpose = new CraftPurpose.Stock(new BlockPos(-30000000, -64, 30000000));
@@ -208,8 +175,6 @@ public final class CodecGameTests {
         CraftPurpose back = CraftPurpose.CODEC.parse(NbtOps.INSTANCE, written).getOrThrow();
         helper.assertTrue(back.equals(purpose), "The map form should load the same purpose, it is " + back);
 
-        CraftPurpose bare = CraftPurpose.CODEC.parse(NbtOps.INSTANCE, NbtOps.INSTANCE.createIntList(IntStream.of(1, 2, 3))).getOrThrow();
-        helper.assertTrue(bare.container().equals(new BlockPos(1, 2, 3)), "The bare position should load as the purpose, it is " + bare);
         helper.succeed();
     }
 
@@ -254,27 +219,11 @@ public final class CodecGameTests {
      * A golem's storage with a blank tablet, an empty pouch and no run: the common state of a golem without a job.
      */
     public static void golemStorageWithBlankTabletRoundTrips(GameTestHelper helper) {
-        GolemStorage storage = new GolemStorage(ItemStack.EMPTY, ItemStack.EMPTY, List.of(), ItemStack.EMPTY, new CraftPouch(), Optional.empty());
+        GolemStorage storage = new GolemStorage(ItemStack.EMPTY, ItemStack.EMPTY, List.of(), ItemStack.EMPTY, new CraftPouch(), Optional.empty(), 0, false,
+                Optional.empty(), Optional.empty());
         GolemStorage back = roundTrip(GolemStorage.CODEC, storage);
         helper.assertTrue(back.tablet().isEmpty() && back.run().isEmpty(), "A blank tablet and no run should survive");
         helper.succeed();
     }
 
-    /**
-     * A seal saved with a legacy stock field loads cleanly, ignoring the stock field while preserving its item filter.
-     */
-    public static void sealConfigWithStockRoundTrips(GameTestHelper helper) {
-        ItemContainerContents entries = ItemContainerContents.fromItems(List.of(new ItemStack(Items.TORCH), ItemStack.EMPTY));
-        SealConfig.ItemsSettings config = SealConfig.ItemsSettings.EMPTY
-                .withItems(new ListFilterState(entries, ListFilterMode.ALLOW, false));
-        CompoundTag saved = (CompoundTag) SealConfig.ItemsSettings.CODEC.encodeStart(NbtOps.INSTANCE, config).getOrThrow();
-        ListTag legacyStock = new ListTag();
-        legacyStock.add(IntTag.valueOf(64));
-        saved.put("stock", legacyStock);
-        SealConfig.ItemsSettings back = SealConfig.ItemsSettings.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
-        helper.assertTrue(back.filters(), "The filter should still load when legacy stock data is present");
-        helper.assertTrue(ItemStack.isSameItem(SealConfig.itemSlots(back.items()).getFirst(), new ItemStack(Items.TORCH)),
-                "The item filter entry should survive loading");
-        helper.succeed();
     }
-}

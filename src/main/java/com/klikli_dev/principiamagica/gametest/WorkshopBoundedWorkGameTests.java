@@ -42,7 +42,7 @@ public class WorkshopBoundedWorkGameTests {
     private static List<Order> torchOrders(int count) {
         List<Order> orders = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            orders.add(new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 16, 0, Optional.empty(), Optional.empty(), 0L));
+            orders.add(new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 16, 0, Optional.empty(), Optional.empty(), 0L, false));
         }
         return orders;
     }

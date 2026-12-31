@@ -53,13 +53,6 @@ public record Order(UUID id, ItemStack result, int amount, int delivered, Option
             Codec.BOOL.optionalFieldOf("to_player", false).forGetter(Order::toPlayer)
     ).apply(instance, Order::new));
 
-    /**
-     * An order to a container, or to the player when {@code toPlayer} is false: the form before the destination kind existed.
-     */
-    public Order(UUID id, ItemStack result, int amount, int delivered, Optional<BlockPos> target, Optional<UUID> placedBy, long created) {
-        this(id, result, amount, delivered, target, placedBy, created, false);
-    }
-
     public Order {
         result = result.copyWithCount(1);
         amount = Math.max(1, Math.min(MAX_AMOUNT, amount));

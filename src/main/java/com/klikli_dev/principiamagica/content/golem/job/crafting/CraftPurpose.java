@@ -4,7 +4,6 @@
 
 package com.klikli_dev.principiamagica.content.golem.job.crafting;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -19,8 +18,7 @@ import java.util.UUID;
 /**
  * What the crafted items of a run are for: a container whose Clay Seal keeps the item in stock, or an order of a workshop.
  * <p>
- * Saved as a map with the container, and with the order's id for an order. The PRINCIPIA-4 form was the bare position of the container, and it still
- * loads, as a stock purpose.
+ * Saved as a map with the container, and with the order's id for an order.
  */
 public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Order, CraftPurpose.ProductionStep, CraftPurpose.Self {
 
@@ -55,7 +53,7 @@ public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Or
      * @param order     the id of the order whose production it is
      * @param step      the index of the step in the production's plan
      * @param start     the number of the first craft in the batch
-     * @param container the workshop's board or the machine, a key only: the items go into the production's silos or to its order
+     * @param container the workshop's board or the machine, a key only: the items go into the production's archives or to its order
      */
     record ProductionStep(UUID order, int step, int start, BlockPos container) implements CraftPurpose {
     }
@@ -72,9 +70,6 @@ public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Or
      * The saved map: the container, the order if the purpose names one, and the step and first craft for a production's step.
      */
     record Saved(BlockPos container, Optional<UUID> order, Optional<Integer> step, int start, boolean self) {
-        public Saved(BlockPos container, Optional<UUID> order, Optional<Integer> step, int start) {
-            this(container, order, step, start, false);
-        }
     }
 
     Codec<Saved> SAVED_CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -85,12 +80,7 @@ public sealed interface CraftPurpose permits CraftPurpose.Stock, CraftPurpose.Or
             Codec.BOOL.optionalFieldOf("self", false).forGetter(Saved::self)
     ).apply(instance, Saved::new));
 
-    /**
-     * Writes the map. Reads the map, or the bare position of a PRINCIPIA-4 run, which is a stock purpose.
-     */
-    Codec<CraftPurpose> CODEC = Codec.either(SAVED_CODEC, BlockPos.CODEC).xmap(
-            either -> either.map(CraftPurpose::fromSaved, Stock::new),
-            purpose -> Either.left(toSaved(purpose)));
+    Codec<CraftPurpose> CODEC = SAVED_CODEC.xmap(CraftPurpose::fromSaved, CraftPurpose::toSaved);
 
     StreamCodec<ByteBuf, CraftPurpose> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, CraftPurpose::container,

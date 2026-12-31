@@ -13,26 +13,28 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.ProductionCrafts;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveAccess;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * Carries the contents of the silos of a returning production to the storage. An idle golem with an empty pouch takes what the nearest silo of a
- * returning production holds, as far as the storage has room for it, see {@link Productions#returnFromSilo}. The items leave the silo and the
- * production's collected count with them, so they are neither reserved nor collected any more. The pouch's items are then leftovers: the storage takes
- * them back, see {@link ReturnLeftovers}, which goes first.
+ * Carries the contents of the slates of a returning production to the storage. An idle golem with an empty pouch walks to a standable spot in front
+ * of a slate column of a returning production and takes what it can reach, as far as the storage has room for it, see
+ * {@link Productions#returnFromSpot}. The items leave the slate and the production's collected count with them, so they are neither reserved nor
+ * collected any more. The pouch's items are then leftovers: the storage takes them back, see {@link ReturnLeftovers}, which goes first.
  * <p>
- * When the storage has no room for what the silos hold, nothing is taken: the golem reports no room, and tries again after a pause.
+ * When the storage has no room for what the slates hold, nothing is taken: the golem reports no room, and tries again after a pause.
  */
 public class ReturnProduction extends MoveToAndInteract {
 
@@ -47,16 +49,27 @@ public class ReturnProduction extends MoveToAndInteract {
 
     @Override
     protected ItemStack displayItem(ServerLevel level, GolemEntity golem, BlockPos target) {
+        if (ArchiveAccess.isAccessSpot(level, target)) {
+            return ArchiveAccess.displayItem(level, target);
+        }
         return blockItem(level, target);
     }
 
     @Override
     protected BlockPos approachPos(ServerLevel level, GolemEntity golem, BlockPos target) {
+        if (ArchiveAccess.isAccessSpot(level, target)) {
+            return target;
+        }
         return ContainerAccess.standBeside(level, golem, target);
     }
 
+    @Override
+    protected boolean mustStandOn(ServerLevel level, GolemEntity golem, BlockPos target) {
+        return ArchiveAccess.isAccessSpot(level, target) && ContainerAccess.isStandable(level, golem, target);
+    }
+
     /**
-     * The nearest loaded silo of a returning production of the golem's workshop that holds an item the storage has room for.
+     * The nearest standable spot in front of a slate of a returning production of the golem's workshop that holds an item the storage has room for.
      */
     @Override
     protected Optional<BlockPos> findTarget(ServerLevel level, GolemEntity golem) {
@@ -70,10 +83,23 @@ public class ReturnProduction extends MoveToAndInteract {
         }
 
         List<CraftContainer> containers = containersOf(level, golem);
-        return Productions.returningFor(level, workshop.get()).stream()
-                .flatMap(production -> silosOf(level, production).stream())
-                .filter(pos -> !isUnreachable(golem, pos) && this.roomFor(level, golem, pos, containers))
-                .min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
+        List<BlockPos> candidates = new ArrayList<>();
+        for (Production production : Productions.returningFor(level, workshop.get())) {
+            if (Productions.hasUnavailableArchive(level, production)) {
+                continue;
+            }
+            for (BlockPos slatePos : production.slates()) {
+                if (!level.isLoaded(slatePos) || !(level.getBlockEntity(slatePos) instanceof ArchiveSlateBlockEntity slate) || slate.used() <= 0) {
+                    continue;
+                }
+                for (BlockPos spot : ArchiveAccess.returnSpots(level, golem, slatePos, true)) {
+                    if (!isUnreachable(golem, spot) && this.roomFor(level, golem, spot, containers) && !candidates.contains(spot)) {
+                        candidates.add(spot);
+                    }
+                }
+            }
+        }
+        return candidates.stream().min(Comparator.comparingDouble(pos -> pos.distSqr(golem.blockPosition())));
     }
 
     @Override
@@ -87,11 +113,12 @@ public class ReturnProduction extends MoveToAndInteract {
     }
 
     /**
-     * Takes what the silo can give to the pouch: the items leave the silo, and the production's collected count goes down with them.
+     * Takes what the slate column in front of the spot can give to the pouch: the items leave the slates, and the production's collected count
+     * goes down with them.
      */
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
-        int moved = this.idle(golem) ? Productions.returnFromSilo(level, golem, pos, containersOf(level, golem)) : 0;
+        int moved = this.idle(golem) ? Productions.returnFromSpot(level, golem, pos, containersOf(level, golem)) : 0;
         if (moved == 0) {
             this.cooldown(golem);
         }
@@ -122,7 +149,7 @@ public class ReturnProduction extends MoveToAndInteract {
      * @return whether the golem is idle: no run, no load and an empty pouch
      */
     private boolean idle(GolemEntity golem) {
-        return golem.getCraftRun() == null && golem.getLoad() == null && golem.getPouch().isEmpty() && !ProductionCrafts.working(golem);
+        return golem.getCraftRun() == null && golem.getPouch().isEmpty() && !ProductionCrafts.working(golem);
     }
 
     private static List<CraftContainer> containersOf(ServerLevel level, GolemEntity golem) {
@@ -130,18 +157,9 @@ public class ReturnProduction extends MoveToAndInteract {
     }
 
     /**
-     * @return the loaded silos of the production that hold items
+     * @return whether the slates in front of the spot hold an item the storage has room for, as far as the pouch takes it
      */
-    private static List<BlockPos> silosOf(ServerLevel level, Production production) {
-        return production.silos().stream()
-                .filter(pos -> level.isLoaded(pos) && level.getBlockEntity(pos) instanceof SiloBlockEntity silo && silo.used() > 0)
-                .toList();
-    }
-
-    /**
-     * @return whether the silo at the position holds an item the storage has room for, as far as the pouch takes it
-     */
-    private static boolean roomFor(ServerLevel level, GolemEntity golem, BlockPos pos, List<CraftContainer> containers) {
-        return Productions.returnableFrom(level, golem, pos, containers);
+    private static boolean roomFor(ServerLevel level, GolemEntity golem, BlockPos spot, List<CraftContainer> containers) {
+        return Productions.returnableFromSpot(level, golem, spot, containers);
     }
 }

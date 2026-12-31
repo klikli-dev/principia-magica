@@ -8,11 +8,12 @@ import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopParts;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.client.WorldPickMode;
-import com.klikli_dev.principiamagica.content.golem.workshop.desk.PlanningDeskBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.ScribalOrreryBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.WaterClockBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfGeometry;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveBlock;
 import com.klikli_dev.principiamagica.content.seal.SealBlock;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopInfoRequest;
@@ -97,9 +98,10 @@ public final class WorkshopInfoClient {
             return false;
         }
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof TabletShelfBlock || state.getBlock() instanceof SiloBlock
-                || state.getBlock() instanceof WorkMatBlock || state.getBlock() instanceof PlanningDeskBlock
-                || state.getBlock() instanceof OrderBoardBlock || state.getBlock() instanceof SealBlock
+        return state.getBlock() instanceof TabletShelfBlock || state.getBlock() instanceof ArchiveBlock
+                || state.getBlock() instanceof WorkMatBlock || state.getBlock() instanceof ScribalOrreryBlock
+                || state.getBlock() instanceof WaterClockBlock || state.getBlock() instanceof OrderBoardBlock
+                || state.getBlock() instanceof SealBlock
                 || WorkshopParts.markable(state, false);
     }
 }

@@ -83,7 +83,7 @@ import java.util.function.Predicate;
 /**
  * Gametests of the crafting golem: keeping items in stock with one or two containers, tags and bucket remainders, sharing a storage without
  * overproducing, surplus that must settle, every stuck reason, the state through pickup, death, tablet swap and axiom removal, save and load in
- * each run stage, storage and crafting golems together, and old data that still decodes.
+ * each run stage, and storage and crafting golems together.
  * <p>
  * Stock targets are set in code: a sorted chest gets a Clay Seal with an Items entry and an amount, see {@link #sortedChest}.
  */
@@ -716,25 +716,15 @@ public class CraftingGameTests {
         helper.succeed();
     }
 
-    // --- old data and bounds ---
+    // --- bounds and damaged data ---
 
     /**
-     * Saved golem items from before the tablet, the pouch and the run decode with empty ones, and a saved run with a crafts count beyond the
-     * bound does not decode.
+     * A saved run with a crafts count beyond the bound or a broken stage does not decode.
      */
-    public static void oldGolemStorageDecodes(GameTestHelper helper) {
-        ItemStack hand = new ItemStack(Items.WHEAT, 3);
-        GolemStorage original = new GolemStorage(hand, ItemStack.EMPTY, List.of(), ItemStack.EMPTY, new CraftPouch(), Optional.empty());
+    public static void golemStorageRejectsBrokenRun(GameTestHelper helper) {
+        GolemStorage original = new GolemStorage(new ItemStack(Items.WHEAT, 3), ItemStack.EMPTY, List.of(), ItemStack.EMPTY, new CraftPouch(),
+                Optional.empty(), 0, false, Optional.empty(), Optional.empty());
         Tag encoded = GolemStorage.CODEC.encodeStart(NbtOps.INSTANCE, original).getOrThrow();
-        CompoundTag old = ((CompoundTag) encoded).copy();
-        old.remove("tablet");
-        old.remove("pouch");
-        old.remove("run");
-
-        GolemStorage decoded = GolemStorage.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
-        helper.assertTrue(ItemStack.matches(decoded.hand(), hand), "The hand should decode from an old golem item");
-        helper.assertTrue(decoded.tablet().isEmpty() && decoded.pouch().isEmpty() && decoded.run().isEmpty(), "The new fields should default to empty");
-
         CompoundTag badRun = ((CompoundTag) encoded).copy();
         CompoundTag run = new CompoundTag();
         run.put("stage", GolemStorage.CODEC.encodeStart(NbtOps.INSTANCE, original).getOrThrow());
@@ -743,47 +733,7 @@ public class CraftingGameTests {
         helper.succeed();
     }
 
-    /**
-     * A shared storage saved before claims existed decodes without claims.
-     */
-    public static void oldSharedStorageDecodesWithoutClaims(GameTestHelper helper) {
-        SharedStorages data = new SharedStorages();
-        UUID storage = UUID.randomUUID();
-        UUID member = UUID.randomUUID();
-        data.create(storage, helper.getLevel().dimension(), List.of(), member);
-        ListTag encoded = (ListTag) SharedStorages.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
-        for (Tag entry : encoded) {
-            ((CompoundTag) entry).remove("claims");
-        }
-
-        SharedStorages decoded = SharedStorages.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
-        helper.assertTrue(decoded.claims(storage).isEmpty(), "A storage saved without claims should have none");
-        helper.assertTrue(decoded.members(storage).contains(member), "The member should still be listed");
-        helper.succeed();
-    }
-
-    /**
-     * A saved stock list of any length and value decodes into eighteen entries, each between zero and the stock limit.
-     */
-    public static void stockListIsBoundedOnDecode(GameTestHelper helper) {
-        SealConfig.ItemsSettings config = stock(new Item[]{Items.TORCH});
-        CompoundTag tag = (CompoundTag) SealConfig.ItemsSettings.CODEC.encodeStart(NbtOps.INSTANCE, config).getOrThrow();
-        ListTag stocks = new ListTag();
-        stocks.add(IntTag.valueOf(-5));
-        stocks.add(IntTag.valueOf(999_999));
-        for (int index = 0; index < 40; index++) {
-            stocks.add(IntTag.valueOf(7));
-        }
-        tag.put("stock", stocks);
-
-        SealConfig.ItemsSettings decoded = SealConfig.ItemsSettings.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
-        helper.assertTrue(decoded.filters(), "A seal saved with a legacy stock field still filters");
-        helper.assertTrue(ItemStack.isSameItem(SealConfig.itemSlots(decoded.items()).getFirst(), new ItemStack(Items.TORCH)),
-                "The item filter entry is preserved");
-        helper.succeed();
-    }
-
-    /**
+            /**
      * Changing or clearing an item filter entry updates only the filter list (no stock target exists on seals).
      */
     public static void stockFollowsItsEntry(GameTestHelper helper) {
@@ -1064,7 +1014,7 @@ public class CraftingGameTests {
 
     /**
      * When a golem loses the crafting axiom, its tablet is returned to the player (or dropped at the golem if there is no player or no room), and
-     * the tablet slot is inactive without a crafting axiom. Existing saved golems holding a tablet without a crafting axiom also release it on tick.
+     * the tablet slot is inactive without a crafting axiom. A golem holding a tablet without a crafting axiom releases it on tick.
      */
     public static void tabletRetrievableWithoutCraftingAxiom(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
@@ -1093,7 +1043,7 @@ public class CraftingGameTests {
         drops.forEach(ItemEntity::discard);
         droppedGolem.discard();
 
-        // A golem that somehow holds a tablet without a crafting axiom (e.g. an older save) releases it on tick.
+        // A golem changed outside installJob/takeJob may hold a tablet without a crafting axiom and releases it on tick.
         GolemEntity savedGolem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
         savedGolem.setSpec(savedGolem.getSpec().withoutJob());
         savedGolem.tick();
@@ -1101,7 +1051,7 @@ public class CraftingGameTests {
         List<ItemEntity> savedDrops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, savedGolem.getBoundingBox().inflate(3),
                 entity -> entity.getItem().is(ItemRegistry.RECIPE_TABLET.get()));
         helper.assertTrue(savedDrops.size() == 1 && savedDrops.getFirst().getItem().getCount() == 1,
-                "Expected one dropped tablet from legacy non-crafting golem, got " + savedDrops.size());
+                "Expected one dropped tablet from a non-crafting golem, got " + savedDrops.size());
         savedDrops.forEach(ItemEntity::discard);
         savedGolem.discard();
 
@@ -1163,30 +1113,4 @@ public class CraftingGameTests {
         });
     }
 
-    /**
-     * A PRINCIPIA-4 run, read with a blank pattern, takes the pattern of the golem's own tablet when that tablet still makes the run's result. A
-     * run whose result the golem's tablet does not make ends, and so does a run of a golem with no written tablet.
-     */
-    public static void legacyRunTakesItsPatternFromTheGolem(GameTestHelper helper) {
-        StorageGameTests.buildFloor(helper);
-        CraftRun legacy = CraftRun.CODEC.parse(NbtOps.INSTANCE, CodecGameTests.parseNbt(
-                "{crafts:2,purpose:[I;1,2,3],result:{count:4,id:\"minecraft:torch\"},stage:0}")).getOrThrow();
-        helper.assertTrue(legacy.tablet().orElseThrow().isBlankPattern(), "A PRINCIPIA-4 run reads with a blank pattern, it is " + legacy.tablet());
-
-        GolemEntity golem = craftingGolem(helper, GOLEM_POS, List.of(), torchTablet(helper));
-        golem.setCraftRun(legacy);
-        PrincipiaMagicaRegistries.GOLEM_JOB.get(CraftingJob.KEY).orElseThrow().value().setupProblem(helper.getLevel(), golem);
-        CraftRun repaired = golem.getCraftRun();
-        helper.assertTrue(repaired != null && !repaired.tablet().orElseThrow().isBlankPattern() && repaired.tablet().orElseThrow().recipe().isPresent(),
-                "The legacy run should take the golem's pattern, it is " + repaired);
-        helper.assertTrue(repaired != null && repaired.result().is(Items.TORCH) && repaired.crafts() == 2,
-                "The legacy run keeps its result and crafts, it is " + repaired);
-
-        GolemEntity blank = craftingGolem(helper, SECOND_GOLEM_POS, List.of(), new ItemStack(ItemRegistry.RECIPE_TABLET.get()));
-        blank.setCraftRun(legacy);
-        PrincipiaMagicaRegistries.GOLEM_JOB.get(CraftingJob.KEY).orElseThrow().value().setupProblem(helper.getLevel(), blank);
-        helper.assertTrue(blank.getCraftRun() == null, "A legacy run of a golem without a written tablet should end");
-        helper.succeed();
     }
-
-}

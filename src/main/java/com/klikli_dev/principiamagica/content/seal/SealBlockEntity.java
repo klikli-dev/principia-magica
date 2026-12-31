@@ -121,8 +121,8 @@ public class SealBlockEntity extends BlockEntity implements MenuProvider {
 
         BlockState state = this.getBlockState();
         SealDisplay next = SealDisplay.of(this.config, this.level, supportHandler(this.level, this.worldPosition, state));
-        // The more mark and the inverted badge are part of the model, so they are block states. Both are set in one update, and a seal whose
-        // display did not change still gets them, so seals placed before a block state existed pick it up at the next refresh.
+        // The more mark and the inverted badge are part of the model, so they are block states. Both are set in one update, even when the display
+        // did not change; only the item seal has the inverted property.
         BlockState updated = state.setValue(SealBlock.MORE, next.more());
         if (state.hasProperty(SealBlock.INVERTED)) {
             updated = updated.setValue(SealBlock.INVERTED, next.inverted());

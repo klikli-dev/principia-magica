@@ -179,7 +179,7 @@ public class WorkshopChooseGameTests {
         Connected connected = connect(helper);
         List<Order> orders = new ArrayList<>();
         for (int i = 0; i < 64; i++) {
-            orders.add(new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L));
+            orders.add(new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L, false));
         }
         Workshops.of(connected.level()).update(connected.workshop(), current -> current.withOrders(orders));
         long scans64 = scansOfOneChoice(connected);

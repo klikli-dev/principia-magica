@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Looks at the built parts of the workshops: a shelf, a silo, a work mat or a planning desk whose loaded position no longer holds a block of its kind
+ * Looks at the built parts of the workshops: a shelf, an archive, a work mat or a scribal orrery whose loaded position no longer holds a block of its kind
  * leaves its workshop, see {@link WorkshopParts#broken}. Each part is looked at once in every {@link WorkshopParts#LOOK_TICKS} ticks, at a phase of its
  * own, so the looks of the parts do not all fall on the same tick. A part at an unloaded position is never looked at as broken.
  * <p>

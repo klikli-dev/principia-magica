@@ -57,7 +57,7 @@ public final class ProductionFaultGameTests {
      * Relative positions one block above the bottom of the nether: the test area is below the nether's build height, so the dimension tests use these,
      * whose absolute height is the nether's too.
      */
-    private static final BlockPos HIGH_SILO = new BlockPos(0, 60, 0);
+    private static final BlockPos HIGH_ARCHIVE = new BlockPos(0, 60, 0);
     private static final BlockPos HIGH_BOARD = new BlockPos(2, 60, 0);
     private static final BlockPos HIGH_CHEST = new BlockPos(4, 60, 0);
 
@@ -82,7 +82,7 @@ public final class ProductionFaultGameTests {
      * An order that is on a workshop's board, for the productions that are put by hand.
      */
     private static Order fakeOrder() {
-        return new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 0L);
+        return new Order(UUID.randomUUID(), new ItemStack(Items.CHEST), 1, 0, Optional.empty(), Optional.empty(), 0L, false);
     }
 
     /**
@@ -93,11 +93,11 @@ public final class ProductionFaultGameTests {
     }
 
     /**
-     * The workshop's silo and mat, and a started chest production of two logs, as the start tests build it.
+     * The workshop's archive and mat, and a started chest production of two logs, as the start tests build it.
      */
     private static ProductionStartGameTests.Scene startedChest(GameTestHelper helper, Order[] order) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         order[0] = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(order[0]).start() == Start.STARTED, "The first chest starts");
@@ -105,26 +105,27 @@ public final class ProductionFaultGameTests {
     }
 
     /**
-     * Dimensions: a production of the overworld is resolved by the overworld only. The nether has a loaded chunk with no silo at the production's
-     * silo position: the production must not end because of it.
+     * Dimensions: a production of the overworld is resolved by the overworld only. The nether has a loaded chunk with no archive at the production's
+     * archive position: the production must not end because of it.
      */
     public static void otherDimensionDoesNotEndTheProduction(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerLevel nether = nether(helper);
-        WorkshopBuiltPartsGameTests.placeSilo(helper, HIGH_SILO);
-        BlockPos silo = helper.absolutePos(HIGH_SILO);
+        WorkshopBuiltPartsGameTests.placeArchiveWall(helper, HIGH_ARCHIVE);
+        BlockPos index = helper.absolutePos(HIGH_ARCHIVE);
+        BlockPos slate = helper.absolutePos(HIGH_ARCHIVE.above());
         BlockPos board = helper.absolutePos(HIGH_BOARD);
-        // Both are loaded in the nether too: then the nether would see the overworld's silo as gone, if it resolved the production
-        nether.getChunkAt(silo);
+        // Both are loaded in the nether too: then the nether would see the overworld's wall as gone, if it resolved the production
+        nether.getChunkAt(index);
         nether.getChunkAt(board);
 
         UUID workshop = UUID.randomUUID();
         Order order = fakeOrder();
-        // The silo is a part of the workshop: a silo that is not linked is unlinked, and a production that holds one returns, see Productions.resolve
+        // The wall index is a part of the workshop: an archive wall that is not linked is unlinked, and a production that holds its slate returns, see Productions.resolve
         Workshops.of(level).put(Workshop.empty(workshop).withBoard(Optional.of(GlobalPos.of(level.dimension(), board))).withOrders(List.of(order))
-                .withParts(List.of(new WorkshopPart(silo, PartKind.SILO, Optional.empty()))));
-        Workshops.of(level).putProduction(new Production(order.id(), workshop, UUID.randomUUID(), logsPlan(), Production.Stage.COLLECTING,
-                List.of(silo), List.of()));
+                .withParts(List.of(new WorkshopPart(index, PartKind.ARCHIVE, Optional.empty()))));
+        Workshops.of(level).putProduction(new Production(order.id(), workshop, UUID.randomUUID(), logsPlan(), Production.Stage.CRAFTING,
+                List.of(slate), List.of(), List.of(), List.of(), List.of()));
 
         Productions.resolveAll(nether);
         boolean kept = Productions.of(level, order.id()).isPresent();
@@ -138,15 +139,15 @@ public final class ProductionFaultGameTests {
     }
 
     /**
-     * Dimensions: the places of a workshop are its own desks. Two desks in the overworld make two places, whatever level counts them.
+     * Dimensions: the places of a workshop are its own orrery and the water clocks around it. Two places in the overworld stay two, whatever level counts
+     * them.
      */
     public static void placesAreTheDesksOfTheWorkshopsLevel(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkDesk(helper, scene, DESK_POS);
-        ProductionStartGameTests.linkDesk(helper, scene, DESK_TWO_POS);
-        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 2, "Two desks are two places in the overworld");
+        ProductionStartGameTests.addParallelOrder(helper, scene);
+        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 2, "An orrery and a water clock are two places in the overworld");
         helper.assertTrue(Productions.placesOf(nether(helper), scene.workshop()) == 2,
-                "The nether counts the workshop's desks in the overworld, got " + Productions.placesOf(nether(helper), scene.workshop()));
+                "The nether counts the workshop's orrery and water clock in the overworld, got " + Productions.placesOf(nether(helper), scene.workshop()));
         helper.succeed();
     }
 
@@ -169,7 +170,7 @@ public final class ProductionFaultGameTests {
                 .withBoard(Optional.of(GlobalPos.of(level.dimension(), helper.absolutePos(HIGH_BOARD))))
                 .withLinks(links));
         UUID order = UUID.randomUUID();
-        Workshops.of(level).putProduction(new Production(order, workshop, workshop, logsPlan(), Production.Stage.COLLECTING, List.of(), List.of()));
+        Workshops.of(level).putProduction(new Production(order, workshop, workshop, logsPlan(), Production.Stage.CRAFTING, List.of(), List.of(), List.of(), List.of(), List.of()));
 
         ItemStack log = new ItemStack(Items.OAK_LOG);
         List<CraftContainer> overworldContainers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
@@ -206,7 +207,7 @@ public final class ProductionFaultGameTests {
      */
     public static void missingIsAskedAgainWhenTheItemsArrive(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper);
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(Productions.ask(scene.level(), scene.workshop(), order).start() == Start.MISSING, "Without logs the chest is missing");
@@ -220,35 +221,38 @@ public final class ProductionFaultGameTests {
     }
 
     /**
-     * Refusals: a refused NO_PARTS is asked again once the silo is linked.
+     * Refusals: a refused NO_PARTS is asked again once the archive is linked.
      */
-    public static void noPartsIsAskedAgainAfterTheSiloIsLinked(GameTestHelper helper) {
+    public static void noPartsIsAskedAgainAfterTheArchiveIsLinked(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
         ProductionStartGameTests.linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
-        helper.assertTrue(Productions.ask(scene.level(), scene.workshop(), order).start() == Start.NO_PARTS, "Without a silo there are no parts");
+        helper.assertTrue(Productions.ask(scene.level(), scene.workshop(), order).start() == Start.NO_PARTS, "Without an archive there are no parts");
 
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         helper.runAfterDelay(SECOND + 5, () -> {
             Productions.Result result = Productions.ask(scene.level(), scene.workshop(), order);
-            helper.assertTrue(result.start() == Start.STARTED, "With the silo linked the chest starts, got " + result);
+            helper.assertTrue(result.start() == Start.STARTED, "With the archive linked the chest starts, got " + result);
             helper.succeed();
         });
     }
 
     /**
-     * Refusals: a refused NO_SILO_SPACE is asked again once the owner of the silo has ended.
+     * Refusals: a refused NO_ARCHIVE_SPACE is asked again once the owner of the archive has ended.
      */
-    public static void noSiloSpaceIsAskedAgainAfterTheOwnerEnds(GameTestHelper helper) {
+    public static void noArchiveSpaceIsAskedAgainAfterTheOwnerEnds(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 4));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
-        ProductionStartGameTests.linkDesk(helper, scene, DESK_POS);
-        ProductionStartGameTests.linkDesk(helper, scene, DESK_TWO_POS);
+        ProductionStartGameTests.addParallelOrder(helper, scene);
         Order first = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(first).start() == Start.STARTED, "The first chest starts");
+        // The first order owns one slate; the other two hold items without an owner, so the wall has no free slate
+        ProductionStartGameTests.archiveSlate(helper).owner().orElseThrow();
+        ArchiveTestSupport.slateAt(helper, new BlockPos(8, 3, 0).east()).insert(new ItemStack(Items.DIRT), 1);
+        ArchiveTestSupport.slateAt(helper, new BlockPos(8, 2, 0).east()).insert(new ItemStack(Items.DIRT), 1);
         Order second = scene.order(new ItemStack(Items.CHEST), 1);
-        helper.assertTrue(Productions.ask(scene.level(), scene.workshop(), second).start() == Start.NO_SILO_SPACE, "The silo is owned by the first");
+        helper.assertTrue(Productions.ask(scene.level(), scene.workshop(), second).start() == Start.NO_ARCHIVE_SPACE, "The wall has no free slate");
 
         Productions.end(scene.level(), first.id());
         helper.runAfterDelay(SECOND + 5, () -> {
@@ -263,7 +267,7 @@ public final class ProductionFaultGameTests {
      */
     public static void busyIsAskedAgainAfterTheClaimEnds(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         UUID workshop = scene.workshop().id();
@@ -281,15 +285,15 @@ public final class ProductionFaultGameTests {
     }
 
     /**
-     * Refusals: a change is seen at once, but an order is planned at most once a second. A silo linked after a refusal is seen a second later.
+     * Refusals: a change is seen at once, but an order is planned at most once a second. An archive linked after a refusal is seen a second later.
      */
     public static void changesAreSeenAtMostOncePerSecond(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
         ProductionStartGameTests.linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
-        helper.assertTrue(Productions.ask(scene.level(), scene.workshop(), order).start() == Start.NO_PARTS, "Without a silo there are no parts");
+        helper.assertTrue(Productions.ask(scene.level(), scene.workshop(), order).start() == Start.NO_PARTS, "Without an archive there are no parts");
 
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         int before = Productions.plans();
         helper.assertTrue(Productions.ask(scene.level(), scene.workshop(), order).start() == Start.NO_PARTS,
                 "Within the second the refusal is kept");
@@ -364,7 +368,7 @@ public final class ProductionFaultGameTests {
         for (Item item : kinds) {
             raw.add(new Amount(new ItemStack(item), 3));
         }
-        Production production = new Production(UUID.randomUUID(), scene.id(), scene.id(), plan(raw), Production.Stage.COLLECTING, List.of(), List.of());
+        Production production = new Production(UUID.randomUUID(), scene.id(), scene.id(), plan(raw), Production.Stage.CRAFTING, List.of(), List.of(), List.of(), List.of(), List.of());
         Workshops.of(level).putProduction(production);
 
         List<CraftContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
@@ -398,7 +402,7 @@ public final class ProductionFaultGameTests {
         List<ContainerLink> links = List.of(StorageGameTests.link(helper, OWN_CHEST_POS, ContainerRole.BOTH));
         Workshops.of(level).setLinks(scene.id(), links);
         Workshops.of(level).putProduction(new Production(UUID.randomUUID(), scene.id(), scene.id(), plan(List.of(new Amount(pickaxe, 1))),
-                Production.Stage.COLLECTING, List.of(), List.of()));
+                Production.Stage.CRAFTING, List.of(), List.of(), List.of(), List.of(), List.of()));
 
         List<CraftContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
         helper.assertTrue(containers.size() == 1, "One chest of the storage");
@@ -421,7 +425,7 @@ public final class ProductionFaultGameTests {
         List<ContainerLink> links = List.of(StorageGameTests.link(helper, OWN_CHEST_POS, ContainerRole.BOTH));
         Workshops.of(level).setLinks(scene.id(), links);
         Workshops.of(level).putProduction(new Production(UUID.randomUUID(), scene.id(), scene.id(), plan(List.of(new Amount(named, 1))),
-                Production.Stage.COLLECTING, List.of(), List.of()));
+                Production.Stage.CRAFTING, List.of(), List.of(), List.of(), List.of(), List.of()));
 
         CraftContainer container = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked().get(0);
         helper.assertTrue(Productions.reservedAt(level, container, named) == 1, "The named pickaxe is reserved");

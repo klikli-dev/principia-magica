@@ -1,0 +1,481 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index_unformed"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_left"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "true",
+        "frame_left": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_right"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "true",
+        "frame_right": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "true",
+        "frame_bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top_left"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "true",
+        "frame_left": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top_right"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "true",
+        "frame_right": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom_left"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "true",
+        "frame_bottom": "true",
+        "frame_left": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom_right"
+      },
+      "when": {
+        "facing": "north",
+        "formed": "true",
+        "frame_bottom": "true",
+        "frame_right": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index_glow"
+      },
+      "when": {
+        "active": "true",
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index_unformed",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_left",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "true",
+        "frame_left": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_right",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "true",
+        "frame_right": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "true",
+        "frame_bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top_left",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "true",
+        "frame_left": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top_right",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "true",
+        "frame_right": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom_left",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "true",
+        "frame_bottom": "true",
+        "frame_left": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom_right",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "formed": "true",
+        "frame_bottom": "true",
+        "frame_right": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index_glow",
+        "y": 90
+      },
+      "when": {
+        "active": "true",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index_unformed",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_left",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "true",
+        "frame_left": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_right",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "true",
+        "frame_right": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "true",
+        "frame_bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top_left",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "true",
+        "frame_left": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top_right",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "true",
+        "frame_right": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom_left",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "true",
+        "frame_bottom": "true",
+        "frame_left": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom_right",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "formed": "true",
+        "frame_bottom": "true",
+        "frame_right": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index_glow",
+        "y": 180
+      },
+      "when": {
+        "active": "true",
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index_unformed",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_left",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "true",
+        "frame_left": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_right",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "true",
+        "frame_right": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "true",
+        "frame_bottom": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top_left",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "true",
+        "frame_left": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_top_right",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "true",
+        "frame_right": "true",
+        "frame_top": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom_left",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "true",
+        "frame_bottom": "true",
+        "frame_left": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_frame_bottom_right",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "formed": "true",
+        "frame_bottom": "true",
+        "frame_right": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/archive_index_glow",
+        "y": 270
+      },
+      "when": {
+        "active": "true",
+        "facing": "west"
+      }
+    }
+  ]
+}

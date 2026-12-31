@@ -23,12 +23,14 @@ public class PlanningEntry extends PrincipiaEntryProvider {
     @Override
     protected void generatePages() {
         this.scribePage("scribe", "one step after another");
-        this.notebookPage("notebook", "Golems craft what an order is missing, step by step. Without a planning desk they follow two steps: the missing ingredients, then the item. A linked planning desk lets them follow three. Each further desk lets one more such order run at a time. Studying the matter lets a desk carry longer plans.");
+        this.notebookPage("notebook", "Golems craft what an order is missing, step by step. Without a scribal orrery they follow two steps: the missing ingredients, then the item. Raw ingredients stay in storage, so the Slate Archive holds only crafted intermediates, surplus and waiting results. A workshop needs a linked archive wall and a work mat for this. A linked scribal orrery lets plans go three steps deep; studying the matter lets it carry deeper plans.");
+        this.craftingTab("orrery", "Scribal Orrery", "scribal_orrery");
+        this.craftingTab("clock", "Water Clock", "water_clock");
         this.stage("planning", s -> s
                 .fact(PrincipiaResearch.GOLEM_PLANNING)
                 .title("Learn to plan in steps")
-                .icon(ItemRegistry.PLANNING_DESK.get()));
-        this.notebookPage("learned", "Golems of your workshops that have a planning desk now follow plans of up to five steps. The workshop remembers this while you are away.");
+                .icon(ItemRegistry.SCRIBAL_ORRERY.get()));
+        this.notebookPage("learned", "Your workshops' scribal orreries now plan up to five steps deep. Astrolabe rings placed around an orrery add one depth each, but your research caps how deep an orrery can plan. Water clocks on the floor around the orrery add parallel orders, and a mirrored pair of clocks or rings adds one more of its kind. The workshop remembers this while you are away.");
     }
 
     @Override
@@ -43,7 +45,7 @@ public class PlanningEntry extends PrincipiaEntryProvider {
 
     @Override
     protected BookIconModel entryIcon() {
-        return BookIconModel.create(ItemRegistry.PLANNING_DESK.get());
+        return BookIconModel.create(ItemRegistry.SCRIBAL_ORRERY.get());
     }
 
     @Override

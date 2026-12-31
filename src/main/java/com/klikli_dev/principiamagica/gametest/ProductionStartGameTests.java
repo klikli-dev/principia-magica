@@ -16,7 +16,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.OrderMessages;
 import com.klikli_dev.principiamagica.content.golem.workshop.PartKind;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Result;
-import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Space;
+import com.klikli_dev.principiamagica.content.golem.workshop.Productions.WallSpace;
 import com.klikli_dev.principiamagica.content.golem.workshop.Productions.Start;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
@@ -27,7 +27,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.BoardSnapshots;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopSnapshot;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -53,15 +53,15 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The start of a production: what the golems check before they plan one, in that order, and what a started production owns. The silos are chosen with
- * the fewest of them, then the least waste; no silo has two owners; and the places follow the planning desks.
+ * The start of a production: what the golems check before they plan one, in that order, and what a started production owns. The archives are chosen with
+ * the fewest of them, then the least waste; no archive has two owners; and the places follow the scribal orreries.
  */
 public final class ProductionStartGameTests {
 
     private static final BlockPos GOLEM_POS = new BlockPos(0, 2, 0);
     private static final BlockPos CHEST_POS = new BlockPos(2, 2, 0);
     private static final BlockPos BOARD_POS = new BlockPos(4, 2, 0);
-    private static final BlockPos SILO_POS = new BlockPos(8, 2, 0);
+    private static final BlockPos ARCHIVE_POS = new BlockPos(8, 2, 0);
     private static final BlockPos MAT_POS = new BlockPos(8, 2, 2);
     private static final BlockPos DESK_POS = new BlockPos(8, 2, 4);
     private static final BlockPos DESK_TWO_POS = new BlockPos(8, 2, 6);
@@ -82,7 +82,7 @@ public final class ProductionStartGameTests {
         }
 
         Order order(ItemStack result, int amount) {
-            return new Order(UUID.randomUUID(), result, amount, 0, Optional.empty(), Optional.empty(), 0L);
+            return new Order(UUID.randomUUID(), result, amount, 0, Optional.empty(), Optional.empty(), 0L, false);
         }
 
         Result tryStart(Order order) {
@@ -144,12 +144,12 @@ public final class ProductionStartGameTests {
     }
 
     /**
-     * Links the silo as a part of the scene's workshop.
+     * Links the archive wall as a part of the scene's workshop.
      */
-    static void linkSilo(GameTestHelper helper, Scene scene) {
-        WorkshopBuiltPartsGameTests.placeSilo(helper, SILO_POS);
-        helper.assertTrue(WorkshopBoards.togglePart(scene.player(), scene.level(), scene.board(), helper.absolutePos(SILO_POS), scene.golem())
-                == WorkshopBoards.PartResult.LINKED, "The silo links");
+    static void linkArchive(GameTestHelper helper, Scene scene) {
+        WorkshopBuiltPartsGameTests.placeArchiveWall(helper, ARCHIVE_POS);
+        helper.assertTrue(WorkshopBoards.togglePart(scene.player(), scene.level(), scene.board(), helper.absolutePos(ARCHIVE_POS), scene.golem())
+                == WorkshopBoards.PartResult.LINKED, "The archive links");
     }
 
     /**
@@ -162,58 +162,80 @@ public final class ProductionStartGameTests {
     }
 
     /**
-     * Links a planning desk at the position as a part of the scene's workshop.
+     * Links a scribal orrery at the position as a part of the scene's workshop.
      */
     static void linkDesk(GameTestHelper helper, Scene scene, BlockPos pos) {
-        helper.setBlock(pos, BlockRegistry.PLANNING_DESK.get());
+        helper.setBlock(pos, BlockRegistry.SCRIBAL_ORRERY.get());
         helper.assertTrue(WorkshopBoards.togglePart(scene.player(), scene.level(), scene.board(), helper.absolutePos(pos), scene.golem())
-                == WorkshopBoards.PartResult.LINKED, "The desk links");
+                == WorkshopBoards.PartResult.LINKED, "The orrery links");
     }
 
     /**
-     * @return the position of the scene's first or second planning desk
+     * Places a water clock around the scene's orrery. Water clocks are not linked parts; the orrery counts them around itself.
+     */
+    static void placeClock(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, BlockRegistry.WATER_CLOCK.get());
+    }
+
+    /**
+     * Places an astrolabe ring around the scene's orrery.
+     */
+    static void placeRing(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, BlockRegistry.ASTROLABE_RING.get());
+    }
+
+    /**
+     * @return the position of the scene's first or second planning spot
      */
     static BlockPos deskPos(int index) {
         return index == 0 ? DESK_POS : DESK_TWO_POS;
     }
 
-    static SiloBlockEntity silo(GameTestHelper helper) {
-        return SiloGameTests.silo(helper, SILO_POS);
+    /**
+     * Places two water clocks beside the scene's first orrery so it allows two parallel orders.
+     */
+    static void addParallelOrder(GameTestHelper helper, Scene scene) {
+        linkDesk(helper, scene, DESK_POS);
+        placeClock(helper, DESK_POS.offset(1, 0, 0));
+    }
+
+    static ArchiveSlateBlockEntity archiveSlate(GameTestHelper helper) {
+        return ArchiveTestSupport.firstSlate(helper, ARCHIVE_POS);
     }
 
     /**
-     * With the feature off nothing changes: the start is refused as disabled, no production is kept, and the silo stays unowned.
+     * With the feature off nothing changes: the start is refused as disabled, no production is kept, and the archive stays unowned.
      */
     public static void startIsOffWithoutTheFeature(GameTestHelper helper) {
         Scene scene = scene(helper, false, CraftingGameTests.torchTablet(helper), new ItemStack(Items.OAK_LOG, 2));
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(order).start() == Start.DISABLED, "A workshop without the feature is refused, got " + scene.tryStart(order));
         helper.assertTrue(Productions.of(scene.level(), order.id()).isEmpty(), "No production is kept");
-        helper.assertTrue(silo(helper).owner().isEmpty(), "The silo stays unowned");
+        helper.assertTrue(archiveSlate(helper).owner().isEmpty(), "The archive stays unowned");
         helper.succeed();
     }
 
     /**
-     * A start needs a silo and a mat: without a silo it is NO_PARTS, and with a silo but no mat it is NO_PARTS too; with both it starts.
+     * A start needs an archive and a mat: without an archive it is NO_PARTS, and with an archive but no mat it is NO_PARTS too; with both it starts.
      */
-    public static void startNeedsASiloAndAMat(GameTestHelper helper) {
+    public static void startNeedsAnArchiveAndAMat(GameTestHelper helper) {
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
-        helper.assertTrue(scene.tryStart(order).start() == Start.NO_PARTS, "Without a silo nothing starts");
+        helper.assertTrue(scene.tryStart(order).start() == Start.NO_PARTS, "Without an archive nothing starts");
 
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         helper.assertTrue(scene.tryStart(order).start() == Start.NO_PARTS, "Without a mat nothing starts");
 
         linkMat(helper, scene);
-        helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "With a silo and a mat the chest starts, got " + scene.tryStart(order));
+        helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "With an archive and a mat the chest starts, got " + scene.tryStart(order));
         helper.succeed();
     }
 
     /**
      * One crafting golem and one chest with logs, linked by a single stylus click: the click links it as both, so the golem takes the log from
-     * it, crafts sticks through the workshop's silo and mat, and puts the sticks back into the same chest, leaving its pouch empty.
+     * it, crafts sticks through the workshop's archive and mat, and puts the sticks back into the same chest, leaving its pouch empty.
      */
     public static void singleStylusClickLinksChestForSticksOrder(GameTestHelper helper) {
         StorageGameTests.buildFloor(helper);
@@ -239,14 +261,14 @@ public final class ProductionStartGameTests {
         helper.assertTrue(links.size() == 1 && links.getFirst().pos().equals(chest) && links.getFirst().role() == ContainerRole.BOTH,
                 "A single stylus click should link the chest as both, got " + links);
 
-        linkSilo(helper, new Scene(level, golem, player, board, id));
+        linkArchive(helper, new Scene(level, golem, player, board, id));
         linkMat(helper, new Scene(level, golem, player, board, id));
-        // Floor around the silo and mat, as in the broken-silo scene, so the golem can reach them
-        for (BlockPos pos : BlockPos.betweenClosed(SILO_POS.offset(0, -1, 0), SILO_POS.offset(1, -1, 7))) {
+        // Floor around the archive and mat, as in the broken-archive scene, so the golem can reach them
+        for (BlockPos pos : BlockPos.betweenClosed(ARCHIVE_POS.offset(0, -1, 0), ARCHIVE_POS.offset(1, -1, 7))) {
             helper.setBlock(pos, Blocks.STONE);
         }
 
-        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.STICK), 4, 0, Optional.of(chest), Optional.empty(), 0L);
+        Order order = new Order(UUID.randomUUID(), new ItemStack(Items.STICK), 4, 0, Optional.of(chest), Optional.empty(), 0L, false);
         Workshops.of(level).update(id, workshop -> workshop.withOrders(List.of(order)));
         helper.assertTrue(Productions.tryStart(level, Workshops.of(level).get(id).orElseThrow(), order).start() == Start.STARTED,
                 "The sticks order starts");
@@ -263,7 +285,7 @@ public final class ProductionStartGameTests {
      */
     public static void singleStepCoveredIsNotNeeded(GameTestHelper helper) {
         Scene scene = scene(helper, true, CraftingGameTests.torchTablet(helper), new ItemStack(Items.COAL, 8), new ItemStack(Items.STICK, 2));
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         linkMat(helper, scene);
         helper.assertTrue(scene.tryStart(scene.order(new ItemStack(Items.TORCH), 4)).start() == Start.NOT_NEEDED,
                 "Torches are made in one step from the chest, so no production starts");
@@ -275,7 +297,7 @@ public final class ProductionStartGameTests {
      */
     public static void missingItemsAreMissing(GameTestHelper helper) {
         Scene scene = chestScene(helper);
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         linkMat(helper, scene);
         helper.assertTrue(scene.tryStart(scene.order(new ItemStack(Items.CHEST), 1)).start() == Start.MISSING,
                 "A chest without logs in the storage is missing");
@@ -287,7 +309,7 @@ public final class ProductionStartGameTests {
      */
     public static void hugeAmountIsTooLarge(GameTestHelper helper) {
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         linkMat(helper, scene);
         helper.assertTrue(scene.tryStart(scene.order(new ItemStack(Items.CHEST), 4096)).start() == Start.TOO_LARGE,
                 "4096 chests are beyond the plan's bounds");
@@ -295,41 +317,58 @@ public final class ProductionStartGameTests {
     }
 
     /**
-     * The places are one without a desk, and one per linked and loaded desk beyond that: 0 desks give 1 place, 1 desk gives 1, and 2 desks give 2.
+     * The places are one without an orrery, one with a loaded orrery, and one more for each water clock around it; a second orrery does not add.
      */
     public static void placesFollowTheDesks(GameTestHelper helper) {
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 1, "Without a desk there is one place");
+        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 1, "Without an orrery there is one place");
         linkDesk(helper, scene, DESK_POS);
-        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 1, "One desk is one place");
+        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 1, "One orrery alone is one place");
+        placeClock(helper, DESK_POS.offset(1, 0, 0));
+        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 2, "A water clock adds one parallel order");
+        placeClock(helper, DESK_POS.offset(-1, 0, 0));
+        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 4,
+                "A mirrored pair adds one extra on top of the two water clocks");
         linkDesk(helper, scene, DESK_TWO_POS);
-        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 2, "Two desks are two places");
+        helper.assertTrue(Productions.placesOf(scene.level(), scene.workshop()) == 4,
+                "A second orrery does not add: the strongest one counts");
         helper.succeed();
     }
 
     /**
-     * The plan depth: two without a desk, three with one, then five and eight with the owner's research. The workshop keeps the research for an
-     * owner who is away, and drops it for another owner.
+     * The plan depth: two without an orrery, three with one, rings add depth, and the owner's research caps it at three, five and eight. The
+     * workshop keeps the research for an owner who is away, and drops it for another owner.
      */
     public static void depthFollowsDesksAndResearch(GameTestHelper helper) {
         Scene scene = chestScene(helper);
-        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 2, "Without a desk the plans are two steps deep");
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 2, "Without an orrery the plans are two steps deep");
         grant(scene, WorkshopResearch.PLANNING);
-        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 2, "Research alone, without a desk, changes nothing");
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 2, "Research alone, without an orrery, changes nothing");
         ResearchServices.state().resetFor(scene.player());
 
         linkDesk(helper, scene, DESK_POS);
-        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 3, "A desk gives three steps");
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 3, "An orrery gives three steps");
+        placeRing(helper, DESK_POS.offset(1, 0, 0));
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 3,
+                "A ring cannot exceed the unstudied research cap of three");
         grant(scene, WorkshopResearch.PLANNING);
-        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 5, "The first research gives five steps");
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 4, "The first research uncaps one more depth");
+        placeRing(helper, DESK_POS.offset(-1, 0, 0));
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 5,
+                "Two rings and their mirrored pair reach the first research cap of five");
         grant(scene, WorkshopResearch.LONG_PLANNING);
-        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 8, "The second research gives eight steps");
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 6,
+                "The second research uncaps the six steps the two rings and their pair give");
+        placeRing(helper, DESK_POS.offset(0, 0, 1));
+        placeRing(helper, DESK_POS.offset(0, 0, -1));
+        helper.assertTrue(Productions.depthOf(scene.level(), scene.workshop()) == 8,
+                "The second research caps depth at eight, even if the rings could give more");
 
         WorkshopResearch.save(scene.level());
         Workshop saved = scene.workshop();
         helper.assertTrue(saved.research() == 2, "The workshop keeps the level, got " + saved.research());
-        Workshop away = new Workshop(saved.id(), saved.board(), saved.storage(), saved.parts(), saved.orders(), saved.stock(), saved.finished(),
-                saved.settings(), Optional.of(UUID.randomUUID()), saved.research(), saved.hadSilo());
+        Workshop away = new Workshop(saved.id(), saved.board(), saved.links(), saved.members(), saved.parts(), saved.orders(), saved.stock(),
+                saved.stockTargets(), saved.finished(), saved.settings(), Optional.of(UUID.randomUUID()), saved.research(), saved.hadArchive());
         helper.assertTrue(Productions.depthOf(scene.level(), away) == 8, "An owner who is away keeps the level");
         helper.assertTrue(saved.withOwner(Optional.of(UUID.randomUUID())).research() == 0, "Another owner starts without it");
         Workshop read = Workshop.CODEC.parse(NbtOps.INSTANCE, Workshop.CODEC.encodeStart(NbtOps.INSTANCE, saved).getOrThrow()).getOrThrow();
@@ -351,15 +390,15 @@ public final class ProductionStartGameTests {
     }
 
     /**
-     * Switching the feature off ends what runs: a production with items returns them, and one without leaves and frees its silo.
+     * Switching the feature off ends what runs: a production with items returns them, and one without leaves and frees its archive.
      */
     public static void switchingOffReturnsTheItems(GameTestHelper helper) {
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         linkMat(helper, scene);
         Order order = add(scene, scene.order(new ItemStack(Items.CHEST), 1));
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
-        helper.assertTrue(Productions.collect(scene.level(), order.id(), new ItemStack(Items.OAK_LOG), 1) == 1, "A log is collected");
+        helper.assertTrue(Productions.recordFetched(scene.level(), order.id(), new ItemStack(Items.OAK_LOG), 1), "A log is recorded as fetched");
 
         Productions.disableFor(scene.id());
         Productions.resolveAll(scene.level());
@@ -374,7 +413,7 @@ public final class ProductionStartGameTests {
      */
     public static void refusedOrdersSayWhy(GameTestHelper helper) {
         Scene scene = chestScene(helper);
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         Order order = add(scene, deliveredToTheChest(helper, scene, 1));
         linkMat(helper, scene);
         Productions.ask(scene.level(), scene.workshop(), order);
@@ -393,11 +432,11 @@ public final class ProductionStartGameTests {
     }
 
     /**
-     * With a silo but no work mat, an order the golems could craft in steps says that they need a mat.
+     * With an archive but no work mat, an order the golems could craft in steps says that they need a mat.
      */
     public static void orderWithoutAMatSaysSo(GameTestHelper helper) {
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         Order order = add(scene, deliveredToTheChest(helper, scene, 1));
         Productions.ask(scene.level(), scene.workshop(), order);
         OrderAccounting.State state = OrderAccounting.stateOf(scene.level(), scene.workshop(), order);
@@ -406,60 +445,60 @@ public final class ProductionStartGameTests {
     }
 
     /**
-     * A silo broken during an order whose logs are in the storage: the order says that a silo is missing, on the board, in the list of orders and in
-     * its message, and it keeps knowing after a save. With a new silo linked it goes on and completes.
+     * An archive broken during an order whose logs are in the storage: the order says that an archive is missing, on the board, in the list of orders and in
+     * its message, and it keeps knowing after a save. With a new archive linked it goes on and completes.
      */
-    public static void brokenSiloIsNamedUntilANewOneIsLinked(GameTestHelper helper) {
+    public static void brokenArchiveIsNamedUntilANewOneIsLinked(GameTestHelper helper) {
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         linkMat(helper, scene);
-        // The golem crafts to the end here. The silo and the mat stand past the floor's edge, so they get floor around them to be worked from
+        // The golem crafts to the end here. The archive and the mat stand past the floor's edge, so they get floor around them to be worked from
         Productions.enableCraftingFor(scene.id());
-        for (BlockPos pos : BlockPos.betweenClosed(SILO_POS.offset(0, -1, 0), SILO_POS.offset(1, -1, 7))) {
+        for (BlockPos pos : BlockPos.betweenClosed(ARCHIVE_POS.offset(0, -1, 0), ARCHIVE_POS.offset(1, -1, 7))) {
             helper.setBlock(pos, Blocks.STONE);
         }
         Order order = add(scene, deliveredToTheChest(helper, scene, 1));
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
-        helper.setBlock(SILO_POS, Blocks.AIR);
+        helper.setBlock(ARCHIVE_POS, Blocks.AIR);
 
         helper.startSequence()
-                // The golems' scans ask, and the broken silo is unlinked
+                // The golems' scans ask, and the broken archive is unlinked
                 .thenWaitUntil(() -> {
                     OrderAccounting.State state = OrderAccounting.stateOf(scene.level(), scene.workshop(), order);
-                    helper.assertTrue(state == OrderAccounting.State.NEEDS_SILO, "The order needs a silo, got " + state);
-                    helper.assertTrue(scene.workshop().parts().stream().noneMatch(part -> part.kind() == PartKind.SILO),
-                            "The broken silo is unlinked");
+                    helper.assertTrue(state == OrderAccounting.State.NEEDS_ARCHIVE, "The order needs an archive, got " + state);
+                    helper.assertTrue(scene.workshop().parts().stream().noneMatch(part -> part.kind() == PartKind.ARCHIVE),
+                            "The broken archive is unlinked");
                 })
                 .thenExecute(() -> {
                     WorkshopSnapshot.OrderRow row = BoardSnapshots.rebuild(scene.level(), scene.workshop()).snapshot().active().getFirst();
-                    helper.assertTrue(row.state() == OrderAccounting.State.NEEDS_SILO, "The board says so, got " + row.state());
-                    helper.assertTrue(OrderMessages.stuck(OrderAccounting.State.NEEDS_SILO), "A missing silo is told to the player");
+                    helper.assertTrue(row.state() == OrderAccounting.State.NEEDS_ARCHIVE, "The board says so, got " + row.state());
+                    helper.assertTrue(OrderMessages.stuck(OrderAccounting.State.NEEDS_ARCHIVE), "A missing archive is told to the player");
                     Workshop read = Workshop.CODEC.parse(NbtOps.INSTANCE, Workshop.CODEC.encodeStart(NbtOps.INSTANCE, scene.workshop()).getOrThrow())
                             .getOrThrow();
-                    helper.assertTrue(read.hadSilo(), "The lost silo is saved");
-                    linkSilo(helper, scene);
+                    helper.assertTrue(read.hadArchive(), "The lost archive is saved");
+                    linkArchive(helper, scene);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(scene.workshop().finishedOrder(order.id()).isPresent(), "The order completes"))
                 .thenSucceed();
     }
 
     /**
-     * Only a lost silo is named. A workshop that never had one is as it was, a linked silo that is not loaded is not lost, and without a silo an
+     * Only a lost archive is named. A workshop that never had one is as it was, a linked archive that is not loaded is not lost, and without an archive an
      * order that lacks raw materials still names them.
      */
-    public static void lostSiloDoesNotHideWhatElseIsMissing(GameTestHelper helper) {
+    public static void lostArchiveDoesNotHideWhatElseIsMissing(GameTestHelper helper) {
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
         linkMat(helper, scene);
         Order order = add(scene, deliveredToTheChest(helper, scene, 1));
-        helper.assertTrue(scene.tryStart(order).start() == Start.NO_PARTS, "A workshop that never had a silo misses none");
+        helper.assertTrue(scene.tryStart(order).start() == Start.NO_PARTS, "A workshop that never had an archive misses none");
 
-        linkSilo(helper, scene);
-        WorkshopPart silo = scene.workshop().partAt(helper.absolutePos(SILO_POS)).orElseThrow();
-        relink(scene, silo, new WorkshopPart(helper.absolutePos(SILO_POS).offset(100_000, 0, 0), PartKind.SILO));
-        helper.assertTrue(scene.tryStart(order).start() == Start.NO_PARTS, "A silo that is not loaded is not lost");
+        linkArchive(helper, scene);
+        WorkshopPart archive = scene.workshop().partAt(helper.absolutePos(ARCHIVE_POS)).orElseThrow();
+        relink(scene, archive, new WorkshopPart(helper.absolutePos(ARCHIVE_POS).offset(100_000, 0, 0), PartKind.ARCHIVE));
+        helper.assertTrue(scene.tryStart(order).start() == Start.NO_PARTS, "An archive that is not loaded is not lost");
 
-        relink(scene, scene.workshop().parts().stream().filter(part -> part.kind() == PartKind.SILO).findFirst().orElseThrow(), null);
-        helper.assertTrue(scene.tryStart(order).start() == Start.NO_SILO, "The unlinked silo is lost, got " + scene.tryStart(order));
+        relink(scene, scene.workshop().parts().stream().filter(part -> part.kind() == PartKind.ARCHIVE).findFirst().orElseThrow(), null);
+        helper.assertTrue(scene.tryStart(order).start() == Start.NO_ARCHIVE, "The unlinked archive is lost, got " + scene.tryStart(order));
 
         ContainerAccess.containerAt(scene.level(), helper.absolutePos(CHEST_POS)).setItem(0, ItemStack.EMPTY);
         Productions.ask(scene.level(), scene.workshop(), order);
@@ -490,7 +529,7 @@ public final class ProductionStartGameTests {
      */
     private static Order deliveredToTheChest(GameTestHelper helper, Scene scene, int amount) {
         Order order = scene.order(new ItemStack(Items.CHEST), amount);
-        return new Order(order.id(), order.result(), amount, 0, Optional.of(helper.absolutePos(CHEST_POS)), Optional.empty(), 0L);
+        return new Order(order.id(), order.result(), amount, 0, Optional.of(helper.absolutePos(CHEST_POS)), Optional.empty(), 0L, false);
     }
 
     private static Order add(Scene scene, Order order) {
@@ -507,7 +546,7 @@ public final class ProductionStartGameTests {
      */
     public static void secondOrderWithoutAPlaceIsNoPlace(GameTestHelper helper) {
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         linkMat(helper, scene);
         Order first = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(first).start() == Start.STARTED, "The first chest starts");
@@ -517,59 +556,78 @@ public final class ProductionStartGameTests {
     }
 
     /**
-     * A started production owns its silo, is saved as collecting, and names the silo it owns.
+     * A started production owns its archive, is saved as crafting, and names the archive it owns.
      */
-    public static void startSavesAndOwnsSilos(GameTestHelper helper) {
+    public static void startSavesAndOwnsArchives(GameTestHelper helper) {
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         linkMat(helper, scene);
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         Result result = scene.tryStart(order);
         helper.assertTrue(result.start() == Start.STARTED, "The chest starts, got " + result);
         Production production = Productions.of(scene.level(), order.id()).orElseThrow();
-        helper.assertTrue(production.stage() == Production.Stage.COLLECTING, "A new production collects");
-        helper.assertTrue(production.silos().equals(List.of(helper.absolutePos(SILO_POS))), "The production names its silo, got " + production.silos());
-        helper.assertTrue(silo(helper).owner().equals(Optional.of(order.id())), "The silo is owned by the order");
+        helper.assertTrue(production.stage() == Production.Stage.CRAFTING, "A new production starts crafting");
+        helper.assertTrue(production.slates().equals(List.of(helper.absolutePos(ARCHIVE_POS.above()))),
+                "The production names its slate, got " + production.slates());
+        helper.assertTrue(archiveSlate(helper).owner().equals(Optional.of(order.id())), "The archive is owned by the order");
         helper.succeed();
     }
 
     /**
-     * No silo has two owners: with two places and one silo, the first order takes the silo, and the second finds no space for its plan.
+     * No archive has two owners: with two places and one archive, the first order takes the archive, and the second finds no space for its plan.
      */
-    public static void noSiloHasTwoOwners(GameTestHelper helper) {
-        // Four logs: the first production reserves two, so the second order still has its logs and reaches the silo check
+    public static void noArchiveHasTwoOwners(GameTestHelper helper) {
+        // Four logs: the first production reserves two, so the second order still has its logs and reaches the archive check
         Scene scene = chestScene(helper, new ItemStack(Items.OAK_LOG, 4));
-        linkSilo(helper, scene);
+        linkArchive(helper, scene);
         linkMat(helper, scene);
-        linkDesk(helper, scene, DESK_POS);
-        linkDesk(helper, scene, DESK_TWO_POS);
+        addParallelOrder(helper, scene);
         Order first = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(first).start() == Start.STARTED, "The first chest starts");
-        Result second = scene.tryStart(scene.order(new ItemStack(Items.CHEST), 1));
-        helper.assertTrue(second.start() == Start.NO_SILO_SPACE && second.free() == 0 && second.needed() > 0,
-                "The second order finds no silo space, got " + second);
-        helper.assertTrue(silo(helper).owner().equals(Optional.of(first.id())), "The silo keeps its first owner");
+        Order secondOrder = scene.order(new ItemStack(Items.CHEST), 1);
+        Result second = scene.tryStart(secondOrder);
+        helper.assertTrue(second.start() == Start.STARTED, "The second order shares the wall through another slate, got " + second);
+        Production firstProduction = Productions.of(scene.level(), first.id()).orElseThrow();
+        Production secondProduction = Productions.of(scene.level(), secondOrder.id()).orElseThrow();
+        helper.assertTrue(!firstProduction.slates().equals(secondProduction.slates()), "The two orders claim different slates");
+        for (BlockPos pos : firstProduction.slates()) {
+            ArchiveSlateBlockEntity slate = (ArchiveSlateBlockEntity) scene.level().getBlockEntity(pos);
+            helper.assertTrue(slate.owner().equals(Optional.of(first.id())), "The first order keeps its slate owner");
+        }
+        for (BlockPos pos : secondProduction.slates()) {
+            ArchiveSlateBlockEntity slate = (ArchiveSlateBlockEntity) scene.level().getBlockEntity(pos);
+            helper.assertTrue(slate.owner().equals(Optional.of(secondOrder.id())), "The second order owns its own slate");
+        }
         helper.succeed();
     }
 
     /**
-     * The choice of silos: a single silo is the smallest one that fits, else the fewest silos, largest first; and nothing when the space is short. A full
-     * silo is never chosen.
+     * The choice of archives: a single archive is the smallest one that fits, else the fewest archives, largest first; and nothing when the space is short. A full
+     * archive is never chosen.
      */
-    public static void siloChoiceTakesTheFewest(GameTestHelper helper) {
-        BlockPos a = new BlockPos(0, 0, 0);
-        BlockPos b = new BlockPos(1, 0, 0);
-        BlockPos c = new BlockPos(2, 0, 0);
-        List<Space> spaces = List.of(new Space(a, 10), new Space(b, 20));
-        helper.assertTrue(Productions.chooseSilos(spaces, 8).orElseThrow().equals(List.of(a)),
-                "Eight fit the smallest silo that holds them, the ten");
-        helper.assertTrue(Productions.chooseSilos(spaces, 15).orElseThrow().equals(List.of(b)),
-                "Fifteen need the twenty alone, which is fewer than two");
-        helper.assertTrue(Productions.chooseSilos(spaces, 25).orElseThrow().equals(List.of(b, a)),
-                "Twenty-five take both, the largest first");
-        helper.assertTrue(Productions.chooseSilos(spaces, 40).isEmpty(), "Forty do not fit in thirty");
-        helper.assertTrue(Productions.chooseSilos(List.of(new Space(c, 0), new Space(a, 4)), 4).orElseThrow().equals(List.of(a)),
-                "A full silo is never chosen");
+    public static void archiveChoiceTakesTheFewest(GameTestHelper helper) {
+        BlockPos wallA = new BlockPos(0, 0, 0);
+        BlockPos wallB = new BlockPos(1, 0, 0);
+        BlockPos wallC = new BlockPos(2, 0, 0);
+        BlockPos a0 = new BlockPos(10, 0, 0);
+        BlockPos a1 = new BlockPos(11, 0, 0);
+        BlockPos b0 = new BlockPos(20, 0, 0);
+        BlockPos b1 = new BlockPos(21, 0, 0);
+        BlockPos b2 = new BlockPos(22, 0, 0);
+        BlockPos c0 = new BlockPos(30, 0, 0);
+        List<WallSpace> spaces = List.of(new WallSpace(wallA, List.of(a0, a1)), new WallSpace(wallB, List.of(b0, b1, b2)));
+        helper.assertTrue(Productions.chooseSlates(spaces, 8, 1).orElseThrow().equals(List.of(a0)),
+                "Eight fit one slate of the smallest wall that holds them");
+        helper.assertTrue(Productions.chooseSlates(spaces, 15, 1).orElseThrow().equals(List.of(a0, a1)),
+                "Fifteen claim both slates of the smallest wall that holds them");
+        helper.assertTrue(Productions.chooseSlates(spaces, 20, 1).orElseThrow().equals(List.of(b0, b1, b2)),
+                "Twenty claim all three slates of the wall that holds them alone");
+        helper.assertTrue(Productions.chooseSlates(spaces, 30, 1).orElseThrow().equals(List.of(b0, b1, b2, a0)),
+                "Thirty plus one fragmentation slot per kind claim the largest wall and one slate of the next");
+        helper.assertTrue(Productions.chooseSlates(spaces, 50, 1).isEmpty(), "Fifty do not fit in the forty-five slots of both walls");
+        helper.assertTrue(Productions.chooseSlates(List.of(new WallSpace(wallC, List.of()), new WallSpace(wallA, List.of(c0))), 4, 1)
+                        .orElseThrow().equals(List.of(c0)),
+                "A full wall is never chosen");
         helper.succeed();
     }
 }

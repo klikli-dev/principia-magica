@@ -66,7 +66,7 @@ public class WorkshopBoardLayoutGameTests {
                 OrderBoardLayout.MACHINE_STATE, OrderBoardLayout.MACHINE_BATCH,
                 OrderBoardLayout.MACHINE_SIDES_INSET, OrderBoardLayout.MACHINE_CLEAR, OrderBoardLayout.MACHINE_CLEAR_KEEP,
                 OrderBoardLayout.TREE_BACK, OrderBoardLayout.TREE_TITLE, OrderBoardLayout.TREE_INSET,
-                OrderBoardLayout.TREE_LIST, OrderBoardLayout.TREE_AREA, OrderBoardLayout.TREE_SILO,
+                OrderBoardLayout.TREE_LIST, OrderBoardLayout.TREE_AREA, OrderBoardLayout.TREE_ARCHIVE,
                 OrderBoardLayout.STATUS)) {
             helper.assertTrue(local.contains(box), "Box at " + box.x() + "," + box.y() + " (" + box.width() + "x" + box.height()
                     + ") lies inside the content");
@@ -88,7 +88,7 @@ public class WorkshopBoardLayoutGameTests {
         helper.assertTrue(OrderBoardLayout.TREE_INSET.contains(OrderBoardLayout.TREE_LIST), "Tree list inside its inset");
         helper.assertTrue(OrderBoardLayout.MACHINE_INFO_INSET.contains(OrderBoardLayout.MACHINE_STATE), "Machine state inside info inset");
         helper.assertTrue(OrderBoardLayout.MACHINE_INFO_INSET.contains(OrderBoardLayout.MACHINE_BATCH), "Machine batch inside info inset");
-        helper.assertTrue(OrderBoardLayout.TREE_SILO.bottom() <= OrderBoardLayout.STATUS.y(), "Tree silo lies above status");
+        helper.assertTrue(OrderBoardLayout.TREE_ARCHIVE.bottom() <= OrderBoardLayout.STATUS.y(), "Tree archive lies above status");
         helper.assertTrue(OrderBoardLayout.MACHINE_LIST.bottom() <= OrderBoardLayout.STATUS.y(), "Machine list lies above status");
         helper.assertTrue(OrderBoardLayout.STOCK_LIST.bottom() <= OrderBoardLayout.STATUS.y(), "Stock list lies above status");
         for (int indent : List.of(0, 1, 3, 6)) {
@@ -148,7 +148,7 @@ public class WorkshopBoardLayoutGameTests {
                         named("TREE_BACK", OrderBoardLayout.TREE_BACK),
                         named("TREE_TITLE", OrderBoardLayout.TREE_TITLE),
                         named("TREE_INSET", OrderBoardLayout.TREE_INSET),
-                        named("TREE_SILO", OrderBoardLayout.TREE_SILO))),
+                        named("TREE_ARCHIVE", OrderBoardLayout.TREE_ARCHIVE))),
                 new PageState("stock, list", List.of(
                         named("STOCK_HEAD", OrderBoardLayout.STOCK_HEAD),
                         named("STOCK_ADD_BUTTON", OrderBoardLayout.STOCK_ADD_BUTTON),

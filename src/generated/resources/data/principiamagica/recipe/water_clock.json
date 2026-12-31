@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:brick",
+    "C": "minecraft:copper_ingot",
+    "L": "minecraft:lapis_lazuli",
+    "W": "minecraft:water_bucket"
+  },
+  "pattern": [
+    "BCB",
+    "BLB",
+    " W "
+  ],
+  "result": {
+    "id": "principiamagica:water_clock"
+  }
+}

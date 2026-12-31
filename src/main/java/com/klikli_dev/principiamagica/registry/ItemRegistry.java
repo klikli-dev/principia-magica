@@ -19,6 +19,7 @@ import com.klikli_dev.principiamagica.content.golem.item.ImprintTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletItem;
 import com.klikli_dev.principiamagica.content.golem.item.QuickenedClayItem;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockItem;
+import com.klikli_dev.principiamagica.content.golem.workshop.orrery.OrreryBlockItem;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.PortableOrderBoardItem;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingJob;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackJob;
@@ -158,11 +159,18 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> CLAY_COFFER = ITEMS.registerSimpleBlockItem("clay_coffer", BlockRegistry.CLAY_COFFER);
     public static final DeferredItem<BlockItem> PITCH_LINED_COFFER = ITEMS.registerSimpleBlockItem("pitch_lined_coffer", BlockRegistry.PITCH_LINED_COFFER);
     public static final DeferredItem<BlockItem> GLAZED_COFFER = ITEMS.registerSimpleBlockItem("glazed_coffer", BlockRegistry.GLAZED_COFFER);
-    public static final DeferredItem<BlockItem> CLAY_SILO = ITEMS.registerSimpleBlockItem("clay_silo", BlockRegistry.CLAY_SILO);
-    public static final DeferredItem<BlockItem> PITCH_SILO = ITEMS.registerSimpleBlockItem("pitch_silo", BlockRegistry.PITCH_SILO);
-    public static final DeferredItem<BlockItem> GLAZED_SILO = ITEMS.registerSimpleBlockItem("glazed_silo", BlockRegistry.GLAZED_SILO);
+    public static final DeferredItem<BlockItem> ARCHIVE_SLATE = ITEMS.registerSimpleBlockItem("archive_slate", BlockRegistry.ARCHIVE_SLATE);
+    public static final DeferredItem<BlockItem> ARCHIVE_INDEX = ITEMS.registerSimpleBlockItem("archive_index", BlockRegistry.ARCHIVE_INDEX);
     public static final DeferredItem<BlockItem> WORK_MAT = ITEMS.registerSimpleBlockItem("work_mat", BlockRegistry.WORK_MAT);
-    public static final DeferredItem<BlockItem> PLANNING_DESK = ITEMS.registerSimpleBlockItem("planning_desk", BlockRegistry.PLANNING_DESK);
+    public static final DeferredItem<BlockItem> SCRIBAL_ORRERY = ITEMS.registerSimpleBlockItem("scribal_orrery", BlockRegistry.SCRIBAL_ORRERY);
+    public static final DeferredItem<BlockItem> WATER_CLOCK = ITEMS.registerItem("water_clock",
+            p -> new OrreryBlockItem(BlockRegistry.WATER_CLOCK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> ASTROLABE_RING = ITEMS.registerItem("astrolabe_ring",
+            p -> new OrreryBlockItem(BlockRegistry.ASTROLABE_RING.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> SLATE_PILLAR = ITEMS.registerSimpleBlockItem("slate_pillar", BlockRegistry.SLATE_PILLAR);
+    public static final DeferredItem<BlockItem> SLATE_RELIEF = ITEMS.registerSimpleBlockItem("slate_relief", BlockRegistry.SLATE_RELIEF);
+    public static final DeferredItem<BlockItem> SLATE_RELIEF_INLAID = ITEMS.registerSimpleBlockItem("slate_relief_inlaid", BlockRegistry.SLATE_RELIEF_INLAID);
+    public static final DeferredItem<BlockItem> SLATE_RELIEF_GILDED = ITEMS.registerSimpleBlockItem("slate_relief_gilded", BlockRegistry.SLATE_RELIEF_GILDED);
     public static final DeferredItem<BlockItem> COURTYARD_PAVING = ITEMS.registerSimpleBlockItem("courtyard_paving", BlockRegistry.COURTYARD_PAVING);
     public static final DeferredItem<BlockItem> ORDER_BOARD = ITEMS.registerItem("order_board",
             p -> new OrderBoardBlockItem(BlockRegistry.ORDER_BOARD.get(), p.useBlockDescriptionPrefix()));

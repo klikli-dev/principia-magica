@@ -25,10 +25,13 @@ import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianObeliskBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveIndexBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlock;
+import com.klikli_dev.principiamagica.content.golem.workshop.decor.SlatePillarBlock;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -186,16 +189,23 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.CLAY_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.PITCH_LINED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_lined_coffer")));
         itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_COFFER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_coffer")));
-        siloBlockState(blockModels, BlockRegistry.CLAY_SILO.get(), "clay_silo");
-        siloBlockState(blockModels, BlockRegistry.PITCH_SILO.get(), "pitch_silo");
-        siloBlockState(blockModels, BlockRegistry.GLAZED_SILO.get(), "glazed_silo");
-        itemModels.itemModelOutput.accept(ItemRegistry.CLAY_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/clay_silo_item")));
-        itemModels.itemModelOutput.accept(ItemRegistry.PITCH_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/pitch_silo_item")));
-        itemModels.itemModelOutput.accept(ItemRegistry.GLAZED_SILO.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/glazed_silo_item")));
+        archiveSlateBlockState(blockModels, BlockRegistry.ARCHIVE_SLATE.get());
+        archiveIndexBlockState(blockModels, BlockRegistry.ARCHIVE_INDEX.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.ARCHIVE_SLATE.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/archive_slate")));
+        itemModels.itemModelOutput.accept(ItemRegistry.ARCHIVE_INDEX.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/archive_index_item")));
         workMatBlockState(blockModels, BlockRegistry.WORK_MAT.get());
         itemModels.itemModelOutput.accept(ItemRegistry.WORK_MAT.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/work_mat")));
-        planningDeskBlockState(blockModels, BlockRegistry.PLANNING_DESK.get());
-        itemModels.itemModelOutput.accept(ItemRegistry.PLANNING_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/planning_desk")));
+        orreryBlockState(blockModels, BlockRegistry.SCRIBAL_ORRERY.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.SCRIBAL_ORRERY.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/scribal_orrery_item")));
+        waterClockBlockState(blockModels, BlockRegistry.WATER_CLOCK.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.WATER_CLOCK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/water_clock_item")));
+        ringBlockState(blockModels, BlockRegistry.ASTROLABE_RING.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.ASTROLABE_RING.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/astrolabe_ring_item")));
+        slatePillarBlockState(blockModels, BlockRegistry.SLATE_PILLAR.get());
+        itemModels.itemModelOutput.accept(ItemRegistry.SLATE_PILLAR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/slate_pillar")));
+        slateReliefBlock(blockModels, itemModels, BlockRegistry.SLATE_RELIEF.get(), ItemRegistry.SLATE_RELIEF.get(), "slate_relief");
+        slateReliefBlock(blockModels, itemModels, BlockRegistry.SLATE_RELIEF_INLAID.get(), ItemRegistry.SLATE_RELIEF_INLAID.get(), "slate_relief_inlaid");
+        slateReliefBlock(blockModels, itemModels, BlockRegistry.SLATE_RELIEF_GILDED.get(), ItemRegistry.SLATE_RELIEF_GILDED.get(), "slate_relief_gilded");
         // The paving is a cube with three looks: the first is the most common, the other two are rare, and each block picks one as it is placed.
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.COURTYARD_PAVING.get(), pavingVariants()));
         itemModels.itemModelOutput.accept(ItemRegistry.COURTYARD_PAVING.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/courtyard_paving")));
@@ -371,19 +381,64 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     }
 
     /**
-     * A silo is modelled for north, with its front at north, and turns to its facing. Each half has a model per fill step, picked by its HALF and FILL
-     * states. Both halves hold the same step, so the gauge runs across the seam.
+     * An archive slate is modelled for north, with its front at north, and turns to its facing. A formed wall uses the formed slate model and
+     * the frame pieces selected by the formed and frame flags; an unformed slate uses the unformed model without a frame. The used slots'
+     * inscriptions are drawn by the block entity renderer, and the claimed overlay is shown while an order claims the slate.
      */
-    private static void siloBlockState(BlockModelGenerators blockModels, Block block, String id) {
+    private static void archiveSlateBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             VariantMutator rotation = yRotation(facing);
-            for (int step = 0; step <= 4; step++) {
-                generator.with(facingCondition(facing).term(SiloBlock.HALF, DoubleBlockHalf.LOWER).term(SiloBlock.FILL, step),
-                        plainVariant(id + "_lower_" + step).with(rotation));
-                generator.with(facingCondition(facing).term(SiloBlock.HALF, DoubleBlockHalf.UPPER).term(SiloBlock.FILL, step),
-                        plainVariant(id + "_upper_" + step).with(rotation));
-            }
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, false), plainVariant("archive_slate_unformed").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true), plainVariant("archive_slate").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_LEFT, true),
+                    plainVariant("archive_frame_left").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_RIGHT, true),
+                    plainVariant("archive_frame_right").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_TOP, true),
+                    plainVariant("archive_frame_top").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_BOTTOM, true),
+                    plainVariant("archive_frame_bottom").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_TOP, true)
+                    .term(ArchiveBlock.FRAME_LEFT, true), plainVariant("archive_frame_top_left").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_TOP, true)
+                    .term(ArchiveBlock.FRAME_RIGHT, true), plainVariant("archive_frame_top_right").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_BOTTOM, true)
+                    .term(ArchiveBlock.FRAME_LEFT, true), plainVariant("archive_frame_bottom_left").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_BOTTOM, true)
+                    .term(ArchiveBlock.FRAME_RIGHT, true), plainVariant("archive_frame_bottom_right").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveSlateBlock.CLAIMED, true), plainVariant("archive_slate_claimed").with(rotation));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * An archive index is modelled for north and turns to its facing. Its formed or unformed model is picked by FORMEd, and its glow overlay
+     * by ACTIVE; the turning dial is a block entity renderer.
+     */
+    private static void archiveIndexBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            VariantMutator rotation = yRotation(facing);
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, false), plainVariant("archive_index_unformed").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true), plainVariant("archive_index").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_LEFT, true),
+                    plainVariant("archive_frame_left").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_RIGHT, true),
+                    plainVariant("archive_frame_right").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_TOP, true),
+                    plainVariant("archive_frame_top").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_BOTTOM, true),
+                    plainVariant("archive_frame_bottom").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_TOP, true)
+                    .term(ArchiveBlock.FRAME_LEFT, true), plainVariant("archive_frame_top_left").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_TOP, true)
+                    .term(ArchiveBlock.FRAME_RIGHT, true), plainVariant("archive_frame_top_right").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_BOTTOM, true)
+                    .term(ArchiveBlock.FRAME_LEFT, true), plainVariant("archive_frame_bottom_left").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveBlock.FORMED, true).term(ArchiveBlock.FRAME_BOTTOM, true)
+                    .term(ArchiveBlock.FRAME_RIGHT, true), plainVariant("archive_frame_bottom_right").with(rotation));
+            generator.with(facingCondition(facing).term(ArchiveIndexBlock.ACTIVE, true), plainVariant("archive_index_glow").with(rotation));
         }
         blockModels.blockStateOutput.accept(generator);
     }
@@ -400,17 +455,62 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     }
 
     /**
-     * The planning desk is modelled for north, with its front at north, and turns to its facing.
+     * The scribal orrery is modelled for north and turns to its facing. The world draws only the static base; the moving parts are standalone
+     * models registered by the client, so the blockstate does not select a part.
      */
-    private static void planningDeskBlockState(BlockModelGenerators blockModels, Block block) {
+    private static void orreryBlockState(BlockModelGenerators blockModels, Block block) {
         MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
-            generator.with(facingCondition(facing), plainVariant("planning_desk").with(yRotation(facing)));
+            generator.with(facingCondition(facing), plainVariant("scribal_orrery").with(yRotation(facing)));
         }
         blockModels.blockStateOutput.accept(generator);
     }
 
     /**
+     * A water clock is modelled for north and turns to its facing. The world draws the static body from the blockstate model; the moving water,
+     * float, gear and glow are drawn by the block entity renderer from standalone models.
+     */
+    private static void waterClockBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("water_clock").with(yRotation(facing)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * An astrolabe ring is modelled for north and turns to its facing. The world draws only the empty static model (it carries the break particle);
+     * the ring, its bead and its glow are drawn by the block entity renderer from standalone models.
+     */
+    private static void ringBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            generator.with(facingCondition(facing), plainVariant("astrolabe_ring_static").with(yRotation(facing)));
+        }
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * The slate pillar picks its model by how it connects vertically.
+     */
+    private static void slatePillarBlockState(BlockModelGenerators blockModels, Block block) {
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(new ConditionBuilder().term(SlatePillarBlock.PART, SlatePillarBlock.PillarPart.SINGLE), plainVariant("slate_pillar"));
+        generator.with(new ConditionBuilder().term(SlatePillarBlock.PART, SlatePillarBlock.PillarPart.BASE), plainVariant("slate_pillar_base"));
+        generator.with(new ConditionBuilder().term(SlatePillarBlock.PART, SlatePillarBlock.PillarPart.SHAFT), plainVariant("slate_pillar_shaft"));
+        generator.with(new ConditionBuilder().term(SlatePillarBlock.PART, SlatePillarBlock.PillarPart.CAPITAL), plainVariant("slate_pillar_capital"));
+        blockModels.blockStateOutput.accept(generator);
+    }
+
+    /**
+     * Each slate relief is a plain cube with its own fixed carving.
+     */
+    private static void slateReliefBlock(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Item item, String model) {
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, plainVariant(model)));
+        itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(PrincipiaMagica.loc("block/" + model)));
+    }
+
+        /**
      * A seal is modelled for north, with its front at north, and turns to its facing. Both kinds share the more mark. The inverted badge is the
      * item seal's only, so only its block has that state.
      */

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:brick",
+    "C": "minecraft:copper_ingot",
+    "L": "minecraft:lapis_lazuli"
+  },
+  "pattern": [
+    " L ",
+    "BCB",
+    "BBB"
+  ],
+  "result": {
+    "id": "principiamagica:scribal_orrery"
+  }
+}

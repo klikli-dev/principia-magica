@@ -212,7 +212,7 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return how many of the kind may leave the container: its count minus what collecting productions reserve in it, never below zero.
+     * @return how many of the kind may leave the container: its count minus what active productions reserve in it, never below zero.
      * Stock targets do not hold items back.
      */
     public static int takeable(Level level, CraftContainer container, ItemStack kind) {
@@ -220,7 +220,7 @@ public final class CraftPlanning {
     }
 
     /**
-     * @return how many of the kind the collecting productions reserve in the container, see {@link Productions#reservedAt}
+     * @return how many of the kind the active productions reserve in the container, see {@link Productions#reservedAt}
      */
     static int reservedFor(Level level, CraftContainer container, ItemStack kind) {
         return level instanceof ServerLevel server ? Productions.reservedAt(server, container, kind) : 0;
@@ -1181,7 +1181,7 @@ public final class CraftPlanning {
 
     /**
      * @return how many items matching the predicate lie in containers linked only as deposit, so the golems never take them: the count in each
-     *         deposit-only container minus what collecting productions reserve there, never below zero per kind.
+     *         deposit-only container minus what active productions reserve there, never below zero per kind.
      *         Deposit containers that also supply are excluded: the golems take from those.
      */
     public static int inDepositOnly(StorageIndex index, Predicate<ItemStack> wanted) {

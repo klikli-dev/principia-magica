@@ -275,18 +275,12 @@ public final class BoardConservationGameTests {
      */
     public static void multiStepProduction(GameTestHelper helper, Action action) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ServerLevel level = scene.level();
         Order order = scene.order(new ItemStack(Items.CHEST), 1);
         Workshops.of(level).update(scene.id(), workshop -> workshop.withOrders(List.of(order)));
         helper.assertTrue(scene.tryStart(order).start() == Productions.Start.STARTED, "Chest production starts");
-
-        // Move 1 log from chest into silo to simulate a running production
-        Container chest = (Container) level.getBlockEntity(helper.absolutePos(ProductionStartGameTests.chestPos()));
-        chest.setItem(0, new ItemStack(Items.OAK_LOG, 1));
-        helper.assertTrue(ProductionStartGameTests.silo(helper).insert(new ItemStack(Items.OAK_LOG), 1) == 1, "Log enters silo");
-        Productions.collect(level, order.id(), new ItemStack(Items.OAK_LOG), 1);
 
         GolemEntity[] tracked = {scene.golem()};
         ItemStack[] pickedItem = {ItemStack.EMPTY};
@@ -410,7 +404,7 @@ public final class BoardConservationGameTests {
 
     private static int countLogEquivalents(GameTestHelper helper, ServerLevel level, ServerPlayer owner, GolemEntity golem, BlockPos board) {
         int logs = countItem(helper, level, owner, golem, board, Items.OAK_LOG, false);
-        logs += ProductionStartGameTests.silo(helper).count(new ItemStack(Items.OAK_LOG));
+        logs += ProductionStartGameTests.archiveSlate(helper).count(new ItemStack(Items.OAK_LOG));
         return logs;
     }
 

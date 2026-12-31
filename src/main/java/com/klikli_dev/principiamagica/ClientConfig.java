@@ -104,6 +104,15 @@ public class ClientConfig {
             .define("scribesDeskTutorialSeen", false);
 
     /**
+     * Shows translucent placement ghosts and the crosshair capacity preview while a water clock or astrolabe ring is held. Off, the blocks are
+     * placed only against block faces like ordinary blocks.
+     */
+    public static final ModConfigSpec.BooleanValue ORRERY_PLACEMENT_GHOSTS = BUILDER
+            .comment("Show translucent placement ghosts and capacity preview lines while holding a water clock or astrolabe ring.")
+            .translation("config.principiamagica.orrery_placement_ghosts")
+            .define("orreryPlacementGhosts", true);
+
+    /**
      * Whether item tooltips list the principles an item dissolves into. Only that generic offering line is
      * controlled: the imbued variant lines, the axiom effect lines and the stored libation line always show.
      */

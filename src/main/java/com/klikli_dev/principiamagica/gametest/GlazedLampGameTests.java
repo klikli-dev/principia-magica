@@ -532,19 +532,7 @@ public class GlazedLampGameTests {
         });
     }
 
-    /**
-     * A lamp saved before the light state was removed, with {@code light=13} and {@code lit=false}, loads as the unlit lamp it was. The unknown
-     * {@code light} is ignored, and {@code lit} is kept. The chunk codec and the NBT reader are both checked, as a world loads through the first.
-     */
-    public static void glazedLampDecodesOldLightState(GameTestHelper helper) {
-        helper.assertTrue(!decodeOld(helper, false).getValue(BlockStateProperties.LIT), "A saved unlit lamp should load unlit");
-        helper.assertTrue(decodeOld(helper, false).getLightEmission() == 0, "A saved unlit lamp should emit no light");
-        helper.assertTrue(decodeOld(helper, true).getValue(BlockStateProperties.LIT), "A saved lit lamp should load lit");
-        helper.assertTrue(decodeOld(helper, true).getLightEmission() == LIT_LIGHT, "A saved lit lamp should emit light 14");
-        helper.succeed();
-    }
-
-    /**
+        /**
      * The name of each type, from the item stack: the base lamp with no extra principles, Warding and Greater Warding for one and two
      * Gleam, Kiln and Greater Kiln for one and two Ash, Warding Kiln for both by datapack, and Sunfire for a tier 2 lamp with Ash. The names
      * are checked by their translation key, which the dedicated server does not need a language for.
@@ -670,31 +658,7 @@ public class GlazedLampGameTests {
         return new Imbuement(List.of(new Link(PrincipleRegistry.ASH, multiplicity)));
     }
 
-    /**
-     * Decodes the lamp of an old world, with the old light property, both through the NBT reader and through the chunk codec.
-     */
-    private static BlockState decodeOld(GameTestHelper helper, boolean lit) {
-        HolderGetter<Block> blocks = helper.getLevel().registryAccess().lookupOrThrow(Registries.BLOCK);
-        CompoundTag properties = new CompoundTag();
-        properties.putString("light", "13");
-        properties.putString("lit", Boolean.toString(lit));
-        CompoundTag tag = new CompoundTag();
-        tag.putString("Name", "principiamagica:glazed_lamp");
-        tag.put("Properties", properties);
-
-        BlockState viaReader = NbtUtils.readBlockState(blocks, tag);
-        BlockState viaCodec = BlockState.CODEC.parse(NbtOps.INSTANCE, tag).result().orElseThrow();
-        if (!viaReader.equals(viaCodec)) {
-            throw new IllegalStateException("The NBT reader and the chunk codec disagree on the old lamp: " + viaReader + " and " + viaCodec);
-        }
-        Block block = viaCodec.getBlock();
-        if (block != BlockRegistry.GLAZED_LAMP.get()) {
-            throw new IllegalStateException("The old lamp should decode to the glazed lamp, got " + block);
-        }
-        return viaCodec;
-    }
-
-    /**
+        /**
      * Walls the test area in with stone, a floor and a roof, so no sunlight reaches the mobs, and the lamp's own light is the only light.
      */
     private static void cage(GameTestHelper helper) {

@@ -71,9 +71,7 @@ public class ReturnLeftovers extends MoveToAndInteract {
      * @return true if the golem holds leftovers and no run is open: during a run the pouch is the run's own.
      */
     private boolean hasLeftovers(GolemEntity golem) {
-        // The raw items a golem carries for a production are not leftovers: see CollectForProduction
-        return golem.getCraftRun() == null && golem.getLoad() == null && !golem.getPouch().isEmpty()
-                && !ProductionCrafts.working(golem);
+        return golem.getCraftRun() == null && !golem.getPouch().isEmpty() && !ProductionCrafts.working(golem);
     }
 
     @Override

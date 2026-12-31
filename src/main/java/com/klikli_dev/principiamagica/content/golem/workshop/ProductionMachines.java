@@ -26,9 +26,9 @@ import java.util.UUID;
 
 /**
  * The machine steps of a production. A golem claims crafts of a ready machine step at a free marked machine, with a {@link Work} whose mat is the
- * machine, takes the inputs out of the silos as for a craft, and feeds the machine: the crafts become a machine batch, see {@link MachineBatches},
+ * machine, takes the inputs out of the archives as for a craft, and feeds the machine: the crafts become a machine batch, see {@link MachineBatches},
  * and the production notes them as a {@link MachineRun}. Once the machine's output holds all of the run's results, a golem takes them, and carries
- * them as the outputs of a work, into a silo or to the order. Nothing else empties such a machine while the production runs.
+ * them as the outputs of a work, into an archive or to the order. Nothing else empties such a machine while the production runs.
  * <p>
  * A run whose machine is gone, unmarked or emptied of results it had seen ends its production, see {@link #isLost}. What is left in the machine is then
  * collected to the storage like the output of any batch.
@@ -97,7 +97,7 @@ public final class ProductionMachines {
             return Optional.empty();
         }
 
-        Work work = new Work(golem.getUUID(), machine.get(), step, start, 0, count, List.of());
+        Work work = new Work(golem.getUUID(), machine.get(), step, start, 0, count, List.of(), List.of());
         List<Work> working = new ArrayList<>(production.working());
         working.add(work);
         Workshops.of(level).putProduction(production.withWorking(working));
@@ -139,28 +139,36 @@ public final class ProductionMachines {
     }
 
     /**
-     * Gives up the claim of the golem: its crafts are free again. Inputs the golem holds already go back into a silo, as outputs of a work without
-     * crafts.
+     * Gives up the claim of the golem: its crafts are free again. Raw inputs the golem already fetched go back to supply storage as far as there is
+     * room; raws that cannot return stay tracked on the work. Intermediate inputs go back into an archive, as outputs of a work without crafts.
      */
     public static void giveUp(ServerLevel level, GolemEntity golem, Production production, Work work) {
         Optional<List<List<ItemStack>>> picks = ProductionFlow.picksOf(level, golem, production, work.step());
+        ProductionFlow.returnRawsToStorage(level, golem, production);
+        Production current = Workshops.of(level).production(production.order()).orElse(production);
+        Work currentWork = current.workOf(golem.getUUID()).orElse(work);
         List<Amount> held = new ArrayList<>();
         // A golem's pouch holds nothing but its work's items, see CraftForProduction
         for (ItemStack stack : golem.getPouch().stacks()) {
             boolean input = picks.map(crafts -> crafts.stream().anyMatch(craft -> craft.stream()
                     .anyMatch(pick -> ItemStack.isSameItemSameComponents(pick, stack)))).orElse(false);
-            if (!stack.isEmpty() && input && held.stream().noneMatch(amount -> ItemStack.isSameItemSameComponents(amount.item(), stack))) {
-                held.add(new Amount(stack.copyWithCount(1), golem.getPouch().count(other -> ItemStack.isSameItemSameComponents(other, stack))));
+            if (stack.isEmpty() || !input || held.stream().anyMatch(amount -> ItemStack.isSameItemSameComponents(amount.item(), stack))) {
+                continue;
+            }
+            int count = golem.getPouch().count(other -> ItemStack.isSameItemSameComponents(other, stack))
+                    - ProductionFlow.rawCount(currentWork, stack);
+            if (count > 0) {
+                held.add(new Amount(stack.copyWithCount(1), count));
             }
         }
         MachineBatches.releaseReservations(golem.getUUID());
 
-        List<Work> working = new ArrayList<>(production.working());
+        List<Work> working = new ArrayList<>(current.working());
         working.removeIf(other -> other.golem().equals(work.golem()));
-        if (!held.isEmpty()) {
-            working.add(new Work(work.golem(), work.mat(), work.step(), work.start(), 0, 0, held));
+        if (!held.isEmpty() || !currentWork.raws().isEmpty()) {
+            working.add(new Work(work.golem(), work.mat(), work.step(), work.start(), 0, 0, held, currentWork.raws()));
         }
-        Workshops.of(level).putProduction(production.withWorking(working));
+        Workshops.of(level).putProduction(current.withWorking(working));
     }
 
     /**
@@ -189,6 +197,15 @@ public final class ProductionMachines {
                 recipe.get(), fed));
         MachineBatches.releaseReservations(golem.getUUID());
 
+        List<Amount> raws = work.raws();
+        Optional<List<List<ItemStack>>> picks = ProductionFlow.picksOf(level, golem, production, work.step());
+        if (picks.isPresent()) {
+            List<ItemStack> consumed = new ArrayList<>();
+            for (int craft = work.next(); craft < work.next() + fed && craft < picks.get().size(); craft++) {
+                consumed.addAll(picks.get().get(craft));
+            }
+            raws = ProductionFlow.consumeRaws(raws, consumed);
+        }
         List<MachineRun> running = new ArrayList<>(production.running());
         running.add(new MachineRun(work.mat(), work.step(), work.next(), fed));
         List<Work> working = new ArrayList<>(production.working());
@@ -196,10 +213,19 @@ public final class ProductionMachines {
         Production started = production.withWorking(working).withRunning(running);
         data.putProduction(started);
 
-        if (fed < work.crafts()) {
-            // The rest has no machine: its inputs go back
-            Work rest = new Work(work.golem(), work.mat(), work.step(), work.next() + fed, 0, work.crafts() - fed, List.of());
-            giveUp(level, golem, started, rest);
+        int remainingCrafts = work.crafts() - fed;
+        if (remainingCrafts > 0) {
+            // The rest has no machine: its inputs go back, while the raws left from what was fed stay tracked
+            Work rest = new Work(work.golem(), work.mat(), work.step(), work.next() + fed, 0, remainingCrafts, List.of(), raws);
+            List<Work> withRest = new ArrayList<>(started.working());
+            withRest.add(rest);
+            Production held = started.withWorking(withRest);
+            data.putProduction(held);
+            giveUp(level, golem, held, rest);
+        } else if (!raws.isEmpty()) {
+            List<Work> withRaws = new ArrayList<>(started.working());
+            withRaws.add(new Work(work.golem(), work.mat(), work.step(), work.start(), 0, 0, List.of(), raws));
+            data.putProduction(started.withWorking(withRaws));
         }
     }
 
@@ -400,7 +426,7 @@ public final class ProductionMachines {
         }
 
         List<Work> working = new ArrayList<>(production.working());
-        working.add(new Work(golem.getUUID(), pos, run.step(), run.start(), made, 0, List.of(new Amount(result.copyWithCount(1), results))));
+        working.add(new Work(golem.getUUID(), pos, run.step(), run.start(), made, 0, List.of(new Amount(result.copyWithCount(1), results)), List.of()));
         data.putProduction(production.withRunning(running).withWorking(working));
     }
 }

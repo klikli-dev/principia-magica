@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.registry.PrincipiaMagicaRegistries;
 import com.klikli_dev.principiamagica.datagen.lang.ENUSProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaGlobalLootModifierProvider;
 import com.klikli_dev.principiamagica.datagen.loot.PrincipiaMagicaBlockLootSubProvider;
+import com.klikli_dev.principiamagica.datagen.model.ArchiveInscriptionModelProvider;
 import com.klikli_dev.principiamagica.datagen.model.PrincipiaEquipmentAssetProvider;
 import com.klikli_dev.principiamagica.datagen.model.PrincipiaMagicaModelProvider;
 import com.klikli_dev.principiamagica.datagen.particle.PrincipiaMagicaParticleDescriptionProvider;
@@ -26,6 +27,7 @@ import com.klikli_dev.principiamagica.datagen.recipe.CookingRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.MeridianRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.ShapedRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.ShapelessRecipeProvider;
+import com.klikli_dev.principiamagica.datagen.recipe.StonecutterRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.OreKernelRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.recipe.PrincipleRecipeProvider;
 import com.klikli_dev.principiamagica.datagen.sound.PrincipiaMagicaSoundDefinitionsProvider;
@@ -71,10 +73,12 @@ public class PrincipiaMagicaDataGenerators {
         //Important: the lang provider needs to be added after the book provider to process the texts added by the book provider
         generator.addProvider(true, new ENUSProvider(generator.getPackOutput(), langCache));
         generator.addProvider(true, new PrincipiaMagicaModelProvider(generator.getPackOutput()));
+        generator.addProvider(true, new ArchiveInscriptionModelProvider(generator.getPackOutput()));
         generator.addProvider(true, new PrincipiaEquipmentAssetProvider(generator.getPackOutput()));
         generator.addProvider(true, new ShapedRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new ShapelessRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new CookingRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
+        generator.addProvider(true, new StonecutterRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new PrincipleRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new MeridianRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));
         generator.addProvider(true, new OreKernelRecipeProvider(generator.getPackOutput(), event.getLookupProvider()));

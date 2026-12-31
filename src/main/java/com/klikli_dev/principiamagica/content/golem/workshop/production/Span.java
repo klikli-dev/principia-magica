@@ -9,7 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
  * A run of finished crafts of one step of a production. Crafts are numbered from zero in the order of the step's crafts, see {@link Work}: the crafts
- * of a span are finished, their results are in the silos or delivered.
+ * of a span are finished, their results are in the archives or delivered.
  *
  * @param step  the index of the step in the plan
  * @param start the number of the first finished craft of the span

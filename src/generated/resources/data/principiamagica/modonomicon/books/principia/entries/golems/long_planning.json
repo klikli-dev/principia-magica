@@ -20,7 +20,7 @@
   },
   "description": "book.principiamagica.principia.golems.long_planning.description",
   "icon": {
-    "id": "principiamagica:recipe_tablet"
+    "id": "principiamagica:astrolabe_ring"
   },
   "id": "principiamagica:golems/long_planning",
   "marker_condition": {

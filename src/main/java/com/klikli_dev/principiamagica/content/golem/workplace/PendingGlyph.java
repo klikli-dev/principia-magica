@@ -52,10 +52,6 @@ public record PendingGlyph(GlobalPos pos, Direction face, int ghostLift, Optiona
             PendingGlyph::new
     );
 
-    public PendingGlyph(GlobalPos pos, Direction face, int ghostLift) {
-        this(pos, face, ghostLift, Optional.empty(), Map.of());
-    }
-
     /**
      * A first corner that is not lifted, with an unlifted ghost.
      */

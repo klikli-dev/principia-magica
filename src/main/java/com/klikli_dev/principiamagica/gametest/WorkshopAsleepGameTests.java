@@ -279,10 +279,10 @@ public class WorkshopAsleepGameTests {
         UUID id = scene.workshop().id();
         UUID orderId = new UUID(12, 1);
         Workshop base = data.get(id).orElseThrow();
-        data.put(base.withOrders(List.of(new Order(orderId, new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L))));
+        data.put(base.withOrders(List.of(new Order(orderId, new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L, false))));
         data.setDirty(false);
 
-        data.put(base.withOrders(List.of(new Order(orderId, new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L))));
+        data.put(base.withOrders(List.of(new Order(orderId, new ItemStack(Items.TORCH), 4, 0, Optional.empty(), Optional.empty(), 0L, false))));
         helper.assertTrue(!data.isDirty(), "An equal order, in a new stack, does not dirty the save");
         helper.succeed();
     }

@@ -1,0 +1,219 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/archive_side",
+    "glow": "principiamagica:block/archive_index_glow",
+    "brass": "principiamagica:block/archive_index_brass"
+  },
+  "elements": [
+    {
+      "name": "glow",
+      "from": [
+        0,
+        0,
+        0.9
+      ],
+      "to": [
+        16,
+        16,
+        0.9
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "name": "eye",
+      "from": [
+        6.69,
+        6.69,
+        -1.96
+      ],
+      "to": [
+        9.31,
+        9.31,
+        1
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "eye_wide",
+      "from": [
+        6.19,
+        7.19,
+        -1.56
+      ],
+      "to": [
+        9.81,
+        8.81,
+        1
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            13,
+            8,
+            15
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            4,
+            13,
+            8,
+            15
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            4,
+            13,
+            8,
+            15
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            4,
+            13,
+            8,
+            15
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            4,
+            13,
+            8,
+            15
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "eye_tall",
+      "from": [
+        7.19,
+        6.19,
+        -1.56
+      ],
+      "to": [
+        8.81,
+        9.81,
+        1
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            12,
+            7,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            5,
+            12,
+            7,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            5,
+            12,
+            7,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            5,
+            12,
+            7,
+            16
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            5,
+            12,
+            7,
+            16
+          ],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

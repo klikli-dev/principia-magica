@@ -37,8 +37,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Gametests of machine batches: a batch saves with its workshop and loads as it was, a workshop saved before batches existed still loads, and the
- * claim of a batch counts once, with the orders' amount never exceeded.
+ * Gametests of machine batches: a batch saves with its workshop and loads as it was, and the claim of a batch counts once, with the orders' amount
+ * never exceeded.
  */
 public class WorkshopBatchGameTests {
 
@@ -167,7 +167,7 @@ public class WorkshopBatchGameTests {
         int rebuilds = data.partIndexRebuilds();
         int notes = data.notifications();
 
-        data.put(workshop.withOrders(List.of(new Order(UUID.randomUUID(), new ItemStack(Items.GLASS), 1, 0, Optional.empty(), Optional.empty(), 0L))));
+        data.put(workshop.withOrders(List.of(new Order(UUID.randomUUID(), new ItemStack(Items.GLASS), 1, 0, Optional.empty(), Optional.empty(), 0L, false))));
         helper.assertTrue(data.partIndexRebuilds() == rebuilds, "An order change does not rebuild the part index");
         helper.assertTrue(data.notifications() == notes + 1, "An order change wakes the workshop once");
         notes = data.notifications();
@@ -193,20 +193,7 @@ public class WorkshopBatchGameTests {
         helper.succeed();
     }
 
-    /**
-     * A workshop save in the form from before batches existed, a plain list of workshops, still loads, with no batches.
-     */
-    public static void workshopListFromBeforeBatchesLoads(GameTestHelper helper) {
-        Workshop workshop = Workshop.empty(UUID.randomUUID());
-        Tag oldForm = Workshop.CODEC.listOf().encodeStart(NbtOps.INSTANCE, List.of(workshop)).getOrThrow();
-        Workshops back = Workshops.CODEC.parse(NbtOps.INSTANCE, oldForm).getOrThrow();
-
-        helper.assertTrue(back.get(workshop.id()).isPresent(), "The old workshop still loads");
-        helper.assertTrue(back.allBatches().isEmpty(), "An old save has no batches");
-        helper.succeed();
-    }
-
-    /**
+        /**
      * A batch's claim is counted once, on the order: its results still owed are free for no one else. Two batches of two crafts each take the
      * order's four, and the balance holds; nothing is free any more.
      */
@@ -225,7 +212,7 @@ public class WorkshopBatchGameTests {
                 new WorkshopPart(helper.absolutePos(FURNACE_POS), PartKind.MACHINE, Optional.of(Machine.of(furnaceBlock))),
                 new WorkshopPart(helper.absolutePos(OTHER_FURNACE_POS), PartKind.MACHINE, Optional.of(Machine.of(furnaceBlock))));
         Workshop workshop = Workshop.empty(UUID.randomUUID()).withBoard(Optional.of(GlobalPos.of(level.dimension(), board)));
-        Order order = new Order(orderId, new ItemStack(Items.GLASS), 4, 0, Optional.empty(), Optional.empty(), 0L);
+        Order order = new Order(orderId, new ItemStack(Items.GLASS), 4, 0, Optional.empty(), Optional.empty(), 0L, false);
         Workshops.of(level).put(workshop.withOrders(List.of(order)).withParts(parts));
         Workshop placed = Workshops.of(level).get(workshop.id()).orElseThrow();
         CraftPurpose purpose = new CraftPurpose.Order(orderId, helper.absolutePos(CONTAINER_POS));

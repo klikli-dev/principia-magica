@@ -33,18 +33,7 @@ public enum MachineSide implements StringRepresentable {
      */
     OUTPUT;
 
-    /**
-     * Decodes a side role by name. Legacy {@code "fuel"} entries from older saves map to {@link #ANY} so saved workshops and dropped boards load
-     * without errors.
-     */
-    public static final Codec<MachineSide> CODEC = Codec.STRING.xmap(
-            name -> switch (name) {
-                case "input" -> INPUT;
-                case "output" -> OUTPUT;
-                default -> ANY;
-            },
-            MachineSide::getSerializedName
-    );
+    public static final Codec<MachineSide> CODEC = StringRepresentable.fromEnum(MachineSide::values);
 
     public static final StreamCodec<ByteBuf, MachineSide> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(index -> values()[index], MachineSide::ordinal);
 

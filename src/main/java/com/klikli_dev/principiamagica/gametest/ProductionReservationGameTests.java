@@ -76,7 +76,7 @@ public final class ProductionReservationGameTests {
      */
     public static void reservedLogsAreNotTakeable(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ServerLevel level = scene.level();
         List<CraftContainer> containers = containers(level, scene);
@@ -99,7 +99,7 @@ public final class ProductionReservationGameTests {
      */
     public static void reservedLogsAreNotInThePool(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ServerLevel level = scene.level();
         StorageIndex index = new StorageIndex(level, Workplace.EMPTY.withLinks(scene.workshop().links()));
@@ -127,7 +127,7 @@ public final class ProductionReservationGameTests {
      */
     public static void playerTakesAndPutsBackReservedLogs(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ServerLevel level = scene.level();
         helper.assertTrue(scene.tryStart(scene.order(new ItemStack(Items.CHEST), 1)).start() == Start.STARTED, "The chest starts");
@@ -164,7 +164,7 @@ public final class ProductionReservationGameTests {
      */
     public static void reservedIsTheOutstanding(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ServerLevel level = scene.level();
         List<CraftContainer> containers = containers(level, scene);
@@ -173,8 +173,8 @@ public final class ProductionReservationGameTests {
         helper.assertTrue(scene.tryStart(order).start() == Start.STARTED, "The chest starts");
         helper.assertTrue(reserved(level, containers, log) == 2, "Two logs are reserved, got " + reserved(level, containers, log));
 
-        Productions.collect(level, order.id(), log, 1);
-        helper.assertTrue(reserved(level, containers, log) == 1, "One log left after collecting one, got " + reserved(level, containers, log));
+        helper.assertTrue(Productions.recordFetched(level, order.id(), log, 1), "One log is fetched");
+        helper.assertTrue(reserved(level, containers, log) == 1, "One log left after fetching one, got " + reserved(level, containers, log));
         helper.succeed();
     }
 
@@ -184,10 +184,10 @@ public final class ProductionReservationGameTests {
      */
     public static void secondOrderWaitsForTheReservedLogs(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         ProductionStartGameTests.linkDesk(helper, scene, new net.minecraft.core.BlockPos(8, 2, 4));
-        ProductionStartGameTests.linkDesk(helper, scene, new net.minecraft.core.BlockPos(8, 2, 6));
+        ProductionStartGameTests.placeClock(helper, new net.minecraft.core.BlockPos(8, 2, 6));
         ServerLevel level = scene.level();
         Order first = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(first).start() == Start.STARTED, "The first chest starts");

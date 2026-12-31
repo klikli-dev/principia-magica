@@ -1,0 +1,216 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/archive_side",
+    "brass": "principiamagica:block/archive_index_brass"
+  },
+  "elements": [
+    {
+      "name": "alidade",
+      "from": [
+        2,
+        7.5,
+        -0.9
+      ],
+      "to": [
+        14,
+        8.5,
+        -0.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            9,
+            14,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            4,
+            9,
+            14,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            4,
+            9,
+            5,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            4,
+            9,
+            5,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            4,
+            9,
+            14,
+            10
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            4,
+            9,
+            14,
+            10
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "alidade_tip_a",
+      "from": [
+        12.5,
+        7,
+        -1
+      ],
+      "to": [
+        13.5,
+        9,
+        -0.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "alidade_tip_b",
+      "from": [
+        2.5,
+        7,
+        -1
+      ],
+      "to": [
+        3.5,
+        9,
+        -0.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            1,
+            7
+          ],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

@@ -32,7 +32,7 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
     public static final ResearchFactRef SESHTA_NATRON = factRef("seshta_natron");
 
     /**
-     * Bought in the book: golems of the owner's workshops with a planning desk follow longer plans, see {@link WorkshopResearch}.
+     * Bought in the book: the scribal orrery of the owner's workshops follows deeper plans, see {@link WorkshopResearch}.
      */
     public static final ResearchFactRef GOLEM_PLANNING = ResearchFactRef.of(WorkshopResearch.PLANNING);
     public static final ResearchFactRef GOLEM_LONG_PLANNING = ResearchFactRef.of(WorkshopResearch.LONG_PLANNING);
@@ -56,13 +56,13 @@ public class PrincipiaResearch extends SingleResearchSubProvider {
                 "Hold a fired axiom and right-click the golem with it.");
 
         this.research().fact(GOLEM_PLANNING);
-        this.factDisplay(GOLEM_PLANNING, ItemRegistry.PLANNING_DESK.get(), "Learn to plan in steps",
-                "Golems of your workshops that have a planning desk follow plans of up to five steps.",
+        this.factDisplay(GOLEM_PLANNING, ItemRegistry.SCRIBAL_ORRERY.get(), "Learn to plan in steps",
+                "The owner's scribal orreries plan up to five steps deep, with astrolabe rings adding depth up to that cap and water clocks adding parallel orders.",
                 ResearchActionModel.learn(ResearchCostModel.create().item(ItemRegistry.RECIPE_TABLET.get(), 4).levels(5)));
 
         this.research().fact(GOLEM_LONG_PLANNING);
-        this.factDisplay(GOLEM_LONG_PLANNING, ItemRegistry.RECIPE_TABLET.get(), "Learn long plans",
-                "Golems of your workshops that have a planning desk follow plans of up to eight steps.",
+        this.factDisplay(GOLEM_LONG_PLANNING, ItemRegistry.ASTROLABE_RING.get(), "Learn long plans",
+                "The owner's scribal orreries plan up to eight steps deep, with astrolabe rings adding depth up to that cap and water clocks adding parallel orders.",
                 ResearchActionModel.learn(ResearchCostModel.create().item(ItemRegistry.RECIPE_TABLET.get(), 8)
                         .item(ItemRegistry.QUICKENED_CLAY.get(), 8).levels(15)));
 

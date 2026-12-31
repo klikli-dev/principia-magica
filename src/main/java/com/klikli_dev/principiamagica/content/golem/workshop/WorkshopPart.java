@@ -18,7 +18,7 @@ import java.util.Optional;
  * a machine takes items in and gives items out. The position is in the board's dimension, see {@link Workshop#board()}.
  * <p>
  * A part is linked by its position: the block there may be any block of the kind's rules, see {@link WorkshopParts}. Only a machine has data beyond
- * its kind, see {@link Machine}; a shelf has none. Parts saved before machines existed have no machine data and load as they were.
+ * its kind, see {@link Machine}; a shelf has none.
  *
  * @param pos     the position of the part's block
  * @param kind    what kind of part it is, see {@link PartKind}

@@ -45,7 +45,7 @@ public final class ProductionStockLifeGameTests {
             }));
         }
         helper.runAfterDelay(FINISH, () -> {
-            helper.assertTrue(loaded.containsAll(Set.of(Production.Stage.COLLECTING, Production.Stage.CRAFTING)), "Loaded in " + loaded);
+            helper.assertTrue(loaded.contains(Production.Stage.CRAFTING), "Loaded in " + loaded);
             helper.assertTrue(scene.in(ProductionStockScene.FIRST_TARGET, Items.STICK) == 16 && scene.started.size() == 1
                     && scene.stock().isEmpty(), "One production filled the target over the loads, got "
                     + scene.in(ProductionStockScene.FIRST_TARGET, Items.STICK) + " sticks, " + scene.started + ", stages " + loaded);
@@ -95,7 +95,7 @@ public final class ProductionStockLifeGameTests {
      * that are left.
      */
     public static void golemKilledWhileCollecting(GameTestHelper helper) {
-        killed(helper, Production.Stage.COLLECTING);
+        killed(helper, Production.Stage.CRAFTING);
     }
 
     /**
@@ -116,7 +116,7 @@ public final class ProductionStockLifeGameTests {
                     return;
                 }
                 for (GolemEntity golem : scene.golems) {
-                    if (!golem.getPouch().stacks().isEmpty() || golem.getLoad() != null) {
+                    if (!golem.getPouch().stacks().isEmpty()) {
                         done[0] = true;
                         golem.kill(helper.getLevel());
                         return;

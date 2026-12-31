@@ -14,16 +14,19 @@ import com.klikli_dev.principiamagica.content.golem.job.crafting.CraftPlanning;
 import com.klikli_dev.principiamagica.content.golem.job.crafting.StorageIndex;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Amount;
-import com.klikli_dev.principiamagica.content.golem.workshop.production.Carry;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Cell;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLimits;
-import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlan;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionPlanner;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloContents;
+import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveAccess;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveContents;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveVessel;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWall;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWalls;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
@@ -36,9 +39,11 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,10 +52,11 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * The operations on the productions: the only place that changes them. A production is saved in {@link Workshops}, one per order, and its silos are
+ * The operations on the productions: the only place that changes them. A production is saved in {@link Workshops}, one per order, and its archives are
  * owned by its order while it lasts. Every change keeps the rules of {@link Production#problem()}.
  * <p>
- * The reserved items are never stored: they are what the collecting productions still have to collect, see {@link #reserved}.
+ * The reserved items are never stored separately: they are the plan's raw items minus the per-kind fetched ledger of each production, see
+ * {@link #inStorage(Production)} and {@link #reservedAt}.
  */
 public final class Productions {
 
@@ -91,7 +97,7 @@ public final class Productions {
 
     /**
      * The workshops whose golems craft the steps of their productions, although a test switched them on by hand: the second level of the switch,
-     * after {@link #enableFor}. A production of such a workshop without it stops at its collected items. Transient, and only the gametests set it.
+     * after {@link #enableFor}. A production of such a workshop without it waits without crafting. Transient, and only the gametests set it.
      */
     private static final Set<UUID> CRAFTING_FOR_TESTS = new HashSet<>();
 
@@ -110,51 +116,22 @@ public final class Productions {
     }
 
     /**
-     * The plan depth of a workshop without a planning desk: the steps beyond it are not planned, see {@link ProductionPlanner}.
+     * The plan depth of a workshop without a scribal orrery: the steps beyond it are not planned, see {@link ProductionPlanner}.
      */
-    public static final int DEPTH = 2;
-    /**
-     * The plan depth with a planning desk, by the research the workshop's owner has, see {@link WorkshopResearch}.
-     */
-    private static final int[] DESK_DEPTHS = {3, 5, ProductionLimits.MAX_DEPTH};
+    public static final int DEPTH = ProductionCapacity.BASE_DEPTH;
 
     /**
-     * The plan depth of each workshop that a test gave another one, see {@link #depthOf}.
-     */
-    private static final Map<UUID, Integer> DEPTHS_FOR_TESTS = new HashMap<>();
-
-    /**
-     * Gives one workshop another plan depth, for the gametests.
+     * Gives one workshop another plan depth, for the gametests, see {@link ProductionCapacity#depthFor}.
      */
     public static void depthFor(UUID workshop, int depth) {
-        DEPTHS_FOR_TESTS.put(workshop, depth);
+        ProductionCapacity.depthFor(workshop, depth);
     }
 
     /**
-     * @return the plan depth of the workshop's productions: {@link #DEPTH} without a loaded planning desk, deeper with one, and deeper again with
-     * the owner's research
+     * @return the plan depth of the workshop's productions, from the planning capacity seam {@link ProductionCapacity#of}
      */
     public static int depthOf(ServerLevel level, Workshop workshop) {
-        Integer test = DEPTHS_FOR_TESTS.get(workshop.id());
-        if (test != null) {
-            return test;
-        }
-        if (loadedDesks(level, workshop) == 0) {
-            return DEPTH;
-        }
-        int research = WorkshopResearch.levelOf(level, workshop);
-        return DESK_DEPTHS[Math.clamp(research, 0, DESK_DEPTHS.length - 1)];
-    }
-
-    private static int loadedDesks(ServerLevel level, Workshop workshop) {
-        ServerLevel own = ownLevelOf(level, workshop);
-        int desks = 0;
-        for (WorkshopPart part : workshop.parts()) {
-            if (part.kind() == PartKind.DESK && own.isLoaded(part.pos())) {
-                desks++;
-            }
-        }
-        return desks;
+        return ProductionCapacity.of(level, workshop).depth();
     }
 
     /**
@@ -164,13 +141,13 @@ public final class Productions {
         /** The feature is off for the workshop: nothing is planned or changed. */
         DISABLED,
         /**
-         * The workshop has no loaded silo, no live storage, or no loaded golem to plan with; or the plan has a craft step and there is no loaded work
+         * The workshop has no loaded archive, no live storage, or no loaded golem to plan with; or the plan has a craft step and there is no loaded work
          * mat.
          */
         NO_PARTS,
-        /** The plan is complete, and the workshop lost its silo, see {@link #siloMissing}. */
-        NO_SILO,
-        /** Every place of the workshop is taken by a collecting or crafting production, see {@link #placesOf} and {@link #collectingIn}. */
+        /** The plan is complete, and the workshop lost its archive, see {@link #archiveMissing}. */
+        NO_ARCHIVE,
+        /** Every place of the workshop is taken by a crafting or delivering production, see {@link #placesOf} and {@link #activeIn}. */
         NO_PLACE,
         /** Crafting in one step covers the whole free amount: the golems craft the order as they do without a production. */
         NOT_NEEDED,
@@ -180,9 +157,9 @@ public final class Productions {
         MISSING,
         /** The plan is beyond the bounds of the planner. */
         TOO_LARGE,
-        /** The silos of the workshop do not hold the plan's space: the result says how much is needed and how much is free. */
-        NO_SILO_SPACE,
-        /** The production is saved and its silos are owned by the order. */
+        /** The archives of the workshop do not hold the plan's space: the result says how much is needed and how much is free. */
+        NO_ARCHIVE_SPACE,
+        /** The production is saved and its archives are owned by the order. */
         STARTED
     }
 
@@ -190,8 +167,8 @@ public final class Productions {
      * The result of {@link #tryStart}.
      *
      * @param start  the reason, see {@link Start}
-     * @param needed the silo space the plan needs, for a plan that was made; zero otherwise
-     * @param free   the free silo space of the workshop's silos, for {@link Start#NO_SILO_SPACE}; zero otherwise
+     * @param needed the archive slots the plan needs, for a plan that was made; zero otherwise
+     * @param free   the free archive slots of the workshop's archives, for {@link Start#NO_ARCHIVE_SPACE}; zero otherwise
      * @param lacking the raw items the storage does not hold, for {@link Start#MISSING}; empty otherwise
      */
     public record Result(Start start, int needed, int free, List<Amount> lacking) {
@@ -206,12 +183,25 @@ public final class Productions {
     }
 
     /**
-     * A silo with free space: its position, and how many items fit in it.
+     * A formed archive wall with free slates: its index position and the slate positions that no order owns and that hold no items.
+     * The slates of one wall act as one merged vessel.
      *
-     * @param pos  the lower position of the silo
-     * @param free how many items fit
+     * @param index      the index position of the wall
+     * @param freeSlates the free slates of the wall, in the wall's deterministic order
      */
-    public record Space(BlockPos pos, int free) {
+    public record WallSpace(BlockPos index, List<BlockPos> freeSlates) {
+
+        public WallSpace {
+            index = index.immutable();
+            freeSlates = List.copyOf(freeSlates);
+        }
+
+        /**
+         * @return how many slots the free slates hold together
+         */
+        public int freeSlots() {
+            return this.freeSlates.size() * ArchiveSlateBlockEntity.SLOTS;
+        }
     }
 
     /**
@@ -291,9 +281,27 @@ public final class Productions {
     }
 
     /**
-     * The containers of each storage, resolved for the tick, see {@link #linkedContainers}. Cleared with the server, see {@link #forgetAll}.
+     * The in-memory caches of the reservations and planning asks keep at most this many entries, evicting the least recently used.
      */
-    private static final Map<UUID, Resolved> RESOLVED = new HashMap<>();
+    public static final int MAX_CACHE_ENTRIES = 256;
+
+    private static <K, V> Map<K, V> boundedCache() {
+        return new LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+                return this.size() > MAX_CACHE_ENTRIES;
+            }
+        };
+    }
+
+    private record ResolvedKey(ResourceKey<Level> dimension, UUID workshop) {
+    }
+
+    /**
+     * The containers of each storage and dimension, resolved for the tick, see {@link #linkedContainers}. Cleared with the server, see
+     * {@link #forgetAll}.
+     */
+    private static final Map<ResolvedKey, Resolved> RESOLVED = boundedCache();
 
     /**
      * @return the linked containers of the storage in the order of its links, see {@link Resolved}: built with a {@link StorageIndex} once per tick
@@ -309,14 +317,15 @@ public final class Productions {
     static List<CraftContainer> linkedContainers(ServerLevel level, UUID workshop) {
         long tick = level.getGameTime();
         long revision = Workshops.of(level).revision(workshop);
-        Resolved resolved = RESOLVED.get(workshop);
+        ResolvedKey key = new ResolvedKey(level.dimension(), workshop);
+        Resolved resolved = RESOLVED.get(key);
         if (resolved != null && resolved.tick() == tick && resolved.revision() == revision) {
             return resolved.containers();
         }
 
         List<ContainerLink> links = Workshops.of(level).links(workshop);
         List<CraftContainer> containers = new StorageIndex(level, Workplace.EMPTY.withLinks(links)).linked();
-        RESOLVED.put(workshop, new Resolved(tick, revision, containers));
+        RESOLVED.put(key, new Resolved(tick, revision, containers));
         INDEXES.merge(workshop, 1, Integer::sum);
         return containers;
     }
@@ -335,11 +344,11 @@ public final class Productions {
     }
 
     /**
-     * How many of the kind the container holds are reserved for the collecting productions of its storage. The storage's outstanding amount of the kind
+     * How many of the kind the container holds are reserved for the active productions of its storage. The reserved amount of the kind
      * is charged to its containers in the order of its links: each takes what it holds, up to what is left. Players can still take the items; only the
      * golems' availability (see {@link CraftPlanning#takeable} and {@link CraftPlanning#surplus}) is reduced by this amount.
      *
-     * @return the reserved count in this container; zero when no collecting production holds the container's storage
+     * @return the reserved count in this container; zero when no active production holds the container's storage
      */
     public static int reservedAt(ServerLevel level, CraftContainer container, ItemStack kind) {
         return reservedAt(level, container.key(), kind, Optional.empty());
@@ -354,13 +363,13 @@ public final class Productions {
     }
 
     /**
-     * @return how many of the kind the collecting productions reserve in the container, except the production of the order, see
+     * @return how many of the kind the productions reserve in the container, except the production of the order, see
      * {@link #reservedAt(ServerLevel, CraftContainer, ItemStack)}
      */
     private static int reservedAt(ServerLevel level, BlockPos key, ItemStack kind, Optional<UUID> except) {
         // Only the productions of this level's workshops, in a storage of this level's dimension: the same position in another dimension is another chest
-        List<Production> collecting = Workshops.of(level).productions().stream()
-                .filter(production -> production.stage() == Production.Stage.COLLECTING)
+        List<Production> active = Workshops.of(level).productions().stream()
+                .filter(production -> production.stage() != Production.Stage.RETURNING)
                 .filter(production -> except.map(order -> !production.order().equals(order)).orElse(true))
                 .filter(production -> ownedBy(level, Workshops.of(level).get(production.workshop())))
                 .filter(production -> Workshops.of(level).get(production.workshop())
@@ -368,48 +377,61 @@ public final class Productions {
                         .map(board -> board.dimension().equals(level.dimension()))
                         .orElse(false))
                 .toList();
-        if (collecting.isEmpty()) {
+        if (active.isEmpty()) {
             return 0;
         }
 
         int reserved = 0;
-        for (UUID workshop : collecting.stream().map(Production::workshop).distinct().toList()) {
+        for (UUID workshop : active.stream().map(Production::workshop).distinct().toList()) {
             // Raw materials come from the supply containers only, so only they are charged
             List<CraftContainer> ordered = linkedContainers(level, workshop).stream().filter(CraftContainer::supply).toList();
             if (ordered.stream().anyMatch(found -> found.key().equals(key))) {
-                reserved += chargesOf(level, workshop, ordered, collecting, kind, except).getOrDefault(key, 0);
+                reserved += chargesOf(level, workshop, ordered, active, kind, except).getOrDefault(key, 0);
             }
         }
         return reserved;
     }
 
     /**
-     * What the reservations of one kind charge to each container of a storage, and the state of the productions and the tick it was summed in.
+     * What the reservations of one kind charge to each container of a storage, the counts of the kind each container held when that was summed, and
+     * the state of the productions and the tick it was summed in. The held counts let a container change within the tick invalidate the charges.
      */
-    private record Charges(long tick, int revision, Map<BlockPos, Integer> byContainer) {
+    private record Charges(long tick, int revision, Map<BlockPos, Integer> holding, Map<BlockPos, Integer> byContainer) {
+        private boolean sameHolding(List<CraftContainer> ordered, ItemStack kind) {
+            if (this.holding.size() != ordered.size()) {
+                return false;
+            }
+            for (CraftContainer found : ordered) {
+                if (this.holding.getOrDefault(found.key(), -1) != countExact(found.handler(), kind)) {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 
-    private record ChargesKey(UUID storage, ItemResource kind, Optional<UUID> except) {
+    private record ChargesKey(ResourceKey<Level> dimension, UUID storage, ItemResource kind, Optional<UUID> except) {
     }
 
-    private static final Map<ChargesKey, Charges> CHARGES = new HashMap<>();
+    private static final Map<ChargesKey, Charges> CHARGES = boundedCache();
 
     /**
-     * The charges of {@link #reservedAt} for every container of the storage, summed once in a tick and again after a production changed.
+     * The charges of {@link #reservedAt} for every container of the storage, summed once in a tick and again after a production or a container's
+     * contents changed.
      */
-    private static Map<BlockPos, Integer> chargesOf(ServerLevel level, UUID storage, List<CraftContainer> ordered, List<Production> collecting,
+    private static Map<BlockPos, Integer> chargesOf(ServerLevel level, UUID storage, List<CraftContainer> ordered, List<Production> active,
                                                     ItemStack kind, Optional<UUID> except) {
-        ChargesKey key = new ChargesKey(storage, ItemResource.of(kind), except);
+        ChargesKey key = new ChargesKey(level.dimension(), storage, ItemResource.of(kind), except);
         long tick = level.getGameTime();
         int revision = Workshops.of(level).productionRevision();
         Charges kept = CHARGES.get(key);
-        if (kept != null && kept.tick() == tick && kept.revision() == revision) {
+        if (kept != null && kept.tick() == tick && kept.revision() == revision && kept.sameHolding(ordered, kind)) {
             return kept.byContainer();
         }
 
         TickCost.count(TickCost.Work.RESERVATION_SUM, storage);
         int remaining = 0;
-        for (Production production : collecting) {
+        for (Production production : active) {
             if (production.workshop().equals(storage)) {
                 for (Amount amount : inStorage(production)) {
                     if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
@@ -419,16 +441,20 @@ public final class Productions {
             }
         }
 
+        Map<BlockPos, Integer> holding = new HashMap<>();
+        for (CraftContainer found : ordered) {
+            holding.put(found.key(), countExact(found.handler(), kind));
+        }
         Map<BlockPos, Integer> charges = new HashMap<>();
         for (CraftContainer found : ordered) {
             if (remaining <= 0) {
                 break;
             }
-            int charge = Math.min(remaining, countExact(found.handler(), kind));
+            int charge = Math.min(remaining, holding.getOrDefault(found.key(), 0));
             charges.put(found.key(), charge);
             remaining -= charge;
         }
-        CHARGES.put(key, new Charges(tick, revision, charges));
+        CHARGES.put(key, new Charges(tick, revision, holding, charges));
         return charges;
     }
     /**
@@ -447,10 +473,11 @@ public final class Productions {
     }
 
     /**
-     * How many places the workshop has: one without a planning desk, and one for each loaded desk beyond that. A collecting production takes a place.
+     * How many places the workshop has, from the planning capacity seam {@link ProductionCapacity#of}: one without a scribal orrery, and one for each
+     * loaded desk beyond that. An active production takes a place.
      */
     public static int placesOf(ServerLevel level, Workshop workshop) {
-        return Math.max(1, loadedDesks(level, workshop));
+        return ProductionCapacity.of(level, workshop).places();
     }
 
     /**
@@ -474,13 +501,14 @@ public final class Productions {
 
     /**
      * Asks whether the order can be made as a production now, and starts it when it can. The checks run in this order, and the first that fails is the
-     * result: the feature is on for the workshop; the order has no production yet; the workshop has a loaded silo, a live storage and a loaded golem to
+     * result: the feature is on for the workshop; the order has no production yet; the workshop has a loaded archive, a live storage and a loaded golem to
      * plan with; a place is free; no golem covers the whole free amount in one step; the order has no claims or batches running; the plan from the
      * tablets of all golems and shelves (see {@link WorkshopProductions#methodsOf(ServerLevel, Workshop)}), {@link #depthOf} steps deep, is complete; a
-     * plan with a craft step has a loaded work mat, which machine steps do not need; and the silos have the plan's space, chosen by
-     * {@link #chooseSilos}.
+     * plan with a craft step has a loaded work mat, which machine steps do not need; and the archives have the plan's space, chosen by
+     * {@link #chooseArchives}.
      * <p>
-     * A start changes the silos (owned by the order) and saves the production, collecting. Nothing else changes.
+     * A start changes the archives (owned by the order) and saves the production, crafting. Nothing else changes; raws stay in storage and remain
+     * reserved there until golems fetch them.
      *
      * @param level    the level the workshop is saved in
      * @param workshop the workshop of the order
@@ -492,8 +520,8 @@ public final class Productions {
     }
 
     /**
-     * What {@link #tryStart} would say for the order once the given production were gone and had given back what it holds: its place, its silos and
-     * the items it reserved or collected would be free. Nothing is started or changed.
+     * What {@link #tryStart} would say for the order once the given production were gone and had given back what it holds: its place, its archives and
+     * the items it reserved or fetched would be free. Nothing is started or changed.
      */
     static Result wouldStart(ServerLevel level, Workshop workshop, Order order, Production gone) {
         return tryStart(level, workshop, order, Optional.of(gone));
@@ -510,17 +538,17 @@ public final class Productions {
             return Result.of(Start.BUSY);
         }
 
-        List<BlockPos> silos = loadedSilos(level, workshop);
+        List<ArchiveWall> walls = loadedWalls(level, workshop);
         List<GolemEntity> golems = OrderAccounting.craftingGolems(level, workshop);
-        // A workshop that lost its silo still plans, so its order can tell that apart from missing items
-        boolean noSilo = silos.isEmpty() && siloMissing(level, workshop);
-        if (workshop.links().isEmpty() || (silos.isEmpty() && !noSilo) || golems.isEmpty()) {
+        // A workshop that lost its archive still plans, so its order can tell that apart from missing items
+        boolean noArchive = walls.isEmpty() && archiveMissing(level, workshop);
+        if (workshop.links().isEmpty() || (walls.isEmpty() && !noArchive) || golems.isEmpty()) {
             return Result.of(Start.NO_PARTS);
         }
 
-        int taken = collectingIn(level, workshop.id()) - (gone.isPresent() ? 1 : 0);
-        // The silo comes before a place: without one a free place changes nothing
-        if (!noSilo && (taken >= placesOf(level, workshop) || (gone.isEmpty() && !Workshops.of(level).hasRoomForProduction()))) {
+        int taken = activeIn(level, workshop.id()) - (gone.isPresent() ? 1 : 0);
+        // The archive comes before a place: without one a free place changes nothing
+        if (!noArchive && (taken >= placesOf(level, workshop) || (gone.isEmpty() && !Workshops.of(level).hasRoomForProduction()))) {
             return Result.of(Start.NO_PLACE);
         }
 
@@ -545,40 +573,38 @@ public final class Productions {
             return new Result(Start.MISSING, 0, 0, lacking(stock, methods, plan, order, depthOf(level, workshop)));
         }
         if (plan.outcome() == ProductionPlan.Outcome.TOO_LARGE) {
-            // Without a silo a plan that is too large would not be possible with one either: nothing to say about the silo
-            return Result.of(noSilo ? Start.NO_PARTS : Start.TOO_LARGE);
+            // Without an archive a plan that is too large would not be possible with one either: nothing to say about the archive
+            return Result.of(noArchive ? Start.NO_PARTS : Start.TOO_LARGE);
         }
-        // The silo is named before a mat, in the order a player fixes them
-        if (noSilo) {
-            return Result.of(Start.NO_SILO);
+        // The archive is named before a mat, in the order a player fixes them
+        if (noArchive) {
+            return Result.of(Start.NO_ARCHIVE);
         }
         if (plan.steps().stream().anyMatch(step -> !step.machine())
                 && workshop.parts().stream().noneMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()))) {
             return Result.of(Start.NO_PARTS);
         }
 
-        List<Space> spaces = freeSpaces(level, silos);
+        List<WallSpace> spaces = freeSpaces(level, walls);
         if (gone.isPresent()) {
-            for (BlockPos pos : gone.get().silos()) {
-                siloAt(level, pos).ifPresent(silo -> spaces.add(new Space(pos, silo.freeSpace() + silo.used())));
-            }
+            spaces = withGoneSlates(level, spaces, gone.get());
         }
-        int free = spaces.stream().mapToInt(Space::free).sum();
-        Optional<List<BlockPos>> chosen = chooseSilos(spaces, plan.silo());
+        int free = spaces.stream().mapToInt(WallSpace::freeSlots).sum();
+        Optional<List<BlockPos>> chosen = chooseSlates(spaces, plan.slots(), plan.producedKinds());
         if (chosen.isEmpty()) {
-            return new Result(Start.NO_SILO_SPACE, plan.silo(), free);
+            return new Result(Start.NO_ARCHIVE_SPACE, plan.slots(), free);
         }
         if (gone.isPresent()) {
-            return new Result(Start.STARTED, plan.silo(), free);
+            return new Result(Start.STARTED, plan.slots(), free);
         }
 
         for (BlockPos pos : chosen.get()) {
-            siloAt(level, pos).orElseThrow().setOwner(Optional.of(order.id()));
+            slateAt(level, pos).orElseThrow().setOwner(Optional.of(order.id()));
         }
         Workshops data = Workshops.of(level);
-        data.putProduction(new Production(order.id(), workshop.id(), workshop.id(), plan, Production.Stage.COLLECTING, chosen.get(), List.of()));
+        data.putProduction(new Production(order.id(), workshop.id(), workshop.id(), plan, Production.Stage.CRAFTING, chosen.get(), List.of(), List.of(), List.of(), List.of()));
         data.wake(workshop.id());
-        return new Result(Start.STARTED, plan.silo(), free);
+        return new Result(Start.STARTED, plan.slots(), free);
     }
 
     /**
@@ -655,8 +681,8 @@ public final class Productions {
     }
 
     /**
-     * Why the last ask started no production for the order, as the order's state, see {@link #ask}. A workshop without a loaded silo says only that it
-     * lost its silo, see {@link #siloMissing}: else its orders are as they were without productions.
+     * Why the last ask started no production for the order, as the order's state, see {@link #ask}. A workshop without a loaded archive says only that it
+     * lost its archive, see {@link #archiveMissing}: else its orders are as they were without productions.
      */
     static Optional<OrderAccounting.State> refusalOf(ServerLevel level, Workshop workshop, Order order) {
         Asked asked = ASKED.get(order.id());
@@ -664,26 +690,26 @@ public final class Productions {
             return Optional.empty();
         }
         return switch (asked.result().start()) {
-            // With a loaded silo, only a plan with a craft step and no mat lacks parts
-            case NO_PARTS -> !loadedSilos(level, workshop).isEmpty()
+            // With a loaded archive, only a plan with a craft step and no mat lacks parts
+            case NO_PARTS -> !loadedWalls(level, workshop).isEmpty()
                     && workshop.parts().stream().noneMatch(part -> part.kind() == PartKind.MAT && level.isLoaded(part.pos()))
                     ? Optional.of(OrderAccounting.State.NEEDS_MAT) : Optional.empty();
-            case NO_SILO -> siloMissing(level, workshop) ? Optional.of(OrderAccounting.State.NEEDS_SILO) : Optional.empty();
+            case NO_ARCHIVE -> archiveMissing(level, workshop) ? Optional.of(OrderAccounting.State.NEEDS_ARCHIVE) : Optional.empty();
             case NO_PLACE -> Optional.of(OrderAccounting.State.WAITING_PLACE);
-            case NO_SILO_SPACE -> Optional.of(OrderAccounting.State.WAITING_SILO_SPACE);
+            case NO_ARCHIVE_SPACE -> Optional.of(OrderAccounting.State.WAITING_ARCHIVE_SPACE);
             case TOO_LARGE -> Optional.of(OrderAccounting.State.PLAN_TOO_LARGE);
             default -> Optional.empty();
         };
     }
 
     /**
-     * Whether the workshop lost its silo: it had one linked, and no linked silo stands. A linked silo that is not loaded may stand, so it is not
-     * missing. A workshop that never linked a silo misses none.
+     * Whether the workshop lost its archive: it had one linked, and no linked archive wall forms any more. A linked index that is not loaded may
+     * stand, so it is not missing. A workshop that never linked an archive misses none.
      */
-    private static boolean siloMissing(ServerLevel level, Workshop workshop) {
-        return workshop.hadSilo() && workshop.parts().stream()
-                .filter(part -> part.kind() == PartKind.SILO)
-                .noneMatch(part -> !level.isLoaded(part.pos()) || siloAt(level, part.pos()).isPresent());
+    private static boolean archiveMissing(ServerLevel level, Workshop workshop) {
+        return workshop.hadArchive() && workshop.parts().stream()
+                .filter(part -> part.kind() == PartKind.ARCHIVE)
+                .noneMatch(part -> !level.isLoaded(part.pos()) || ArchiveWalls.wallAtIndex(level, part.pos()).isPresent());
     }
 
     /**
@@ -703,87 +729,160 @@ public final class Productions {
     }
 
     /**
-     * @return the free space of the silos a production may take: the empty ones that no order owns. A silo that still holds items of another order
-     * is not chosen until it is empty
+     * @return the free slates of each formed archive wall a production may take: the empty slates that no order owns. A slate that still holds
+     * items of another order is not chosen until it is empty.
      */
-    static List<Space> freeSpaces(ServerLevel level, List<BlockPos> silos) {
-        List<Space> spaces = new ArrayList<>();
-        for (BlockPos pos : silos) {
-            Optional<SiloBlockEntity> silo = siloAt(level, pos);
-            if (silo.isPresent() && silo.get().owner().isEmpty() && silo.get().used() == 0) {
-                spaces.add(new Space(pos, silo.get().freeSpace()));
+    static List<WallSpace> freeSpaces(ServerLevel level, List<ArchiveWall> walls) {
+        List<WallSpace> spaces = new ArrayList<>();
+        for (ArchiveWall wall : walls) {
+            List<BlockPos> free = ArchiveWalls.freeSlates(level, wall);
+            if (!free.isEmpty()) {
+                spaces.add(new WallSpace(wall.index(), free));
             }
         }
         return spaces;
     }
 
     /**
-     * The silos to own for a plan that needs the given space: a single silo that holds all of it, the smallest that does, else the fewest silos, the
-     * largest first. Among equals the lower position comes first. Silos without space are never chosen.
-     *
-     * @return the positions to own, in the order of the choice; empty when nothing is needed; and empty again when the spaces are too small
+     * Adds the slates of a production that would be gone back as free slates for {@link #wouldStart}, so a stock production can see whether an
+     * order would start without it.
      */
-    public static Optional<List<BlockPos>> chooseSilos(List<Space> spaces, int needed) {
+    private static List<WallSpace> withGoneSlates(ServerLevel level, List<WallSpace> spaces, Production gone) {
+        Map<BlockPos, List<BlockPos>> byWall = new LinkedHashMap<>();
+        for (WallSpace space : spaces) {
+            byWall.put(space.index(), new ArrayList<>(space.freeSlates()));
+        }
+        for (BlockPos pos : gone.slates()) {
+            if (!level.isLoaded(pos)) {
+                continue;
+            }
+            Optional<ArchiveWall> found = ArchiveWalls.formedWall(level, pos);
+            if (found.isEmpty()) {
+                continue;
+            }
+            ArchiveWall wall = found.get();
+            List<BlockPos> list = byWall.get(wall.index());
+            if (list == null) {
+                list = new ArrayList<>(ArchiveWalls.freeSlates(level, wall));
+                byWall.put(wall.index(), list);
+            }
+            if (!list.contains(pos)) {
+                list.add(pos);
+            }
+        }
+        List<WallSpace> updated = new ArrayList<>();
+        for (Map.Entry<BlockPos, List<BlockPos>> entry : byWall.entrySet()) {
+            updated.add(new WallSpace(entry.getKey(), entry.getValue()));
+        }
+        return updated;
+    }
+
+    /**
+     * The slates to claim for a plan that needs the given slots. A single wall is preferred: the wall with the least free space that holds the
+     * plan, claiming only the blocks needed (the slates of one wall act as one merged vessel, so no fragmentation allowance is needed there).
+     * Otherwise the fewest blocks across several walls are claimed, largest walls first; fragmentation is allowed for per additional wall:
+     * when m walls are claimed, up to one extra slot per produced kind per additional wall is added to the requirement, never per block.
+     * Among equals the lower position comes first.
+     *
+     * @param spaces the free walls with their free slates
+     * @param needed the base slots the plan needs
+     * @param kinds  how many distinct produced kinds the plan has, the fragmentation allowance per additional wall
+     * @return the slate positions to own, in the order of the choice; empty when nothing is needed; and empty again when the spaces are too small
+     */
+    public static Optional<List<BlockPos>> chooseSlates(List<WallSpace> spaces, int needed, int kinds) {
         if (needed <= 0) {
             return Optional.of(List.of());
         }
+        int slotsPerSlate = ArchiveSlateBlockEntity.SLOTS;
 
-        List<Space> usable = spaces.stream().filter(space -> space.free() > 0).toList();
-        Optional<Space> single = usable.stream().filter(space -> space.free() >= needed).min(BY_WASTE);
+        List<WallSpace> usable = spaces.stream().filter(space -> !space.freeSlates().isEmpty()).toList();
+        Optional<WallSpace> single = usable.stream().filter(space -> space.freeSlots() >= needed)
+                .min(Comparator.comparingInt(WallSpace::freeSlots).thenComparing(WallSpace::index, Productions::byPosition));
         if (single.isPresent()) {
-            return Optional.of(List.of(single.get().pos()));
+            int blocks = (needed + slotsPerSlate - 1) / slotsPerSlate;
+            return Optional.of(List.copyOf(single.get().freeSlates().subList(0, blocks)));
         }
 
-        List<Space> largest = usable.stream().sorted(BY_SIZE).toList();
-        List<BlockPos> chosen = new ArrayList<>();
-        int total = 0;
-        for (Space space : largest) {
-            chosen.add(space.pos());
-            total += space.free();
-            if (total >= needed) {
+        List<WallSpace> largest = usable.stream()
+                .sorted(Comparator.comparingInt(WallSpace::freeSlots).reversed()
+                        .thenComparing(WallSpace::index, Productions::byPosition))
+                .toList();
+        for (int walls = 2; walls <= largest.size(); walls++) {
+            long allowed = needed + (long) (walls - 1) * Math.max(0, kinds);
+            long blocks = (allowed + slotsPerSlate - 1) / slotsPerSlate;
+            long capacity = 0;
+            for (int index = 0; index < walls; index++) {
+                capacity += largest.get(index).freeSlates().size();
+            }
+            if (capacity < blocks || blocks < walls) {
+                continue;
+            }
+            List<BlockPos> chosen = new ArrayList<>();
+            long remaining = blocks;
+            for (int index = 0; index < walls && remaining > 0; index++) {
+                WallSpace space = largest.get(index);
+                int take = (int) Math.min(remaining, space.freeSlates().size());
+                chosen.addAll(space.freeSlates().subList(0, take));
+                remaining -= take;
+            }
+            if (remaining == 0) {
                 return Optional.of(List.copyOf(chosen));
             }
         }
         return Optional.empty();
     }
 
-    /**
-     * The smallest space first, then the lower position: the least waste for a single silo.
-     */
-    private static final Comparator<Space> BY_WASTE = Comparator.comparingInt(Space::free).thenComparing(Productions::byPosition);
-
-    /**
-     * The largest space first, then the lower position: the fewest silos for a plan that takes several.
-     */
-    private static final Comparator<Space> BY_SIZE = Comparator.comparingInt(Space::free).reversed().thenComparing(Productions::byPosition);
-
-    private static int byPosition(Space a, Space b) {
-        return Comparator.comparingInt((Space space) -> space.pos().getX()).thenComparingInt(space -> space.pos().getY())
-                .thenComparingInt(space -> space.pos().getZ()).compare(a, b);
+    private static int byPosition(BlockPos a, BlockPos b) {
+        return Comparator.comparingInt((BlockPos pos) -> pos.getX())
+                .thenComparingInt(pos -> pos.getY())
+                .thenComparingInt(pos -> pos.getZ())
+                .compare(a, b);
     }
 
     /**
-     * The loaded silos of the workshop, at their lower positions, in the order the workshop links them.
+     * The formed archive walls linked to the workshop that are loaded and valid, in the order the workshop links them.
      */
-    static List<BlockPos> loadedSilos(ServerLevel level, Workshop workshop) {
-        List<BlockPos> silos = new ArrayList<>();
+    static List<ArchiveWall> loadedWalls(ServerLevel level, Workshop workshop) {
+        List<ArchiveWall> walls = new ArrayList<>();
         for (WorkshopPart part : workshop.parts()) {
-            if (part.kind() == PartKind.SILO && siloAt(level, part.pos()).isPresent()) {
-                silos.add(part.pos());
+            if (part.kind() != PartKind.ARCHIVE || !level.isLoaded(part.pos())) {
+                continue;
+            }
+            Optional<ArchiveWall> wall = ArchiveWalls.wallAtIndex(level, part.pos());
+            if (wall.isPresent() && ArchiveWalls.availability(level, wall.get()) == ArchiveWalls.Availability.VALID) {
+                walls.add(wall.get());
             }
         }
-        return silos;
+        return walls;
     }
 
     /**
-     * @return how many productions of the workshop hold a place: the collecting and the crafting ones, each takes one of its places. A returning
+     * @return the distinct formed walls the production owns slates in, that are loaded and valid, in deterministic order
+     */
+    public static List<ArchiveWall> ownedWalls(ServerLevel level, Production production) {
+        Map<BlockPos, ArchiveWall> walls = new LinkedHashMap<>();
+        for (BlockPos pos : production.slates()) {
+            if (!level.isLoaded(pos)) {
+                continue;
+            }
+            Optional<ArchiveWall> wall = ArchiveWalls.formedWall(level, pos);
+            if (wall.isPresent() && ArchiveWalls.availability(level, wall.get()) == ArchiveWalls.Availability.VALID) {
+                walls.putIfAbsent(wall.get().index(), wall.get());
+            }
+        }
+        List<ArchiveWall> result = new ArrayList<>(walls.values());
+        result.sort(Comparator.comparing(ArchiveWall::index));
+        return List.copyOf(result);
+    }
+
+    /**
+     * @return how many productions of the workshop hold a place: the crafting and delivering ones, each takes one of its places. A returning
      * production holds none: its items only wait to go back to the storage
      */
-    static int collectingIn(ServerLevel level, UUID workshop) {
+    public static int activeIn(ServerLevel level, UUID workshop) {
         return (int) Workshops.of(level).productions().stream()
                 .filter(production -> production.workshop().equals(workshop)
-                        && (production.stage() == Production.Stage.COLLECTING || production.stage() == Production.Stage.CRAFTING
-                        || production.stage() == Production.Stage.DELIVERING))
+                        && (production.stage() == Production.Stage.CRAFTING || production.stage() == Production.Stage.DELIVERING))
                 .count();
     }
 
@@ -819,43 +918,38 @@ public final class Productions {
     }
 
     /**
-     * @return how many items the silos of the production hold, of all kinds: the progress the board shows while it collects
+     * @return how many raws the production has fetched so far, all kinds together
      */
-    public static int collectedTotal(Production production) {
-        return production.collected().stream().mapToInt(Amount::count).sum();
+    public static int fetchedTotal(Production production) {
+        return production.fetchedCount();
     }
 
     /**
-     * @return how many items the loaded silos of the production hold, of all kinds: what a returning production still gives back. Unlike the collected
-     * count, this is the truth from crafting on, so the board shows it for a returning production
+     * @return how many items the loaded slates of the production hold, of all kinds: what a returning production still gives back
      */
-    public static int siloedTotal(ServerLevel level, Production production) {
+    public static int archiveTotal(ServerLevel level, Production production) {
         int total = 0;
-        for (BlockPos pos : production.silos()) {
-            total += siloAt(level, pos).map(SiloBlockEntity::used).orElse(0);
+        for (BlockPos pos : production.slates()) {
+            total += slateAt(level, pos).map(ArchiveSlateBlockEntity::used).orElse(0);
         }
         return total;
     }
 
     /**
-     * @return how many items the plan takes from the storage, of all kinds: the total the board shows the progress against
+     * @return how many items the plan takes from the storage, of all kinds: the total the board shows the fetched progress against
      */
     public static int neededTotal(Production production) {
         return production.plan().raw().stream().mapToInt(Amount::count).sum();
     }
 
     /**
-     * @return what the production still has to collect, per kind: its plan's raw items minus what it collected. Kinds with nothing left are not listed.
-     * Carried items count as outstanding: they are still to go into a silo, see {@link #inStorage} for what is still in the storage. Only a collecting
-     * production has anything outstanding: the collected count is not kept after it.
+     * @return what the production still has to fetch, per kind: its plan's raw items minus the fetched ledger. Kinds with nothing left are not listed.
+     * These items are reserved in storage.
      */
     public static List<Amount> outstanding(Production production) {
         List<Amount> outstanding = new ArrayList<>();
-        if (production.stage() != Production.Stage.COLLECTING) {
-            return outstanding;
-        }
         for (Amount raw : production.plan().raw()) {
-            int left = raw.count() - production.collectedOf(raw.item());
+            int left = production.reservedOf(raw.item());
             if (left > 0) {
                 outstanding.add(new Amount(raw.item(), left));
             }
@@ -864,16 +958,16 @@ public final class Productions {
     }
 
     /**
-     * @return what the storage still holds for the production, per kind: the outstanding amount minus what the golems carry. Only these items are
-     * reserved in the storage, and only these are missing from it. Kinds with nothing left are not listed.
+     * @return what the storage still holds reserved for the production, per kind: the plan's raw items minus the fetched ledger. Only these items are
+     * reserved in the storage and missing from it. Kinds with nothing left, or a returning production, are not listed.
      */
     public static List<Amount> inStorage(Production production) {
         List<Amount> inStorage = new ArrayList<>();
-        if (production.stage() != Production.Stage.COLLECTING) {
+        if (production.stage() == Production.Stage.RETURNING) {
             return inStorage;
         }
         for (Amount raw : production.plan().raw()) {
-            int left = raw.count() - production.collectedOf(raw.item()) - production.carriedOf(raw.item());
+            int left = production.reservedOf(raw.item());
             if (left > 0) {
                 inStorage.add(new Amount(raw.item(), left));
             }
@@ -882,39 +976,8 @@ public final class Productions {
     }
 
     /**
-     * Sets what one golem carries for the production: the count of the kind, replacing what the golem carried before, or none for a count of zero.
-     * One golem carries one kind at a time. The record keeps its rules, see {@link Production#problem()}; a change that breaks them is refused.
-     *
-     * @return whether the record changed
-     */
-    public static boolean setCarry(ServerLevel level, UUID order, UUID golem, ItemStack kind, int count) {
-        Workshops data = Workshops.of(level);
-        Optional<Production> found = data.production(order);
-        if (found.isEmpty() || kind.isEmpty() || count < 0) {
-            return false;
-        }
-
-        List<Carry> carried = new ArrayList<>();
-        for (Carry carry : found.get().carried()) {
-            if (!carry.golem().equals(golem)) {
-                carried.add(carry);
-            }
-        }
-        if (count > 0) {
-            carried.add(new Carry(golem, kind, count));
-        }
-
-        Production changed = found.get().withCarried(carried);
-        if (changed.problem().isPresent()) {
-            return false;
-        }
-        data.putProduction(changed);
-        return true;
-    }
-
-    /**
-     * @return how many of the kind a golem of the order may take from the container: the count minus what the other collecting
-     * productions reserve in it. The order's own reservation is not counted: its golems take its own raw items.
+     * @return how many of the kind a golem of the order may take from the container: the count minus what the other productions reserve in it.
+     * The order's own reservation is not counted: its golems take its own raw items.
      */
     public static int takeableBy(ServerLevel level, CraftContainer container, ItemStack kind, UUID order) {
         return Math.max(0, CraftPlanning.countKind(container.handler(), kind)
@@ -936,216 +999,260 @@ public final class Productions {
     }
 
     /**
-     * @return the productions of the workshop that are collecting, in the order of the workshop's orders: the order's place is its priority
+     * @return the access spot of a wall the production owns that has room for at least one of the outputs, nearest to the golem and not taken by
+     * another golem; empty if none has room or no spot is reachable
      */
-    public static List<Production> collectingFor(ServerLevel level, Workshop workshop) {
-        List<Production> found = new ArrayList<>();
-        if (!ownedBy(level, Optional.of(workshop))) {
-            return found;
-        }
-        for (Order order : workshop.producingOrders()) {
-            Optional<Production> production = of(level, order.id());
-            if (production.isPresent() && production.get().stage() == Production.Stage.COLLECTING) {
-                found.add(production.get());
+    public static Optional<BlockPos> archiveWithRoom(ServerLevel level, Production production, GolemEntity golem, List<Amount> outputs) {
+        BlockPos best = null;
+        for (ArchiveWall wall : ownedWalls(level, production)) {
+            Optional<ArchiveVessel> vessel = ArchiveWalls.vesselOf(level, wall, production.order());
+            if (vessel.isEmpty() || !hasRoomForAny(vessel.get(), outputs)) {
+                continue;
+            }
+            for (BlockPos spot : ArchiveAccess.spots(level, golem, wall, true)) {
+                if (best == null || reachableFirst(golem).compare(spot, best) < 0) {
+                    best = spot;
+                }
+                break;
             }
         }
-        return found;
+        return Optional.ofNullable(best);
+    }
+
+    private static boolean hasRoomForAny(ArchiveVessel vessel, List<Amount> outputs) {
+        for (Amount output : outputs) {
+            if (output.count() > 0 && vessel.room(output.item()) > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
-     * @return the loaded silo of the production that is owned by the order and has room, the nearest to the golem that it has not given up; empty if
-     * none has room
+     * @return whether any valid owned wall vessel of the production has room for at least one of the outputs, regardless of whether an access
+     * spot is free now
      */
-    public static Optional<BlockPos> siloWithRoom(ServerLevel level, Production production, GolemEntity golem) {
-        return production.silos().stream()
-                .filter(pos -> siloHasRoom(level, production.order(), pos))
-                .min(reachableFirst(golem));
+    public static boolean archiveHasRoomForAny(ServerLevel level, Production production, List<Amount> outputs) {
+        for (ArchiveWall wall : ownedWalls(level, production)) {
+            Optional<ArchiveVessel> vessel = ArchiveWalls.vesselOf(level, wall, production.order());
+            if (vessel.isPresent() && hasRoomForAny(vessel.get(), outputs)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
      * The nearest position to the golem first, and the ones it gave up last, see {@link MoveToAndInteract#isUnreachable}.
      */
-    static Comparator<BlockPos> reachableFirst(GolemEntity golem) {
+    public static Comparator<BlockPos> reachableFirst(GolemEntity golem) {
         return Comparator.<BlockPos, Boolean>comparing(pos -> MoveToAndInteract.isUnreachable(golem, pos))
                 .thenComparingDouble(pos -> pos.distSqr(golem.blockPosition()));
     }
 
     /**
-     * @return whether the golem gave up every silo of the production, so it can do nothing with its items
+     * @return whether the golem gave up every access spot of every wall of the production, or no wall front has a standable spot, so it can do
+     * nothing with its items
      */
-    static boolean silosOutOfReach(GolemEntity golem, Production production) {
-        return !production.silos().isEmpty() && production.silos().stream().allMatch(pos -> MoveToAndInteract.isUnreachable(golem, pos));
+    static boolean archiveOutOfReach(ServerLevel level, GolemEntity golem, Production production) {
+        List<ArchiveWall> walls = ownedWalls(level, production);
+        if (walls.isEmpty()) {
+            return false;
+        }
+        for (ArchiveWall wall : walls) {
+            for (BlockPos spot : ArchiveAccess.standableSpots(level, golem, wall)) {
+                if (!MoveToAndInteract.isUnreachable(golem, spot)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
-     * @return the golems that claim raw items of the order now
-     */
-    static List<UUID> claimants(UUID order) {
-        return CLAIMS.entrySet().stream().filter(entry -> entry.getValue().order().equals(order)).map(Map.Entry::getKey).toList();
-    }
-
-    /**
-     * @return whether the level's workshops hold any production: without one, the collecting behaviour does nothing but this check
+     * @return whether the level's workshops hold any production: without one, the production behaviours do nothing but this check
      */
     public static boolean hasAnyProduction(ServerLevel level) {
         return !Workshops.of(level).productions().isEmpty();
     }
 
     /**
-     * @return whether the silo at the position is loaded, owned by the order and has room for an item
+     * @return whether the wall at the index has a valid owned vessel of the order with room for any of the outputs, including room in a partial
+     * stack of its kind and refusing overflowed slates
      */
-    public static boolean siloHasRoom(ServerLevel level, UUID order, BlockPos pos) {
-        return siloAt(level, pos).map(silo -> silo.owner().equals(Optional.of(order)) && silo.freeSpace() > 0).orElse(false);
+    public static boolean archiveHasRoom(ServerLevel level, UUID order, BlockPos wallIndex, List<Amount> outputs) {
+        if (!level.isLoaded(wallIndex)) {
+            return false;
+        }
+        Optional<ArchiveWall> wall = ArchiveWalls.wallAtIndex(level, wallIndex);
+        if (wall.isEmpty()) {
+            return false;
+        }
+        Optional<ArchiveVessel> vessel = ArchiveWalls.vesselOf(level, wall.get(), order);
+        return vessel.isPresent() && hasRoomForAny(vessel.get(), outputs);
     }
 
     /**
-     * @return whether a silo of the production is in an unloaded chunk: the production may have room there, and cannot be asked yet
+     * @return whether a slate of the production is unloaded, or belongs to a wall with an unloaded part: the production may still hold items
+     * there, and cannot be asked yet
      */
-    public static boolean hasUnloadedSilo(ServerLevel level, Production production) {
-        return production.silos().stream().anyMatch(pos -> !level.isLoaded(pos));
-    }
-
-    /**
-     * Takes the golem's claim out of the container into its pouch. The golem's load becomes what it took, and the record carries the same count, in the
-     * same step. The claim is dropped: the golem arrived. Takes the claim's count at most, and no more than the pouch has room for, the production still
-     * needs in storage, and the container holds beyond the stock target and the other productions' reservations.
-     *
-     * @return how many items were taken; zero if the claim is not for this container, the golem holds items or a load already, or nothing can be taken
-     */
-    public static int take(ServerLevel level, GolemEntity golem, CraftContainer container) {
-        UUID id = golem.getUUID();
-        Optional<Claim> claim = claimOf(id);
-        if (claim.isEmpty() || golem.getLoad() != null || !golem.getPouch().isEmpty() || !claim.get().container().equals(container.pos())) {
-            return 0;
-        }
-
-        dropClaim(id);
-        Optional<Production> found = of(level, claim.get().order());
-        if (found.isEmpty() || found.get().stage() != Production.Stage.COLLECTING) {
-            return 0;
-        }
-
-        Production production = found.get();
-        ItemStack kind = claim.get().item();
-        int wanted = Math.min(claim.get().count(), golem.getPouch().room(kind));
-        for (Amount left : inStorage(production)) {
-            if (ItemStack.isSameItemSameComponents(left.item(), kind)) {
-                wanted = Math.min(wanted, left.count());
+    public static boolean hasUnavailableArchive(ServerLevel level, Production production) {
+        for (BlockPos pos : production.slates()) {
+            if (!level.isLoaded(pos)) {
+                return true;
+            }
+            Optional<ArchiveWall> wall = ArchiveWalls.formedWall(level, pos);
+            if (wall.isPresent() && ArchiveWalls.availability(level, wall.get()) == ArchiveWalls.Availability.UNAVAILABLE) {
+                return true;
             }
         }
-        wanted = Math.min(wanted, takeableBy(level, container, kind, production.order()));
-        if (wanted <= 0) {
-            return 0;
-        }
-
-        int moved = 0;
-        try (Transaction transaction = Transaction.openRoot()) {
-            ResourceHandler<ItemResource> handler = container.handler();
-            for (int slot = 0; slot < handler.size() && moved < wanted; slot++) {
-                ItemResource resource = handler.getResource(slot);
-                if (!resource.isEmpty() && ItemStack.isSameItemSameComponents(resource.toStack(), kind)) {
-                    moved += handler.extract(slot, resource, Math.min(wanted - moved, handler.getAmountAsInt(slot)), transaction);
-                }
-            }
-            transaction.commit();
-        }
-        if (moved <= 0) {
-            return 0;
-        }
-
-        golem.getPouch().insert(kind.copyWithCount(moved));
-        golem.setLoad(new ProductionLoad(production.order(), kind, moved));
-        setCarry(level, production.order(), id, kind, moved);
-        return moved;
+        return false;
     }
 
     /**
-     * Puts the golem's load into the silo, as far as the silo has room, and collects it: the silo, the production's collected count and the record's
-     * carried count change in one step. What the silo does not take stays on the golem, for the next silo.
+     * Records raws fetched from storage into a golem's pouch in the production's ledger. The ledger grows by exactly the count, never above the plan's
+     * raw count, and goes through {@link Workshops#putProduction} so the per-tick reservation caches are invalidated.
      *
-     * @return how many items went into the silo; zero if the silo is not the production's, is not owned by the order, or has no room
+     * @return whether the whole count was recorded; false and no change if the storage had not that many reserved for the production
      */
-    public static int deliver(ServerLevel level, GolemEntity golem, BlockPos silo) {
-        ProductionLoad load = golem.getLoad();
-        if (load == null) {
-            return 0;
-        }
-
-        Optional<Production> found = of(level, load.order());
-        if (found.isEmpty() || found.get().stage() != Production.Stage.COLLECTING || !found.get().silos().contains(silo)) {
-            return 0;
-        }
-
-        Optional<SiloBlockEntity> target = siloAt(level, silo);
-        if (target.isEmpty() || !target.get().owner().equals(Optional.of(load.order()))) {
-            return 0;
-        }
-
-        int taken = target.get().insert(load.item(), load.count());
-        if (taken <= 0) {
-            return 0;
-        }
-
-        // The items are in the silo now: the pouch gives them up, so they are counted once
-        golem.getPouch().removeKind(load.item(), taken);
-        collect(level, load.order(), load.item(), taken);
-        int left = load.count() - taken;
-        setCarry(level, load.order(), golem.getUUID(), load.item(), left);
-        golem.setLoad(left > 0 ? new ProductionLoad(load.order(), load.item(), left) : null);
-        return taken;
+    public static boolean recordFetched(ServerLevel level, UUID order, ItemStack kind, int count) {
+        return recordFetched(level, order, null, kind, count);
     }
 
     /**
-     * The golem's load becomes leftovers: its items stay in the pouch, and the record stops counting them, so the storage reserves them again. The pouch
-     * goes back to the storage with the other leftovers, see ReturnLeftovers.
-     */
-    public static void returnAsLeftovers(ServerLevel level, GolemEntity golem) {
-        ProductionLoad load = golem.getLoad();
-        if (load == null) {
-            return;
-        }
-
-        setCarry(level, load.order(), golem.getUUID(), load.item(), 0);
-        golem.setLoad(null);
-    }
-
-    /**
-     * Collects items of a kind into the production, as many as the plan still takes of the kind, up to the count. Counts only what the plan takes:
-     * nothing above {@link Production#rawOf} is collected. Only a collecting production collects: from crafting on the silos are the truth.
+     * Records raws fetched from storage into a golem's pouch in the production's fetched ledger and the golem's work raw account, together in one
+     * saved production change.
      *
-     * @return how many were collected
+     * @return whether the whole count was recorded; false and no change if the storage had not that many reserved for the production, or the golem
+     * has no work
      */
-    public static int collect(ServerLevel level, UUID order, ItemStack kind, int count) {
+    public static boolean recordFetched(ServerLevel level, UUID order, UUID golem, ItemStack kind, int count) {
+        if (count <= 0 || kind.isEmpty()) {
+            return false;
+        }
         Workshops data = Workshops.of(level);
         Optional<Production> found = data.production(order);
-        if (found.isEmpty() || count <= 0 || kind.isEmpty() || found.get().stage() != Production.Stage.COLLECTING) {
-            return 0;
+        if (found.isEmpty() || found.get().stage() != Production.Stage.CRAFTING) {
+            return false;
         }
-
         Production production = found.get();
-        int taken = Math.min(count, production.rawOf(kind) - production.collectedOf(kind));
-        if (taken <= 0) {
-            return 0;
+        if (count > production.reservedOf(kind)) {
+            return false;
         }
+        List<Work> working = production.working();
+        if (golem != null) {
+            Optional<Work> work = production.workOf(golem);
+            if (work.isEmpty()) {
+                return false;
+            }
+            working = replaceWorkRaw(working, work.get().withRaws(addAmount(work.get().raws(), kind, count)));
+        }
+        Production updated = production.withFetched(addAmount(production.fetched(), kind, count))
+                .withWorking(working);
+        if (updated.problem().isPresent()) {
+            return false;
+        }
+        data.putProduction(updated);
+        return true;
+    }
 
-        List<Amount> collected = new ArrayList<>(production.collected());
-        boolean merged = false;
-        for (int index = 0; index < collected.size(); index++) {
-            Amount made = collected.get(index);
-            if (ItemStack.isSameItemSameComponents(made.item(), kind)) {
-                collected.set(index, new Amount(made.item(), made.count() + taken));
-                merged = true;
-                break;
+    private static List<Work> replaceWorkRaw(List<Work> working, Work updated) {
+        List<Work> replaced = new ArrayList<>(working.size());
+        for (Work work : working) {
+            replaced.add(work.golem().equals(updated.golem()) ? updated : work);
+        }
+        return replaced;
+    }
+
+    private static List<Amount> addAmount(List<Amount> amounts, ItemStack kind, int count) {
+        List<Amount> added = new ArrayList<>(amounts);
+        for (int index = 0; index < added.size(); index++) {
+            Amount amount = added.get(index);
+            if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
+                added.set(index, new Amount(amount.item(), amount.count() + count));
+                return added;
             }
         }
-        if (!merged) {
-            collected.add(new Amount(kind.copyWithCount(1), taken));
+        added.add(new Amount(kind.copyWithCount(1), count));
+        return added;
+    }
+
+    private static int amountOf(List<Amount> amounts, ItemStack kind) {
+        int total = 0;
+        for (Amount amount : amounts) {
+            if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
+                total += amount.count();
+            }
         }
-        Production updated = production.withCollected(collected);
-        // Everything collected: the silos hold the raw items, and the production crafts from them. Nothing crafts yet, see the crafting slice.
-        boolean complete = outstanding(updated).stream().noneMatch(amount -> amount.count() > 0);
-        data.putProduction(complete ? updated.withStage(Production.Stage.CRAFTING) : updated);
-        return taken;
+        return total;
+    }
+
+    private static List<Amount> takeAmount(List<Amount> amounts, ItemStack kind, int count) {
+        List<Amount> left = new ArrayList<>();
+        int rest = count;
+        for (Amount amount : amounts) {
+            if (rest > 0 && ItemStack.isSameItemSameComponents(amount.item(), kind)) {
+                int taken = Math.min(rest, amount.count());
+                rest -= taken;
+                if (amount.count() - taken > 0) {
+                    left.add(new Amount(amount.item(), amount.count() - taken));
+                }
+            } else {
+                left.add(amount);
+            }
+        }
+        return left;
+    }
+
+    /**
+     * Takes raws back out of a production's fetched ledger when unused raw inputs go back to storage, so they are reserved again and the record
+     * balances. Goes through {@link Workshops#putProduction}, invalidating the per-tick reservation caches.
+     *
+     * @return how many raws were taken out of the ledger, up to the count and what the ledger held
+     */
+    public static int recordReturned(ServerLevel level, UUID order, ItemStack kind, int count) {
+        return recordReturned(level, order, null, kind, count);
+    }
+
+    /**
+     * Takes raws back out of the production's fetched ledger and the golem's work raw account when unused raw inputs go back to storage, together in
+     * one saved production change. Only what the work still holds as raws can be returned.
+     *
+     * @return how many raws were taken out of the ledger, up to the count, what the ledger held and what the work holds as raws
+     */
+    public static int recordReturned(ServerLevel level, UUID order, UUID golem, ItemStack kind, int count) {
+        if (count <= 0 || kind.isEmpty()) {
+            return 0;
+        }
+        Workshops data = Workshops.of(level);
+        Optional<Production> found = data.production(order);
+        if (found.isEmpty() || found.get().stage() == Production.Stage.RETURNING) {
+            return 0;
+        }
+        Production production = found.get();
+        int take = Math.min(count, production.fetchedOf(kind));
+        List<Work> working = production.working();
+        if (golem != null) {
+            Optional<Work> work = production.workOf(golem);
+            if (work.isEmpty()) {
+                return 0;
+            }
+            take = Math.min(take, amountOf(work.get().raws(), kind));
+            if (take <= 0) {
+                return 0;
+            }
+            working = replaceWorkRaw(working, work.get().withRaws(takeAmount(work.get().raws(), kind, take)));
+        }
+        if (take <= 0) {
+            return 0;
+        }
+        Production updated = production.withFetched(takeAmount(production.fetched(), kind, take))
+                .withWorking(working);
+        if (updated.problem().isPresent()) {
+            return 0;
+        }
+        data.putProduction(updated);
+        return take;
     }
 
     /**
@@ -1154,152 +1261,10 @@ public final class Productions {
     public static final int TICKS_PER_SECOND = 20;
 
     /**
-     * A golem's claim on the raw items of a production: what it sets out to take from a container of the storage for a silo. It is in memory only: a
-     * claim is dropped when the golem arrives, or dies, or is picked up, or changes its job, or unloads, when it expires, and when the server stops.
-     *
-     * @param order     the order of the production
-     * @param item      the item with its components, a stack of one
-     * @param count     how many the golem takes
-     * @param container the container the golem takes them from
-     * @param silo      the silo the golem brings them to
-     * @param tick      the last game tick the golem made progress on the claim, see {@link #CLAIM_TICKS}
-     */
-    public record Claim(UUID order, ItemStack item, int count, BlockPos container, BlockPos silo, long tick) {
-    }
-
-    /**
-     * How long a claim lasts without progress: thirty seconds. A golem that walks and works on its claim makes progress; one that does not gives it up.
-     */
-    public static final long CLAIM_TICKS = 30L * TICKS_PER_SECOND;
-
-    /**
-     * The claims of the golems, by golem. Cleared with the server, see {@link #forgetAll}.
-     */
-    private static final Map<UUID, Claim> CLAIMS = new HashMap<>();
-
-    /**
-     * @return whether the claim still holds at the tick: it made progress within {@link #CLAIM_TICKS}
-     */
-    private static boolean holds(Claim claim, long now) {
-        return now - claim.tick() < CLAIM_TICKS;
-    }
-
-    /**
-     * @return how many of the kind the production's storage still holds for it, beyond the claims of the other golems. A golem's own claim does not
-     * count against it: the golem may replace its claim. Zero for an order without a production.
-     */
-    public static int claimable(ServerLevel level, UUID order, ItemStack kind, UUID golem) {
-        Optional<Production> production = of(level, order);
-        if (production.isEmpty()) {
-            return 0;
-        }
-
-        int inStorage = 0;
-        for (Amount amount : inStorage(production.get())) {
-            if (ItemStack.isSameItemSameComponents(amount.item(), kind)) {
-                inStorage += amount.count();
-            }
-        }
-
-        long now = level.getGameTime();
-        int claimed = 0;
-        for (Map.Entry<UUID, Claim> entry : CLAIMS.entrySet()) {
-            Claim claim = entry.getValue();
-            if (!entry.getKey().equals(golem) && claim.order().equals(order) && holds(claim, now)
-                    && ItemStack.isSameItemSameComponents(claim.item(), kind)) {
-                claimed += claim.count();
-            }
-        }
-        return Math.max(0, inStorage - claimed);
-    }
-
-    /**
-     * Claims count items for the golem: it replaces the golem's claim, and is refused when the storage has not that many beyond the other claims.
-     *
-     * @return whether the claim was made
-     */
-    public static boolean claim(ServerLevel level, UUID golem, UUID order, ItemStack kind, int count, BlockPos container, BlockPos silo) {
-        if (count <= 0 || kind.isEmpty() || count > claimable(level, order, kind, golem)) {
-            return false;
-        }
-
-        CLAIMS.put(golem, new Claim(order, kind.copyWithCount(1), count, container.immutable(), silo.immutable(), level.getGameTime()));
-        return true;
-    }
-
-    /**
-     * @return the golem's claim, if it holds one that has not expired in the level's time
-     */
-    public static Optional<Claim> claimOf(UUID golem) {
-        return Optional.ofNullable(CLAIMS.get(golem));
-    }
-
-    /**
-     * Drops the golem's claim: it arrived, or it is gone.
-     */
-    public static void dropClaim(UUID golem) {
-        CLAIMS.remove(golem);
-    }
-
-    /**
-     * Counts progress on the golem's claim: its claim holds for {@link #CLAIM_TICKS} more ticks.
-     */
-    public static void progressClaim(ServerLevel level, UUID golem) {
-        Claim claim = CLAIMS.get(golem);
-        if (claim != null) {
-            CLAIMS.put(golem, new Claim(claim.order(), claim.item(), claim.count(), claim.container(), claim.silo(), level.getGameTime()));
-        }
-    }
-
-    /**
-     * Drops the claims of the order: a production that stops collecting takes no more items, so its golems give up what they were to take.
-     */
-    private static void dropClaimsOf(UUID order) {
-        CLAIMS.values().removeIf(claim -> claim.order().equals(order));
-    }
-
-    /**
-     * Drops the claims that expired without progress, see {@link #CLAIM_TICKS}.
-     */
-    public static void expireClaims(ServerLevel level) {
-        long now = level.getGameTime();
-        CLAIMS.values().removeIf(claim -> !holds(claim, now));
-    }
-
-    /**
-     * How long a golem that is not loaded is waited for: a minute. A golem that is back within it keeps its claim; one that is not is lost, see
+     * How long a golem that is not loaded is waited for: a minute. A golem that is back within it keeps its work; one that is not is lost, see
      * {@link ProductionStall}.
      */
     public static final long ORPHAN_TICKS = 60L * TICKS_PER_SECOND;
-
-
-    /**
-     * Releases the golem from its production: its claim is dropped and its load becomes leftovers, in the pouch, which the storage takes back. This is
-     * what leaving the production means for a golem: its death, a job change, and a stylus pickup, where the pouch goes with the golem.
-     */
-    public static void releaseGolem(ServerLevel level, GolemEntity golem) {
-        dropClaim(golem.getUUID());
-        returnAsLeftovers(level, golem);
-    }
-
-    /**
-     * A load is only real while the record holds its entry: a load without one, as a save can leave it, becomes leftovers, so the record is the truth
-     * about what a golem carries.
-     */
-    public static void reconcileLoad(ServerLevel level, GolemEntity golem) {
-        ProductionLoad load = golem.getLoad();
-        if (load == null) {
-            return;
-        }
-
-        boolean recorded = of(level, load.order())
-                .map(production -> production.carried().stream().anyMatch(carry -> carry.golem().equals(golem.getUUID())
-                        && carry.count() == load.count() && ItemStack.isSameItemSameComponents(carry.item(), load.item())))
-                .orElse(false);
-        if (!recorded) {
-            golem.setLoad(null);
-        }
-    }
 
     /**
      * The longest a refused answer is kept when nothing it depends on has changed. The contents of a storage do not bump its revision, so an answer that
@@ -1315,7 +1280,7 @@ public final class Productions {
 
     /**
      * What a refused answer depends on: the storage's revision (its links and members), the workshop's parts, settings and research, and its productions
-     * (the places, the silos and their owners). Changes of the storage's contents, the claims and the recipes are not in it: they expire by time.
+     * (the places, the archives and their owners). Changes of the storage's contents, the claims and the recipes are not in it: they expire by time.
      */
     record AskState(long revision, List<WorkshopPart> parts, WorkshopSettings settings, int research, List<Production> productions) {
     }
@@ -1323,7 +1288,7 @@ public final class Productions {
     /**
      * The last answer of each order that did not start; see {@link #ask}. Kept in memory and cleared with the server, see {@link #forgetAll}.
      */
-    private static final Map<UUID, Asked> ASKED = new HashMap<>();
+    private static final Map<UUID, Asked> ASKED = boundedCache();
 
     /**
      * @return what the answer of a plan for the workshop depends on, see {@link AskState}
@@ -1368,7 +1333,6 @@ public final class Productions {
     public static void forgetAll() {
         ASKED.clear();
         RESOLVED.clear();
-        CLAIMS.clear();
         ProductionStall.forgetAll();
         MACHINE_CHECKS.clear();
         CHARGES.clear();
@@ -1410,16 +1374,16 @@ public final class Productions {
             }
             if (gameTime % TICKS_PER_SECOND == 0) {
                 releaseOwnersWithoutProduction(level);
-                expireClaims(level);
                 ProductionStall.check(level);
             }
         }
     }
 
     /**
-     * Resolves one production. A production is left alone while its workshop's board or one of its silos is unloaded. A silo that is gone takes its
-     * items with it, so the production drops the silo, and returns as a whole, see {@link #withoutLostSilos}. A production whose workshop or order is
-     * gone ends, see {@link #end}. A returning production leaves once nothing is left in it, see {@link #finishReturn}.
+     * Resolves one production. A production is left alone while its workshop's board is unloaded, or a slate or part of its wall is unloaded. A slate
+     * that is gone takes its items with it, so the production drops the slate and returns as a whole, see {@link #withoutSlates}. A wall or slate that
+     * is unformed or unlinked keeps its items, so the production returns as a whole and the items go back to storage. A production whose workshop or
+     * order is gone ends, see {@link #end}. A returning production leaves once nothing is left in it, see {@link #finishReturn}.
      */
     static void resolve(ServerLevel level, Production production) {
         Workshops data = Workshops.of(level);
@@ -1428,24 +1392,35 @@ public final class Productions {
                 && !level.isLoaded(workshop.get().board().get().pos())) {
             return;
         }
-        if (production.silos().stream().anyMatch(pos -> !level.isLoaded(pos))) {
+        if (production.slates().stream().anyMatch(pos -> !level.isLoaded(pos))) {
             return;
+        }
+        for (BlockPos pos : production.slates()) {
+            Optional<ArchiveWall> wall = ArchiveWalls.formedWall(level, pos);
+            if (wall.isPresent() && ArchiveWalls.availability(level, wall.get()) == ArchiveWalls.Availability.UNAVAILABLE) {
+                return;
+            }
         }
 
         Production current = production;
-        // A silo that is gone takes its items with it, and one that is unlinked keeps them: either way the production returns as a whole
-        boolean lost = production.silos().stream().anyMatch(pos -> siloAt(level, pos).isEmpty() || !isSiloPart(workshop, pos));
+        // A slate that is gone takes its items with it; a wall or slate that is unlinked or unformed keeps them. Either way the production returns
+        boolean lost = false;
+        for (BlockPos pos : production.slates()) {
+            if (slateAt(level, pos).isEmpty() || !isArchivePart(level, workshop, pos)) {
+                lost = true;
+                break;
+            }
+        }
         if (lost && production.stage() != Production.Stage.RETURNING) {
             current = production.withStage(Production.Stage.RETURNING).withWorkEnded();
             data.putProduction(current);
-            dropClaimsOf(production.order());
             ProductionMachines.dropSpentForOrder(level, production.order());
         }
-        if (production.silos().stream().anyMatch(pos -> siloAt(level, pos).isEmpty())) {
-            current = withoutSilos(level, current, pos -> siloAt(level, pos).isEmpty());
+        if (current.slates().stream().anyMatch(pos -> slateAt(level, pos).isEmpty())) {
+            current = withoutSlates(current, pos -> slateAt(level, pos).isEmpty());
             data.putProduction(current);
         }
-        // A target that waits for a place ends with the wait: nothing waits in the silos, or the order needs no more (see ProductionFlow.waitsForPlace)
+        // A target that waits for a place ends with the wait: nothing waits in the slates, or the order needs no more (see ProductionFlow.waitsForPlace)
         if (current.stage() == Production.Stage.DELIVERING && current.working().isEmpty() && !ProductionFlow.waitsForPlace(level, current)) {
             current = current.withStage(Production.Stage.RETURNING);
             data.putProduction(current);
@@ -1496,60 +1471,76 @@ public final class Productions {
     }
 
     /**
-     * @return whether the position is a silo part of the workshop, linked to it
+     * @return whether the slate position is in a formed archive wall linked to the workshop
      */
-    private static boolean isSiloPart(Optional<Workshop> workshop, BlockPos pos) {
-        return workshop.isPresent() && workshop.get().parts().stream().anyMatch(part -> part.kind() == PartKind.SILO && part.pos().equals(pos));
-    }
-
-    /**
-     * The production without the silos that are gone. Its collected count follows the silos that are left: what a gone silo held left with it, see
-     * {@link #siloRemoved}, and it is no longer collected.
-     *
-     * @param gone whether a silo of the production is gone
-     * @return the production with the silos that are not gone, and the collected items those hold
-     */
-    private static Production withoutSilos(ServerLevel level, Production production, Predicate<BlockPos> gone) {
-        List<BlockPos> kept = production.silos().stream().filter(pos -> !gone.test(pos)).toList();
-        // Only a collecting production counts what its silos hold: from crafting on the silos are the truth, and the record keeps no collected count
-        List<Amount> held = new ArrayList<>();
-        if (production.stage() == Production.Stage.COLLECTING) {
-            for (Amount raw : production.plan().raw()) {
-                int count = 0;
-                for (BlockPos pos : kept) {
-                    count += siloAt(level, pos).map(silo -> silo.count(raw.item())).orElse(0);
-                }
-                if (count > 0) {
-                    held.add(new Amount(raw.item().copyWithCount(1), count));
-                }
-            }
+    private static boolean isArchivePart(ServerLevel level, Optional<Workshop> workshop, BlockPos pos) {
+        if (workshop.isEmpty()) {
+            return false;
         }
-        return production.withSilos(kept).withCollected(held);
+        Optional<ArchiveWall> wall = ArchiveWalls.formedWall(level, pos);
+        return wall.isPresent() && ArchiveWalls.availability(level, wall.get()) == ArchiveWalls.Availability.VALID
+                && workshop.get().parts().stream()
+                .anyMatch(part -> part.kind() == PartKind.ARCHIVE && part.pos().equals(wall.get().index()));
     }
 
     /**
-     * A silo is broken: its items drop with it, see {@link SiloBlockEntity#preRemoveSideEffects}. The production that owns it drops the silo at once,
-     * so the record never counts items that are gone: the production returns as a whole, and ends when nothing is left, see {@link #finishReturn}.
-     * Called while the silo's block entity still stands, so the silo at the position is left out explicitly.
+     * The production without the slates that are gone: what a gone slate held left with it, see {@link #slateRemoved}.
+     *
+     * @param gone whether a slate of the production is gone
+     * @return the production with the slates that are not gone
      */
-    public static void siloRemoved(ServerLevel level, BlockPos pos) {
+    private static Production withoutSlates(Production production, Predicate<BlockPos> gone) {
+        List<BlockPos> kept = production.slates().stream().filter(pos -> !gone.test(pos)).toList();
+        return production.withSlates(kept);
+    }
+
+    /**
+     * A slate is broken: its own items drop with it, see {@link ArchiveSlateBlockEntity#preRemoveSideEffects}. The production that owns it drops the
+     * slate at once, so the record never counts items that are gone: the production returns as a whole, and ends when nothing is left, see
+     * {@link #finishReturn}. Called while the slate's block entity still stands, so the slate at the position is left out explicitly.
+     */
+    public static void slateRemoved(ServerLevel level, BlockPos pos) {
         Workshops data = Workshops.of(level);
         for (Production production : List.copyOf(data.productions())) {
-            if (!production.silos().contains(pos)) {
+            if (!production.slates().contains(pos)) {
                 continue;
             }
-            Production current = withoutSilos(level, production, gone -> gone.equals(pos) || siloAt(level, gone).isEmpty())
+            Production current = withoutSlates(production, gone -> gone.equals(pos) || slateAt(level, gone).isEmpty())
                     .withStage(Production.Stage.RETURNING).withWorkEnded();
             data.putProduction(current);
-            dropClaimsOf(current.order());
             ProductionMachines.dropSpentForOrder(level, current.order());
             finishReturn(level, current.order());
         }
     }
 
     /**
-     * Removes a returning production that holds nothing any more: no item in its silos, and nothing carried for it. Its silos are released, and its
-     * carries are with its golems, who return them as leftovers. Other stages are left alone.
+     * Some slates of a wall are no longer part of a formed wall, due to a lost wall or a shrink that removed their block from the wall. Productions
+     * owning any of them end and return their remaining items to storage, also from the now unformed slates; the slates stay in the production so
+     * the items can be returned. Productions in other blocks of a still valid wall keep going.
+     */
+    public static void archiveBlocksUnformed(ServerLevel level, Collection<BlockPos> positions) {
+        if (positions.isEmpty()) {
+            return;
+        }
+        Workshops data = Workshops.of(level);
+        for (Production production : List.copyOf(data.productions())) {
+            if (production.stage() == Production.Stage.RETURNING) {
+                continue;
+            }
+            boolean uses = production.slates().stream().anyMatch(positions::contains);
+            if (!uses) {
+                continue;
+            }
+            Production current = production.withStage(Production.Stage.RETURNING).withWorkEnded();
+            data.putProduction(current);
+            ProductionMachines.dropSpentForOrder(level, current.order());
+            finishReturn(level, current.order());
+        }
+    }
+
+    /**
+     * Removes a returning production that holds nothing any more: no item in its archives, and work ended so golems return their pouch items as leftovers.
+     * Its archives are released. Other stages are left alone.
      */
     static void finishReturn(ServerLevel level, UUID order) {
         Workshops data = Workshops.of(level);
@@ -1559,7 +1550,7 @@ public final class Productions {
         }
 
         Production production = found.get();
-        if (!production.collected().isEmpty() || !production.carried().isEmpty() || holdsItems(level, production)) {
+        if (holdsItems(level, production)) {
             return;
         }
         release(level, production);
@@ -1583,31 +1574,36 @@ public final class Productions {
     }
 
     /**
-     * Takes what a golem can carry out of a silo of a returning production, into its pouch: as many items of the first kind the storage has room for,
-     * up to the pouch's room. The items leave the silo and the production's collected count with them, so nothing stays reserved or counted as
-     * collected; the pouch's items are leftovers, which the storage takes back, see {@link ReturnLeftovers}.
+     * Takes what a golem can carry out of one slate of a returning production, into its pouch: as many items of the first kind the storage has room
+     * for, up to the pouch's room. The items leave the slate; the pouch's items are leftovers, which the storage takes back, see
+     * {@link ReturnLeftovers}.
      *
      * @param containers the containers the golem's storage links, see {@link CraftPlanning#linked}
-     * @return how many items went into the pouch; zero if the silo is not of a returning production, is empty, or no kind fits
+     * @return how many items went into the pouch; zero if the slate is not of a returning production, is empty, or no kind fits
      */
-    public static int returnFromSilo(ServerLevel level, GolemEntity golem, BlockPos pos, List<CraftContainer> containers) {
-        Optional<SiloBlockEntity> silo = siloAt(level, pos);
-        if (silo.isEmpty() || silo.get().owner().isEmpty()) {
+    public static int returnFromSlate(ServerLevel level, GolemEntity golem, BlockPos pos, List<CraftContainer> containers) {
+        Optional<ArchiveSlateBlockEntity> slate = slateAt(level, pos);
+        if (slate.isEmpty() || slate.get().owner().isEmpty()) {
+            return 0;
+        }
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        if (workshop.isEmpty()) {
             return 0;
         }
 
-        Optional<Production> found = Workshops.of(level).production(silo.get().owner().get());
-        if (found.isEmpty() || found.get().stage() != Production.Stage.RETURNING) {
+        Optional<Production> found = Workshops.of(level).production(slate.get().owner().get());
+        if (found.isEmpty() || found.get().stage() != Production.Stage.RETURNING
+                || !found.get().workshop().equals(workshop.get().id())) {
             return 0;
         }
 
-        for (SiloContents.Entry entry : silo.get().entries()) {
+        for (ArchiveContents.Entry entry : slate.get().entries()) {
             int count = Math.min(entry.count(), golem.getPouch().room(entry.item()));
             if (count <= 0 || CraftPlanning.bestReturnTier(level, containers, entry.item().copyWithCount(count)) == CraftPlanning.NO_TIER) {
                 continue;
             }
 
-            int taken = silo.get().extract(entry.item(), count);
+            int taken = slate.get().extract(entry.item(), count);
             if (taken <= 0) {
                 continue;
             }
@@ -1619,21 +1615,43 @@ public final class Productions {
     }
 
     /**
-     * @return whether the silo at the position belongs to a returning production, and holds an item that the storage has room for and the golem's pouch
-     * takes: the check of {@link #returnFromSilo}, without moving anything
+     * Takes items from any returning-production slate accessible from the stand spot: the archive column in front of the spot may hold slates of
+     * the wall, formed or already unformed.
+     */
+    public static int returnFromSpot(ServerLevel level, GolemEntity golem, BlockPos spot, List<CraftContainer> containers) {
+        for (BlockPos pos : ArchiveAccess.archiveColumnInFront(level, spot)) {
+            if (!(level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity slate) || slate.used() <= 0) {
+                continue;
+            }
+            int moved = returnFromSlate(level, golem, pos, containers);
+            if (moved > 0) {
+                return moved;
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * @return whether the slate at the position belongs to a returning production, and holds an item that the storage has room for and the golem's
+     * pouch takes: the check of {@link #returnFromSlate}, without moving anything
      */
     public static boolean returnableFrom(ServerLevel level, GolemEntity golem, BlockPos pos, List<CraftContainer> containers) {
-        Optional<SiloBlockEntity> silo = siloAt(level, pos);
-        if (silo.isEmpty() || silo.get().owner().isEmpty()) {
+        Optional<ArchiveSlateBlockEntity> slate = slateAt(level, pos);
+        if (slate.isEmpty() || slate.get().owner().isEmpty()) {
+            return false;
+        }
+        Optional<Workshop> workshop = WorkshopBoards.boardWorkshopOf(level, golem);
+        if (workshop.isEmpty()) {
             return false;
         }
 
-        Optional<Production> found = Workshops.of(level).production(silo.get().owner().get());
-        if (found.isEmpty() || found.get().stage() != Production.Stage.RETURNING) {
+        Optional<Production> found = Workshops.of(level).production(slate.get().owner().get());
+        if (found.isEmpty() || found.get().stage() != Production.Stage.RETURNING
+                || !found.get().workshop().equals(workshop.get().id())) {
             return false;
         }
 
-        for (SiloContents.Entry entry : silo.get().entries()) {
+        for (ArchiveContents.Entry entry : slate.get().entries()) {
             int count = Math.min(entry.count(), golem.getPouch().room(entry.item()));
             if (count > 0 && CraftPlanning.bestReturnTier(level, containers, entry.item().copyWithCount(count)) != CraftPlanning.NO_TIER) {
                 return true;
@@ -1643,18 +1661,31 @@ public final class Productions {
     }
 
     /**
-     * How many items the storage cannot take for a returning production: what its silos hold of the kinds that no linked container has room for.
-     * Zero for a production with nothing in its silos.
+     * @return whether any slate accessible from the stand spot belongs to a returning production and holds an item the storage has room for
+     */
+    public static boolean returnableFromSpot(ServerLevel level, GolemEntity golem, BlockPos spot, List<CraftContainer> containers) {
+        for (BlockPos pos : ArchiveAccess.archiveColumnInFront(level, spot)) {
+            if (level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity slate && slate.used() > 0
+                    && returnableFrom(level, golem, pos, containers)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * How many items the storage cannot take for a returning production: what its archives hold of the kinds that no linked container has room for.
+     * Zero for a production with nothing in its archives.
      */
     public static int heldUnstored(ServerLevel level, Workshop workshop, List<CraftContainer> containers) {
         int held = 0;
         for (Production production : returningFor(level, workshop)) {
-            for (BlockPos pos : production.silos()) {
-                Optional<SiloBlockEntity> silo = siloAt(level, pos);
-                if (silo.isEmpty() || silo.get().owner().isEmpty()) {
+            for (BlockPos pos : production.slates()) {
+                Optional<ArchiveSlateBlockEntity> archive = slateAt(level, pos);
+                if (archive.isEmpty() || archive.get().owner().isEmpty()) {
                     continue;
                 }
-                for (SiloContents.Entry entry : silo.get().entries()) {
+                for (ArchiveContents.Entry entry : archive.get().entries()) {
                     if (CraftPlanning.bestReturnTier(level, containers, entry.item().copyWithCount(1)) == CraftPlanning.NO_TIER) {
                         held += entry.count();
                     }
@@ -1665,17 +1696,17 @@ public final class Productions {
     }
 
     /**
-     * @return how many items of a returning production its silos hold that no linked container of its storage has room for
+     * @return how many items of a returning production its archives hold that no linked container of its storage has room for
      */
     public static int heldUnstoredOf(ServerLevel level, Production production) {
         List<CraftContainer> containers = containersOf(level, production);
         int held = 0;
-        for (BlockPos pos : production.silos()) {
-            Optional<SiloBlockEntity> silo = siloAt(level, pos);
-            if (silo.isEmpty()) {
+        for (BlockPos pos : production.slates()) {
+            Optional<ArchiveSlateBlockEntity> archive = slateAt(level, pos);
+            if (archive.isEmpty()) {
                 continue;
             }
-            for (SiloContents.Entry entry : silo.get().entries()) {
+            for (ArchiveContents.Entry entry : archive.get().entries()) {
                 if (CraftPlanning.bestReturnTier(level, containers, entry.item().copyWithCount(1)) == CraftPlanning.NO_TIER) {
                     held += entry.count();
                 }
@@ -1685,7 +1716,7 @@ public final class Productions {
     }
 
     /**
-     * Clears the owner of each loaded silo whose owner has no production: a silo is owned only by the production that started it.
+     * Clears the owner of each loaded slate whose owner has no production: a slate is owned only by the production that started it.
      */
     private static void releaseOwnersWithoutProduction(ServerLevel level) {
         for (Workshop workshop : Workshops.of(level).all()) {
@@ -1693,20 +1724,31 @@ public final class Productions {
                 continue;
             }
             for (WorkshopPart part : workshop.parts()) {
-                if (part.kind() != PartKind.SILO) {
+                if (part.kind() != PartKind.ARCHIVE || !level.isLoaded(part.pos())) {
                     continue;
                 }
-                Optional<SiloBlockEntity> silo = siloAt(level, part.pos());
-                if (silo.isPresent() && silo.get().owner().isPresent() && Workshops.of(level).production(silo.get().owner().get()).isEmpty()) {
-                    silo.get().setOwner(Optional.empty());
+                Optional<ArchiveWall> wall = ArchiveWalls.wallAtIndex(level, part.pos());
+                if (wall.isEmpty()) {
+                    continue;
+                }
+                for (BlockPos pos : wall.get().slatePositions()) {
+                    if (!level.isLoaded(pos)) {
+                        continue;
+                    }
+                    Optional<ArchiveSlateBlockEntity> slate = slateAt(level, pos);
+                    if (slate.isPresent() && slate.get().owner().isPresent()
+                            && Workshops.of(level).production(slate.get().owner().get()).isEmpty()) {
+                        slate.get().setOwner(Optional.empty());
+                    }
                 }
             }
         }
     }
 
     /**
-     * Ends the production of the order. A production that collected nothing and whose silos are empty leaves, and its silos are released. One that
-     * holds items goes to {@link Production.Stage#RETURNING} and keeps its silos: the items wait there to go back to the storage.
+     * Ends the production of the order. A production with empty slates and no work or machine run leaves at once, and its slates are released. One that
+     * holds work, a machine run or items in its slates goes to {@link Production.Stage#RETURNING} with its work ended: its slate contents go back to
+     * storage and pouches become leftovers, so nothing is lost or duplicated.
      */
     public static void end(ServerLevel level, UUID order) {
         Workshops data = Workshops.of(level);
@@ -1716,11 +1758,10 @@ public final class Productions {
         }
 
         Production production = found.get();
-        // A production that ends takes its claims with it: nothing is to be taken for it any more
-        dropClaimsOf(order);
-        // The silos are in the workshop's dimension, which need not be the one of the golem or player that ends the production
+        // The slates are in the workshop's dimension, which need not be the one of the golem or player that ends the production
         ServerLevel own = data.get(production.workshop()).map(workshop -> ownLevelOf(level, workshop)).orElse(level);
-        if (!production.collected().isEmpty() || holdsItems(own, production)) {
+        boolean hasWork = !production.working().isEmpty() || !production.running().isEmpty();
+        if (hasWork || holdsItems(own, production)) {
             data.putProduction(production.withStage(Production.Stage.RETURNING).withWorkEnded());
             ProductionMachines.dropSpentForOrder(own, order);
             return;
@@ -1733,7 +1774,7 @@ public final class Productions {
 
     /**
      * Ends every production of a workshop that is dissolved. There is no workshop left to return the items, so the productions are removed at once, and
-     * their silos are released with the items in them: an orphan silo keeps its items, see {@link #siloAt}.
+     * their slates are released with the items in them: an orphan slate keeps its items, see {@link #slateAt}.
      */
     public static void dissolveOf(ServerLevel level, UUID workshop) {
         Workshops data = Workshops.of(level);
@@ -1741,11 +1782,10 @@ public final class Productions {
             if (!production.workshop().equals(workshop)) {
                 continue;
             }
-            dropClaimsOf(production.order());
-            for (BlockPos pos : production.silos()) {
-                Optional<SiloBlockEntity> silo = siloAt(level, pos);
-                if (silo.isPresent() && silo.get().owner().equals(Optional.of(production.order()))) {
-                    silo.get().setOwner(Optional.empty());
+            for (BlockPos pos : production.slates()) {
+                Optional<ArchiveSlateBlockEntity> slate = slateAt(level, pos);
+                if (slate.isPresent() && slate.get().owner().equals(Optional.of(production.order()))) {
+                    slate.get().setOwner(Optional.empty());
                 }
             }
             remove(level, data, production);
@@ -1767,27 +1807,29 @@ public final class Productions {
     }
 
     /**
-     * Releases the loaded silos the production owns, if they are empty: their owner is cleared. A silo with items, or an unloaded silo, keeps its owner.
+     * Releases the loaded slates the production owns, if they are empty: their owner is cleared. A slate with items, or an unloaded slate, keeps its
+     * owner.
      */
     static void release(ServerLevel level, Production production) {
-        for (BlockPos pos : production.silos()) {
-            Optional<SiloBlockEntity> silo = siloAt(level, pos);
-            if (silo.isPresent() && silo.get().owner().equals(Optional.of(production.order())) && silo.get().used() == 0) {
-                silo.get().setOwner(Optional.empty());
+        for (BlockPos pos : production.slates()) {
+            Optional<ArchiveSlateBlockEntity> slate = slateAt(level, pos);
+            if (slate.isPresent() && slate.get().owner().equals(Optional.of(production.order())) && slate.get().used() == 0) {
+                slate.get().setOwner(Optional.empty());
             }
         }
     }
 
     /**
-     * @return whether a silo of the production holds items, or may hold them as it is not loaded, so the production cannot just leave
+     * @return whether a slate of the production holds items, or may hold them as it or part of its wall is unloaded, so the production cannot
+     * just leave
      */
     static boolean holdsItems(ServerLevel level, Production production) {
-        if (hasUnloadedSilo(level, production)) {
+        if (hasUnavailableArchive(level, production)) {
             return true;
         }
-        for (BlockPos pos : production.silos()) {
-            Optional<SiloBlockEntity> silo = siloAt(level, pos);
-            if (silo.isPresent() && silo.get().used() > 0) {
+        for (BlockPos pos : production.slates()) {
+            Optional<ArchiveSlateBlockEntity> slate = slateAt(level, pos);
+            if (slate.isPresent() && slate.get().used() > 0) {
                 return true;
             }
         }
@@ -1795,12 +1837,12 @@ public final class Productions {
     }
 
     /**
-     * @return the silo at the position, if its chunk is loaded and a silo block entity is there
+     * @return the archive slate at the position, if its chunk is loaded and a slate block entity is there
      */
-    static Optional<SiloBlockEntity> siloAt(ServerLevel level, BlockPos pos) {
-        if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof SiloBlockEntity silo)) {
+    static Optional<ArchiveSlateBlockEntity> slateAt(ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof ArchiveSlateBlockEntity slate)) {
             return Optional.empty();
         }
-        return Optional.of(silo);
+        return Optional.of(slate);
     }
 }

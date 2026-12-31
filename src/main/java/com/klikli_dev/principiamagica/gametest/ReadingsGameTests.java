@@ -95,14 +95,14 @@ public class ReadingsGameTests {
     }
 
     /**
-     * Data saved before spent chains existed has no spent field: it loads with none spent, and the read items stay.
+     * Data with no spent chains has no spent field: it loads with none spent, and the read items stay.
      */
     public static void readingsDataWithoutSpentChainsLoads(GameTestHelper helper) {
         JsonElement old = JsonParser.parseString(
                 "{\"read_items\":[\"" + Readings.itemId(Items.SAND) + "\"]}");
         ReadingsData loaded = ReadingsData.CODEC.codec().parse(JsonOps.INSTANCE, old).getOrThrow();
-        helper.assertTrue(loaded.isRead(Readings.itemId(Items.SAND)), "The read items of old data should load");
-        helper.assertTrue(loaded.spentChains().isEmpty(), "Old data should have no spent chains");
+        helper.assertTrue(loaded.isRead(Readings.itemId(Items.SAND)), "The read items should load");
+        helper.assertTrue(loaded.spentChains().isEmpty(), "Data without spent chains should have none");
         helper.succeed();
     }
 

@@ -10,6 +10,7 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Productions;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.PlanPreview;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.WorkshopPreview;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerRole;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveSlateBlockEntity;
 import net.minecraft.core.BlockPos;
 import io.netty.buffer.Unpooled;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -44,13 +45,13 @@ public final class ProductionPreviewGameTests {
      */
     public static void previewShowsThePlanAndReservesNothing(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
 
         PlanPreview plan = preview(scene, Items.CHEST, 1).orElseThrow();
         helper.assertTrue(plan.blocker() == PlanPreview.Blocker.NONE, "Nothing stands in the way, got " + plan);
         helper.assertTrue(plan.steps() == 2 && plan.crafts() == 3, "Two steps, three crafts, got " + plan);
-        helper.assertTrue(plan.siloNeeded() > 0 && plan.siloFree() >= plan.siloNeeded(), "The silo holds the plan, got " + plan);
+        helper.assertTrue(plan.slotsNeeded() > 0 && plan.slotsFree() >= plan.slotsNeeded(), "The archive holds the plan, got " + plan);
         helper.assertTrue(plan.stock().size() == 1 && plan.stock().getFirst().stack().is(Items.OAK_LOG) && plan.stock().getFirst().count() == 2,
                 "Two logs come from stock, got " + plan.stock());
         helper.assertTrue(plan.make().size() == 1 && plan.make().getFirst().stack().is(Items.OAK_PLANKS)
@@ -61,7 +62,7 @@ public final class ProductionPreviewGameTests {
                 && is(tree.get(1), 1, Items.OAK_PLANKS, 8, PlanPreview.How.HAND)
                 && is(tree.get(2), 2, Items.OAK_LOG, 2, PlanPreview.How.STOCK), "The tree runs from the chest to the logs, got " + tree);
 
-        helper.assertTrue(ProductionStartGameTests.silo(helper).owner().isEmpty(), "The preview owns no silo");
+        helper.assertTrue(ProductionStartGameTests.archiveSlate(helper).owner().isEmpty(), "The preview owns no archive");
         helper.assertTrue(scene.tryStart(scene.order(new ItemStack(Items.CHEST), 1)).start() == Productions.Start.STARTED,
                 "The preview takes no place and reserves nothing: the chest still starts");
         roundTrips(helper, plan);
@@ -91,7 +92,7 @@ public final class ProductionPreviewGameTests {
      */
     public static void previewMarksWhatIsMissing(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper);
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
 
         PlanPreview plan = preview(scene, Items.CHEST, 1).orElseThrow();
@@ -116,7 +117,7 @@ public final class ProductionPreviewGameTests {
                         Stream.concat(workplace.links().stream(),
                                         Stream.of(CraftingGameTests.link(helper, depositPos, ContainerRole.DEPOSIT)))
                                 .toList()).markInitialized());
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
 
         PlanPreview plan = preview(scene, Items.CHEST, 1).orElseThrow();
@@ -137,7 +138,7 @@ public final class ProductionPreviewGameTests {
      */
     public static void previewCountsWhatAllCellsLack(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 3));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
 
         PlanPreview plan = preview(scene, Items.CHEST, 8).orElseThrow();
@@ -154,18 +155,18 @@ public final class ProductionPreviewGameTests {
     }
 
     /**
-     * Without a silo and a mat there is only the hint, and only when both would let the golems make the item.
+     * Without an archive and a mat there is only the hint, and only when both would let the golems make the item.
      */
     public static void previewWithoutPartsOnlyHints(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
         PlanPreview plan = preview(scene, Items.CHEST, 1).orElseThrow();
         helper.assertTrue(plan.blocker() == PlanPreview.Blocker.NEEDS_PARTS && plan.tree().isEmpty() && plan.stock().isEmpty(),
-                "Only the hint without silo and mat, got " + plan);
+                "Only the hint without archive and mat, got " + plan);
         helper.assertTrue(preview(scene, Items.CHEST, 2).isEmpty(), "No hint when two logs do not make two chests");
 
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         helper.assertTrue(preview(scene, Items.CHEST, 1).orElseThrow().blocker() == PlanPreview.Blocker.NEEDS_PARTS,
-                "A silo alone is still only the hint");
+                "An archive alone is still only the hint");
         helper.succeed();
     }
 
@@ -175,18 +176,18 @@ public final class ProductionPreviewGameTests {
     public static void previewIsEmptyWhenOneStepCovers(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.scene(helper, true, CraftingGameTests.torchTablet(helper),
                 new ItemStack(Items.COAL, 8), new ItemStack(Items.STICK, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         helper.assertTrue(preview(scene, Items.TORCH, 4).isEmpty(), "Torches from coal and sticks are one step");
         helper.succeed();
     }
 
     /**
-     * The preview names why a complete plan would not start: no free planning place, then, with places free, no free silo space.
+     * The preview names why a complete plan would not start: no free planning place, then, with places free, no free archive space.
      */
     public static void previewNamesWhyItCannotStart(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 4));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         Order first = scene.order(new ItemStack(Items.CHEST), 1);
         helper.assertTrue(scene.tryStart(first).start() == Productions.Start.STARTED, "The first chest starts");
@@ -194,11 +195,16 @@ public final class ProductionPreviewGameTests {
         PlanPreview noPlace = preview(scene, Items.CHEST, 1).orElseThrow();
         helper.assertTrue(noPlace.blocker() == PlanPreview.Blocker.NO_PLACE, "The one place is taken, got " + noPlace);
 
-        ProductionStartGameTests.linkDesk(helper, scene, ProductionStartGameTests.deskPos(0));
-        ProductionStartGameTests.linkDesk(helper, scene, ProductionStartGameTests.deskPos(1));
+        ProductionStartGameTests.addParallelOrder(helper, scene);
+        // The first order owns one slate of the 2x2 wall; the other two slates hold items without an owner, so no slate is free
+        ProductionStartGameTests.archiveSlate(helper).owner().orElseThrow();
+        ArchiveSlateBlockEntity topRight = ArchiveTestSupport.slateAt(helper, new BlockPos(8, 3, 0).east());
+        ArchiveSlateBlockEntity bottomRight = ArchiveTestSupport.slateAt(helper, new BlockPos(8, 2, 0).east());
+        topRight.insert(new ItemStack(Items.DIRT), 1);
+        bottomRight.insert(new ItemStack(Items.DIRT), 1);
         PlanPreview noSpace = preview(scene, Items.CHEST, 1).orElseThrow();
-        helper.assertTrue(noSpace.blocker() == PlanPreview.Blocker.SILO_SPACE && noSpace.siloFree() == 0 && noSpace.siloNeeded() > 0,
-                "The silo is owned by the first order, got " + noSpace);
+        helper.assertTrue(noSpace.blocker() == PlanPreview.Blocker.ARCHIVE_SPACE && noSpace.slotsFree() == 0 && noSpace.slotsNeeded() > 0,
+                "The wall has no free slate, got " + noSpace);
         helper.succeed();
     }
 }

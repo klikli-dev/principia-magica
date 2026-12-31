@@ -33,7 +33,7 @@ public class WorkshopMessageGameTests {
     private static final UUID OTHER = new UUID(7, 3);
 
     private static Order order(UUID id, Optional<UUID> placer) {
-        return new Order(id, new ItemStack(Items.TORCH), 4, 0, Optional.empty(), placer, 0L);
+        return new Order(id, new ItemStack(Items.TORCH), 4, 0, Optional.empty(), placer, 0L, false);
     }
 
     private static List<OrderMessages.Seen> seen(Order order, OrderAccounting.State state) {

@@ -60,7 +60,7 @@ public final class ProductionCraftClaimGameTests {
      */
     public static void golemClaimsReadyCraftsAtAMat(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         Productions.enableCraftingFor(scene.id());
         ServerLevel level = scene.level();
@@ -98,12 +98,12 @@ public final class ProductionCraftClaimGameTests {
     }
 
     /**
-     * A golem takes the logs out of the silo, crafts the planks at the mat and puts the planks back into the silo: once the planks step is finished,
-     * the silo holds the planned planks, and the logs it took are no longer counted as collected.
+     * A golem takes the logs out of the archive, crafts the planks at the mat and puts the planks back into the archive: once the planks step is finished,
+     * the archive holds the planned planks, and the logs it took are no longer counted as collected.
      */
-    public static void golemCraftsThePlanksIntoTheSilo(GameTestHelper helper) {
+    public static void golemCraftsThePlanksIntoTheArchive(GameTestHelper helper) {
         ProductionStartGameTests.Scene scene = ProductionStartGameTests.chestScene(helper, new ItemStack(Items.OAK_LOG, 2));
-        ProductionStartGameTests.linkSilo(helper, scene);
+        ProductionStartGameTests.linkArchive(helper, scene);
         ProductionStartGameTests.linkMat(helper, scene);
         Productions.enableCraftingFor(scene.id());
         ServerLevel level = scene.level();
@@ -128,8 +128,8 @@ public final class ProductionCraftClaimGameTests {
             helper.assertTrue(step >= 0, "The plan has a planks step");
             helper.assertTrue(production.finishedOf(step) == production.craftsOf(step),
                     "The planks step is finished, got " + production.finishedOf(step) + " of " + production.craftsOf(step));
-            int logs = production.collectedOf(new ItemStack(Items.OAK_LOG));
-            helper.assertTrue(logs == 0, "The logs the crafts took are no longer collected, got " + logs);
+            int logs = production.fetchedOf(new ItemStack(Items.OAK_LOG));
+            helper.assertTrue(logs == 2, "The logs the crafts used are fetched, got " + logs);
             ProductionCollectGameTests.cleanUp(level, scene.id(), order.id());
             helper.succeed();
         });

@@ -41,7 +41,6 @@ import com.klikli_dev.principiamagica.content.golem.workshop.Workshops;
 import com.klikli_dev.principiamagica.content.golem.workshop.Workshop;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopBoards;
 import com.klikli_dev.principiamagica.content.golem.workshop.WorkshopSelection;
-import com.klikli_dev.principiamagica.content.golem.workshop.production.ProductionLoad;
 import com.klikli_dev.principiamagica.content.golem.menu.GolemMenu;
 import com.klikli_dev.principiamagica.content.golem.progression.GolemProgression;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
@@ -167,7 +166,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     private WorkplaceSource workplaceSource = new WorkplaceSource.Inline(Workplace.EMPTY);
     private @Nullable BlockPos openedContainerPos;
     /**
-     * The dimension the golem's own container links were made in. Links are inactive in any other dimension. Null for links saved before this existed.
+     * The dimension the golem's own container links were made in. Links are inactive in any other dimension. Null while the links were not made in a
+     * dimension.
      */
     private @Nullable ResourceKey<Level> linkDimension;
     /**
@@ -207,10 +207,6 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      * The crafting run the golem is in, or null. Server state, saved with the golem.
      */
     private @Nullable CraftRun craftRun;
-    /**
-     * The part of the pouch that a production takes: the items collected for its silos. Server state, saved with the golem next to the pouch.
-     */
-    private @Nullable ProductionLoad load;
     /**
      * A lone crafting golem's target items left to deliver (0 = idle). Saved with the golem and synced via {@link #DATA_CRAFT_AMOUNT}.
      */
@@ -358,16 +354,12 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             this.updateToolDisplay();
         } else {
             this.regenerate();
-            // A golem loaded from an older save (or changed outside installJob/takeJob) may hold a tablet without a crafting axiom.
+            // A golem changed outside installJob/takeJob may hold a tablet without a crafting axiom.
             if (!this.tablet.isEmpty() && !this.hasCraftingJob()) {
                 this.releaseCraftStock(null);
             }
             // A change of a workshop wakes the idle golems. A gather cooldown that an earlier idle pass set would otherwise hold this golem back
             // for up to 40 ticks, so the wake ends it too.
-            if (this.load != null && this.tickCount % Productions.TICKS_PER_SECOND == 0 && this.level() instanceof ServerLevel loadLevel) {
-                // A load the record does not hold is leftovers: checked once a second, and only while the golem carries one
-                Productions.reconcileLoad(loadLevel, this);
-            }
             if (this.level() instanceof ServerLevel serverLevel) {
                 RunChooser.Scope scope = RunChooser.scope(serverLevel, this);
                 if (!scope.equals(this.seenWakeScope)) {
@@ -448,7 +440,6 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
                 }
             }
         }
-        this.settleGroupKind();
     }
 
     /**
@@ -456,70 +447,6 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
      */
     public Optional<GroupKind> groupKind() {
         return this.getJob().flatMap(GolemJob::groupKind);
-    }
-
-    /**
-     * Keeps a group to one kind of golem. After PRINCIPIA-80, only {@link GroupKind#STORAGE} golems use {@link SharedStorages}. A crafting golem
-     * loaded from an older save with a shared storage either migrates to the workshop that used that storage (if it has a board), or leaves the
-     * shared storage cleanly keeping its own links.
-     */
-    private void settleGroupKind() {
-        Optional<GroupKind> kind = this.groupKind();
-        Optional<UUID> storage = this.sharedStorage();
-        if (kind.isEmpty() || storage.isEmpty() || !(this.level() instanceof ServerLevel level)) {
-            return;
-        }
-
-        if (kind.get() == GroupKind.CRAFTING) {
-            Workshops workshops = Workshops.of(level);
-            workshops.migrateLegacyStorage(level, storage.get());
-            Optional<UUID> boardWorkshop = workshops.byStorage(storage.get())
-                    .filter(found -> found.board().isPresent())
-                    .map(found -> found.id());
-            if (boardWorkshop.isPresent()) {
-                SharedStorages.of(level).removeMember(storage.get(), this.getUUID());
-                this.attachWorkshop(boardWorkshop.get());
-                return;
-            }
-            // Legacy crafting group without a board: leave the shared group and keep the own copy of links
-            this.refreshSharedCopy();
-            SharedStorages.of(level).removeMember(storage.get(), this.getUUID());
-            this.workplaceSource = new WorkplaceSource.Inline(this.workplaceSource.own());
-            return;
-        }
-
-        SharedStorages data = SharedStorages.of(level);
-        if (!data.contains(storage.get())) {
-            return;
-        }
-        if (data.kind(storage.get()).isEmpty()) {
-            if (Workshops.of(level).byStorage(storage.get()).isPresent()) {
-                // Storage golem in a legacy workshop storage: split off to its own storage group
-                this.leaveSharedStorage();
-                UUID split = kind.get().splitOf(storage.get());
-                List<ContainerLink> own = this.workplaceSource.own().links();
-                if (!data.contains(split)) {
-                    data.create(split, this.linkDimension != null ? this.linkDimension : level.dimension(), own, this.getUUID());
-                }
-                data.setKind(split, kind.get());
-                this.attachSharedStorage(split, data.links(split).orElse(own));
-                return;
-            }
-            data.setKind(storage.get(), kind.get());
-            data.links(storage.get()).ifPresent(links -> data.setLinks(storage.get(), kind.get().upgrade(links)));
-        }
-        if (data.kind(storage.get()).equals(kind)) {
-            return;
-        }
-
-        this.leaveSharedStorage();
-        UUID split = kind.get().splitOf(storage.get());
-        List<ContainerLink> own = this.workplaceSource.own().links();
-        if (!data.contains(split)) {
-            data.create(split, this.linkDimension != null ? this.linkDimension : level.dimension(), own, this.getUUID());
-        }
-        data.setKind(split, kind.get());
-        this.attachSharedStorage(split, data.links(split).orElse(own));
     }
 
     /**
@@ -731,16 +658,8 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
-     * Reads the golem's own copy of the links as its job reads them, for a golem saved or picked up with older roles, see {@link GroupKind#upgrade}.
-     */
-    public void upgradeOwnLinks() {
-        this.groupKind().ifPresent(kind -> this.workplaceSource = this.workplaceSource.update(
-                current -> current.withLinks(kind.upgrade(current.links()))));
-    }
-
-    /**
-     * @return whether the golem's job reads and writes the container links of its shared storage. After PRINCIPIA-80, only {@link GroupKind#STORAGE}
-     * golems share storage manually; crafting golems either have their own links or join a board's workshop.
+     * @return whether the golem's job reads and writes the container links of its shared storage. Only {@link GroupKind#STORAGE} golems share
+     * storage manually; crafting golems either have their own links or join a board's workshop.
      */
     public boolean usesSharedLinks() {
         return this.groupKind().equals(Optional.of(GroupKind.STORAGE));
@@ -828,8 +747,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
             SharedStorages data = SharedStorages.of(level);
             data.dimension(storage).ifPresent(dimension -> this.linkDimension = dimension);
             data.addMember(storage, this.getUUID());
-            this.settleGroupKind();
-        }
+            }
     }
 
     /**
@@ -890,12 +808,11 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
-     * Leaves the production the golem works for: its claim is dropped and its load becomes leftovers, see {@link Productions#releaseGolem}. A stylus
-     * pickup calls it before the golem's pouch goes into its item.
+     * Leaves the production the golem works for: its work ends and pouch items become leftovers or end the production, see
+     * {@link ProductionFlow#loseWork}. A stylus pickup calls it before the golem's pouch goes into its item.
      */
     public void releaseFromProduction() {
         if (this.level() instanceof ServerLevel level) {
-            Productions.releaseGolem(level, this);
             ProductionFlow.loseWork(level, this);
         }
     }
@@ -906,8 +823,6 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         // The golem's place in the order rotation goes with it: a golem that comes back starts from the first candidate
         RunChooser.forget(this.getUUID());
         MachineBatches.release(this.getUUID());
-        // A claim is in memory only, and the golem's load stays with it: an unloaded golem gives up what it was about to take
-        Productions.dropClaim(this.getUUID());
         if (permanent) {
             this.leaveWorkshop();
             this.leaveSharedStorage();
@@ -1190,21 +1105,6 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
     }
 
     /**
-     * @return the production load the golem carries, or null: the items of the pouch that a production takes, see {@link ProductionLoad}
-     */
-    public @Nullable ProductionLoad getLoad() {
-        return this.load;
-    }
-
-    /**
-     * Sets the production load, or clears it with null. The record of the production is changed by the caller, in the same step, see
-     * {@link Productions#setCarry}.
-     */
-    public void setLoad(@Nullable ProductionLoad load) {
-        this.load = load;
-    }
-
-    /**
      * Sets the crafting run, or ends it with null. The golem's claim in its shared storage follows the run, see {@link #syncCraftClaim}.
      */
     public void setCraftRun(@Nullable CraftRun run) {
@@ -1273,12 +1173,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
 
     /**
      * Copies the storage's links into the golem's own copy while it is a member that shares storage. The copy is what the golem falls back to
-     * when the storage is unknown, so it is refreshed before the golem saves, changes job or leaves. The links of a group of another kind are never
-     * copied.
+     * when the storage is unknown, so it is refreshed before the golem saves, changes job or leaves.
      */
     public void refreshSharedCopy() {
-        if (this.workplaceSource instanceof WorkplaceSource.Shared shared && this.usesSharedLinks() && this.level() instanceof ServerLevel level
-                && SharedStorages.of(level).kind(shared.storage()).map(kind -> this.groupKind().equals(Optional.of(kind))).orElse(true)) {
+        if (this.workplaceSource instanceof WorkplaceSource.Shared shared && this.usesSharedLinks() && this.level() instanceof ServerLevel level) {
             this.workplaceSource = new WorkplaceSource.Shared(shared.storage(), shared.resolve(level).orElse(shared.workplace()));
         }
     }
@@ -1909,12 +1807,7 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         if (!(job instanceof CraftingJob)) {
             this.leaveWorkshop();
         }
-        if (this.level() instanceof ServerLevel level && job.groupKind().isPresent()
-                && this.sharedStorage().flatMap(storage -> SharedStorages.of(level).kind(storage))
-                .map(kind -> !job.groupKind().equals(Optional.of(kind))).orElse(false)) {
-            this.leaveSharedStorage();
-        }
-        if (job instanceof CraftingJob) {
+        if (!job.groupKind().equals(Optional.of(GroupKind.STORAGE))) {
             this.leaveSharedStorage();
         }
 
@@ -2129,9 +2022,6 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         if (this.craftRun != null) {
             output.store("CraftRun", CraftRun.CODEC, this.craftRun);
         }
-        if (this.load != null) {
-            output.store("ProductionLoad", ProductionLoad.CODEC, this.load);
-        }
         if (this.craftAmount > 0) {
             output.putInt("CraftAmount", this.craftAmount);
         }
@@ -2155,7 +2045,6 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         input.read("Anchor", GlobalPos.CODEC).ifPresent(this::setAnchor);
         this.entityData.set(DATA_MODE, GolemMode.valueOf(input.getStringOr("Mode", GolemMode.WORK.name())).ordinal());
         input.read("Workplace", WorkplaceSource.CODEC).ifPresent(source -> this.workplaceSource = source);
-        this.upgradeOwnLinks();
         input.read("LinkDimension", Level.RESOURCE_KEY_CODEC).ifPresent(dimension -> this.linkDimension = dimension);
         input.read("Workshop", UUIDUtil.CODEC).ifPresent(workshop -> {
             this.workplaceSource = new WorkplaceSource.Board(workshop, this.workplaceSource.own().withLinks(List.of()));
@@ -2169,11 +2058,10 @@ public class GolemEntity extends AbstractGolem implements GeoEntity, ContainerUs
         }
         input.read("BackItem", ItemStack.CODEC).ifPresent(this::setBackItem);
         input.read("ExtraCarry", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(this::setExtraCarry);
-        // Saves from before crafting have none of these: the golem starts with an empty slot, pouch and no run.
+        // An unsaved slot, pouch or run leaves the golem with an empty slot, pouch and no run.
         input.read("Tablet", ItemStack.CODEC).ifPresent(this::setTablet);
         input.read("CraftPouch", CraftPouch.CODEC).ifPresent(this.pouch::replaceWith);
         input.read("CraftRun", CraftRun.CODEC).ifPresent(run -> this.craftRun = run);
-        input.read("ProductionLoad", ProductionLoad.CODEC).ifPresent(found -> this.load = found);
         this.setCraftTarget(input.getIntOr("CraftAmount", 0), input.getBooleanOr("CraftUnlimited", false));
         input.read("Workstation", BlockPos.CODEC).ifPresent(pos -> this.workstation = pos.immutable());
         input.read("OwnBatch", MachineBatch.CODEC).ifPresent(batch -> this.ownBatch = batch);

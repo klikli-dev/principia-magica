@@ -22,43 +22,38 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A production: the saved plan of an order that the golems cannot make in one step. Its raw items are taken from the storage of its workshop into the
- * silos of the workshop, which are owned by the order until the production ends. The items the production still has to collect are the raw items of
- * its plan minus {@link #collected}; while it collects, those are reserved in the storage, see {@link Productions}.
+ * A production: the saved plan of an order that the golems cannot make in one step. It starts in {@link Stage#CRAFTING}. Its raw items stay in the
+ * storage of its workshop until a golem fetches them for a step; the raw items not fetched yet are reserved in the storage, see {@link Productions}.
+ * {@link #fetched} is the per-kind ledger of raw items already fetched, so reserved = plan raw - fetched.
  * <p>
- * While it crafts, the golems make the steps from the silos: {@link #finished} says which crafts of each step are done, and {@link #working} says
- * which crafts a golem has taken and where it is with them, see {@link Work}, and {@link #running} which crafts are in machines, see
- * {@link MachineRun}. The collected count is then the raw items the silos hold.
+ * While it crafts, the golems make the steps: intermediates come from the slates the production owns, raws straight from the linked supply containers,
+ * and {@link #finished} says which crafts of each step are done, {@link #working} which crafts a golem has taken and where it is with them, see
+ * {@link Work}, and {@link #running} which crafts are in machines, see {@link MachineRun}. The slates hold only intermediates, surplus and targets
+ * that cannot be delivered yet.
  * <p>
  * At most one production exists per order. A production is saved with the workshop's data, and a saved production that does not keep its rules is
  * dropped alone when the save loads.
  *
- * @param order     the order the production makes the items of
- * @param workshop  the workshop of the order
- * @param storage   the shared storage of the workshop, which holds the raw items
- * @param plan      the complete plan, see {@link ProductionPlan}
- * @param stage     where the production is, see {@link Stage}
- * @param silos     the silos the production owns, at their lower positions
- * @param collected how many of each raw item of the plan the production has collected into its silos, never above the plan's raw count. Only while it
- *                  collects: from crafting on, the silos hold the truth and this is empty, see {@link #withStage}
- * @param carried   what each golem carries for the production, by golem: the items are out of the storage and not yet in a silo. Collected and carried
- *                  together never pass the plan's raw count of an item, see {@link #problem()}
- * @param finished  the crafts of each step that are finished: their results are in the silos, or delivered, see {@link Span}
- * @param working   the golems' work on the crafts, one entry for each golem that has taken crafts, see {@link Work}
- * @param running   the crafts of the machine steps that are in machines, one entry for each machine, see {@link MachineRun}
+ * @param order    the order the production makes the items of
+ * @param workshop the workshop of the order
+ * @param storage  the shared storage of the workshop, which holds the raw items
+ * @param plan     the complete plan, see {@link ProductionPlan}
+ * @param stage    where the production is, see {@link Stage}
+ * @param slates the archive slate positions the production owns, across one or more walls
+ * @param fetched  how many of each raw item of the plan the production has already fetched, never above the plan's raw count. The rest is reserved in
+ *                 storage; when a raw is fetched into a golem's pouch the ledger grows in the same step
+ * @param finished the crafts of each step that are finished: their results are in the slates, or delivered, see {@link Span}
+ * @param working  the golems' work on the crafts, one entry for each golem that has taken crafts, see {@link Work}
+ * @param running  the crafts of the machine steps that are in machines, one entry for each machine, see {@link MachineRun}
  */
-public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected,
-                         List<Carry> carried, List<Span> finished, List<Work> working, List<MachineRun> running) {
+public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> slates, List<Amount> fetched,
+                         List<Span> finished, List<Work> working, List<MachineRun> running) {
 
     /**
-     * The most silos one production owns. Bounds the saved form.
+     * The most slates one production owns. One order may use many blocks across several walls (a 5x4 wall has 19 slates, and a
+     * workshop may link many walls), so this bounds the saved form generously while staying finite.
      */
-    public static final int MAX_SILOS = 64;
-
-    /**
-     * The most golems that carry items for one production at once. Bounds the saved form.
-     */
-    public static final int MAX_CARRIES = 64;
+    public static final int MAX_SLATES = 4096;
 
     /**
      * The most golems that work on one production at once. Bounds the saved form.
@@ -66,18 +61,16 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
     public static final int MAX_WORKERS = 64;
 
     /**
-     * Where a production is. Appended only: the names are saved.
+     * Where a production is. The names are saved.
      */
     public enum Stage implements StringRepresentable {
-        /** The golems collect the raw items from the storage into the silos. The items are reserved in the storage while the stage lasts. */
-        COLLECTING,
-        /** The golems craft the steps from the silos, see the crafting slice. */
+        /** The golems craft the steps, fetching raws from storage and intermediates from the order's slates. */
         CRAFTING,
-        /** The production ends, and its silos still hold items the golems give back to the storage. */
+        /** The production ends, and its slates still hold items the golems give back to the storage. */
         RETURNING,
         /**
-         * The crafts are done, and the target waits in a silo of the production until its order has a place for it: the golems deliver it from there,
-         * see ProductionCrafts.claimDelivery. Appended.
+         * The crafts are done, and the target waits in the slates of the production until its order has a place for it: the golems
+         * deliver it from there, see ProductionCrafts.claimDelivery.
          */
         DELIVERING;
 
@@ -95,9 +88,8 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
             UUIDUtil.CODEC.fieldOf("storage").forGetter(Production::storage),
             ProductionPlan.CODEC.fieldOf("plan").forGetter(Production::plan),
             Stage.CODEC.fieldOf("stage").forGetter(Production::stage),
-            ProductionCodecs.bounded(BlockPos.CODEC, MAX_SILOS).fieldOf("silos").forGetter(Production::silos),
-            ProductionCodecs.bounded(Amount.CODEC, ProductionLimits.MAX_KINDS).fieldOf("collected").forGetter(Production::collected),
-            ProductionCodecs.bounded(Carry.CODEC, MAX_CARRIES).optionalFieldOf("carried", List.of()).forGetter(Production::carried),
+            ProductionCodecs.bounded(BlockPos.CODEC, MAX_SLATES).fieldOf("slates").forGetter(Production::slates),
+            ProductionCodecs.bounded(Amount.CODEC, ProductionLimits.MAX_KINDS).fieldOf("fetched").forGetter(Production::fetched),
             ProductionCodecs.bounded(Span.CODEC, ProductionLimits.MAX_STEPS * 2).optionalFieldOf("finished", List.of()).forGetter(Production::finished),
             ProductionCodecs.bounded(Work.CODEC, MAX_WORKERS).optionalFieldOf("working", List.of()).forGetter(Production::working),
             ProductionCodecs.bounded(MachineRun.CODEC, MAX_WORKERS).optionalFieldOf("running", List.of()).forGetter(Production::running)
@@ -108,43 +100,19 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
             },
             production -> production);
 
-    /**
-     * A production saved before the carried items: none is carried.
-     */
-    public Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected) {
-        this(order, workshop, storage, plan, stage, silos, collected, List.of(), List.of(), List.of(), List.of());
-    }
-
-    /**
-     * A production saved before the crafts: none is finished, and no golem works.
-     */
-    public Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected,
-                      List<Carry> carried) {
-        this(order, workshop, storage, plan, stage, silos, collected, carried, List.of(), List.of(), List.of());
-    }
-
-    /**
-     * A production saved before the machine steps: nothing is in a machine.
-     */
-    public Production(UUID order, UUID workshop, UUID storage, ProductionPlan plan, Stage stage, List<BlockPos> silos, List<Amount> collected,
-                      List<Carry> carried, List<Span> finished, List<Work> working) {
-        this(order, workshop, storage, plan, stage, silos, collected, carried, finished, working, List.of());
-    }
-
     public Production {
-        stage = stage == null ? Stage.COLLECTING : stage;
-        silos = List.copyOf(silos == null ? List.of() : silos);
-        collected = List.copyOf(collected == null ? List.of() : collected);
-        carried = List.copyOf(carried == null ? List.of() : carried);
+        stage = stage == null ? Stage.CRAFTING : stage;
+        slates = List.copyOf(slates == null ? List.of() : slates);
+        fetched = List.copyOf(fetched == null ? List.of() : fetched);
         finished = List.copyOf(finished == null ? List.of() : finished);
         working = List.copyOf(working == null ? List.of() : working);
         running = List.copyOf(running == null ? List.of() : running);
     }
 
     /**
-     * @return what is wrong with the production, or empty if it keeps its rules: a complete plan of at least one item, silos named once, collected
-     * items that the plan takes, carries that fit, and crafts that are in the steps' ranges, not finished, worked or in a machine twice; working only
-     * while crafting
+     * @return what is wrong with the production, or empty if it keeps its rules: a complete plan of at least one item, slates named once, fetched
+     * items that the plan takes, and crafts that are in the steps' ranges, not finished, worked or in a machine twice; working only while crafting or
+     * delivering
      */
     public Optional<String> problem() {
         if (this.plan == null || this.plan.outcome() != ProductionPlan.Outcome.COMPLETE || this.plan.amount() < 1) {
@@ -160,31 +128,16 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
                 }
             }
         }
-        Set<BlockPos> distinct = new HashSet<>(this.silos);
-        if (distinct.size() != this.silos.size()) {
-            return Optional.of("a production names a silo twice");
+        Set<BlockPos> distinct = new HashSet<>(this.slates);
+        if (distinct.size() != this.slates.size()) {
+            return Optional.of("a production names a slate twice");
         }
-        if (!this.collected.isEmpty() && this.stage != Stage.COLLECTING) {
-            return Optional.of("a production collects items only while it collects");
-        }
-        for (Amount made : this.collected) {
+        for (Amount made : this.fetched) {
             if (made.count() < 1) {
-                return Optional.of("a production collected no items of a kind");
+                return Optional.of("a production fetched no items of a kind");
             }
-            if (this.collectedOf(made.item()) > this.rawOf(made.item())) {
-                return Optional.of("a production collected more than its plan takes");
-            }
-        }
-        Set<UUID> golems = new HashSet<>();
-        for (Carry carry : this.carried) {
-            if (carry.count() < 1) {
-                return Optional.of("a production carries no items of a kind");
-            }
-            if (!golems.add(carry.golem())) {
-                return Optional.of("a production carries for one golem twice");
-            }
-            if (this.collectedOf(carry.item()) + this.carriedOf(carry.item()) > this.rawOf(carry.item())) {
-                return Optional.of("a production carries and collects more than its plan takes");
+            if (this.fetchedOf(made.item()) > this.rawOf(made.item())) {
+                return Optional.of("a production fetched more raws than its plan takes");
             }
         }
         return this.progressProblem();
@@ -228,9 +181,25 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
             if (work.step() >= this.plan.steps().size() || work.end() > this.craftsOf(work.step())) {
                 return Optional.of("a work takes a craft its step does not have");
             }
-            // A work with no craft left holds no mat or machine any more: it only carries results
+            // A work with no craft left holds no mat or machine any more: it only carries results or raws
             if (!golems.add(work.golem()) || (work.crafts() > 0 && !mats.add(work.mat()))) {
                 return Optional.of("a work is held by one golem and one mat only");
+            }
+            for (Amount raw : work.raws()) {
+                if (this.rawOf(raw.item()) <= 0) {
+                    return Optional.of("a work holds a raw item the plan does not take");
+                }
+                int held = 0;
+                for (Work other : this.working) {
+                    for (Amount amount : other.raws()) {
+                        if (ItemStack.isSameItemSameComponents(amount.item(), raw.item())) {
+                            held += amount.count();
+                        }
+                    }
+                }
+                if (held > this.fetchedOf(raw.item())) {
+                    return Optional.of("a work holds more raws than the production fetched");
+                }
             }
             if (work.made() + work.crafts() > 0) {
                 ranges.add(new Span(work.step(), work.start(), work.made() + work.crafts()));
@@ -340,19 +309,6 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
     }
 
     /**
-     * @return how many of the kind the golems carry for the production, over all golems
-     */
-    public int carriedOf(ItemStack kind) {
-        int total = 0;
-        for (Carry carry : this.carried) {
-            if (ItemStack.isSameItemSameComponents(carry.item(), kind)) {
-                total += carry.count();
-            }
-        }
-        return total;
-    }
-
-    /**
      * @return how many of the kind the plan takes from the storage in all
      */
     public int rawOf(ItemStack kind) {
@@ -366,11 +322,11 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
     }
 
     /**
-     * @return how many of the kind the production has collected so far
+     * @return how many of the kind the production has fetched into golems' pouches or used in crafts so far
      */
-    public int collectedOf(ItemStack kind) {
+    public int fetchedOf(ItemStack kind) {
         int total = 0;
-        for (Amount made : this.collected) {
+        for (Amount made : this.fetched) {
             if (ItemStack.isSameItemSameComponents(made.item(), kind)) {
                 total += made.count();
             }
@@ -379,47 +335,55 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
     }
 
     /**
-     * @return how many raw items the production still has to collect, all kinds together
+     * @return how many of the kind the plan still reserves in storage: plan raw minus fetched, never below zero
      */
-    public int outstandingCount() {
+    public int reservedOf(ItemStack kind) {
+        return Math.max(0, this.rawOf(kind) - this.fetchedOf(kind));
+    }
+
+    /**
+     * @return how many raw items the production has fetched, all kinds together
+     */
+    public int fetchedCount() {
         int total = 0;
-        for (Amount raw : this.plan.raw()) {
-            total += Math.max(0, raw.count() - this.collectedOf(raw.item()));
+        for (Amount made : this.fetched) {
+            total += made.count();
         }
         return total;
     }
 
     /**
-     * @return the production with the collected items replaced
+     * @return how many raw items the production has not fetched yet, all kinds together
      */
-    public Production withCollected(List<Amount> newCollected) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, newCollected, this.carried, this.finished,
+    public int outstandingCount() {
+        int total = 0;
+        for (Amount raw : this.plan.raw()) {
+            total += this.reservedOf(raw.item());
+        }
+        return total;
+    }
+
+    /**
+     * @return the production with the fetched ledger replaced
+     */
+    public Production withFetched(List<Amount> newFetched) {
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.slates, newFetched, this.finished,
                 this.working, this.running);
     }
 
     /**
-     * @return the production in another stage. The collected count only counts while the production collects: once it leaves the collecting stage, the
-     * silos' real contents are the truth, and the collected items are dropped
+     * @return the production in another stage; the fetched ledger is kept as the history of raws that entered the production
      */
     public Production withStage(Stage newStage) {
-        List<Amount> kept = newStage == Stage.COLLECTING ? this.collected : List.of();
-        return new Production(this.order, this.workshop, this.storage, this.plan, newStage, this.silos, kept, this.carried, this.finished,
+        return new Production(this.order, this.workshop, this.storage, this.plan, newStage, this.slates, this.fetched, this.finished,
                 this.working, this.running);
     }
 
     /**
-     * @return the production with its silos replaced
+     * @return the production with its slates replaced
      */
-    public Production withSilos(List<BlockPos> newSilos) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, newSilos, this.collected, this.carried, this.finished,
-                this.working, this.running);
-    }
-
-    /**
-     * @return the production with what the golems carry replaced
-     */
-    public Production withCarried(List<Carry> newCarried) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, newCarried, this.finished,
+    public Production withSlates(List<BlockPos> newSlates) {
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, newSlates, this.fetched, this.finished,
                 this.working, this.running);
     }
 
@@ -427,7 +391,7 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
      * @return the production with the finished spans replaced
      */
     public Production withFinished(List<Span> newFinished) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, this.carried, newFinished,
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.slates, this.fetched, newFinished,
                 this.working, this.running);
     }
 
@@ -453,7 +417,7 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
     }
 
     public Production withWorking(List<Work> newWorking) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, this.carried, this.finished,
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.slates, this.fetched, this.finished,
                 newWorking, this.running);
     }
 
@@ -461,7 +425,7 @@ public record Production(UUID order, UUID workshop, UUID storage, ProductionPlan
      * @return the production with the crafts in machines replaced
      */
     public Production withRunning(List<MachineRun> newRunning) {
-        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.silos, this.collected, this.carried, this.finished,
+        return new Production(this.order, this.workshop, this.storage, this.plan, this.stage, this.slates, this.fetched, this.finished,
                 this.working, newRunning);
     }
 }

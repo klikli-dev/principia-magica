@@ -122,7 +122,7 @@ public class BoardFontGameTests {
                 new Check("gui.principiamagica.workshop.board.plan.steps_crafts", List.of("64", "4096"), status, 1, "status: plan steps"),
                 new Check("gui.principiamagica.workshop.board.plan.title", List.of("Golden Apple", "4096"),
                         OrderBoardLayout.TREE_TITLE.width() - CARTOUCHE_INSET, 1, "plan: title"),
-                new Check("gui.principiamagica.workshop.board.plan.silo", List.of("9999", "9999"), OrderBoardLayout.TREE_SILO.width(), 1, "plan: silo"),
+                new Check("gui.principiamagica.workshop.board.plan.archive", List.of("9999", "9999"), OrderBoardLayout.TREE_ARCHIVE.width(), 1, "plan: archive"),
                 new Check("gui.principiamagica.workshop.board.plan.how.hand", List.of(), OrderBoardLayout.treeHow(0).width(), 1, "plan: how hand"),
                 new Check("gui.principiamagica.workshop.board.plan.how.machine", List.of(), OrderBoardLayout.treeHow(0).width(), 1, "plan: how machine"),
                 new Check("gui.principiamagica.workshop.board.plan.how.stock", List.of(), OrderBoardLayout.treeHow(0).width(), 1, "plan: how stock"),

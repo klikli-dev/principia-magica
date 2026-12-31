@@ -12,9 +12,12 @@ import com.klikli_dev.principiamagica.content.golem.workshop.production.MachineR
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Method;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Production;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Step;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveAccess;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveVessel;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWall;
+import com.klikli_dev.principiamagica.content.golem.workshop.archive.ArchiveWalls;
 import com.klikli_dev.principiamagica.content.golem.workshop.mat.WorkMatBlock;
 import com.klikli_dev.principiamagica.content.golem.workshop.production.Work;
-import com.klikli_dev.principiamagica.content.golem.workshop.silo.SiloBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +36,7 @@ import java.util.UUID;
  * The crafting of a production's steps by the golems: which crafts of a step are free, the claims of the golems on them, the work mats they craft at,
  * and the picks of each craft. A craft is numbered from zero in the order of {@link #crafts}; a claim takes a run of free numbers, see {@link Work}.
  * <p>
- * A step is ready when every step it takes items from is finished: then its inputs are in the silos. The claims take the nearest step to the end first,
+ * A step is ready when every step it takes items from is finished: then its inputs are in the archives. The claims take the nearest step to the end first,
  * within the order of the workshop's orders. A claim needs a free work mat of the workshop, held for the whole work.
  */
 public final class ProductionCrafts {
@@ -268,7 +271,9 @@ public final class ProductionCrafts {
         for (Production production : Workshops.of(level).productions()) {
             if (production.workshop().equals(workshop.id())) {
                 for (Work work : production.working()) {
-                    held.add(work.mat());
+                    if (work.crafts() > 0) {
+                        held.add(work.mat());
+                    }
                 }
             }
         }
@@ -323,7 +328,7 @@ public final class ProductionCrafts {
             }
 
             Production production = found.get();
-            if (Productions.silosOutOfReach(golem, production)) {
+            if (Productions.archiveOutOfReach(level, golem, production)) {
                 continue;
             }
             for (int step : readySteps(production)) {
@@ -350,7 +355,7 @@ public final class ProductionCrafts {
                     continue;
                 }
 
-                Work work = new Work(golem.getUUID(), mat.get(), step, start, 0, count, List.of());
+                Work work = new Work(golem.getUUID(), mat.get(), step, start, 0, count, List.of(), List.of());
                 List<Work> working = new ArrayList<>(production.working());
                 working.add(work);
                 data.putProduction(production.withWorking(working));
@@ -361,9 +366,10 @@ public final class ProductionCrafts {
     }
 
     /**
-     * Claims the delivery of the target for an idle golem: a production that waits for a place (see {@link ProductionFlow#waitsForPlace}) and has no work
-     * out, whose place the golem reaches. The golem takes what its pouch holds of the target from the nearest silo that holds it, and its work carries
-     * those outputs to the place. The work has no crafts, and the silo it took the target from is its mat, which only crafts use.
+     * Claims the delivery of the target for an idle golem: a production that waits for a place (see {@link ProductionFlow#waitsForPlace}) and has no
+     * work out, whose place the golem reaches. The golem takes what its pouch holds of the target from the nearest wall vessel that holds it, and
+     * its work carries those outputs to the place. The work has no crafts, and the access spot it took the target from is its mat, which only
+     * crafts use.
      *
      * @return the work, if one was made; empty if no production waits for a place the golem can deliver to
      */
@@ -380,21 +386,40 @@ public final class ProductionCrafts {
 
             Production production = found.get();
             ItemStack target = production.plan().target();
-            Optional<BlockPos> silo = ProductionFlow.siloHolding(level, production, target, golem)
+            Optional<BlockPos> spot = ProductionFlow.archiveHolding(level, production, target, golem)
                     .filter(pos -> !MoveToAndInteract.isUnreachable(golem, pos));
-            if (silo.isEmpty()) {
+            if (spot.isEmpty()) {
                 continue;
             }
-            SiloBlockEntity holder = Productions.siloAt(level, silo.get()).orElseThrow();
-            int count = Math.min(holder.count(target), golem.getPouch().room(target));
-            int taken = count > 0 ? holder.extract(target, count) : 0;
+            Optional<ArchiveWall> wall = ArchiveAccess.wallFor(level, production, spot.get());
+            Optional<ArchiveVessel> vessel = wall.flatMap(foundWall -> ArchiveWalls.vesselOf(level, foundWall, production.order()));
+            if (vessel.isEmpty()) {
+                continue;
+            }
+            int count = Math.min(vessel.get().count(target), golem.getPouch().room(target));
+            if (count <= 0) {
+                continue;
+            }
+            int taken = 0;
+            try (ArchiveVessel.Transaction transaction = vessel.get().begin()) {
+                int moved = vessel.get().extract(target, count);
+                if (moved > 0) {
+                    int stored = golem.getPouch().insert(target.copyWithCount(moved));
+                    if (stored != moved) {
+                        if (stored > 0) {
+                            golem.getPouch().removeKind(target, stored);
+                        }
+                        continue;
+                    }
+                    taken = moved;
+                    transaction.commit();
+                }
+            }
             if (taken <= 0) {
                 continue;
             }
-
-            golem.getPouch().insert(target.copyWithCount(taken));
-            Work work = new Work(golem.getUUID(), silo.get(), production.plan().steps().size() - 1, 0, 0, 0,
-                    List.of(new Amount(target.copyWithCount(1), taken)));
+            Work work = new Work(golem.getUUID(), spot.get(), production.plan().steps().size() - 1, 0, 0, 0,
+                    List.of(new Amount(target.copyWithCount(1), taken)), List.of());
             List<Work> working = new ArrayList<>(production.working());
             working.add(work);
             Workshops.of(level).putProduction(production.withWorking(working));

@@ -55,7 +55,7 @@ public final class WorkshopStockGameTests {
     }
 
     /**
-     * Stock targets save and reload on the workshop via CODEC, and old saves without stock_targets load with an empty list.
+     * Stock targets save and reload on the workshop via CODEC.
      */
     public static void stockTargetsSaveAndReload(GameTestHelper helper) {
         UUID id = new UUID(82, 1);
@@ -69,10 +69,6 @@ public final class WorkshopStockGameTests {
         helper.assertTrue(loaded.stockTargetOf(new ItemStack(Items.TORCH)) == 64, "Torch target should be 64");
         helper.assertTrue(loaded.stockTargetOf(new ItemStack(Items.IRON_INGOT)) == 32, "Iron ingot target should be 32");
 
-        CompoundTag old = (CompoundTag) saved.copy();
-        old.remove("stock_targets");
-        Workshop fromOld = Workshop.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
-        helper.assertTrue(fromOld.stockTargets().isEmpty(), "Old save without stock_targets loads empty");
         helper.succeed();
     }
 

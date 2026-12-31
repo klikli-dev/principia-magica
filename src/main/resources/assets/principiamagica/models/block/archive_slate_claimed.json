@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/archive_side",
+    "glow": "principiamagica:block/archive_claimed"
+  },
+  "elements": [
+    {
+      "name": "claimed",
+      "from": [
+        0,
+        0,
+        0.4
+      ],
+      "to": [
+        16,
+        16,
+        0.4
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glow"
+        }
+      }
+    }
+  ]
+}

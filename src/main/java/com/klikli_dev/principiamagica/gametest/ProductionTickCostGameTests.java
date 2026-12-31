@@ -101,18 +101,20 @@ public final class ProductionTickCostGameTests {
         Productions.enableCraftingFor(workshop);
 
         List<BlockPos> parts = new ArrayList<>();
-        for (BlockPos silo : siloPositions()) {
-            WorkshopBuiltPartsGameTests.placeSilo(helper, silo);
-            parts.add(silo);
+        for (BlockPos archive : archivePositions()) {
+            WorkshopBuiltPartsGameTests.placeArchiveWall(helper, archive);
+            parts.add(archive);
         }
         for (BlockPos mat : List.of(new BlockPos(9, 2, 10), new BlockPos(11, 2, 10))) {
             helper.setBlock(mat, BlockRegistry.WORK_MAT.get());
             parts.add(mat);
         }
-        for (int x = 0; x < PRODUCTIONS; x++) {
-            BlockPos desk = new BlockPos(x, 2, 11);
-            helper.setBlock(desk, BlockRegistry.PLANNING_DESK.get());
-            parts.add(desk);
+        BlockPos orrery = new BlockPos(0, 2, 11);
+        helper.setBlock(orrery, BlockRegistry.SCRIBAL_ORRERY.get());
+        parts.add(orrery);
+        for (BlockPos clock : List.of(new BlockPos(-1, 2, 10), new BlockPos(1, 2, 12), new BlockPos(-1, 2, 9), new BlockPos(1, 2, 13),
+                new BlockPos(-2, 2, 10), new BlockPos(2, 2, 12), new BlockPos(-2, 2, 9), new BlockPos(2, 2, 13))) {
+            helper.setBlock(clock, BlockRegistry.WATER_CLOCK.get());
         }
         List<BlockPos> furnaces = furnacePositions();
         for (BlockPos furnace : furnaces) {
@@ -132,7 +134,7 @@ public final class ProductionTickCostGameTests {
         List<Order> orders = new ArrayList<>();
         for (int i = 0; i < PRODUCTIONS; i++) {
             Item item = i % 2 == 0 ? Items.CHEST : Items.SMOOTH_STONE;
-            orders.add(new Order(UUID.randomUUID(), new ItemStack(item), 1, 0, Optional.empty(), Optional.empty(), 0L));
+            orders.add(new Order(UUID.randomUUID(), new ItemStack(item), 1, 0, Optional.empty(), Optional.empty(), 0L, false));
         }
         Workshops.of(level).update(workshop, found -> found.withOrders(orders));
         for (Order order : orders) {
@@ -225,15 +227,10 @@ public final class ProductionTickCostGameTests {
         return positions;
     }
 
-    private static List<BlockPos> siloPositions() {
-        List<BlockPos> positions = new ArrayList<>();
-        for (int x = 9; x <= 15; x++) {
-            positions.add(new BlockPos(x, 2, 6));
-        }
-        for (int x = 5; x <= 7; x++) {
-            positions.add(new BlockPos(x, 2, 10));
-        }
-        return positions;
+    private static List<BlockPos> archivePositions() {
+        // 2x2 archive walls are spaced two blocks apart so they do not touch or overlap
+        return List.of(new BlockPos(8, 2, 6), new BlockPos(10, 2, 6), new BlockPos(12, 2, 6), new BlockPos(14, 2, 6),
+                new BlockPos(4, 2, 10), new BlockPos(6, 2, 10));
     }
 
     private static List<BlockPos> furnacePositions() {

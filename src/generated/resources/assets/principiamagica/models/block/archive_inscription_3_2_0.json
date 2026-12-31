@@ -1,0 +1,83 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "north": {
+          "texture": "#ink",
+          "uv": [
+            12.0,
+            0.75,
+            15.0,
+            4.0
+          ]
+        }
+      },
+      "from": [
+        1.5,
+        11.0,
+        1.9
+      ],
+      "name": "pane",
+      "to": [
+        4.5,
+        14.25,
+        1.9
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#ink",
+          "uv": [
+            12.5,
+            0.25,
+            14.5,
+            0.75
+          ]
+        }
+      },
+      "from": [
+        2.0,
+        14.25,
+        1.9
+      ],
+      "name": "pane_top",
+      "to": [
+        4.0,
+        14.75,
+        1.9
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#ink",
+          "uv": [
+            12.0,
+            4.25,
+            15.0,
+            8.0
+          ]
+        }
+      },
+      "from": [
+        1.5,
+        11.0,
+        1.8
+      ],
+      "light_emission": 15,
+      "name": "strokes",
+      "shade": false,
+      "to": [
+        4.5,
+        14.75,
+        1.8
+      ]
+    }
+  ],
+  "textures": {
+    "ink": "principiamagica:block/archive_inscriptions",
+    "particle": "principiamagica:block/archive_side"
+  }
+}

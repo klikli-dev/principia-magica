@@ -70,7 +70,7 @@ import java.util.UUID;
 /**
  * Gametests for PRINCIPIA-80: order board owns storage, crafting golems join individually and discard own links,
  * board container link editing, broken board link preservation with one-time restore tokens, pickup/re-place,
- * and legacy workshop migration.
+ * and workshop custom links.
  */
 public final class BoardStorageGameTests {
 
@@ -355,35 +355,7 @@ public final class BoardStorageGameTests {
         helper.succeed();
     }
 
-    /**
-     * Legacy world migration: a workshop saved with a legacy storage UUID adopts its container links and members on migration.
-     */
-    public static void legacyWorkshopMigratesLinks(GameTestHelper helper) {
-        StorageGameTests.buildFloor(helper);
-        StorageGameTests.chest(helper, CHEST_A);
-        ServerLevel level = helper.getLevel();
-        BlockPos chestA = helper.absolutePos(CHEST_A);
-
-        UUID legacyStorage = UUID.randomUUID();
-        UUID workshopId = UUID.randomUUID();
-        UUID member = UUID.randomUUID();
-        List<ContainerLink> links = List.of(new ContainerLink(chestA, Direction.UP, ContainerRole.SUPPLY));
-        SharedStorages.of(level).create(legacyStorage, level.dimension(), links, member);
-        Workshops.of(level).put(Workshop.empty(workshopId)
-                .withBoard(Optional.of(GlobalPos.of(level.dimension(), helper.absolutePos(BOARD_POS))))
-                .withStorage(Optional.of(legacyStorage)));
-
-        Workshops.of(level).migrateLegacyStorages(level);
-        Workshop migrated = Workshops.of(level).get(workshopId).orElseThrow();
-        helper.assertTrue(migrated.links().equals(links), "Legacy links migrated onto workshop");
-        helper.assertTrue(migrated.members().equals(List.of(member)), "Legacy members migrated onto workshop");
-
-        SharedStorages.of(level).dissolve(legacyStorage);
-        Workshops.of(level).remove(workshopId);
-        helper.succeed();
-    }
-
-    /**
+        /**
      * Simulated getDrops while the board still exists produces an item whose restore is refused with STILL_EXISTS
      * without burning the token. Breaking and restoring then works repeatedly across break-place-break-place cycles.
      */
@@ -499,106 +471,7 @@ public final class BoardStorageGameTests {
         helper.succeed();
     }
 
-    /**
-     * Once a legacy workshop has been migrated, intentionally removing its links and members must NOT cause
-     * a subsequent migrateLegacyStorages run to refill them.
-     */
-    public static void legacyMigrationRunsOnce(GameTestHelper helper) {
-        StorageGameTests.buildFloor(helper);
-        StorageGameTests.chest(helper, CHEST_A);
-        ServerLevel level = helper.getLevel();
-        BlockPos chestA = helper.absolutePos(CHEST_A);
-
-        UUID legacyStorage = UUID.randomUUID();
-        UUID workshopId = UUID.randomUUID();
-        UUID member = UUID.randomUUID();
-        List<ContainerLink> links = List.of(new ContainerLink(chestA, Direction.UP, ContainerRole.SUPPLY));
-        SharedStorages.of(level).create(legacyStorage, level.dimension(), links, member);
-        Workshops.of(level).put(Workshop.empty(workshopId)
-                .withBoard(Optional.of(GlobalPos.of(level.dimension(), helper.absolutePos(BOARD_POS))))
-                .withStorage(Optional.of(legacyStorage)));
-
-        Workshops data = Workshops.of(level);
-        data.migrateLegacyStorages(level);
-        Workshop first = data.get(workshopId).orElseThrow();
-        helper.assertTrue(first.links().equals(links) && first.members().equals(List.of(member)),
-                "First migration copies links and members");
-
-        // Player intentionally removes all links and members
-        data.put(first.withLinks(List.of()).withMembers(List.of()));
-        data.migrateLegacyStorages(level);
-        Workshop second = data.get(workshopId).orElseThrow();
-        helper.assertTrue(second.links().isEmpty() && second.members().isEmpty(),
-                "Second migration must NOT refill intentionally cleared links or members");
-
-        SharedStorages.of(level).dissolve(legacyStorage);
-        data.remove(workshopId);
-        helper.succeed();
-    }
-
-    /**
-     * A crafting golem picked up before PRINCIPIA-80 (carrying GOLEM_SHARED_STORAGE) never rejoins SharedStorages.
-     * If its legacy storage matches a board workshop it joins that board; otherwise it keeps its own links.
-     */
-    public static void legacyCraftingGolemItemMigrates(GameTestHelper helper) {
-        StorageGameTests.buildFloor(helper);
-        StorageGameTests.chest(helper, CHEST_A);
-        WorkshopLinkGameTests.placeBoard(helper, BOARD_POS);
-        ServerLevel level = helper.getLevel();
-        BlockPos board = helper.absolutePos(BOARD_POS);
-        BlockPos chestA = helper.absolutePos(CHEST_A);
-        ServerPlayer owner = MockPlayers.serverPlayer(helper);
-
-        UUID legacyBoardStorage = UUID.randomUUID();
-        UUID oldMemberId = UUID.randomUUID();
-        SharedStorages.of(level).create(legacyBoardStorage, level.dimension(),
-                List.of(new ContainerLink(chestA, Direction.UP, ContainerRole.SUPPLY)), oldMemberId);
-        Workshop boardWorkshop = WorkshopBoards.open(level, board)
-                .withOwner(Optional.of(owner.getUUID()))
-                .withStorage(Optional.of(legacyBoardStorage))
-                .withLinks(List.of(new ContainerLink(chestA, Direction.UP, ContainerRole.BOTH)));
-        Workshops.of(level).put(boardWorkshop);
-
-        GolemEntity template = CraftingGameTests.craftingGolem(helper, GOLEM_POS,
-                List.of(new ContainerLink(chestA, Direction.UP, ContainerRole.SUPPLY)), CraftingGameTests.torchTablet(helper));
-        template.setOwnerUUID(owner.getUUID());
-        helper.assertTrue(StylusItem.pickUp(owner, template), "Pick up template golem");
-        ItemStack boardItem = findGolemItemInInventory(owner);
-        helper.assertTrue(!boardItem.isEmpty(), "Found picked-up golem item");
-        boardItem.remove(DataComponentRegistry.GOLEM_WORKSHOP.get());
-        boardItem.set(DataComponentRegistry.GOLEM_SHARED_STORAGE.get(), new SharedMembership(legacyBoardStorage, oldMemberId));
-
-        ItemStack orphanItem = boardItem.copy();
-        UUID orphanStorage = UUID.randomUUID();
-        SharedStorages.of(level).create(orphanStorage, level.dimension(),
-                List.of(new ContainerLink(chestA, Direction.UP, ContainerRole.DEPOSIT)), oldMemberId);
-        orphanItem.set(DataComponentRegistry.GOLEM_SHARED_STORAGE.get(), new SharedMembership(orphanStorage, oldMemberId));
-
-        // Place the board-workshop legacy item -> joins board, NOT SharedStorages
-        owner.setItemInHand(InteractionHand.MAIN_HAND, boardItem);
-        BlockPos floor1 = helper.absolutePos(new BlockPos(1, 1, 0));
-        boardItem.useOn(new UseOnContext(owner, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor1), Direction.UP, floor1, false)));
-        List<GolemEntity> placed1 = level.getEntitiesOfClass(GolemEntity.class, new AABB(floor1.above()).inflate(1));
-        helper.assertTrue(placed1.size() == 1 && placed1.getFirst().workshop().equals(Optional.of(boardWorkshop.id()))
-                && placed1.getFirst().sharedStorage().isEmpty(),
-                "Legacy board crafting item joins board workshop and not SharedStorages");
-
-        // Place the orphan legacy crafting item -> keeps own links, NOT SharedStorages
-        owner.setItemInHand(InteractionHand.MAIN_HAND, orphanItem);
-        BlockPos floor2 = helper.absolutePos(new BlockPos(1, 1, 2));
-        orphanItem.useOn(new UseOnContext(owner, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(floor2), Direction.UP, floor2, false)));
-        List<GolemEntity> placed2 = level.getEntitiesOfClass(GolemEntity.class, new AABB(floor2.above()).inflate(1));
-        helper.assertTrue(placed2.size() == 1 && placed2.getFirst().workshop().isEmpty()
-                && placed2.getFirst().sharedStorage().isEmpty()
-                && !placed2.getFirst().getWorkplace(level).orElseThrow().links().isEmpty(),
-                "Legacy orphan crafting item keeps own links and does not rejoin SharedStorages");
-
-        SharedStorages.of(level).dissolve(legacyBoardStorage);
-        SharedStorages.of(level).dissolve(orphanStorage);
-        helper.succeed();
-    }
-
-    /**
+            /**
      * Storage golem regression: storage golems still share storage manually, merge links, leave keeping their own links,
      * and cannot join order boards. Crafting golems cannot share storage manually.
      */

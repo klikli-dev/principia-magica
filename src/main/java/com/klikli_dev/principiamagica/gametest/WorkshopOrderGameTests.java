@@ -214,8 +214,8 @@ public class WorkshopOrderGameTests {
      */
     public static void stateNamesTheReason(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Order open = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 8, 0, Optional.empty(), Optional.empty(), 0);
-        Order done = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 8, 8, Optional.empty(), Optional.empty(), 0);
+        Order open = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 8, 0, Optional.empty(), Optional.empty(), 0, false);
+        Order done = new Order(UUID.randomUUID(), new ItemStack(Items.TORCH), 8, 8, Optional.empty(), Optional.empty(), 0, false);
         Workshop empty = Workshop.empty(UUID.randomUUID());
 
         helper.assertTrue(OrderAccounting.stateOf(level, empty, open) == OrderAccounting.State.NO_GOLEM, "An order without golems has no golem");

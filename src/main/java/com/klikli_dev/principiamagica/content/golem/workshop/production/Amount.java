@@ -27,4 +27,19 @@ public record Amount(ItemStack item, int count) {
     public Amount {
         item = item == null || item.isEmpty() ? ItemStack.EMPTY : item.copyWithCount(1);
     }
+
+    /**
+     * Two amounts are equal by their exact item, its components and the count. Item stacks compare by identity in the game, so comparing the record
+     * fields directly would make two amounts loaded from a save unequal to the ones saved.
+     */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Amount amount && this.count == amount.count
+                && ItemStack.isSameItemSameComponents(this.item, amount.item);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * this.count + ItemStack.hashItemAndComponents(this.item);
+    }
 }

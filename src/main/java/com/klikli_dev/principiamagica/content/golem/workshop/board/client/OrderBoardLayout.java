@@ -117,7 +117,7 @@ public final class OrderBoardLayout {
     public static final Box INGREDIENT_AREA = INGREDIENT_FRAME;
     public static final Box PLAN_BUTTON = new Box(170, 121, SLOT, SLOT);
 
-    // Plan page: back button + cartouche, inset (0, 20, 188, 112), 6 rows, silo line below.
+    // Plan page: back button + cartouche, inset (0, 20, 188, 112), 6 rows, archive line below.
     public static final Box TREE_BACK = HEADER_BACK;
     public static final Box TREE_TITLE = HEADER_CARTOUCHE;
     public static final int TREE_ROWS = 6;
@@ -125,7 +125,7 @@ public final class OrderBoardLayout {
     public static final Box TREE_LIST = new Box(INSET_PAD, TREE_INSET.y() + INSET_PAD,
             CONTENT.width() - INSET_PAD - SCROLL_WIDTH - INSET_PAD, TREE_ROWS * ROW_HEIGHT);
     public static final Box TREE_AREA = TREE_INSET;
-    public static final Box TREE_SILO = new Box(0, 134, CONTENT.width(), TEXT_HEIGHT);
+    public static final Box TREE_ARCHIVE = new Box(0, 134, CONTENT.width(), TEXT_HEIGHT);
     /**
      * How far a row of the plan tree is indented per level, clamped at {@link #TREE_MAX_LEVEL}.
      */
