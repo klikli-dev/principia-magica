@@ -18,10 +18,10 @@ import com.klikli_dev.principiamagica.content.meridian.optics.SkyLightKind;
 import com.klikli_dev.principiamagica.content.meridian.recipe.MeridianInput;
 import com.klikli_dev.principiamagica.content.meridian.recipe.MeridianRecipe;
 import com.klikli_dev.principiamagica.content.meridian.recipe.MeridianStep;
+import com.klikli_dev.principiamagica.content.meridian.recipe.SkyRequirement;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import com.klikli_dev.principiamagica.registry.RecipeTypeRegistry;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -42,6 +42,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -102,6 +103,7 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
     private List<MeridianFault> syncedFaults = List.of();
 
     private @Nullable Identifier activeRecipeId;
+    private int activeBatchSize = 1;
     private int stepIndex;
     private float stepProgress;
     private float isfetGauge;
@@ -147,6 +149,35 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
 
     public boolean isRunning() {
         return this.activeRecipeId != null;
+    }
+
+    public boolean isGreatWork() {
+        BlockState state = this.getBlockState();
+        return state.hasProperty(MeridianDaisBlock.GREAT_WORK) && state.getValue(MeridianDaisBlock.GREAT_WORK);
+    }
+
+    public int activeBatchSize() {
+        return this.activeBatchSize;
+    }
+
+    /**
+     * Calms the dais Isfet gauge and restores any slipped optics in the surveyed network.
+     */
+    public boolean calmIsfet(ServerLevel level, @Nullable ServerPlayer player) {
+        this.isfetGauge = 0.0F;
+        for (BlockPos pos : this.network.scannedNodes()) {
+            if (!pos.equals(this.worldPosition) && level.getBlockEntity(pos) instanceof OpticNode node && node.isSlipped()) {
+                node.setSlipped(false);
+            }
+        }
+        level.playSound(null, this.worldPosition, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.7F, 1.35F);
+        Vec3 c = this.opticalCenter();
+        level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 18, 0.4, 0.25, 0.4, 0.05);
+        if (player != null) {
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.isfet_calmed"));
+        }
+        this.surveyNow(level);
+        return true;
     }
 
     public int stepIndex() {
@@ -263,15 +294,37 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
             return;
         }
         List<MeridianStep> remaining = active.steps().subList(this.stepIndex, total);
-        MeridianRecipe remainingRecipe = new MeridianRecipe(active.centerpiece(), remaining, active.skyRequirement(),
-                active.baseIsfet(), active.stepTime(), active.result(), active.centerpiecePatch());
+        SkyRequirement remainingSky = active.skyRequirement() == SkyRequirement.SOLAR_AND_LUNAR
+                ? SkyRequirement.ANY
+                : active.skyRequirement();
+        MeridianRecipe remainingRecipe = new MeridianRecipe(active.centerpiece(), remaining, remainingSky,
+                active.baseIsfet(), active.stepTime(), active.result(), active.centerpiecePatch(),
+                active.centerpieceCount(), active.scaleWithStack(), active.byproduct(),
+                active.requiresGreatWork(), active.minElectrumObelisks());
         Optional<List<OpticalNetwork.MatchedStep>> suffix = this.network.matchesRecipe(remainingRecipe);
         if (suffix.isPresent() && this.activeMatches.size() == total) {
             List<OpticalNetwork.MatchedStep> combined = new ArrayList<>(total);
             combined.addAll(this.activeMatches.subList(0, this.stepIndex));
             combined.addAll(suffix.get());
-            this.activeMatches = List.copyOf(combined);
-            this.activeAligned = true;
+            boolean skyOk = true;
+            if (active.skyRequirement() == SkyRequirement.SOLAR_AND_LUNAR) {
+                boolean hasSolar = false;
+                boolean hasLunar = false;
+                for (OpticalNetwork.MatchedStep step : combined) {
+                    if (step.skyKind() == SkyLightKind.SOLAR) {
+                        hasSolar = true;
+                    } else if (step.skyKind() == SkyLightKind.LUNAR) {
+                        hasLunar = true;
+                    }
+                }
+                skyOk = hasSolar && hasLunar;
+            }
+            if (skyOk) {
+                this.activeMatches = List.copyOf(combined);
+                this.activeAligned = true;
+            } else {
+                this.activeAligned = false;
+            }
         } else {
             this.activeAligned = false;
         }
@@ -309,6 +362,7 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         } else {
             ItemStack centerpiece = this.getItem();
             if (!centerpiece.isEmpty()) {
+                MeridianInput input = new MeridianInput(centerpiece, this.network, this.isGreatWork(), this.balance.electrumObeliskPairs());
                 for (RecipeHolder<MeridianRecipe> holder : level.recipeAccess().recipeMap()
                         .byType(RecipeTypeRegistry.MERIDIAN.get())) {
                     MeridianRecipe recipe = holder.value();
@@ -316,7 +370,7 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
                         continue;
                     }
                     candidates.add(recipe);
-                    if (this.network.matchesRecipe(recipe).isPresent()) {
+                    if (recipe.matches(input, level)) {
                         matched = true;
                         break;
                     }
@@ -325,6 +379,15 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         }
         if (!matched && this.activeRecipeId == null) {
             for (MeridianRecipe recipe : candidates) {
+                if (this.network.matchesRecipe(recipe).isPresent()) {
+                    if (recipe.requiresGreatWork() && !this.isGreatWork()) {
+                        faults.add(MeridianFault.REQUIRES_ELECTRUM_APERTURE);
+                    }
+                    if (this.balance.electrumObeliskPairs() < recipe.minElectrumObelisks()) {
+                        faults.add(MeridianFault.REQUIRES_ELECTRUM_OBELISKS);
+                    }
+                    continue;
+                }
                 if (recipe.steps().size() <= 1) {
                     continue;
                 }
@@ -350,7 +413,8 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         if (centerpiece.isEmpty() || this.network.isEmpty()) {
             return false;
         }
-        MeridianInput input = new MeridianInput(centerpiece, this.network);
+        MeridianBalance readyBalance = MeridianBalance.evaluate(level, this.worldPosition, this.network, 0);
+        MeridianInput input = new MeridianInput(centerpiece, this.network, this.isGreatWork(), readyBalance.electrumObeliskPairs());
         Optional<RecipeHolder<MeridianRecipe>> match = level.recipeAccess().recipeMap()
                 .byType(RecipeTypeRegistry.MERIDIAN.get()).stream()
                 .filter(holder -> holder.value().matches(input, level))
@@ -359,13 +423,14 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
             return false;
         }
         MeridianRecipe recipe = match.get().value();
+        int batch = Math.max(1, recipe.batchSizeFor(centerpiece));
         List<OpticalNetwork.MatchedStep> assignments = this.network.matchesRecipe(recipe).orElse(List.of());
         if (assignments.isEmpty()) {
             return false;
         }
-        MeridianBalance readyBalance = MeridianBalance.evaluate(level, this.worldPosition, this.network, recipe.baseIsfet());
+        readyBalance = MeridianBalance.evaluate(level, this.worldPosition, this.network, recipe.baseIsfet());
         for (int i = 0; i < recipe.steps().size(); i++) {
-            int requiredKa = scaledKa(recipe.steps().get(i), readyBalance);
+            int requiredKa = scaledKa(recipe.steps().get(i), readyBalance) * batch;
             BlockPos prismPos = assignments.get(i).prismPos();
             if (!(level.getBlockEntity(prismPos) instanceof LibationPrismBlockEntity prism)
                     || prism.getLibation().ka() < requiredKa) {
@@ -402,7 +467,7 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
             return false;
         }
 
-        MeridianInput input = new MeridianInput(centerpiece, this.network);
+        MeridianInput input = new MeridianInput(centerpiece, this.network, this.isGreatWork(), this.balance.electrumObeliskPairs());
         Optional<RecipeHolder<MeridianRecipe>> match = level.recipeAccess().recipeMap()
                 .byType(RecipeTypeRegistry.MERIDIAN.get()).stream()
                 .filter(holder -> holder.value().matches(input, level))
@@ -416,13 +481,14 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         }
 
         MeridianRecipe recipe = match.get().value();
+        int batch = Math.max(1, recipe.batchSizeFor(centerpiece));
         List<OpticalNetwork.MatchedStep> assignments = this.network.matchesRecipe(recipe).orElse(List.of());
         if (assignments.isEmpty()) {
             return false;
         }
         this.balance = MeridianBalance.evaluate(level, this.worldPosition, this.network, recipe.baseIsfet());
         for (int i = 0; i < recipe.steps().size(); i++) {
-            int requiredKa = scaledKa(recipe.steps().get(i), this.balance);
+            int requiredKa = scaledKa(recipe.steps().get(i), this.balance) * batch;
             BlockPos prismPos = assignments.get(i).prismPos();
             if (!(level.getBlockEntity(prismPos) instanceof LibationPrismBlockEntity prism)
                     || prism.getLibation().ka() < requiredKa) {
@@ -434,6 +500,7 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         }
 
         this.activeRecipeId = match.get().id().identifier();
+        this.activeBatchSize = batch;
         this.activeMatches = assignments;
         this.activeAligned = true;
         this.stepIndex = 0;
@@ -481,7 +548,7 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
 
         MeridianStep currentStep = recipe.steps().get(dais.stepIndex);
         OpticalNetwork.MatchedStep matched = dais.activeMatches.get(dais.stepIndex);
-        int neededKa = scaledKa(currentStep, dais.balance);
+        int neededKa = scaledKa(currentStep, dais.balance) * Math.max(1, dais.activeBatchSize);
         if (!(serverLevel.getBlockEntity(matched.prismPos()) instanceof LibationPrismBlockEntity prism)
                 || prism.getLibation().ka() < neededKa) {
             dais.setStatus(Status.STALLED_LOW_KA);
@@ -523,16 +590,35 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         this.stepIndex++;
         this.stepProgress = 0.0F;
         if (this.stepIndex >= recipe.steps().size()) {
-            ItemStack result = recipe.assembleFor(this.getItem());
-            this.setItem(result);
+            ItemStack current = this.getItem();
+            int batch = Math.max(1, this.activeBatchSize);
+            List<ItemStack> results = recipe.assembleBatch(current, batch);
+            List<ItemStack> byproducts = recipe.assembleByproduct(batch);
+            int consumed = recipe.centerpieceCount() * batch;
+            int leftoverCount = Math.max(0, current.getCount() - consumed);
+            ItemStack leftover = leftoverCount > 0 ? current.copyWithCount(leftoverCount) : ItemStack.EMPTY;
+
+            // Clear active recipe state BEFORE mutating the item slot so onContentsChanged does not abort.
             this.activeRecipeId = null;
+            this.activeBatchSize = 1;
             this.activeMatches = List.of();
             this.activeAligned = false;
             this.stepIndex = 0;
             this.isfetGauge = 0.0F;
             this.status = Status.IDLE;
-            level.playSound(null, this.worldPosition, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.85F, 1.0F);
+
+            this.setItem(results.isEmpty() ? ItemStack.EMPTY : results.getFirst());
             Vec3 c = this.opticalCenter();
+            for (int i = 1; i < results.size(); i++) {
+                Containers.dropItemStack(level, c.x, c.y, c.z, results.get(i));
+            }
+            if (!leftover.isEmpty()) {
+                Containers.dropItemStack(level, c.x, c.y, c.z, leftover);
+            }
+            for (ItemStack byproduct : byproducts) {
+                Containers.dropItemStack(level, c.x, c.y, c.z, byproduct);
+            }
+            level.playSound(null, this.worldPosition, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.85F, 1.0F);
             level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 24, 0.35, 0.25, 0.35, 0.08);
         }
         this.surveyNow(level);
@@ -626,6 +712,7 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
 
     private void abortJob() {
         this.activeRecipeId = null;
+        this.activeBatchSize = 1;
         this.activeMatches = List.of();
         this.activeAligned = false;
         this.stepIndex = 0;
@@ -663,16 +750,53 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         if (this.level == null || this.level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (!this.getItem().isEmpty()) {
+        if (held.is(ItemRegistry.ELECTRUM_APERTURE.get())) {
+            if (this.isGreatWork()) {
+                player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aperture_already_installed"));
+                return InteractionResult.SUCCESS;
+            }
+            if (this.isRunning()) {
+                player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.already_running"));
+                return InteractionResult.SUCCESS;
+            }
+            BlockState upgraded = this.getBlockState().setValue(MeridianDaisBlock.GREAT_WORK, true);
+            this.level.setBlock(this.worldPosition, upgraded, Block.UPDATE_ALL);
+            if (!player.hasInfiniteMaterials()) {
+                held.shrink(1);
+            }
+            this.level.playSound(null, this.worldPosition, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.85F, 1.15F);
+            if (this.level instanceof ServerLevel serverLevel) {
+                Vec3 c = this.opticalCenter();
+                serverLevel.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 20, 0.4, 0.25, 0.4, 0.06);
+                this.surveyNow(serverLevel);
+            }
+            player.sendOverlayMessage(Component.translatable("message.principiamagica.meridian.aperture_installed"));
+            return InteractionResult.SUCCESS;
+        }
+        ItemStack current = this.getItem();
+        if (current.isEmpty()) {
+            try (Transaction tx = Transaction.open(null)) {
+                int moved = this.items.insert(0, ItemResource.of(held), 1, tx);
+                if (moved > 0) {
+                    PlayerInventoryWrapper.of(player).getHandSlot(hand).extract(ItemResource.of(held), 1, tx);
+                    tx.commit();
+                    this.level.playSound(null, this.worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.0F);
+                    return InteractionResult.SUCCESS;
+                }
+            }
             return InteractionResult.PASS;
         }
-        try (Transaction tx = Transaction.open(null)) {
-            int moved = this.items.insert(0, ItemResource.of(held), 1, tx);
-            if (moved > 0) {
-                PlayerInventoryWrapper.of(player).getHandSlot(hand).extract(ItemResource.of(held), 1, tx);
-                tx.commit();
-                this.level.playSound(null, this.worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.0F);
-                return InteractionResult.SUCCESS;
+        if (this.activeRecipeId == null && ItemStack.isSameItemSameComponents(current, held) && current.getCount() < current.getMaxStackSize()) {
+            int space = current.getMaxStackSize() - current.getCount();
+            int want = Math.min(space, held.getCount());
+            try (Transaction tx = Transaction.open(null)) {
+                int moved = this.items.insert(0, ItemResource.of(held), want, tx);
+                if (moved > 0) {
+                    PlayerInventoryWrapper.of(player).getHandSlot(hand).extract(ItemResource.of(held), moved, tx);
+                    tx.commit();
+                    this.level.playSound(null, this.worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.15F);
+                    return InteractionResult.SUCCESS;
+                }
             }
         }
         return InteractionResult.PASS;
@@ -704,6 +828,7 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         this.items.deserialize(input.childOrEmpty("items"));
         String recipeStr = input.getStringOr("recipe", "");
         this.activeRecipeId = recipeStr.isEmpty() ? null : Identifier.tryParse(recipeStr);
+        this.activeBatchSize = Math.max(1, input.getIntOr("batch_size", 1));
         this.stepIndex = input.getIntOr("step_index", 0);
         this.stepProgress = input.getFloatOr("step_progress", 0.0F);
         this.isfetGauge = input.getFloatOr("isfet_gauge", 0.0F);
@@ -714,23 +839,12 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
             this.status = Status.IDLE;
         }
         this.syncedSky = SkyLightKind.values()[Math.clamp(input.getIntOr("sky", 0), 0, SkyLightKind.values().length - 1)];
-        this.syncedBeams = input.read("beams", BEAM_CODEC.listOf()).orElse(List.of());
+        this.syncedBeams = input.read("beams", OpticalNetwork.BeamSegment.CODEC.listOf()).orElse(List.of());
         this.syncedCanStart = input.getBooleanOr("can_start", false);
         this.syncedFaults = input.read("faults", MeridianFault.CODEC.listOf()).orElse(List.of());
         this.balance = input.read("balance", MeridianBalance.CODEC).orElse(MeridianBalance.EMPTY);
         this.lastClientState = null;
     }
-
-    private static final Codec<OpticalNetwork.BeamSegment> BEAM_CODEC =
-            RecordCodecBuilder.create(instance -> instance.group(
-                    Vec3.CODEC.fieldOf("from").forGetter(OpticalNetwork.BeamSegment::from),
-                    Vec3.CODEC.fieldOf("to").forGetter(OpticalNetwork.BeamSegment::to),
-                    SkyLightKind.CODEC.fieldOf("sky").forGetter(OpticalNetwork.BeamSegment::skyKind),
-                    Codec.INT.fieldOf("color").forGetter(OpticalNetwork.BeamSegment::chainColor),
-                    Codec.BOOL.fieldOf("has_chain").forGetter(OpticalNetwork.BeamSegment::hasChain),
-                    Codec.FLOAT.fieldOf("intensity").forGetter(OpticalNetwork.BeamSegment::intensity),
-                    Codec.BOOL.optionalFieldOf("error", false).forGetter(OpticalNetwork.BeamSegment::error)
-            ).apply(instance, OpticalNetwork.BeamSegment::new));
 
     @Override
     protected void saveAdditional(ValueOutput output) {
@@ -738,6 +852,9 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         this.items.serialize(output.child("items"));
         if (this.activeRecipeId != null) {
             output.putString("recipe", this.activeRecipeId.toString());
+        }
+        if (this.activeBatchSize > 1) {
+            output.putInt("batch_size", this.activeBatchSize);
         }
         output.putInt("step_index", this.stepIndex);
         output.putFloat("step_progress", this.stepProgress);
@@ -750,7 +867,7 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
             output.store("faults", MeridianFault.CODEC.listOf(), this.syncedFaults);
         }
         if (!this.syncedBeams.isEmpty()) {
-            output.store("beams", BEAM_CODEC.listOf(), this.syncedBeams);
+            output.store("beams", OpticalNetwork.BeamSegment.CODEC.listOf(), this.syncedBeams);
         }
     }
 

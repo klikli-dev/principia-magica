@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/meridian_obelisk_electrum",
+    "shaft": "principiamagica:block/meridian_obelisk_brass_shaft",
+    "all": "principiamagica:block/meridian_obelisk_electrum",
+    "side": "principiamagica:block/meridian_obelisk_electrum",
+    "end": "principiamagica:block/meridian_obelisk_electrum_end",
+    "top": "principiamagica:block/meridian_obelisk_electrum_end"
+  },
+  "elements": [
+    {
+      "name": "shaft",
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#shaft"
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#shaft"
+        },
+        "south": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#shaft"
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#shaft"
+        }
+      }
+    }
+  ]
+}

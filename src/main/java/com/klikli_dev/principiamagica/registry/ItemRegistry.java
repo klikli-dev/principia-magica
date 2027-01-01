@@ -38,6 +38,9 @@ import com.klikli_dev.principiamagica.content.libation.item.LibationSlabBlockIte
 import com.klikli_dev.principiamagica.content.libation.item.VesselBlockItem;
 import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianObeliskBlockItem;
+import com.klikli_dev.principiamagica.content.meridian.item.AegisOfMaatItem;
+import com.klikli_dev.principiamagica.content.meridian.item.ElectrumStylusItem;
+import com.klikli_dev.principiamagica.content.meridian.item.TabletOfDestiniesItem;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.seal.SealItem;
@@ -137,6 +140,18 @@ public class ItemRegistry {
     public static final DeferredItem<VesselBlockItem> LOTUS_VASE = ITEMS.registerItem("lotus_vase", p -> new VesselBlockItem(BlockRegistry.LOTUS_VASE.get(), p));
 
     public static final DeferredItem<VesselBlockItem> PAPYRUS_VASE = ITEMS.registerItem("papyrus_vase", p -> new VesselBlockItem(BlockRegistry.PAPYRUS_VASE.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> LUSTRAL_BASIN = ITEMS.registerItem("lustral_basin", p -> new VesselBlockItem(BlockRegistry.LUSTRAL_BASIN.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> ABZU_BASIN = ITEMS.registerItem("abzu_basin", p -> new VesselBlockItem(BlockRegistry.ABZU_BASIN.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> FERMENTING_VAT = ITEMS.registerItem("fermenting_vat", p -> new VesselBlockItem(BlockRegistry.FERMENTING_VAT.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> ALABASTER_AMPHORA = ITEMS.registerItem("alabaster_amphora", p -> new VesselBlockItem(BlockRegistry.ALABASTER_AMPHORA.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> ALABASTER_LOTUS_VASE = ITEMS.registerItem("alabaster_lotus_vase", p -> new VesselBlockItem(BlockRegistry.ALABASTER_LOTUS_VASE.get(), p));
+
+    public static final DeferredItem<VesselBlockItem> ALABASTER_PAPYRUS_VASE = ITEMS.registerItem("alabaster_papyrus_vase", p -> new VesselBlockItem(BlockRegistry.ALABASTER_PAPYRUS_VASE.get(), p));
 
     public static final DeferredItem<VesselBlockItem> SEMA_TABLE = ITEMS.registerItem("sema_table", p -> new VesselBlockItem(BlockRegistry.SEMA_TABLE.get(), p));
 
@@ -328,13 +343,28 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> MERIDIAN_DAIS = ITEMS.registerSimpleBlockItem("meridian_dais", BlockRegistry.MERIDIAN_DAIS);
     public static final DeferredItem<BlockItem> CELESTIAL_COLLECTOR = ITEMS.registerSimpleBlockItem("celestial_collector", BlockRegistry.CELESTIAL_COLLECTOR);
     public static final DeferredItem<BlockItem> RELAY_MIRROR = ITEMS.registerSimpleBlockItem("relay_mirror", BlockRegistry.RELAY_MIRROR);
+    public static final DeferredItem<BlockItem> ELECTRUM_RELAY_MIRROR = ITEMS.registerSimpleBlockItem("electrum_relay_mirror", BlockRegistry.ELECTRUM_RELAY_MIRROR);
     public static final DeferredItem<BlockItem> LENS_STAND = ITEMS.registerSimpleBlockItem("lens_stand", BlockRegistry.LENS_STAND);
     public static final DeferredItem<BlockItem> LIBATION_PRISM = ITEMS.registerSimpleBlockItem("libation_prism", BlockRegistry.LIBATION_PRISM);
+    public static final DeferredItem<BlockItem> ELECTRUM_LIBATION_PRISM = ITEMS.registerSimpleBlockItem("electrum_libation_prism", BlockRegistry.ELECTRUM_LIBATION_PRISM);
     public static final DeferredItem<BlockItem> SPLITTER_PRISM = ITEMS.registerSimpleBlockItem("splitter_prism", BlockRegistry.SPLITTER_PRISM);
     public static final DeferredItem<BlockItem> ALABASTER_OBELISK = ITEMS.registerItem("alabaster_obelisk", p -> new MeridianObeliskBlockItem(BlockRegistry.ALABASTER_OBELISK.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> BRASS_OBELISK = ITEMS.registerItem("brass_obelisk", p -> new MeridianObeliskBlockItem(BlockRegistry.BRASS_OBELISK.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> LAPIS_OBELISK = ITEMS.registerItem("lapis_obelisk", p -> new MeridianObeliskBlockItem(BlockRegistry.LAPIS_OBELISK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> ELECTRUM_OBELISK = ITEMS.registerItem("electrum_obelisk", p -> new MeridianObeliskBlockItem(BlockRegistry.ELECTRUM_OBELISK.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> SUNFIRE_LAMP = ITEMS.registerSimpleBlockItem("sunfire_lamp", BlockRegistry.SUNFIRE_LAMP);
     public static final DeferredItem<BlockItem> MOONVEIL_LAMP = ITEMS.registerSimpleBlockItem("moonveil_lamp", BlockRegistry.MOONVEIL_LAMP);
+
+    // T3 Great Work items
+    public static final DeferredItem<Item> ELECTRUM_INGOT = ITEMS.registerSimpleItem("electrum_ingot");
+    public static final DeferredItem<Item> ELECTRUM_APERTURE = ITEMS.registerSimpleItem("electrum_aperture", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> ELECTRUM_NIB = ITEMS.registerSimpleItem("electrum_nib", p -> p.stacksTo(16));
+    public static final DeferredItem<ElectrumStylusItem> ELECTRUM_STYLUS = ITEMS.registerItem("electrum_stylus",
+            p -> new ElectrumStylusItem(p.stacksTo(1).craftRemainder(selfTemplate("electrum_stylus"))));
+    public static final DeferredItem<TabletOfDestiniesItem> TABLET_OF_DESTINIES = ITEMS.registerItem("tablet_of_destinies",
+            p -> new TabletOfDestiniesItem(p.stacksTo(1)));
+    public static final DeferredItem<AegisOfMaatItem> AEGIS_OF_MAAT = ITEMS.registerItem("aegis_of_maat",
+            p -> new AegisOfMaatItem(p.stacksTo(1)));
 
     /**
      * Black earth, dirt imbued with a Loam chain. Tilled with a hoe it becomes farmland that never dries out.

@@ -1,0 +1,39 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 2,
+  "centerpiece": "principiamagica:wabet_basin",
+  "result": {
+    "id": "principiamagica:lustral_basin"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:glaze"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:quartz",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 120
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:gold_ingot"
+      ],
+      "ka": 100
+    }
+  ]
+}

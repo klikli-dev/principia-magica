@@ -7,6 +7,9 @@ package com.klikli_dev.principiamagica.content.meridian.optics;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.meridian.recipe.MeridianRecipe;
 import com.klikli_dev.principiamagica.content.meridian.recipe.MeridianStep;
+import com.klikli_dev.principiamagica.content.meridian.recipe.SkyRequirement;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -105,15 +108,28 @@ public record OpticalNetwork(List<OpticalBranch> branches, List<BeamSegment> vis
 
         List<MatchedStep> chosen = new ArrayList<>(recipe.steps().size());
         Set<Integer> used = new HashSet<>();
-        if (assignSteps(recipe.steps(), 0, pool, used, chosen)) {
+        boolean requireBoth = recipe.skyRequirement() == SkyRequirement.SOLAR_AND_LUNAR;
+        if (assignSteps(recipe.steps(), 0, pool, used, chosen, requireBoth)) {
             return Optional.of(List.copyOf(chosen));
         }
         return Optional.empty();
     }
 
     private static boolean assignSteps(List<MeridianStep> steps, int stepIndex, List<CandidateSegment> pool,
-                                       Set<Integer> used, List<MatchedStep> chosen) {
+                                       Set<Integer> used, List<MatchedStep> chosen, boolean requireBoth) {
         if (stepIndex >= steps.size()) {
+            if (requireBoth) {
+                boolean hasSolar = false;
+                boolean hasLunar = false;
+                for (MatchedStep match : chosen) {
+                    if (match.skyKind() == SkyLightKind.SOLAR) {
+                        hasSolar = true;
+                    } else if (match.skyKind() == SkyLightKind.LUNAR) {
+                        hasLunar = true;
+                    }
+                }
+                return hasSolar && hasLunar;
+            }
             return true;
         }
         MeridianStep step = steps.get(stepIndex);
@@ -135,7 +151,7 @@ public record OpticalNetwork(List<OpticalBranch> branches, List<BeamSegment> vis
             }
             used.add(i);
             chosen.add(new MatchedStep(candidate.branch().skyKind(), seg.prismPos(), seg.chain(), matchedLenses, candidate.branch().bounces()));
-            if (assignSteps(steps, stepIndex + 1, pool, used, chosen)) {
+            if (assignSteps(steps, stepIndex + 1, pool, used, chosen, requireBoth)) {
                 return true;
             }
             chosen.removeLast();
@@ -218,6 +234,16 @@ public record OpticalNetwork(List<OpticalBranch> branches, List<BeamSegment> vis
      * final segment of a broken ray so the renderer draws it in the existing error colour.
      */
     public record BeamSegment(Vec3 from, Vec3 to, SkyLightKind skyKind, int chainColor, boolean hasChain, float intensity, boolean error) {
+        public static final Codec<BeamSegment> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Vec3.CODEC.fieldOf("from").forGetter(BeamSegment::from),
+                Vec3.CODEC.fieldOf("to").forGetter(BeamSegment::to),
+                SkyLightKind.CODEC.fieldOf("sky").forGetter(BeamSegment::skyKind),
+                Codec.INT.fieldOf("color").forGetter(BeamSegment::chainColor),
+                Codec.BOOL.fieldOf("has_chain").forGetter(BeamSegment::hasChain),
+                Codec.FLOAT.fieldOf("intensity").forGetter(BeamSegment::intensity),
+                Codec.BOOL.optionalFieldOf("error", false).forGetter(BeamSegment::error)
+        ).apply(instance, BeamSegment::new));
+
         public static final StreamCodec<FriendlyByteBuf, BeamSegment> STREAM_CODEC = StreamCodec.composite(
                 Vec3.STREAM_CODEC, BeamSegment::from,
                 Vec3.STREAM_CODEC, BeamSegment::to,

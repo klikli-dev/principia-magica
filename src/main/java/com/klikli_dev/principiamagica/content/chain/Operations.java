@@ -28,6 +28,8 @@ public final class Operations {
     public static final int UNION_DISSIPATION = 20;
     public static final int DISTILLATION_DISSIPATION = 5;
     public static final int PURIFICATION_DISSIPATION = 10;
+    public static final int EXALTED_UNION_DISSIPATION = 30;
+    public static final int FERMENTATION_DISSIPATION = 30;
 
     /**
      * The outcome of an operation that leaves two libations: the main libation that stays in the vessel and a second one, the
@@ -127,6 +129,53 @@ public final class Operations {
             return new Outcome.Blocked<>(Outcome.Reason.MAIN_WOULD_EMPTY);
         }
         return checkedSplit(new Split(main, byproduct), limits);
+    }
+
+    /**
+     * Exalted union (Lustral Basin for light, Abzu Basin for dark): the first neighbouring pair from the front that has an exalted union
+     * with the polarity is replaced by the exalted principle, including the reconciliation of opposed primals. Ka is conserved, then
+     * {@value #EXALTED_UNION_DISSIPATION}% dissipates.
+     *
+     * @param input    the libation to act on.
+     * @param polarity the polarity of the union, light or dark.
+     * @param limits   the vessel limits the result must respect.
+     */
+    public static Outcome<Libation> exaltedUnion(Libation input, Principle.Polarity polarity, VesselLimits limits) {
+        if (input.isEmpty()) {
+            return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
+        }
+        List<Link> links = input.chain().links();
+        for (int index = 0; index + 1 < links.size(); index++) {
+            Optional<Holder<Principle>> exalted = Principles.exaltedUnion(links.get(index).principle(), links.get(index + 1).principle(), polarity);
+            if (exalted.isPresent()) {
+                List<Link> united = unite(links, new PairAt(index, exalted.get()));
+                return checked(settleAndDissipate(united, input.ka(), EXALTED_UNION_DISSIPATION), limits);
+            }
+        }
+        return new Outcome.Blocked<>(Outcome.Reason.NO_UNITABLE_PAIR);
+    }
+
+    /**
+     * Fermentation (Fermenting Vat): the first link turns into its opposite, with the same multiplicity, and settles with its new
+     * neighbour. {@value #FERMENTATION_DISSIPATION}% of the Ka dissipates.
+     * <p>
+     * {@code Silt · Gleam} becomes {@code Gleam²}. A first link without an opposite, an exalted principle, cannot be fermented.
+     *
+     * @param input  the libation to act on.
+     * @param limits the vessel limits the result must respect.
+     */
+    public static Outcome<Libation> ferment(Libation input, VesselLimits limits) {
+        if (input.isEmpty()) {
+            return new Outcome.Blocked<>(Outcome.Reason.EMPTY);
+        }
+        List<Link> links = new ArrayList<>(input.chain().links());
+        Link first = links.getFirst();
+        Optional<Holder<Principle>> opposite = first.principle().value().opposite();
+        if (opposite.isEmpty()) {
+            return new Outcome.Blocked<>(Outcome.Reason.NO_OPPOSITE);
+        }
+        links.set(0, new Link(opposite.get(), first.multiplicity()));
+        return checked(settleAndDissipate(links, input.ka(), FERMENTATION_DISSIPATION), limits);
     }
 
     /**

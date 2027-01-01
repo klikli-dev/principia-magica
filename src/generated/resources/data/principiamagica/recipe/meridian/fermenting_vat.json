@@ -1,0 +1,33 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "principiamagica:steeping_jar",
+  "result": {
+    "id": "principiamagica:fermenting_vat"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:bitumen"
+        }
+      ],
+      "items": [
+        "principiamagica:pitch_cake",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 100
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:unguent"
+        }
+      ],
+      "items": [
+        "minecraft:copper_ingot"
+      ],
+      "ka": 100
+    }
+  ]
+}

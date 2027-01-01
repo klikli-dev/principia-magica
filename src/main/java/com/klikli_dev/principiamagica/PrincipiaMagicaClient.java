@@ -66,6 +66,7 @@ import com.klikli_dev.principiamagica.content.libation.client.AnointingPourRende
 import com.klikli_dev.principiamagica.content.libation.client.CenserRangeRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ImbuingTroughRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.ClayPhialRenderer;
+import com.klikli_dev.principiamagica.content.libation.client.BeamVesselRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.VesselRenderer;
 import com.klikli_dev.principiamagica.content.libation.client.DryingSlabRenderer;
 import com.klikli_dev.principiamagica.content.seal.client.SealRenderer;
@@ -230,6 +231,12 @@ public class PrincipiaMagicaClient {
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.PAPYRUS_VASE.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.SEMA_TABLE.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.DREGS_JAR.get(), VesselRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LUSTRAL_BASIN.get(), BeamVesselRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.ABZU_BASIN.get(), BeamVesselRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FERMENTING_VAT.get(), VesselRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.ALABASTER_AMPHORA.get(), VesselRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.ALABASTER_LOTUS_VASE.get(), VesselRenderer::new);
+        event.registerBlockEntityRenderer(BlockEntityTypeRegistry.ALABASTER_PAPYRUS_VASE.get(), VesselRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.LIBATION_CHANNEL.get(), ChannelRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FIRE_LIFT.get(), FireLiftRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityTypeRegistry.FIRE_RISER.get(), FireRiserRenderer::new);

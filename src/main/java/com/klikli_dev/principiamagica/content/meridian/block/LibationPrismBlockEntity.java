@@ -35,14 +35,20 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 public class LibationPrismBlockEntity extends LibationBlockEntity implements LibationContainer, OpticNode {
 
     private final SyncThrottle sync = new SyncThrottle(this);
-    private final LibationTank tank = new LibationTank(VesselLimits.T2, this.sync, () -> {
-    });
+    private final LibationTank tank;
     private final AmountSmoother displayedVolume = new AmountSmoother();
     private OpticAim aim = OpticAim.DEFAULT;
     private boolean slipped;
 
     public LibationPrismBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.LIBATION_PRISM.get(), pos, state);
+        VesselLimits limits = state.getBlock() instanceof LibationPrismBlock prism ? prism.limits() : VesselLimits.T2;
+        this.tank = new LibationTank(limits, this.sync, () -> {
+        });
+    }
+
+    public boolean isElectrum() {
+        return this.getBlockState().getBlock() instanceof LibationPrismBlock prism && prism.isElectrum();
     }
 
     public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {

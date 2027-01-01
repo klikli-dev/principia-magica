@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:khemia",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_alabaster_vessels",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.khemia.alabaster_vessels.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.khemia.alabaster_vessels.description",
+  "icon": {
+    "id": "principiamagica:alabaster_amphora"
+  },
+  "id": "principiamagica:khemia/alabaster_vessels",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.khemia.alabaster_vessels.name",
+  "parents": [
+    {
+      "entry": "principiamagica:khemia/sema_table"
+    }
+  ],
+  "sort_number": 29,
+  "x": 2,
+  "y": 10
+}

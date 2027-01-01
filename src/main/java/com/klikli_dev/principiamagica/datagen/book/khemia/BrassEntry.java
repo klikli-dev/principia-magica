@@ -26,6 +26,11 @@ public class BrassEntry extends PrincipiaEntryProvider {
         this.crystallisationTab("recipe_crystallised", "Brass Ingot", "crystallisation/brass_ingot", ItemRegistry.BRASS_INGOT.get());
         this.craftingTab("recipe_nugget", "Brass Nugget", "brass_nugget");
         this.craftingTab("recipe_block", "Block of Brass", "brass_block");
+        this.stage("brass", s -> s
+                .title("The yellowed metal")
+                .description("Obtain a brass ingot")
+                .obtain(ItemRegistry.BRASS_INGOT.get()));
+        this.notebookPage("next", "the Meridian chapter is now open");
     }
 
     @Override

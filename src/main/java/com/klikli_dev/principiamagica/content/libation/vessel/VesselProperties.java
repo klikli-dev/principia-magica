@@ -42,7 +42,10 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
         UNION_LIGHT,
         UNION_DARK,
         DISTILLATION,
-        PURIFICATION
+        PURIFICATION,
+        EXALTED_UNION_LIGHT,
+        EXALTED_UNION_DARK,
+        FERMENTATION
     }
 
     public static final VesselProperties WABET_BASIN = new VesselProperties(
@@ -103,10 +106,52 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
             Operation.NONE, 100, false, VesselLimits.SEMA_OUTPUT);
 
     /**
+     * The Lustral Basin reconciles and unites the light exalted principles, powered by a directed Solar beam. A T2 vessel.
+     */
+    public static final VesselProperties LUSTRAL_BASIN = new VesselProperties(
+            new LiquidArea(3.0F, 13.0F, 3.0F, 13.0F, 3.0F, 11.5F, VesselLimits.T2.maxVolume()),
+            Operation.EXALTED_UNION_LIGHT, 150, false, VesselLimits.T2);
+
+    /**
+     * The Abzu Basin reconciles and unites the dark exalted principles, powered by a directed Lunar beam. A T2 vessel.
+     */
+    public static final VesselProperties ABZU_BASIN = new VesselProperties(
+            new LiquidArea(3.0F, 13.0F, 3.0F, 13.0F, 3.0F, 11.5F, VesselLimits.T2.maxVolume()),
+            Operation.EXALTED_UNION_DARK, 150, false, VesselLimits.T2);
+
+    /**
+     * The Fermenting Vat turns the first link into its opposite and leaves Isfet behind.
+     */
+    public static final VesselProperties FERMENTING_VAT = new VesselProperties(
+            new LiquidArea(3.0F, 13.0F, 3.0F, 13.0F, 2.0F, 13.0F, VesselLimits.T2.maxVolume()),
+            Operation.FERMENTATION, 200, false, VesselLimits.T2);
+
+    /**
+     * The Alabaster Amphora is the T2 storage vessel.
+     */
+    public static final VesselProperties ALABASTER_AMPHORA = new VesselProperties(
+            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 5.0F, 12.5F, VesselLimits.T2.maxVolume()),
+            Operation.NONE, 100, false, VesselLimits.T2);
+
+    /**
+     * The Alabaster Lotus Vase is the T2 base pool of the Sema Table.
+     */
+    public static final VesselProperties ALABASTER_LOTUS_VASE = new VesselProperties(
+            new LiquidArea(3.0F, 13.0F, 3.0F, 13.0F, 5.0F, 11.5F, VesselLimits.T2.maxVolume()),
+            Operation.NONE, 100, false, VesselLimits.T2);
+
+    /**
+     * The Alabaster Papyrus Vase is the T2 addition pool of the Sema Table.
+     */
+    public static final VesselProperties ALABASTER_PAPYRUS_VASE = new VesselProperties(
+            new LiquidArea(4.0F, 12.0F, 4.0F, 12.0F, 2.0F, 15.0F, VesselLimits.T2.maxVolume()),
+            Operation.NONE, 100, false, VesselLimits.T2);
+
+    /**
      * The reasons an operation gives that no volume can change: the chain itself can never be processed.
      */
     private static final EnumSet<Outcome.Reason> CHAIN_ONLY = EnumSet.of(Outcome.Reason.NO_UNITABLE_PAIR, Outcome.Reason.TOO_FEW_LINKS,
-            Outcome.Reason.TOO_MANY_LINKS, Outcome.Reason.TOO_HIGH_MULTIPLICITY);
+            Outcome.Reason.TOO_MANY_LINKS, Outcome.Reason.TOO_HIGH_MULTIPLICITY, Outcome.Reason.NO_OPPOSITE);
 
     /**
      * The reason the vessel can never process the libation, whatever its volume: the union has no unitable pair, the distillation has fewer
@@ -124,6 +169,9 @@ public record VesselProperties(LiquidArea liquid, Operation operation, int timeF
             case NONE -> Optional.empty();
             case UNION_LIGHT -> chainOnly(Operations.union(offered, Principle.Polarity.LIGHT, this.limits));
             case UNION_DARK -> chainOnly(Operations.union(offered, Principle.Polarity.DARK, this.limits));
+            case EXALTED_UNION_LIGHT -> chainOnly(Operations.exaltedUnion(offered, Principle.Polarity.LIGHT, this.limits));
+            case EXALTED_UNION_DARK -> chainOnly(Operations.exaltedUnion(offered, Principle.Polarity.DARK, this.limits));
+            case FERMENTATION -> chainOnly(Operations.ferment(offered, this.limits));
             case DISTILLATION -> chainOnly(Operations.distill(offered, this.limits));
             case PURIFICATION -> purificationRefusal(offered);
         };

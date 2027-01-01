@@ -1,0 +1,26 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 1,
+  "centerpiece": "principiamagica:lotus_vase",
+  "result": {
+    "id": "principiamagica:alabaster_lotus_vase"
+  },
+  "step_time": 80,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:quartz",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 100
+    }
+  ]
+}

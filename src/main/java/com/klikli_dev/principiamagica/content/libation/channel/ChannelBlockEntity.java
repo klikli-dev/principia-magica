@@ -58,7 +58,7 @@ public class ChannelBlockEntity extends LibationBlockEntity implements LibationC
     /**
      * The buffer of the channel: four portions of the drain amount.
      */
-    public static final VesselLimits LIMITS = new VesselLimits(4, 3, 4 * LibationFlow.DRAIN_AMOUNT);
+    public static final VesselLimits LIMITS = new VesselLimits(VesselLimits.T3.maxLinks(), VesselLimits.T3.maxMultiplicity(), 4 * LibationFlow.DRAIN_AMOUNT);
 
     /**
      * The liquid of the core, x 5 to 11 and z 5 to 11, at the floor y 2 up to the surface at y 4.5. The arms extend it to the cell edge.

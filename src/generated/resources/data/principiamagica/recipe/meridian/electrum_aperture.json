@@ -1,0 +1,48 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 5,
+  "centerpiece": "principiamagica:brass_block",
+  "result": {
+    "id": "principiamagica:electrum_aperture"
+  },
+  "step_time": 120,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:faience"
+        }
+      ],
+      "items": [
+        "principiamagica:electrum_ingot",
+        "minecraft:amethyst_shard"
+      ],
+      "ka": 200,
+      "min_intensity": 0.45
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:kyphi"
+        }
+      ],
+      "items": [
+        "minecraft:gold_ingot"
+      ],
+      "ka": 200,
+      "min_intensity": 0.45
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:sinew"
+        }
+      ],
+      "items": [
+        "principiamagica:electrum_ingot"
+      ],
+      "ka": 200,
+      "min_intensity": 0.45
+    }
+  ]
+}

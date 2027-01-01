@@ -1,0 +1,26 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 1,
+  "centerpiece": "principiamagica:storage_jar",
+  "result": {
+    "id": "principiamagica:alabaster_amphora"
+  },
+  "step_time": 80,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:quartz",
+        "principiamagica:natron"
+      ],
+      "ka": 100
+    }
+  ]
+}

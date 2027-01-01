@@ -166,6 +166,22 @@ y=8                                                natron_bed            sema_ta
         this.layout().entry(semaTable).at(2, 8);
         semaTable.withParent(steepingJar).withParent(wabetBasin);
 
+        var lustralBasin = this.add(new LustralBasinEntry(this).generate());
+        this.layout().entry(lustralBasin).at(4, 10);
+        lustralBasin.withParent(wabetBasin);
+
+        var abzuBasin = this.add(new AbzuBasinEntry(this).generate());
+        this.layout().entry(abzuBasin).at(0, 10);
+        abzuBasin.withParent(steepingJar);
+
+        var fermentingVat = this.add(new FermentingVatEntry(this).generate());
+        this.layout().entry(fermentingVat).at(-2, 10);
+        fermentingVat.withParent(steepingJar);
+
+        var alabasterVessels = this.add(new AlabasterVesselsEntry(this).generate());
+        this.layout().entry(alabasterVessels).at(2, 10);
+        alabasterVessels.withParent(semaTable);
+
         var alembic = this.add(new AlembicEntry(this).generate());
         this.layout().entry(alembic).at(4, 2);
         alembic.withParent(separation);

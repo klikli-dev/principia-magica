@@ -36,7 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * The Glazed Lamp: a small oil lamp imbued from a fired clay lamp with a Glaze core. A right-click switches it on or off. Lit, it
  * gives the light of a torch, {@link #LIGHT_LEVEL}, and needs no fuel. Its extra principles add effects that only work while it is lit:
- * Gleam repels hostile mobs, Ash speeds up alchemy nearby, and an Exalted lamp with Ash also burns undead, see
+ * Gleam repels hostile mobs and Ash speeds up alchemy nearby, see
  * {@link GlazedLampBlockEntity}. Unlit, it emits no light and does none of this.
  */
 public class GlazedLampBlock extends BaseEntityBlock {

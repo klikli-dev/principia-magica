@@ -1,0 +1,35 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "principiamagica:libation_prism",
+  "result": {
+    "id": "principiamagica:electrum_libation_prism"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:faience"
+        }
+      ],
+      "items": [
+        "principiamagica:electrum_ingot",
+        "minecraft:amethyst_shard"
+      ],
+      "ka": 180,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:marrow"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli"
+      ],
+      "ka": 180,
+      "min_intensity": 0.4
+    }
+  ]
+}

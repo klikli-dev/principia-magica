@@ -1,0 +1,62 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 8,
+  "centerpiece": "principiamagica:copper_stylus",
+  "min_electrum_obelisks": 1,
+  "requires_great_work": true,
+  "result": {
+    "id": "principiamagica:electrum_stylus"
+  },
+  "sky": "solar_and_lunar",
+  "step_time": 120,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:stele"
+        }
+      ],
+      "items": [
+        "principiamagica:electrum_nib"
+      ],
+      "ka": 200,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:alabaster"
+        }
+      ],
+      "items": [
+        "principiamagica:electrum_ingot"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:marrow"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:sinew"
+        }
+      ],
+      "items": [
+        "minecraft:amethyst_shard"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    }
+  ]
+}

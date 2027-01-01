@@ -76,6 +76,11 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
             .add(BlockRegistry.LOTUS_VASE.get())
             .add(BlockRegistry.PAPYRUS_VASE.get())
             .add(BlockRegistry.SEMA_TABLE.get())
+            .add(BlockRegistry.LUSTRAL_BASIN.get())
+            .add(BlockRegistry.ABZU_BASIN.get())
+            .add(BlockRegistry.ALABASTER_AMPHORA.get())
+            .add(BlockRegistry.ALABASTER_LOTUS_VASE.get())
+            .add(BlockRegistry.ALABASTER_PAPYRUS_VASE.get())
             .add(BlockRegistry.LIBATION_CHANNEL.get())
                 .add(BlockRegistry.LIBATION_RISER.get())
                 .add(BlockRegistry.LIBATION_LIFT.get())
@@ -93,12 +98,16 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.MERIDIAN_DAIS.get())
                 .add(BlockRegistry.CELESTIAL_COLLECTOR.get())
                 .add(BlockRegistry.RELAY_MIRROR.get())
+                .add(BlockRegistry.ELECTRUM_RELAY_MIRROR.get())
                 .add(BlockRegistry.LENS_STAND.get())
                 .add(BlockRegistry.LIBATION_PRISM.get())
+                .add(BlockRegistry.ELECTRUM_LIBATION_PRISM.get())
                 .add(BlockRegistry.SPLITTER_PRISM.get())
                 .add(BlockRegistry.ALABASTER_OBELISK.get())
                 .add(BlockRegistry.BRASS_OBELISK.get())
                 .add(BlockRegistry.LAPIS_OBELISK.get())
+                .add(BlockRegistry.ELECTRUM_OBELISK.get())
+                .add(BlockRegistry.SUNFIRE_LAMP.get())
                 .add(BlockRegistry.MOONVEIL_LAMP.get())
                 .add(BlockRegistry.ARCHIVE_SLATE.get())
                 .add(BlockRegistry.ARCHIVE_INDEX.get())
@@ -112,7 +121,8 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
 
         // The scribe's desk is wooden furniture: an axe and a pickaxe both break it quickly, and it drops with either, or by hand.
         this.tag(BlockTags.MINEABLE_WITH_AXE)
-                .add(BlockRegistry.SCRIBES_DESK.get());
+                .add(BlockRegistry.SCRIBES_DESK.get())
+                .add(BlockRegistry.FERMENTING_VAT.get());
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(BlockRegistry.SCRIBES_DESK.get());
 

@@ -43,6 +43,8 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
     private static final int SOLAR_COLOR = 0xFFD973;
     private static final int LUNAR_COLOR = 0x9BD0F5;
     private static final int BRASS_COLOR = 0xA08347;
+    private static final int ELECTRUM_COLOR = 0xF2E08A;
+    private static final int FAIENCE_COLOR = 0x46B19E;
     private static final int ISFET_COLOR = 0xE05A3A;
     private static final double RAY_BOUNDS_MARGIN = 1.0;
     private static final double OPTICAL_CENTER_EPSILON_SQR = 1.0E-4;
@@ -98,6 +100,7 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
         state.sky = be.syncedSky();
         state.beams = be.syncedBeams();
         state.status = be.status();
+        state.greatWork = be.isGreatWork();
         this.itemModelResolver.updateForTopItem(state.item, be.getItem(), ItemDisplayContext.FIXED, be.getLevel(), null, (int) state.pos.asLong());
     }
 
@@ -127,7 +130,7 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
         if (hasBeams || state.running) {
             // The caustic pipeline is additive, so alpha does not attenuate it; scale the RGB channels to keep the mandala subtle.
             float causticBrightness = state.running ? 0.55F : 0.20F;
-            float causticSize = state.running ? 1.9F : 1.35F;
+            float causticSize = state.running ? (state.greatWork ? 2.35F : 1.9F) : (state.greatWork ? 1.65F : 1.35F);
             float causticSpin = state.time * (state.running ? 0.025F : 0.008F);
             int causticColor = scaleRgb(primaryColor, causticBrightness);
             submitNodeCollector.submitCustomGeometry(poseStack, MeridianRenderTypes.CAUSTIC, (pose, consumer) ->
@@ -138,9 +141,19 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
         float tiltX = Mth.sin(state.time * (0.04F + isfetRatio * 0.35F)) * (0.05F + isfetRatio * 0.28F);
         float tiltZ = Mth.cos(state.time * (0.035F + isfetRatio * 0.29F)) * (0.05F + isfetRatio * 0.28F);
         float ringAlpha = state.running ? 0.85F : (hasBeams ? 0.55F : 0.25F);
-        submitNodeCollector.submitCustomGeometry(poseStack, MeridianRenderTypes.GLOW, (pose, consumer) ->
-                MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.62F, 0.045F, 24, tiltX, tiltZ,
-                        MeridianRenderTypes.argb(ringColor, ringAlpha)));
+        if (state.greatWork) {
+            int outerColor = state.status == MeridianDaisBlockEntity.Status.STALLED_MISALIGNED ? ISFET_COLOR : ELECTRUM_COLOR;
+            submitNodeCollector.submitCustomGeometry(poseStack, MeridianRenderTypes.GLOW, (pose, consumer) -> {
+                MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.78F, 0.050F, 32, tiltX, tiltZ,
+                        MeridianRenderTypes.argb(outerColor, Math.min(1.0F, ringAlpha + 0.10F)));
+                MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.54F, 0.036F, 24, -tiltX * 1.3F, -tiltZ * 1.3F,
+                        MeridianRenderTypes.argb(FAIENCE_COLOR, ringAlpha));
+            });
+        } else {
+            submitNodeCollector.submitCustomGeometry(poseStack, MeridianRenderTypes.GLOW, (pose, consumer) ->
+                    MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.62F, 0.045F, 24, tiltX, tiltZ,
+                            MeridianRenderTypes.argb(ringColor, ringAlpha)));
+        }
 
         // 3. Optical beam network segments converging on this dais
         if (!state.beams.isEmpty()) {
@@ -236,6 +249,7 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
         public double rayTime;
         public @Nullable Level level;
         public boolean running;
+        public boolean greatWork;
         public float isfet;
         public SkyLightKind sky = SkyLightKind.NONE;
         public List<OpticalNetwork.BeamSegment> beams = List.of();

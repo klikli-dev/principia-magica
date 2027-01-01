@@ -52,6 +52,42 @@ public class GameTestRegistry {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SWING_REACHES_TRACKING_MOCK_PLAYER =
             TEST_FUNCTIONS.register("golem_swing_reaches_tracking_mock_player", () -> GolemAnimationGameTests::swingReachesTrackingMockPlayer);
 
+    // --- Refinement (PRINCIPIA-100) ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFINEMENT_LIGHT_EXALTED_UNIONS =
+            TEST_FUNCTIONS.register("refinement_light_exalted_unions", () -> RefinementGameTests::lightExaltedUnions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFINEMENT_DARK_EXALTED_UNIONS =
+            TEST_FUNCTIONS.register("refinement_dark_exalted_unions", () -> RefinementGameTests::darkExaltedUnions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFINEMENT_FERMENTATION_FLIPS_FIRST_LINK =
+            TEST_FUNCTIONS.register("refinement_fermentation_flips_first_link", () -> RefinementGameTests::fermentationFlipsFirstLink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFINEMENT_LUSTRAL_BASIN_NEEDS_SOLAR_BEAM =
+            TEST_FUNCTIONS.register("refinement_lustral_basin_needs_solar_beam", () -> RefinementGameTests::lustralBasinNeedsSolarBeam);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFINEMENT_ABZU_BASIN_NEEDS_LUNAR_BEAM =
+            TEST_FUNCTIONS.register("refinement_abzu_basin_needs_lunar_beam", () -> RefinementGameTests::abzuBasinNeedsLunarBeam);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFINEMENT_FERMENTING_VAT_EMITS_ISFET =
+            TEST_FUNCTIONS.register("refinement_fermenting_vat_emits_isfet", () -> RefinementGameTests::fermentingVatEmitsIsfet);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFINEMENT_T2_VESSELS_HOLD_FULL_T2_CHAINS =
+            TEST_FUNCTIONS.register("refinement_t2_vessels_hold_full_t2_chains", () -> RefinementGameTests::t2VesselsHoldFullT2Chains);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> REFINEMENT_MERIDIAN_BOOK_GATED_ON_BRASS =
+            TEST_FUNCTIONS.register("refinement_meridian_book_gated_on_brass", () -> RefinementGameTests::meridianBookGatedOnBrass);
+
+    // --- Great Work (PRINCIPIA-101) ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_ELECTRUM_APERTURE_UPGRADES_AND_GATES =
+            TEST_FUNCTIONS.register("great_work_electrum_aperture_upgrades_and_gates", () -> GreatWorkGameTests::electrumApertureUpgradesAndGates);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_ELECTRUM_OBELISKS_BOOST_BALANCE =
+            TEST_FUNCTIONS.register("great_work_electrum_obelisks_boost_balance", () -> GreatWorkGameTests::electrumObelisksBoostBalance);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_ELECTRUM_RELAY_MIRROR_LOW_LOSS =
+            TEST_FUNCTIONS.register("great_work_electrum_relay_mirror_low_loss", () -> GreatWorkGameTests::electrumRelayMirrorLowLoss);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_ELECTRUM_LIBATION_PRISM_HOLDS_T3_LIMITS =
+            TEST_FUNCTIONS.register("great_work_electrum_libation_prism_holds_t3_limits", () -> GreatWorkGameTests::electrumLibationPrismHoldsT3Limits);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_STACK_PROJECTION_AND_BYPRODUCT =
+            TEST_FUNCTIONS.register("great_work_stack_projection_and_byproduct", () -> GreatWorkGameTests::stackProjectionAndByproduct);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_SIX_STEP_TABLET_OF_DESTINIES =
+            TEST_FUNCTIONS.register("great_work_six_step_tablet_of_destinies", () -> GreatWorkGameTests::sixStepTabletOfDestinies);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_SOLAR_AND_LUNAR_REJECTS_SOLAR_ONLY =
+            TEST_FUNCTIONS.register("great_work_solar_and_lunar_rejects_solar_only", () -> GreatWorkGameTests::solarAndLunarRejectsSolarOnly);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SPAWNS_WITH_BRAIN =
             TEST_FUNCTIONS.register("golem_spawns_with_brain", () -> GolemGameTests::spawnsWithBrain);
 
@@ -2869,8 +2905,10 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("glazed_lamp_unlit_lets_spider_in", () -> GlazedLampGameTests::glazedLampUnlitLetsSpiderIn);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_MOVES_MOB_INSIDE_OUT =
             TEST_FUNCTIONS.register("glazed_lamp_moves_mob_inside_out", () -> GlazedLampGameTests::glazedLampMovesMobInsideOut);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_AT_NIGHT =
-            TEST_FUNCTIONS.register("glazed_lamp_tier_two_ash_burns_undead_at_night", () -> GlazedLampGameTests::glazedLampTierTwoAshBurnsUndeadAtNight);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SUNFIRE_LAMP_RIGHT_CLICK_TOGGLES =
+            TEST_FUNCTIONS.register("sunfire_lamp_right_click_toggles", () -> GlazedLampGameTests::sunfireLampRightClickToggles);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SUNFIRE_LAMP_BURNS_UNDEAD_AT_NIGHT =
+            TEST_FUNCTIONS.register("sunfire_lamp_burns_undead_at_night", () -> GlazedLampGameTests::sunfireLampBurnsUndeadAtNight);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_UNLIT_DOES_NOT_REPEL =
             TEST_FUNCTIONS.register("glazed_lamp_unlit_does_not_repel", () -> GlazedLampGameTests::glazedLampUnlitDoesNotRepel);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_WITHOUT_GLEAM_DOES_NOT_REPEL =
@@ -2885,16 +2923,20 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
             TEST_FUNCTIONS.register("glazed_lamp_does_not_push_players", () -> GlazedLampGameTests::glazedLampDoesNotPushPlayers);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_REPEL_HANDLES_MOB_AT_THE_CENTRE =
             TEST_FUNCTIONS.register("glazed_lamp_repel_handles_mob_at_the_centre", () -> GlazedLampGameTests::glazedLampRepelHandlesMobAtTheCentre);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_IN_RANGE =
-            TEST_FUNCTIONS.register("glazed_lamp_tier_two_ash_burns_undead_in_range", () -> GlazedLampGameTests::glazedLampTierTwoAshBurnsUndeadInRange);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_ONE_ASH_DOES_NOT_BURN_UNDEAD =
-            TEST_FUNCTIONS.register("glazed_lamp_tier_one_ash_does_not_burn_undead", () -> GlazedLampGameTests::glazedLampTierOneAshDoesNotBurnUndead);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_WITHOUT_ASH_DOES_NOT_BURN_UNDEAD =
-            TEST_FUNCTIONS.register("glazed_lamp_tier_two_without_ash_does_not_burn_undead", () -> GlazedLampGameTests::glazedLampTierTwoWithoutAshDoesNotBurnUndead);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_HELMET_PROTECTS =
-            TEST_FUNCTIONS.register("glazed_lamp_tier_two_helmet_protects", () -> GlazedLampGameTests::glazedLampTierTwoHelmetProtects);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_TIER_TWO_UNLIT_DOES_NOT_BURN =
-            TEST_FUNCTIONS.register("glazed_lamp_tier_two_unlit_does_not_burn", () -> GlazedLampGameTests::glazedLampTierTwoUnlitDoesNotBurn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SUNFIRE_LAMP_BURNS_UNDEAD_IN_RANGE =
+            TEST_FUNCTIONS.register("sunfire_lamp_burns_undead_in_range", () -> GlazedLampGameTests::sunfireLampBurnsUndeadInRange);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_EXALTED_ASH_DOES_NOT_BURN_UNDEAD =
+            TEST_FUNCTIONS.register("glazed_lamp_exalted_ash_does_not_burn_undead", () -> GlazedLampGameTests::glazedLampExaltedAshDoesNotBurnUndead);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SUNFIRE_LAMP_HELMET_PROTECTS =
+            TEST_FUNCTIONS.register("sunfire_lamp_helmet_protects", () -> GlazedLampGameTests::sunfireLampHelmetProtects);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SUNFIRE_LAMP_UNLIT_DOES_NOT_BURN =
+            TEST_FUNCTIONS.register("sunfire_lamp_unlit_does_not_burn", () -> GlazedLampGameTests::sunfireLampUnlitDoesNotBurn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SUNFIRE_LAMP_POWERS_COLLECTOR_AND_GLAZED_LAMP_DOES_NOT =
+            TEST_FUNCTIONS.register("sunfire_lamp_powers_collector_and_glazed_lamp_does_not", () -> GlazedLampGameTests::sunfireLampPowersCollectorAndGlazedLampDoesNot);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SUNFIRE_LAMP_OVERRIDES_SKY_AND_UPDATES_ON_EVENTS =
+            TEST_FUNCTIONS.register("sunfire_lamp_overrides_sky_and_updates_on_events", () -> GlazedLampGameTests::sunfireLampOverridesSkyAndUpdatesOnEvents);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SUNFIRE_LAMP_OVERRIDES_NIGHT_SKY =
+            TEST_FUNCTIONS.register("sunfire_lamp_overrides_night_sky", () -> GlazedLampGameTests::sunfireLampOverridesNightSky);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GLAZED_LAMP_NAMES_BY_TYPE =
             TEST_FUNCTIONS.register("glazed_lamp_names_by_type", () -> GlazedLampGameTests::glazedLampNamesByType);
@@ -5756,7 +5798,8 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         var midnight = event.registerEnvironment(PrincipiaMagica.loc("glazed_lamp_midnight"), new GlazedLampGameTests.Midnight());
         var structure = PrincipiaMagica.loc("golem_test");
 
-        registerTest(event, GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_AT_NIGHT, midnight, structure, 1600, 0);
+        registerTest(event, SUNFIRE_LAMP_BURNS_UNDEAD_AT_NIGHT, midnight, structure, 1600, 0);
+        registerTest(event, SUNFIRE_LAMP_OVERRIDES_NIGHT_SKY, midnight, structure, 120, 0);
     }
 
     private static void registerTestEnvironmentTests(RegisterGameTestsEvent event) {
@@ -6889,11 +6932,13 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GLAZED_LAMP_DOES_NOT_DEFLECT_ARROWS, environment, structure, 120, 0);
         registerTest(event, GLAZED_LAMP_DOES_NOT_PUSH_PLAYERS, environment, structure, 120, 0);
         registerTest(event, GLAZED_LAMP_REPEL_HANDLES_MOB_AT_THE_CENTRE, environment, structure, 120, 0);
-        registerTest(event, GLAZED_LAMP_TIER_TWO_ASH_BURNS_UNDEAD_IN_RANGE, environment, structure, 1600, 0);
-        registerTest(event, GLAZED_LAMP_TIER_ONE_ASH_DOES_NOT_BURN_UNDEAD, environment, structure, 400, 0);
-        registerTest(event, GLAZED_LAMP_TIER_TWO_WITHOUT_ASH_DOES_NOT_BURN_UNDEAD, environment, structure, 400, 0);
-        registerTest(event, GLAZED_LAMP_TIER_TWO_HELMET_PROTECTS, environment, structure, 1600, 0);
-        registerTest(event, GLAZED_LAMP_TIER_TWO_UNLIT_DOES_NOT_BURN, environment, structure, 400, 0);
+        registerTest(event, SUNFIRE_LAMP_RIGHT_CLICK_TOGGLES, environment, structure, 40, 0);
+        registerTest(event, SUNFIRE_LAMP_BURNS_UNDEAD_IN_RANGE, environment, structure, 1600, 0);
+        registerTest(event, GLAZED_LAMP_EXALTED_ASH_DOES_NOT_BURN_UNDEAD, environment, structure, 400, 0);
+        registerTest(event, SUNFIRE_LAMP_HELMET_PROTECTS, environment, structure, 1600, 0);
+        registerTest(event, SUNFIRE_LAMP_UNLIT_DOES_NOT_BURN, environment, structure, 400, 0);
+        registerTest(event, SUNFIRE_LAMP_POWERS_COLLECTOR_AND_GLAZED_LAMP_DOES_NOT, environment, structure, 120, 0);
+        registerTest(event, SUNFIRE_LAMP_OVERRIDES_SKY_AND_UPDATES_ON_EVENTS, environment, structure, 120, 0);
         registerTest(event, GLAZED_LAMP_NAMES_BY_TYPE, environment, structure, 40, 0);
         registerTest(event, GLAZED_LAMP_TOOLTIP_BY_TYPE, environment, structure, 40, 0);
         registerTest(event, GLAZED_LAMP_ANVIL_NAME_WINS, environment, structure, 40, 0);
@@ -7074,6 +7119,23 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, METAL_FREE_COPPER_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, METAL_FREE_GOLD_ROUTE, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, IMBUING_VESSEL_BREAK_KEEPS_PROCESSED, environment, structure, 500, 0);
+
+        registerTest(event, REFINEMENT_LIGHT_EXALTED_UNIONS, environment, structure, 40, 0);
+        registerTest(event, REFINEMENT_DARK_EXALTED_UNIONS, environment, structure, 40, 0);
+        registerTest(event, REFINEMENT_FERMENTATION_FLIPS_FIRST_LINK, environment, structure, 40, 0);
+        registerTest(event, REFINEMENT_LUSTRAL_BASIN_NEEDS_SOLAR_BEAM, environment, structure, 360 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, REFINEMENT_ABZU_BASIN_NEEDS_LUNAR_BEAM, environment, structure, 400 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, REFINEMENT_FERMENTING_VAT_EMITS_ISFET, environment, structure, 360, 0);
+        registerTest(event, REFINEMENT_T2_VESSELS_HOLD_FULL_T2_CHAINS, environment, structure, 40, 0);
+        registerTest(event, REFINEMENT_MERIDIAN_BOOK_GATED_ON_BRASS, environment, structure, 40, 0);
+
+        registerTest(event, GREAT_WORK_ELECTRUM_APERTURE_UPGRADES_AND_GATES, environment, structure, 80 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, GREAT_WORK_ELECTRUM_OBELISKS_BOOST_BALANCE, environment, structure, 60, 0);
+        registerTest(event, GREAT_WORK_ELECTRUM_RELAY_MIRROR_LOW_LOSS, environment, structure, 60, 0);
+        registerTest(event, GREAT_WORK_ELECTRUM_LIBATION_PRISM_HOLDS_T3_LIMITS, environment, structure, 40, 0);
+        registerTest(event, GREAT_WORK_STACK_PROJECTION_AND_BYPRODUCT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, GREAT_WORK_SIX_STEP_TABLET_OF_DESTINIES, environment, structure, 1000 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, GREAT_WORK_SOLAR_AND_LUNAR_REJECTS_SOLAR_ONLY, environment, structure, 80 + LightSettle.MAX_WAIT_TICKS, 0);
     }
 
     private static void registerScribesBrushTests(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, Identifier structure) {

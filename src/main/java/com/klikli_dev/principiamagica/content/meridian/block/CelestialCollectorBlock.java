@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -57,6 +58,20 @@ public class CelestialCollectorBlock extends BaseEntityBlock {
             collector.onAimClicked(serverPlayer, player.isShiftKeyDown());
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (level instanceof ServerLevel serverLevel) {
+            CelestialCollectorIndex.get(serverLevel).register(pos);
+        }
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        CelestialCollectorIndex.get(level).unregister(pos);
     }
 
     @Override

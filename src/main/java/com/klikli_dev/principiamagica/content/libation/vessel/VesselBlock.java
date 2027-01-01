@@ -44,7 +44,7 @@ public abstract class VesselBlock extends BaseEntityBlock {
     /**
      * @return the block entity type of this vessel.
      */
-    protected abstract BlockEntityType<VesselBlockEntity> blockEntityType();
+    protected abstract BlockEntityType<? extends VesselBlockEntity> blockEntityType();
 
     /**
      * @return the properties that configure the vessel.
@@ -58,7 +58,12 @@ public abstract class VesselBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return LibationUtils.ticker(level, type, this.blockEntityType(), VesselBlockEntity::tick, LibationClientEffects.get()::tickVessel);
+        return vesselTicker(level, type, this.blockEntityType());
+    }
+
+    private static <T extends BlockEntity, E extends VesselBlockEntity> BlockEntityTicker<T> vesselTicker(
+            Level level, BlockEntityType<T> type, BlockEntityType<E> expected) {
+        return LibationUtils.ticker(level, type, expected, VesselBlockEntity::tick, LibationClientEffects.get()::tickVessel);
     }
 
     /**

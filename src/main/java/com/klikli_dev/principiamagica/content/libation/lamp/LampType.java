@@ -19,10 +19,8 @@ import net.minecraft.network.chat.Component;
  *     <li>no active extra principle: the Glazed Lamp.</li>
  *     <li>Gleam: the Warding Lamp, with two or more Gleam the Greater Warding Lamp.</li>
  *     <li>Ash: the Kiln Lamp, with two or more Ash the Greater Kiln Lamp.</li>
- *     <li>a tier 2 lamp (an Exalted principle) with Ash: the Sunfire Lamp, which also burns the undead.</li>
  *     <li>Gleam and Ash together, only by datapack: the Warding Kiln Lamp.</li>
  * </ul>
- * A tier 2 lamp takes precedence over the Gleam and Ash names, as it is the one with the most effects.
  */
 public enum LampType {
     GLAZED("block.principiamagica.glazed_lamp"),
@@ -30,8 +28,7 @@ public enum LampType {
     GREATER_WARDING("block.principiamagica.glazed_lamp.greater_warding"),
     KILN("block.principiamagica.glazed_lamp.kiln"),
     GREATER_KILN("block.principiamagica.glazed_lamp.greater_kiln"),
-    WARDING_KILN("block.principiamagica.glazed_lamp.warding_kiln"),
-    SUNFIRE("block.principiamagica.glazed_lamp.sunfire");
+    WARDING_KILN("block.principiamagica.glazed_lamp.warding_kiln");
 
     private final String translationKey;
 
@@ -47,9 +44,6 @@ public enum LampType {
         Imbuement extra = Imbuement.of(imbuement);
         int gleam = ImbuementStrength.strength(extra, ImbuementStrength.GLEAM);
         int ash = ImbuementStrength.strength(extra, ImbuementStrength.ASH);
-        if (ash > 0 && GlazedLampBlockEntity.isTier2(extra)) {
-            return SUNFIRE;
-        }
         if (gleam > 0 && ash > 0) {
             return WARDING_KILN;
         }

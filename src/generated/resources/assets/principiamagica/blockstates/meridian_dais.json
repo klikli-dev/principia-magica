@@ -1,7 +1,20 @@
 {
-  "variants": {
-    "": {
-      "model": "principiamagica:block/meridian_dais"
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/meridian_dais"
+      },
+      "when": {
+        "great_work": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/meridian_dais_great_work"
+      },
+      "when": {
+        "great_work": "true"
+      }
     }
-  }
+  ]
 }

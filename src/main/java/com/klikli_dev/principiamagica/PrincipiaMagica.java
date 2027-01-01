@@ -31,6 +31,7 @@ import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlockE
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlockEntity;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationAudit;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorIndex;
 import com.klikli_dev.principiamagica.network.Networking;
 import com.klikli_dev.principiamagica.content.golem.workshop.info.WorkshopInfoBuilder;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopInfoRequest;
@@ -189,6 +190,9 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(CrystallisationAudit::onServerStarted);
         NeoForge.EVENT_BUS.addListener(KilnBoost::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(CelestialCollectorIndex::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(CelestialCollectorIndex::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(CelestialCollectorIndex::onServerStopped);
         modEventBus.addListener(GameTestRegistry::onRegisterGameTests);
         modEventBus.addListener(LibationSlabBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(DryingSlabBlockEntity::onRegisterCapabilities);

@@ -18,7 +18,8 @@ import net.minecraft.util.StringRepresentable;
 public enum SkyRequirement implements StringRepresentable {
     ANY("any"),
     SOLAR_ONLY("solar_only"),
-    LUNAR_ONLY("lunar_only");
+    LUNAR_ONLY("lunar_only"),
+    SOLAR_AND_LUNAR("solar_and_lunar");
 
     public static final Codec<SkyRequirement> CODEC = StringRepresentable.fromEnum(SkyRequirement::values);
     public static final StreamCodec<ByteBuf, SkyRequirement> STREAM_CODEC =
@@ -32,7 +33,7 @@ public enum SkyRequirement implements StringRepresentable {
 
     public boolean allows(SkyLightKind kind) {
         return switch (this) {
-            case ANY -> kind == SkyLightKind.SOLAR || kind == SkyLightKind.LUNAR;
+            case ANY, SOLAR_AND_LUNAR -> kind == SkyLightKind.SOLAR || kind == SkyLightKind.LUNAR;
             case SOLAR_ONLY -> kind == SkyLightKind.SOLAR;
             case LUNAR_ONLY -> kind == SkyLightKind.LUNAR;
         };

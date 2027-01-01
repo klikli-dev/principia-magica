@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.meridian.optics;
 
 import com.klikli_dev.principiamagica.content.chain.Chain;
+import com.klikli_dev.principiamagica.content.libation.vessel.BeamVesselBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlockEntity;
@@ -121,6 +122,218 @@ public final class OpticalTrace {
         }
 
         return new OpticalNetwork(context.branches, context.visuals, context.brokenRays, context.faults, nodes);
+    }
+
+    /**
+     * Result of surveying beams reaching a {@link BeamVesselBlockEntity} (Lustral Basin or Abzu Basin).
+     */
+    public record BeamReception(SkyLightKind sky, float intensity, List<OpticalNetwork.BeamSegment> segments, boolean nearbyDais) {
+        public static final BeamReception EMPTY = new BeamReception(SkyLightKind.NONE, 0.0F, List.of(), false);
+    }
+
+    /**
+     * Surveys active celestial beams arriving at {@code receiverPos} through Relay Mirrors, Prisms, Lens Stands, and
+     * Splitter/Combiners without enforcing Dais-only spacing or bend rules.
+     */
+    public static BeamReception surveyBeamReceiver(Level level, BlockPos receiverPos, SkyLightKind requiredSky) {
+        List<BlockPos> collectors = new ArrayList<>();
+        List<BlockPos> nodes = new ArrayList<>();
+        boolean nearbyDais = false;
+        for (int dx = -COLLECTOR_SCAN_RADIUS; dx <= COLLECTOR_SCAN_RADIUS; dx++) {
+            for (int dy = -6; dy <= 10; dy++) {
+                for (int dz = -COLLECTOR_SCAN_RADIUS; dz <= COLLECTOR_SCAN_RADIUS; dz++) {
+                    BlockPos p = receiverPos.offset(dx, dy, dz);
+                    if (!level.hasChunkAt(p)) {
+                        continue;
+                    }
+                    BlockEntity be = level.getBlockEntity(p);
+                    if (be instanceof OpticNode) {
+                        nodes.add(p.immutable());
+                        if (be instanceof CelestialCollectorBlockEntity) {
+                            collectors.add(p.immutable());
+                        }
+                        if (be instanceof MeridianDaisBlockEntity) {
+                            nearbyDais = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (collectors.isEmpty()) {
+            return new BeamReception(SkyLightKind.NONE, 0.0F, List.of(), nearbyDais);
+        }
+
+        ReceiverContext ctx = new ReceiverContext(level, receiverPos, requiredSky, nodes);
+        for (BlockPos collectorPos : collectors) {
+            if (!(level.getBlockEntity(collectorPos) instanceof CelestialCollectorBlockEntity collector)) {
+                continue;
+            }
+            SkyLightKind sky = collector.currentSkyLight(level);
+            float intensity = collector.currentIntensity(level, sky);
+            if (sky == SkyLightKind.NONE || intensity <= MIN_INTENSITY) {
+                continue;
+            }
+            traceReceiver(ctx, collectorPos, collector.opticalCenter(), collector.aim().direction(), sky, intensity,
+                    new ArrayList<>(), new HashSet<>());
+        }
+
+        while (!ctx.pendingCombiners.isEmpty()) {
+            BlockPos combinerPos = ctx.pendingCombiners.poll();
+            if (!ctx.processedCombiners.add(combinerPos)) {
+                continue;
+            }
+            ReceiverCombiner acc = ctx.combiners.get(combinerPos);
+            if (acc == null || acc.intensity < MIN_INTENSITY) {
+                continue;
+            }
+            if (!(level.getBlockEntity(combinerPos) instanceof OpticNode node)) {
+                continue;
+            }
+            traceReceiver(ctx, combinerPos, node.opticalCenter(), acc.direction, acc.sky, acc.intensity,
+                    new ArrayList<>(acc.path), new HashSet<>(acc.visited));
+        }
+
+        if (ctx.matchingIntensity > 0.0F) {
+            return new BeamReception(requiredSky, Math.min(COMBINER_MAX_INTENSITY, ctx.matchingIntensity),
+                    List.copyOf(ctx.segments), nearbyDais);
+        }
+        if (ctx.otherIntensity > 0.0F && ctx.otherSky != SkyLightKind.NONE) {
+            return new BeamReception(ctx.otherSky, Math.min(COMBINER_MAX_INTENSITY, ctx.otherIntensity),
+                    List.copyOf(ctx.segments), nearbyDais);
+        }
+        return new BeamReception(SkyLightKind.NONE, 0.0F, List.of(), nearbyDais);
+    }
+
+    private static void traceReceiver(
+            ReceiverContext ctx,
+            BlockPos currentPos,
+            Vec3 from,
+            Vec3 dir,
+            SkyLightKind sky,
+            float intensity,
+            List<OpticalNetwork.BeamSegment> path,
+            Set<BlockPos> visited
+    ) {
+        if (intensity < MIN_INTENSITY || visited.size() >= MAX_HOPS) {
+            return;
+        }
+        if (!visited.add(currentPos)) {
+            return;
+        }
+
+        BlockPos hitPos = null;
+        double bestDist = MAX_HOP_RANGE;
+        for (BlockPos candidate : ctx.nodes) {
+            if (candidate.equals(currentPos) || visited.contains(candidate)) {
+                continue;
+            }
+            if (!(ctx.level.getBlockEntity(candidate) instanceof OpticNode node)) {
+                continue;
+            }
+            double d = intersectRayWithSphere(from, dir, node.opticalCenter(), NODE_HIT_RADIUS, bestDist);
+            if (d >= 0.0 && d < bestDist) {
+                bestDist = d;
+                hitPos = candidate;
+            }
+        }
+
+        double solidDist = solidBlockDistance(ctx.level, from, dir, bestDist, currentPos, hitPos);
+        if (hitPos == null || solidDist < bestDist - 0.05) {
+            return;
+        }
+        if (!(ctx.level.getBlockEntity(hitPos) instanceof OpticNode hitNode)) {
+            return;
+        }
+
+        Vec3 hitCenter = hitNode.opticalCenter();
+        OpticalNetwork.BeamSegment segment = new OpticalNetwork.BeamSegment(from, hitCenter, sky, sky.haloColor(), false, intensity, false);
+        List<OpticalNetwork.BeamSegment> nextPath = new ArrayList<>(path);
+        nextPath.add(segment);
+
+        if (hitPos.equals(ctx.receiverPos)) {
+            if (sky == ctx.requiredSky) {
+                ctx.matchingIntensity += intensity;
+            } else {
+                ctx.otherSky = sky;
+                ctx.otherIntensity += intensity;
+            }
+            ctx.segments.addAll(nextPath);
+            return;
+        }
+
+        BlockEntity hitBe = ctx.level.getBlockEntity(hitPos);
+        if (hitBe instanceof RelayMirrorBlockEntity mirror) {
+            float loss = mirror.bounceLoss(sky);
+            traceReceiver(ctx, hitPos, hitCenter, mirror.aim().direction(), sky, intensity - loss, nextPath, new HashSet<>(visited));
+        } else if (hitBe instanceof LensStandBlockEntity lens) {
+            traceReceiver(ctx, hitPos, hitCenter, lens.aim().direction(), sky, intensity, nextPath, new HashSet<>(visited));
+        } else if (hitBe instanceof LibationPrismBlockEntity prism) {
+            traceReceiver(ctx, hitPos, hitCenter, prism.aim().direction(), sky, intensity, nextPath, new HashSet<>(visited));
+        } else if (hitBe instanceof SplitterPrismBlockEntity splitter) {
+            OpticAim aim = splitter.aim();
+            if (splitter.isCombiner()) {
+                ctx.combine(hitPos, sky, intensity, aim.direction(), nextPath, visited);
+            } else {
+                for (int yawOffset : new int[]{-2, 2}) {
+                    Vec3 outDir = aim.withYawOffset(yawOffset).direction();
+                    traceReceiver(ctx, hitPos, hitCenter, outDir, sky, intensity * SPLITTER_FACTOR, nextPath, new HashSet<>(visited));
+                }
+            }
+        }
+    }
+
+    private static final class ReceiverContext {
+        private final Level level;
+        private final BlockPos receiverPos;
+        private final SkyLightKind requiredSky;
+        private final List<BlockPos> nodes;
+        private final List<OpticalNetwork.BeamSegment> segments = new ArrayList<>();
+        private final Map<BlockPos, ReceiverCombiner> combiners = new HashMap<>();
+        private final Queue<BlockPos> pendingCombiners = new ArrayDeque<>();
+        private final Set<BlockPos> processedCombiners = new HashSet<>();
+        private float matchingIntensity;
+        private float otherIntensity;
+        private SkyLightKind otherSky = SkyLightKind.NONE;
+
+        private ReceiverContext(Level level, BlockPos receiverPos, SkyLightKind requiredSky, List<BlockPos> nodes) {
+            this.level = level;
+            this.receiverPos = receiverPos;
+            this.requiredSky = requiredSky;
+            this.nodes = nodes;
+        }
+
+        private void combine(BlockPos combinerPos, SkyLightKind sky, float intensity, Vec3 outgoingDir,
+                             List<OpticalNetwork.BeamSegment> path, Set<BlockPos> visited) {
+            if (this.processedCombiners.contains(combinerPos)) {
+                return;
+            }
+            ReceiverCombiner acc = this.combiners.get(combinerPos);
+            if (acc == null) {
+                acc = new ReceiverCombiner(sky, outgoingDir);
+                this.combiners.put(combinerPos, acc);
+                this.pendingCombiners.add(combinerPos);
+            }
+            if (acc.sky != sky) {
+                return;
+            }
+            acc.intensity = Math.min(COMBINER_MAX_INTENSITY, acc.intensity + intensity);
+            acc.path.addAll(path);
+            acc.visited.addAll(visited);
+        }
+    }
+
+    private static final class ReceiverCombiner {
+        private final SkyLightKind sky;
+        private final Vec3 direction;
+        private final List<OpticalNetwork.BeamSegment> path = new ArrayList<>();
+        private final Set<BlockPos> visited = new HashSet<>();
+        private float intensity;
+
+        private ReceiverCombiner(SkyLightKind sky, Vec3 direction) {
+            this.sky = sky;
+            this.direction = direction;
+        }
     }
 
     /**
@@ -260,6 +473,11 @@ public final class OpticalTrace {
 
         context.visuals.add(new OpticalNetwork.BeamSegment(from, hitCenter, sky, chainColor, !activeChain.isEmpty(), intensity, false));
 
+        if (hitBe instanceof BeamVesselBlockEntity) {
+            // Basins absorb directed celestial beams for their own refinement passes.
+            return;
+        }
+
         if (hitPos.equals(context.daisPos) && hitBe instanceof MeridianDaisBlockEntity) {
             List<OpticalNetwork.ChainSegment> segments = new ArrayList<>();
             if (activePrismPos != null && !activeChain.isEmpty()) {
@@ -273,7 +491,7 @@ public final class OpticalTrace {
         if (hitBe instanceof RelayMirrorBlockEntity mirror) {
             Vec3 outDir = mirror.aim().direction();
             boolean nextNeedsBend = needsBend && !directionChanged(dir, outDir);
-            float loss = sky == SkyLightKind.SOLAR ? SOLAR_MIRROR_LOSS : LUNAR_MIRROR_LOSS;
+            float loss = mirror.bounceLoss(sky);
             trace(context, sourcePos, hitPos, hitCenter, outDir, sky, intensity - loss, bounces + 1, newLen,
                     activeChain, activePrismPos, activeItems, nextNeedsBend, new HashSet<>(visited));
         } else if (hitBe instanceof LensStandBlockEntity lens) {

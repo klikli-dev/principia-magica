@@ -39,6 +39,9 @@
     "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/kohl_makeup"
   },
   {
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/brass_ingot"
+  },
+  {
     "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/black_earth"
   },
   {
@@ -73,6 +76,9 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_natron"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass"
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_separation"
@@ -162,9 +168,6 @@
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_storage_jar"
   },
   {
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass"
-  },
-  {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_vessel_tap"
   },
   {
@@ -223,5 +226,11 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_chain_routing"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_aperture"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_sanctuary"
   }
 ]

@@ -24,17 +24,17 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
- * JEI recipe category for Meridian Dais optical rituals: shows the centerpiece, output, sky requirement, base Isfet,
- * and ordered step rows (each with its Principle Chain and ordered Lens Stand items).
+ * JEI recipe category for Meridian Dais optical rituals: shows the centerpiece (with stack count/scaling badge),
+ * output, optional byproduct, sky/aperture/obelisk requirements, and all 1–6 ordered step rows.
  */
 public class MeridianCategory extends AbstractRecipeCategory<RecipeHolder<MeridianRecipe>> {
 
-    public static final int WIDTH = 160;
-    public static final int HEIGHT = 104;
+    public static final int WIDTH = 176;
+    public static final int HEIGHT = 186;
 
     private static final int HEADER_Y = 4;
-    private static final int STEP_START_Y = 46;
-    private static final int STEP_ROW_H = 22;
+    private static final int STEP_START_Y = 56;
+    private static final int STEP_ROW_H = 21;
 
     private final IDrawableStatic arrow;
 
@@ -50,15 +50,18 @@ public class MeridianCategory extends AbstractRecipeCategory<RecipeHolder<Meridi
         builder.addInputSlot(14, HEADER_Y + 2).add(recipe.centerpiece());
         ItemStack out = recipe.displayResult();
         if (!out.isEmpty()) {
-            builder.addOutputSlot(WIDTH - 32, HEADER_Y + 2).add(out);
+            builder.addOutputSlot(WIDTH - 52, HEADER_Y + 2).add(out);
+        }
+        ItemStack byproduct = recipe.displayByproduct();
+        if (!byproduct.isEmpty()) {
+            builder.addOutputSlot(WIDTH - 28, HEADER_Y + 2).add(byproduct);
         }
 
-        int shown = Math.min(2, recipe.steps().size());
-        for (int i = 0; i < shown; i++) {
+        for (int i = 0; i < recipe.steps().size(); i++) {
             MeridianStep step = recipe.steps().get(i);
             int y = STEP_START_Y + i * STEP_ROW_H;
             PrincipleSlots.addChain(builder, RecipeIngredientRole.INPUT, step.chain(), 72, y);
-            int itemX = 80;
+            int itemX = 82;
             for (Ingredient item : step.items()) {
                 builder.addInputSlot(itemX, y).add(item);
                 itemX += 18;
@@ -71,16 +74,30 @@ public class MeridianCategory extends AbstractRecipeCategory<RecipeHolder<Meridi
                      GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         Font font = Minecraft.getInstance().font;
         MeridianRecipe recipe = recipeHolder.value();
-        this.arrow.draw(guiGraphics, WIDTH / 2 - 12, HEADER_Y + 2);
+        this.arrow.draw(guiGraphics, WIDTH / 2 - 22, HEADER_Y + 2);
+        if (recipe.centerpieceCount() > 1 || recipe.scaleWithStack()) {
+            String badge = recipe.scaleWithStack()
+                    ? recipe.centerpieceCount() + "x+"
+                    : recipe.centerpieceCount() + "x";
+            guiGraphics.text(font, Component.literal(badge), 34, HEADER_Y + 6, 0xFF6A5D4D, false);
+        }
         Component meta = Component.translatable("jei.principiamagica.meridian.meta",
                 recipe.skyRequirement().displayName(), recipe.baseIsfet());
-        JeiText.drawCentered(guiGraphics, font, meta, WIDTH, 25);
-        JeiText.drawCentered(guiGraphics, font, Component.translatable("jei.principiamagica.meridian.each_step_own_ray"), WIDTH, 35);
-        for (int i = 0; i < Math.min(2, recipe.steps().size()); i++) {
+        JeiText.drawCentered(guiGraphics, font, meta, WIDTH, 24);
+        if (recipe.requiresGreatWork() || recipe.minElectrumObelisks() > 0) {
+            Component req = Component.translatable("jei.principiamagica.meridian.great_work_req", recipe.minElectrumObelisks());
+            JeiText.drawCentered(guiGraphics, font, req, WIDTH, 34);
+        } else {
+            JeiText.drawCentered(guiGraphics, font, Component.translatable("jei.principiamagica.meridian.each_step_own_ray"), WIDTH, 34);
+        }
+        if (recipe.scaleWithStack()) {
+            JeiText.drawCentered(guiGraphics, font, Component.translatable("jei.principiamagica.meridian.scales_with_stack"), WIDTH, 44);
+        }
+        for (int i = 0; i < recipe.steps().size(); i++) {
             MeridianStep step = recipe.steps().get(i);
             int y = STEP_START_Y + i * STEP_ROW_H + 5;
             guiGraphics.text(font, Component.literal((i + 1) + "."), 2, y, 0xFF6A5D4D, false);
-            guiGraphics.text(font, Component.literal(step.ka() + " Ka"), WIDTH - 36, y, 0xFF6A5D4D, false);
+            guiGraphics.text(font, Component.literal(step.ka() + " Ka"), WIDTH - 38, y, 0xFF6A5D4D, false);
         }
     }
 }

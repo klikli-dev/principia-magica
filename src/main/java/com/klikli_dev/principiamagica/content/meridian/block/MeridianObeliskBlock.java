@@ -48,7 +48,8 @@ public class MeridianObeliskBlock extends Block {
     public enum Kind {
         ALABASTER,
         BRASS,
-        LAPIS
+        LAPIS,
+        ELECTRUM
     }
 
     public enum Form implements StringRepresentable {

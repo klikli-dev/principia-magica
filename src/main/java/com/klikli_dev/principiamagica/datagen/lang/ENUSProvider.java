@@ -110,7 +110,6 @@ public class ENUSProvider extends LanguageProvider implements TooltipLanguagePro
         this.add(LampType.KILN.tooltipKey(), "Speeds up alchemy within 4 blocks.");
         this.add(LampType.GREATER_KILN.tooltipKey(), "Greatly speeds up alchemy within 4 blocks.");
         this.add(LampType.WARDING_KILN.tooltipKey(), "Repels hostile mobs within 8 blocks and speeds up alchemy within 4.");
-        this.add(LampType.SUNFIRE.tooltipKey(), "Burns undead and greatly speeds up alchemy within 4 blocks.");
         this.addTooltip(ItemRegistry.CENSER,
                 "Burns incense cones so nearby crops grow faster and nearby players regenerate.");
         this.addTooltip(ItemRegistry.SEEP_JAR,
@@ -691,7 +690,6 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("block.principiamagica.glazed_lamp.kiln", "Kiln Lamp");
         this.add("block.principiamagica.glazed_lamp.greater_kiln", "Greater Kiln Lamp");
         this.add("block.principiamagica.glazed_lamp.warding_kiln", "Warding Kiln Lamp");
-        this.add("block.principiamagica.glazed_lamp.sunfire", "Sunfire Lamp");
         this.add("item.principiamagica.unfired_clay_lamp", "Unfired Clay Lamp");
         this.add("item.principiamagica.clay_lamp", "Clay Lamp");
         this.add("block.principiamagica.censer", "Censer");
@@ -750,8 +748,6 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.lamp.repel_off", "Repel off");
         this.add("hud.principiamagica.lamp.kiln", "Alchemy +%s%% speed within %s blocks");
         this.add("hud.principiamagica.lamp.kiln_off", "Alchemy boost off");
-        this.add("hud.principiamagica.lamp.burn", "Burns undead within %s blocks");
-        this.add("hud.principiamagica.lamp.burn_off", "Burning off");
         this.add("hud.principiamagica.lamp.hint.switch_off", "%s: switch off");
         this.add("hud.principiamagica.lamp.hint.switch_on", "%s: switch on");
         this.add("block.principiamagica.black_earth", "Black Earth");
@@ -1367,6 +1363,12 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.blocked.no_measure", "A vase holds less than a measure");
         this.add("hud.principiamagica.blocked.output_other_chain", "The output holds another libation");
         this.add("hud.principiamagica.blocked.paused_by_redstone", "Paused by redstone");
+        this.add("hud.principiamagica.blocked.no_opposite", "First link has no opposite");
+        this.add("hud.principiamagica.blocked.no_solar_beam", "Needs a directed Solar beam");
+        this.add("hud.principiamagica.blocked.no_lunar_beam", "Needs a directed Lunar beam");
+        this.add("hud.principiamagica.vessel.beam_powered", "%s Beam: %s%%");
+        this.add("hud.principiamagica.vessel.beam_missing", "Awaiting directed %s beam");
+        this.add("hud.principiamagica.vessel.isfet_residue", "Emitting Isfet");
         this.add("hud.principiamagica.imbuing.progress", "Imbuing: %s%%");
         this.add("hud.principiamagica.trough.input", "Input: %s");
         this.add("hud.principiamagica.trough.result", "Ready: %s");
@@ -1765,7 +1767,24 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("block.principiamagica.alabaster_obelisk", "Alabaster Obelisk");
         this.add("block.principiamagica.brass_obelisk", "Brass Obelisk");
         this.add("block.principiamagica.lapis_obelisk", "Lapis Obelisk");
+        this.add("block.principiamagica.electrum_obelisk", "Electrum Obelisk");
+        this.add("block.principiamagica.electrum_relay_mirror", "Electrum Relay Mirror");
+        this.add("block.principiamagica.electrum_libation_prism", "Electrum Libation Prism");
+        this.add("block.principiamagica.sunfire_lamp", "Sunfire Lamp");
         this.add("block.principiamagica.moonveil_lamp", "Moonveil Lamp");
+        this.add("block.principiamagica.lustral_basin", "Lustral Basin");
+        this.add("block.principiamagica.abzu_basin", "Abzu Basin");
+        this.add("block.principiamagica.fermenting_vat", "Fermenting Vat");
+        this.add("block.principiamagica.alabaster_amphora", "Alabaster Amphora");
+        this.add("block.principiamagica.alabaster_lotus_vase", "Alabaster Lotus Vase");
+        this.add("block.principiamagica.alabaster_papyrus_vase", "Alabaster Papyrus Vase");
+
+        this.add("item.principiamagica.electrum_ingot", "Electrum Ingot");
+        this.add("item.principiamagica.electrum_aperture", "Electrum Aperture");
+        this.add("item.principiamagica.electrum_nib", "Electrum Nib");
+        this.add("item.principiamagica.electrum_stylus", "Electrum Stylus");
+        this.add("item.principiamagica.tablet_of_destinies", "Tablet of Destinies");
+        this.add("item.principiamagica.aegis_of_maat", "Aegis of Ma'at");
 
         this.addTooltip(ItemRegistry.MERIDIAN_DAIS, "Focuses converging celestial rays to perform ordered Meridian rituals.");
         this.addTooltip(ItemRegistry.CELESTIAL_COLLECTOR, "Gathers Sunlight or Moonlight into an aimable beam. Right-click with the Stylus to aim.");
@@ -1776,7 +1795,25 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.addTooltip(ItemRegistry.ALABASTER_OBELISK, "Stack 3 high to form an obelisk. A complete mirrored pair of equal height around a Meridian Dais raises Ma'at.");
         this.addTooltip(ItemRegistry.BRASS_OBELISK, "Stack 3 high to form an obelisk. A complete mirrored pair of equal height around a Meridian Dais hastens ritual step speed.");
         this.addTooltip(ItemRegistry.LAPIS_OBELISK, "Stack 3 high to form an obelisk. A complete mirrored pair of equal height around a Meridian Dais lowers Ka cost.");
-        this.addTooltip(ItemRegistry.MOONVEIL_LAMP, "Casts an indoor Lunar ray for a nearby Celestial Collector.");
+        this.addTooltip(ItemRegistry.ELECTRUM_OBELISK, "Stack 3 high to form an obelisk. Mirrored pairs greatly raise Ma'at, speed, and Ka efficiency for Great Work rites.");
+        this.addTooltip(ItemRegistry.ELECTRUM_RELAY_MIRROR, "A low-loss electrum mirror that redirects celestial rays with minimal attenuation.");
+        this.addTooltip(ItemRegistry.ELECTRUM_LIBATION_PRISM, "A T3 prism vessel (8 links, x8, 32000 mB) that imbues passing celestial rays with a chain.");
+        this.addTooltip(ItemRegistry.SUNFIRE_LAMP, "Casts a Solar ray for a nearby Celestial Collector (overriding sky light) and burns nearby undead.");
+        this.addTooltip(ItemRegistry.MOONVEIL_LAMP, "Casts a Lunar ray for a nearby Celestial Collector, overriding sky light.");
+        this.addTooltip(ItemRegistry.LUSTRAL_BASIN, "A T2 basin (6 links, x5, 8000 mB). Reconciles Alabaster and unites light exalted principles under a directed Solar beam.");
+        this.addTooltip(ItemRegistry.ABZU_BASIN, "A T2 basin (6 links, x5, 8000 mB). Reconciles Marrow and unites dark exalted principles under a directed Lunar beam.");
+        this.addTooltip(ItemRegistry.FERMENTING_VAT, "A T2 vat (6 links, x5, 8000 mB) that flips the first link into its opposite and emits Isfet.");
+        this.addTooltip(ItemRegistry.ALABASTER_AMPHORA, "A T2 storage vessel holding up to 6 links, x5 multiplicity, and 8000 mB.");
+        this.addTooltip(ItemRegistry.ALABASTER_LOTUS_VASE, "A T2 base vase (6 links, x5, 8000 mB) for the uncapped Sema Table.");
+        this.addTooltip(ItemRegistry.ALABASTER_PAPYRUS_VASE, "A T2 addition vase (6 links, x5, 8000 mB) for the uncapped Sema Table.");
+        this.addTooltip(ItemRegistry.ELECTRUM_INGOT, "A sacred alloy of gold and silver forged on the Meridian Dais.");
+        this.addTooltip(ItemRegistry.ELECTRUM_APERTURE, "Apply to an idle Meridian Dais to upgrade it for T3 Great Work rites.");
+        this.addTooltip(ItemRegistry.ELECTRUM_NIB, "A precision electrum nib used to forge the Electrum Stylus.");
+        this.addTooltip(ItemRegistry.ELECTRUM_STYLUS, "An upgraded stylus with double golem selection range (128 blocks).");
+        this.addTooltip(ItemRegistry.TABLET_OF_DESTINIES, "Use to gain extended Sight and reveal how many Principle Chains you have read.");
+        this.addTooltip(ItemRegistry.AEGIS_OF_MAAT, "Use on a Meridian Dais to calm Isfet and restore slipped optics, or use in air to cleanse and ward yourself.");
+
+        this.add("tooltip.principiamagica.electrum_stylus.range", "Range: %s blocks");
 
         this.add("meridian.principiamagica.sky.none", "None");
         this.add("meridian.principiamagica.sky.solar", "Sunlight");
@@ -1784,6 +1821,7 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("meridian.principiamagica.sky_req.any", "Any Sky");
         this.add("meridian.principiamagica.sky_req.solar_only", "Sunlight Only");
         this.add("meridian.principiamagica.sky_req.lunar_only", "Moonlight Only");
+        this.add("meridian.principiamagica.sky_req.solar_and_lunar", "Sunlight + Moonlight");
 
         this.add("message.principiamagica.meridian.aim_updated", "Aimed: %s");
         this.add("message.principiamagica.meridian.aim_out_of_range", "Aimed: %s (target out of range)");
@@ -1814,9 +1852,19 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("hud.principiamagica.meridian.fault.too_close", "Too close: leave one block between optics");
         this.add("hud.principiamagica.meridian.fault.not_bent_after_ingredient", "Bend the ray after each ingredient");
         this.add("hud.principiamagica.meridian.fault.each_phase_needs_own_ray", "Each phase needs its own ray");
+        this.add("hud.principiamagica.meridian.fault.requires_electrum_aperture", "Requires an Electrum Aperture on the Dais");
+        this.add("hud.principiamagica.meridian.fault.requires_electrum_obelisk_pairs", "Requires more mirrored Electrum Obelisk pairs");
+        this.add("hud.principiamagica.meridian.input_stack", "Input: %sx %s");
+        this.add("hud.principiamagica.meridian.great_work", "Electrum Aperture Installed");
+        this.add("message.principiamagica.meridian.aperture_installed", "Electrum Aperture installed — Great Work rites unlocked");
+        this.add("message.principiamagica.meridian.aperture_already_installed", "This Dais already bears an Electrum Aperture");
+        this.add("message.principiamagica.meridian.isfet_calmed", "Isfet calmed and slipped optics restored");
+        this.add("message.principiamagica.tablet_of_destinies.used", "Sight awakened (%s chains read)");
 
         this.add("jei.principiamagica.meridian", "Meridian Dais");
         this.add("jei.principiamagica.meridian.meta", "%s · Base Isfet %s");
         this.add("jei.principiamagica.meridian.each_step_own_ray", "Each phase needs its own ray");
+        this.add("jei.principiamagica.meridian.great_work_req", "Electrum Aperture · %s Electrum Obelisk pairs");
+        this.add("jei.principiamagica.meridian.scales_with_stack", "Scales with centerpiece stack");
     }
 }

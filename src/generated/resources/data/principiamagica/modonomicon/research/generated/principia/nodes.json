@@ -78,6 +78,12 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/brass_ingot",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_acquired/principiamagica/brass_ingot"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/item_acquired/principiamagica/black_earth",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_acquired/principiamagica/black_earth"
@@ -275,6 +281,31 @@
         "id": "principiamagica:generated/principia/nodes/entry_research/khemia_natron/stages/seshta",
         "required_facts": [
           "principiamagica:seshta_natron"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.khemia.brass.stage.brass.description"
+          },
+          "icon": {
+            "id": "principiamagica:brass_ingot"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.khemia.brass.stage.brass.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass/stages/brass",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_acquired/principiamagica/brass_ingot"
         ]
       }
     ]
@@ -796,15 +827,25 @@
   {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_vessel_tap",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_storage_jar",
-      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_storage_jar"
+    ],
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass/stages/brass"
+      }
     ]
   },
   {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_principle_gauge",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_vessel_tap",
-      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass"
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_vessel_tap"
+    ],
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass/stages/brass"
+      }
     ]
   },
   {
@@ -830,6 +871,30 @@
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/khemia_steeping_jar",
       "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_lustral_basin",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_wabet_basin"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_abzu_basin",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_steeping_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_fermenting_vat",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_steeping_jar"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_alabaster_vessels",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_sema_table"
     ]
   },
   {
@@ -1105,8 +1170,13 @@
   {
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/lost_knowledge_scribes_brush",
     "required_facts": [
-      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_excavation_sites",
-      "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass"
+      "principiamagica:generated/principia/facts/entry_viewed_once/lost_knowledge_excavation_sites"
+    ],
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass/stages/brass"
+      }
     ]
   },
   {
@@ -1168,6 +1238,30 @@
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_solar_and_lunar_works",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/meridian_meridian_dais"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_electrum_aperture",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/meridian_meridian_dais"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_electrum_sanctuary",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_aperture"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_great_work_rites",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_aperture"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_stack_rites",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_sanctuary"
     ]
   }
 ]

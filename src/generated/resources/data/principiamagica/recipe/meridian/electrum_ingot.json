@@ -1,0 +1,34 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "minecraft:gold_ingot",
+  "result": {
+    "count": 2,
+    "id": "principiamagica:electrum_ingot"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:alabaster"
+        }
+      ],
+      "items": [
+        "minecraft:copper_ingot",
+        "minecraft:quartz"
+      ],
+      "ka": 150
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:marrow"
+        }
+      ],
+      "items": [
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 150
+    }
+  ]
+}

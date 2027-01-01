@@ -1,0 +1,20 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "principiamagica:block/sunfire_lamp"
+      },
+      "when": {
+        "lit": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "principiamagica:block/sunfire_lamp_off"
+      },
+      "when": {
+        "lit": "false"
+      }
+    }
+  ]
+}

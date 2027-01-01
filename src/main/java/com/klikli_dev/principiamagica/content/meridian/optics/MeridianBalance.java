@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.meridian.optics;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.incense.CenserBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.FermentingVatBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianObeliskBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.MoonveilLampBlock;
 import com.klikli_dev.principiamagica.content.principle.Principle;
@@ -37,10 +38,11 @@ public record MeridianBalance(
         float pathSymmetry,
         int mirroredObeliskPairs,
         int unmatchedObelisks,
-        int activeCensers
+        int activeCensers,
+        int electrumObeliskPairs
 ) {
 
-    public static final MeridianBalance EMPTY = new MeridianBalance(0, 0, 0, 0, 1.0F, 1.0F, 0, 0, 0, 0, 0);
+    public static final MeridianBalance EMPTY = new MeridianBalance(0, 0, 0, 0, 1.0F, 1.0F, 0, 0, 0, 0, 0, 0);
 
     public static final Codec<MeridianBalance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.FLOAT.fieldOf("maat").forGetter(MeridianBalance::maat),
@@ -53,7 +55,8 @@ public record MeridianBalance(
             Codec.FLOAT.fieldOf("path_symmetry").forGetter(MeridianBalance::pathSymmetry),
             Codec.INT.fieldOf("mirrored_obelisk_pairs").forGetter(MeridianBalance::mirroredObeliskPairs),
             Codec.INT.fieldOf("unmatched_obelisks").forGetter(MeridianBalance::unmatchedObelisks),
-            Codec.INT.fieldOf("active_censers").forGetter(MeridianBalance::activeCensers)
+            Codec.INT.fieldOf("active_censers").forGetter(MeridianBalance::activeCensers),
+            Codec.INT.optionalFieldOf("electrum_obelisk_pairs", 0).forGetter(MeridianBalance::electrumObeliskPairs)
     ).apply(instance, MeridianBalance::new));
 
     private static final int OBELISK_RADIUS = 8;
@@ -121,6 +124,7 @@ public record MeridianBalance(
         int alabasterPairs = 0;
         int brassPairs = 0;
         int lapisPairs = 0;
+        int electrumPairs = 0;
         int unmatched = 0;
         for (int dx = -OBELISK_RADIUS; dx <= OBELISK_RADIUS; dx++) {
             for (int dy = -2; dy <= 3; dy++) {
@@ -150,6 +154,7 @@ public record MeridianBalance(
                             case ALABASTER -> alabasterPairs++;
                             case BRASS -> brassPairs++;
                             case LAPIS -> lapisPairs++;
+                            case ELECTRUM -> electrumPairs++;
                         }
                     } else {
                         unmatched++;
@@ -157,10 +162,10 @@ public record MeridianBalance(
                 }
             }
         }
-        int totalPairs = alabasterPairs + brassPairs + lapisPairs;
-        maat += alabasterPairs * 2.0F - unmatched * 1.0F;
-        float speedMult = 1.0F + Math.min(0.45F, brassPairs * 0.15F);
-        kaMult *= Math.max(0.70F, 1.0F - lapisPairs * 0.10F);
+        int totalPairs = alabasterPairs + brassPairs + lapisPairs + electrumPairs;
+        maat += alabasterPairs * 2.0F + electrumPairs * 4.0F - unmatched * 1.0F;
+        float speedMult = 1.0F + Math.min(0.75F, brassPairs * 0.15F + electrumPairs * 0.10F);
+        kaMult *= Math.max(0.55F, 1.0F - lapisPairs * 0.10F - electrumPairs * 0.05F);
 
         // Survey lit Myrrh Censers within CENSER_RADIUS
         int censers = 0;
@@ -173,6 +178,9 @@ public record MeridianBalance(
                         if (state.getBlock() instanceof CenserBlock && state.getValue(BlockStateProperties.LIT)) {
                             censers++;
                         }
+                        if (level.getBlockEntity(pos) instanceof FermentingVatBlockEntity vat && vat.isEmittingIsfet()) {
+                            polarityIsfet += 2.0F;
+                        }
                     }
                 }
             }
@@ -180,7 +188,7 @@ public record MeridianBalance(
         maat += Math.min(3.0F, censers * 1.5F);
         float net = Math.max(0.0F, baseRecipeIsfet + polarityIsfet - maat);
         return new MeridianBalance(maat, baseRecipeIsfet, polarityIsfet, net, speedMult, kaMult,
-                convergenceSym, pathSym, totalPairs, unmatched, censers);
+                convergenceSym, pathSym, totalPairs, unmatched, censers, electrumPairs);
     }
 
     public static boolean isDarkChain(Chain chain) {
@@ -191,7 +199,7 @@ public record MeridianBalance(
             }
             if (p.grade() == Principle.Grade.EXALTED) {
                 String path = link.principle().getKey() != null ? link.principle().getKey().identifier().getPath() : "";
-                if (path.equals("sinew") || path.equals("brine") || path.equals("veil")) {
+                if (path.equals("marrow") || path.equals("sinew") || path.equals("brine") || path.equals("veil")) {
                     return true;
                 }
             }
@@ -204,6 +212,12 @@ public record MeridianBalance(
             Principle p = link.principle().value();
             if (p.grade() == Principle.Grade.COMPOUND && p.polarity().orElse(null) == Principle.Polarity.LIGHT) {
                 return true;
+            }
+            if (p.grade() == Principle.Grade.EXALTED) {
+                String path = link.principle().getKey() != null ? link.principle().getKey().identifier().getPath() : "";
+                if (path.equals("alabaster") || path.equals("faience") || path.equals("kyphi") || path.equals("stele")) {
+                    return true;
+                }
             }
         }
         return false;

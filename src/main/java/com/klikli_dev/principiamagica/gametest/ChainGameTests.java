@@ -522,11 +522,17 @@ public class ChainGameTests {
         expectLibation(helper, ClayPhialItem.getStored(joinedPhial(helper, silt, p("gleam"), "Gleam after Silt")),
                 lib(500, l("silt"), l("gleam")), "Silt then Gleam");
 
-        // A fifth link and a fourth Silt are refused by the T1 limits
+        // Clay phials follow T3 chain limits (8 links, x8 multiplicity): a fifth link and fourth Silt succeed, while a ninth is blocked.
         ItemStack fourLinks = ClayPhialItem.createFilled(Chain.of(l("silt"), l("ash"), l("loam"), l("shard")), ClayPhialItem.CAPACITY);
-        helper.assertTrue(ClayPhialItem.withAppended(fourLinks, p("gleam")).isEmpty(), "a fifth link is blocked by the limits");
+        helper.assertTrue(ClayPhialItem.withAppended(fourLinks, p("gleam")).isPresent(), "a fifth link is allowed by T3 phial limits");
         ItemStack silt3 = ClayPhialItem.createFilled(Chain.of(l("silt", 3)), ClayPhialItem.CAPACITY);
-        helper.assertTrue(ClayPhialItem.withAppended(silt3, p("silt")).isEmpty(), "a fourth Silt is blocked by the limits");
+        helper.assertTrue(ClayPhialItem.withAppended(silt3, p("silt")).isPresent(), "a fourth Silt is allowed by T3 phial limits");
+        ItemStack eightLinks = ClayPhialItem.createFilled(
+                Chain.of(l("silt"), l("ash"), l("loam"), l("shard"), l("gleam"), l("sap"), l("glaze"), l("kohl")),
+                ClayPhialItem.CAPACITY);
+        helper.assertTrue(ClayPhialItem.withAppended(eightLinks, p("mire")).isEmpty(), "a ninth link is blocked by T3 phial limits");
+        ItemStack silt8 = ClayPhialItem.createFilled(Chain.of(l("silt", 8)), ClayPhialItem.CAPACITY);
+        helper.assertTrue(ClayPhialItem.withAppended(silt8, p("silt")).isEmpty(), "a ninth Silt is blocked by T3 phial limits");
 
         // A phial that holds nothing takes the principle as a fresh phial
         expectLibation(helper, ClayPhialItem.getStored(joinedPhial(helper, new ItemStack(ItemRegistry.CLAY_PHIAL.get()), p("silt"), "empty")),

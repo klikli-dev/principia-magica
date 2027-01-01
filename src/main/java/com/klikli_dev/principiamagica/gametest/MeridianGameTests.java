@@ -5,7 +5,6 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
-import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlockEntity;

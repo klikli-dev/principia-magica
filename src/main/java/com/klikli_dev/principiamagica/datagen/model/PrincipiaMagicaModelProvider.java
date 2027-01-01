@@ -25,6 +25,7 @@ import com.klikli_dev.principiamagica.content.research.desk.DeskPart;
 import com.klikli_dev.principiamagica.content.research.desk.ScribesDeskBlock;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianObeliskBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -170,6 +171,12 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LOTUS_VASE.get(), plainVariant("lotus_vase")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.PAPYRUS_VASE.get(), plainVariant("papyrus_vase")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SEMA_TABLE.get(), plainVariant("sema_table")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LUSTRAL_BASIN.get(), plainVariant("lustral_basin")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.ABZU_BASIN.get(), plainVariant("abzu_basin")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.FERMENTING_VAT.get(), plainVariant("fermenting_vat")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.ALABASTER_AMPHORA.get(), plainVariant("alabaster_amphora")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.ALABASTER_LOTUS_VASE.get(), plainVariant("alabaster_lotus_vase")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.ALABASTER_PAPYRUS_VASE.get(), plainVariant("alabaster_papyrus_vase")));
         scribesDeskBlockState(blockModels, BlockRegistry.SCRIBES_DESK.get());
         itemModels.itemModelOutput.accept(ItemRegistry.SCRIBES_DESK.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("item/scribes_desk")));
 
@@ -223,16 +230,23 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
     }
 
     private static void meridianModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
-        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.MERIDIAN_DAIS.get(), plainVariant("meridian_dais")));
+        MultiPartGenerator dais = MultiPartGenerator.multiPart(BlockRegistry.MERIDIAN_DAIS.get());
+        dais.with(new ConditionBuilder().term(MeridianDaisBlock.GREAT_WORK, false), plainVariant("meridian_dais"));
+        dais.with(new ConditionBuilder().term(MeridianDaisBlock.GREAT_WORK, true), plainVariant("meridian_dais_great_work"));
+        blockModels.blockStateOutput.accept(dais);
         itemModels.itemModelOutput.accept(ItemRegistry.MERIDIAN_DAIS.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/meridian_dais")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.CELESTIAL_COLLECTOR.get(), plainVariant("celestial_collector")));
         itemModels.itemModelOutput.accept(ItemRegistry.CELESTIAL_COLLECTOR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/celestial_collector")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.RELAY_MIRROR.get(), plainVariant("relay_mirror")));
         itemModels.itemModelOutput.accept(ItemRegistry.RELAY_MIRROR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/relay_mirror")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.ELECTRUM_RELAY_MIRROR.get(), plainVariant("electrum_relay_mirror")));
+        itemModels.itemModelOutput.accept(ItemRegistry.ELECTRUM_RELAY_MIRROR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/electrum_relay_mirror")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LENS_STAND.get(), plainVariant("lens_stand")));
         itemModels.itemModelOutput.accept(ItemRegistry.LENS_STAND.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/lens_stand")));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.LIBATION_PRISM.get(), plainVariant("libation_prism")));
         itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_PRISM.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_prism")));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.ELECTRUM_LIBATION_PRISM.get(), plainVariant("electrum_libation_prism")));
+        itemModels.itemModelOutput.accept(ItemRegistry.ELECTRUM_LIBATION_PRISM.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/electrum_libation_prism")));
 
         MultiPartGenerator splitter = MultiPartGenerator.multiPart(BlockRegistry.SPLITTER_PRISM.get());
         splitter.with(new ConditionBuilder().term(SplitterPrismBlock.COMBINER, false), plainVariant("splitter_prism"));
@@ -243,12 +257,26 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         obeliskBlockState(blockModels, itemModels, BlockRegistry.ALABASTER_OBELISK.get(), ItemRegistry.ALABASTER_OBELISK.get(), "alabaster_obelisk");
         obeliskBlockState(blockModels, itemModels, BlockRegistry.BRASS_OBELISK.get(), ItemRegistry.BRASS_OBELISK.get(), "brass_obelisk");
         obeliskBlockState(blockModels, itemModels, BlockRegistry.LAPIS_OBELISK.get(), ItemRegistry.LAPIS_OBELISK.get(), "lapis_obelisk");
+        obeliskBlockState(blockModels, itemModels, BlockRegistry.ELECTRUM_OBELISK.get(), ItemRegistry.ELECTRUM_OBELISK.get(), "electrum_obelisk");
+
+        MultiPartGenerator sunfire = MultiPartGenerator.multiPart(BlockRegistry.SUNFIRE_LAMP.get());
+        sunfire.with(new ConditionBuilder().term(BlockStateProperties.LIT, true), plainVariant("sunfire_lamp"));
+        sunfire.with(new ConditionBuilder().term(BlockStateProperties.LIT, false), plainVariant("sunfire_lamp_off"));
+        blockModels.blockStateOutput.accept(sunfire);
+        itemModels.itemModelOutput.accept(ItemRegistry.SUNFIRE_LAMP.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/sunfire_lamp")));
 
         MultiPartGenerator moonveil = MultiPartGenerator.multiPart(BlockRegistry.MOONVEIL_LAMP.get());
         moonveil.with(new ConditionBuilder().term(BlockStateProperties.LIT, true), plainVariant("moonveil_lamp"));
         moonveil.with(new ConditionBuilder().term(BlockStateProperties.LIT, false), plainVariant("moonveil_lamp_off"));
         blockModels.blockStateOutput.accept(moonveil);
         itemModels.itemModelOutput.accept(ItemRegistry.MOONVEIL_LAMP.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/moonveil_lamp")));
+
+        itemModels.generateFlatItem(ItemRegistry.ELECTRUM_INGOT.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.ELECTRUM_APERTURE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.ELECTRUM_NIB.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.ELECTRUM_STYLUS.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.TABLET_OF_DESTINIES.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ItemRegistry.AEGIS_OF_MAAT.get(), ModelTemplates.FLAT_ITEM);
     }
 
     private static void obeliskBlockState(BlockModelGenerators blockModels, ItemModelGenerators itemModels, Block block, Item item, String name) {

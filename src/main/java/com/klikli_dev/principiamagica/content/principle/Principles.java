@@ -38,7 +38,52 @@ public final class Principles {
             new Union("gleam", "ash", "glaze", "kohl")
     );
 
+    /**
+     * A union of two principles into an exalted principle, formed by one polarity of vessel.
+     */
+    private record ExaltedUnion(String first, String second, Principle.Polarity polarity, String result) {
+    }
+
+    /**
+     * T2 union table: Light exalted (Lustral Basin) and Dark exalted (Abzu Basin). Pair order is irrelevant, see {@link #exaltedUnion}.
+     */
+    private static final List<ExaltedUnion> EXALTED_UNIONS = List.of(
+            new ExaltedUnion("silt", "gleam", Principle.Polarity.LIGHT, "alabaster"),
+            new ExaltedUnion("glaze", "gleam", Principle.Polarity.LIGHT, "faience"),
+            new ExaltedUnion("myrrh", "gleam", Principle.Polarity.LIGHT, "kyphi"),
+            new ExaltedUnion("shard", "silt", Principle.Polarity.LIGHT, "stele"),
+            new ExaltedUnion("sap", "ash", Principle.Polarity.DARK, "marrow"),
+            new ExaltedUnion("unguent", "sap", Principle.Polarity.DARK, "sinew"),
+            new ExaltedUnion("bitumen", "ash", Principle.Polarity.DARK, "brine"),
+            new ExaltedUnion("kohl", "ash", Principle.Polarity.DARK, "veil")
+    );
+
     private Principles() {
+    }
+
+    /**
+     * Unions two principles into an exalted principle of the given polarity, see the T2 union table. The reconciliations (opposed
+     * primals into Alabaster and Marrow) and the compound + primal unions are both in the table.
+     *
+     * @return the exalted principle, or empty if the pair has no exalted union with the polarity.
+     */
+    public static Optional<Holder<Principle>> exaltedUnion(Holder<Principle> a, Holder<Principle> b, Principle.Polarity polarity) {
+        Optional<Identifier> idA = idOf(a);
+        Optional<Identifier> idB = idOf(b);
+        if (idA.isEmpty() || idB.isEmpty()) {
+            return Optional.empty();
+        }
+        for (ExaltedUnion union : EXALTED_UNIONS) {
+            if (union.polarity != polarity) {
+                continue;
+            }
+            boolean matches = (isBuiltIn(union.first, idA.get()) && isBuiltIn(union.second, idB.get()))
+                    || (isBuiltIn(union.first, idB.get()) && isBuiltIn(union.second, idA.get()));
+            if (matches) {
+                return lookup(union.result);
+            }
+        }
+        return Optional.empty();
     }
 
     /**

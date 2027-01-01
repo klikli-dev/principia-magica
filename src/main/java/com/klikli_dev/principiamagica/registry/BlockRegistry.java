@@ -14,7 +14,14 @@ import com.klikli_dev.principiamagica.content.libation.slab.LibationSlabBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlock;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlock;
+import com.klikli_dev.principiamagica.content.chain.VesselLimits;
+import com.klikli_dev.principiamagica.content.libation.vessel.AbzuBasinBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.AlabasterAmphoraBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.AlabasterLotusVaseBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.AlabasterPapyrusVaseBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.FermentingVatBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.LotusVaseBlock;
+import com.klikli_dev.principiamagica.content.libation.vessel.LustralBasinBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.PapyrusVaseBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
@@ -49,6 +56,7 @@ import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianObeliskBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.MoonveilLampBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.SunfireLampBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.RelayMirrorBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlock;
 import net.minecraft.world.level.block.Block;
@@ -356,6 +364,48 @@ public class BlockRegistry {
                     .sound(SoundType.DECORATED_POT)
                     .noOcclusion());
 
+    public static final DeferredBlock<LustralBasinBlock> LUSTRAL_BASIN = BLOCKS.registerBlock("lustral_basin", LustralBasinBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<AbzuBasinBlock> ABZU_BASIN = BLOCKS.registerBlock("abzu_basin", AbzuBasinBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<FermentingVatBlock> FERMENTING_VAT = BLOCKS.registerBlock("fermenting_vat", FermentingVatBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_BROWN)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
+
+    public static final DeferredBlock<AlabasterAmphoraBlock> ALABASTER_AMPHORA = BLOCKS.registerBlock("alabaster_amphora", AlabasterAmphoraBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<AlabasterLotusVaseBlock> ALABASTER_LOTUS_VASE = BLOCKS.registerBlock("alabaster_lotus_vase", AlabasterLotusVaseBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
+    public static final DeferredBlock<AlabasterPapyrusVaseBlock> ALABASTER_PAPYRUS_VASE = BLOCKS.registerBlock("alabaster_papyrus_vase", AlabasterPapyrusVaseBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(HARDNESS, 6.0F)
+                    .sound(SoundType.STONE)
+                    .noOcclusion());
+
     public static final DeferredBlock<SemaTableBlock> SEMA_TABLE = BLOCKS.registerBlock("sema_table", SemaTableBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.SAND)
@@ -462,6 +512,14 @@ public class BlockRegistry {
                     .sound(SoundType.STONE)
                     .noOcclusion());
 
+    public static final DeferredBlock<RelayMirrorBlock> ELECTRUM_RELAY_MIRROR = BLOCKS.registerBlock("electrum_relay_mirror",
+            props -> new RelayMirrorBlock(props, 0.01F, 0.02F, true),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(1.5F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion());
+
     public static final DeferredBlock<LensStandBlock> LENS_STAND = BLOCKS.registerBlock("lens_stand", LensStandBlock::new,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.SAND)
@@ -473,6 +531,14 @@ public class BlockRegistry {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ)
                     .strength(1.5F, 6.0F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion());
+
+    public static final DeferredBlock<LibationPrismBlock> ELECTRUM_LIBATION_PRISM = BLOCKS.registerBlock("electrum_libation_prism",
+            props -> new LibationPrismBlock(props, VesselLimits.T3, true),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(1.8F, 6.0F)
                     .sound(SoundType.GLASS)
                     .noOcclusion());
 
@@ -503,6 +569,21 @@ public class BlockRegistry {
                     .mapColor(MapColor.LAPIS)
                     .strength(1.8F, 6.0F)
                     .sound(SoundType.STONE));
+
+    public static final DeferredBlock<MeridianObeliskBlock> ELECTRUM_OBELISK = BLOCKS.registerBlock("electrum_obelisk",
+            props -> new MeridianObeliskBlock(props, MeridianObeliskBlock.Kind.ELECTRUM),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(2.2F, 6.0F)
+                    .sound(SoundType.METAL));
+
+    public static final DeferredBlock<SunfireLampBlock> SUNFIRE_LAMP = BLOCKS.registerBlock("sunfire_lamp", SunfireLampBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SAND)
+                    .strength(1.0F, 4.2F)
+                    .sound(SoundType.GLASS)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? SunfireLampBlock.LIGHT_LEVEL : 0));
 
     public static final DeferredBlock<MoonveilLampBlock> MOONVEIL_LAMP = BLOCKS.registerBlock("moonveil_lamp", MoonveilLampBlock::new,
             () -> BlockBehaviour.Properties.of()

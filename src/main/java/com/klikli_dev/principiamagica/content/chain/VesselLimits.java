@@ -37,9 +37,10 @@ public record VesselLimits(int maxLinks, int maxMultiplicity, int maxVolume) {
     public static final VesselLimits VASE = new VesselLimits(4, 3, 1000);
 
     /**
-     * The limits of the output of the Sema Table: the chain limits, five measures of volume.
+     * The limits of the output of the Sema Table: no chain limits of its own, five measures of volume. The vessels it is fed from and
+     * drained into enforce the limits of their tier.
      */
-    public static final VesselLimits SEMA_OUTPUT = new VesselLimits(4, 3, 500);
+    public static final VesselLimits SEMA_OUTPUT = new VesselLimits(Integer.MAX_VALUE, Integer.MAX_VALUE, 500);
 
     /**
      * @return the reason the libation exceeds these limits, or empty if it is within them. Empty libations always fit.

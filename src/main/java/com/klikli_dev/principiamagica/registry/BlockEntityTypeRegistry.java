@@ -19,7 +19,10 @@ import com.klikli_dev.principiamagica.content.libation.spout.LibationSpoutBlockE
 import com.klikli_dev.principiamagica.content.libation.spout.VesselTapBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.sema.SemaTableBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.BeamVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.FermentingVatBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.optics.SkyLightKind;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardBlockEntity;
 import com.klikli_dev.principiamagica.content.golem.workshop.shelf.TabletShelfBlockEntity;
@@ -36,6 +39,7 @@ import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlockE
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.RelayMirrorBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.SunfireLampBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -157,6 +161,30 @@ public class BlockEntityTypeRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> SEMA_TABLE = BLOCK_ENTITY_TYPES.register("sema_table",
             () -> new BlockEntityType<VesselBlockEntity>((pos, state) -> new SemaTableBlockEntity(pos, state), BlockRegistry.SEMA_TABLE.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BeamVesselBlockEntity>> LUSTRAL_BASIN = BLOCK_ENTITY_TYPES.register("lustral_basin",
+            () -> new BlockEntityType<>((pos, state) -> new BeamVesselBlockEntity(BlockEntityTypeRegistry.LUSTRAL_BASIN.get(), pos, state,
+                    VesselProperties.LUSTRAL_BASIN, SkyLightKind.SOLAR), BlockRegistry.LUSTRAL_BASIN.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BeamVesselBlockEntity>> ABZU_BASIN = BLOCK_ENTITY_TYPES.register("abzu_basin",
+            () -> new BlockEntityType<>((pos, state) -> new BeamVesselBlockEntity(BlockEntityTypeRegistry.ABZU_BASIN.get(), pos, state,
+                    VesselProperties.ABZU_BASIN, SkyLightKind.LUNAR), BlockRegistry.ABZU_BASIN.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FermentingVatBlockEntity>> FERMENTING_VAT = BLOCK_ENTITY_TYPES.register("fermenting_vat",
+            () -> new BlockEntityType<>((pos, state) -> new FermentingVatBlockEntity(BlockEntityTypeRegistry.FERMENTING_VAT.get(), pos, state,
+                    VesselProperties.FERMENTING_VAT), BlockRegistry.FERMENTING_VAT.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> ALABASTER_AMPHORA = BLOCK_ENTITY_TYPES.register("alabaster_amphora",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.ALABASTER_AMPHORA.get(), pos, state,
+                    VesselProperties.ALABASTER_AMPHORA), BlockRegistry.ALABASTER_AMPHORA.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> ALABASTER_LOTUS_VASE = BLOCK_ENTITY_TYPES.register("alabaster_lotus_vase",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.ALABASTER_LOTUS_VASE.get(), pos, state,
+                    VesselProperties.ALABASTER_LOTUS_VASE), BlockRegistry.ALABASTER_LOTUS_VASE.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> ALABASTER_PAPYRUS_VASE = BLOCK_ENTITY_TYPES.register("alabaster_papyrus_vase",
+            () -> new BlockEntityType<>((pos, state) -> new VesselBlockEntity(BlockEntityTypeRegistry.ALABASTER_PAPYRUS_VASE.get(), pos, state,
+                    VesselProperties.ALABASTER_PAPYRUS_VASE), BlockRegistry.ALABASTER_PAPYRUS_VASE.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SealBlockEntity>> SEAL = BLOCK_ENTITY_TYPES.register("seal",
             () -> new BlockEntityType<>(SealBlockEntity::new, BlockRegistry.CLAY_SEAL.get(), BlockRegistry.CLAY_ATTRIBUTE_SEAL.get()));
 
@@ -165,6 +193,9 @@ public class BlockEntityTypeRegistry {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GlazedLampBlockEntity>> GLAZED_LAMP = BLOCK_ENTITY_TYPES.register("glazed_lamp",
             () -> new BlockEntityType<>(GlazedLampBlockEntity::new, BlockRegistry.GLAZED_LAMP.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SunfireLampBlockEntity>> SUNFIRE_LAMP = BLOCK_ENTITY_TYPES.register("sunfire_lamp",
+            () -> new BlockEntityType<>(SunfireLampBlockEntity::new, BlockRegistry.SUNFIRE_LAMP.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CenserBlockEntity>> CENSER = BLOCK_ENTITY_TYPES.register("censer",
             () -> new BlockEntityType<>(CenserBlockEntity::new, BlockRegistry.CENSER.get()));
@@ -182,13 +213,13 @@ public class BlockEntityTypeRegistry {
             () -> new BlockEntityType<>(CelestialCollectorBlockEntity::new, BlockRegistry.CELESTIAL_COLLECTOR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RelayMirrorBlockEntity>> RELAY_MIRROR = BLOCK_ENTITY_TYPES.register("relay_mirror",
-            () -> new BlockEntityType<>(RelayMirrorBlockEntity::new, BlockRegistry.RELAY_MIRROR.get()));
+            () -> new BlockEntityType<>(RelayMirrorBlockEntity::new, BlockRegistry.RELAY_MIRROR.get(), BlockRegistry.ELECTRUM_RELAY_MIRROR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LensStandBlockEntity>> LENS_STAND = BLOCK_ENTITY_TYPES.register("lens_stand",
             () -> new BlockEntityType<>(LensStandBlockEntity::new, BlockRegistry.LENS_STAND.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LibationPrismBlockEntity>> LIBATION_PRISM = BLOCK_ENTITY_TYPES.register("libation_prism",
-            () -> new BlockEntityType<>(LibationPrismBlockEntity::new, BlockRegistry.LIBATION_PRISM.get()));
+            () -> new BlockEntityType<>(LibationPrismBlockEntity::new, BlockRegistry.LIBATION_PRISM.get(), BlockRegistry.ELECTRUM_LIBATION_PRISM.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SplitterPrismBlockEntity>> SPLITTER_PRISM = BLOCK_ENTITY_TYPES.register("splitter_prism",
             () -> new BlockEntityType<>(SplitterPrismBlockEntity::new, BlockRegistry.SPLITTER_PRISM.get()));

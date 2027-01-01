@@ -119,10 +119,10 @@ public class SemaTableBlockEntity extends VesselBlockEntity {
                 continue;
             }
             BlockEntityType<?> type = vase.getType();
-            if (type == BlockEntityTypeRegistry.LOTUS_VASE.get()) {
+            if (isLotusVase(type)) {
                 base = vase;
                 bases++;
-            } else if (type == BlockEntityTypeRegistry.PAPYRUS_VASE.get()) {
+            } else if (isPapyrusVase(type)) {
                 addition = vase;
                 additions++;
             }
@@ -139,6 +139,16 @@ public class SemaTableBlockEntity extends VesselBlockEntity {
             invalid = Reason.TOO_MANY_ADDITION_VASES;
         }
         return new Vases(base, addition, invalid);
+    }
+
+    private static boolean isLotusVase(BlockEntityType<?> type) {
+        return type == BlockEntityTypeRegistry.LOTUS_VASE.get()
+                || type == BlockEntityTypeRegistry.ALABASTER_LOTUS_VASE.get();
+    }
+
+    private static boolean isPapyrusVase(BlockEntityType<?> type) {
+        return type == BlockEntityTypeRegistry.PAPYRUS_VASE.get()
+                || type == BlockEntityTypeRegistry.ALABASTER_PAPYRUS_VASE.get();
     }
 
     /**
@@ -159,7 +169,7 @@ public class SemaTableBlockEntity extends VesselBlockEntity {
             return new Plan(vases, base, addition, Libation.EMPTY, Reason.NO_MEASURE);
         }
 
-        Outcome<Settling.Settled> joined = Settling.combine(base.portion(Libation.MEASURE), addition.portion(Libation.MEASURE), VesselLimits.T1);
+        Outcome<Settling.Settled> joined = Settling.combine(base.portion(Libation.MEASURE), addition.portion(Libation.MEASURE), this.libationTank().limits());
         return switch (joined) {
             case Outcome.Blocked<Settling.Settled> blocked -> new Plan(vases, base, addition, Libation.EMPTY, blocked.reason());
             case Outcome.Ok<Settling.Settled> ok -> withOutput(vases, base, addition, ok.value().libation());

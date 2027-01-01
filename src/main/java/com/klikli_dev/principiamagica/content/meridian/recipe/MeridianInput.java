@@ -11,7 +11,11 @@ import net.minecraft.world.item.crafting.RecipeInput;
 /**
  * Input context for matching a {@link MeridianRecipe} against the centerpiece item and live optical network.
  */
-public record MeridianInput(ItemStack centerpiece, OpticalNetwork network) implements RecipeInput {
+public record MeridianInput(ItemStack centerpiece, OpticalNetwork network, boolean greatWork, int electrumObeliskPairs) implements RecipeInput {
+
+    public MeridianInput(ItemStack centerpiece, OpticalNetwork network) {
+        this(centerpiece, network, false, 0);
+    }
 
     @Override
     public ItemStack getItem(int index) {

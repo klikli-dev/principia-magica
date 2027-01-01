@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:khemia",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/khemia_fermenting_vat",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.khemia.fermenting_vat.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.khemia.fermenting_vat.description",
+  "icon": {
+    "id": "principiamagica:fermenting_vat"
+  },
+  "id": "principiamagica:khemia/fermenting_vat",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.khemia.fermenting_vat.name",
+  "parents": [
+    {
+      "entry": "principiamagica:khemia/steeping_jar"
+    }
+  ],
+  "sort_number": 28,
+  "x": -2,
+  "y": 10
+}

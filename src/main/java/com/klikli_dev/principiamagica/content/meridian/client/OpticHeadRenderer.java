@@ -42,6 +42,7 @@ import org.jspecify.annotations.Nullable;
 public class OpticHeadRenderer<T extends BlockEntity & OpticNode> implements BlockEntityRenderer<T, OpticHeadRenderer.State> {
 
     private static final int BRASS_COLOR = 0xA08347;
+    private static final int ELECTRUM_COLOR = 0xF2E08A;
     private static final int LOCKED_COLOR = 0x59A69A;
     private static final int SLIPPED_COLOR = 0xE05A3A;
     /**
@@ -93,6 +94,8 @@ public class OpticHeadRenderer<T extends BlockEntity & OpticNode> implements Blo
         BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
         state.aim = be.aim();
         state.slipped = be.isSlipped();
+        state.electrum = (be instanceof RelayMirrorBlockEntity mirror && mirror.isElectrum())
+                || (be instanceof LibationPrismBlockEntity prism && prism.isElectrum());
         long gameTime = be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
         state.time = gameTime + partialTicks;
         state.cameraRelative = cameraPosition.subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
@@ -103,7 +106,8 @@ public class OpticHeadRenderer<T extends BlockEntity & OpticNode> implements Blo
         } else if (be instanceof LibationPrismBlockEntity prism) {
             float vol = prism.getDisplayedVolume(gameTime, partialTicks);
             state.liquid.lightCoords = state.lightCoords;
-            LiquidRenderer.extract(state.liquid, PRISM_AREA, vol, ChainColors.colorAt(prism.getLibation().chain(), gameTime, partialTicks));
+            LiquidArea area = new LiquidArea(4.25F, 11.75F, 4.25F, 11.75F, 3.0F, 12.5F, prism.libationTank().capacity());
+            LiquidRenderer.extract(state.liquid, area, vol, ChainColors.colorAt(prism.getLibation().chain(), gameTime, partialTicks));
         }
     }
 
@@ -114,7 +118,8 @@ public class OpticHeadRenderer<T extends BlockEntity & OpticNode> implements Blo
             LiquidRenderer.submitVolume(state.liquid, poseStack, submitNodeCollector, this.sprites);
         }
 
-        int rgb = state.slipped ? SLIPPED_COLOR : (state.aim.locked() ? LOCKED_COLOR : BRASS_COLOR);
+        int baseColor = state.electrum ? ELECTRUM_COLOR : BRASS_COLOR;
+        int rgb = state.slipped ? SLIPPED_COLOR : (state.aim.locked() ? LOCKED_COLOR : baseColor);
         float alpha = state.slipped ? (0.55F + 0.35F * Mth.sin(state.time * 0.35F)) : 0.72F;
 
         // Floating reagent item inside the Lens Stand ring
@@ -144,6 +149,7 @@ public class OpticHeadRenderer<T extends BlockEntity & OpticNode> implements Blo
         public final LiquidRenderState liquid = new LiquidRenderState();
         public OpticAim aim = OpticAim.DEFAULT;
         public boolean slipped;
+        public boolean electrum;
         public float time;
         public Vec3 cameraRelative = Vec3.ZERO;
     }

@@ -1,0 +1,195 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/meridian_obelisk_electrum",
+    "plinth": "principiamagica:block/meridian_obelisk_plinth",
+    "basalt": "principiamagica:block/meridian_basalt",
+    "end": "principiamagica:block/meridian_obelisk_electrum_end",
+    "all": "principiamagica:block/meridian_obelisk_electrum",
+    "side": "principiamagica:block/meridian_obelisk_electrum",
+    "top": "principiamagica:block/meridian_obelisk_electrum_end"
+  },
+  "elements": [
+    {
+      "name": "plinth",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#plinth"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#plinth"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#plinth"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#plinth"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basalt"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#basalt",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "step",
+      "from": [
+        1,
+        4,
+        1
+      ],
+      "to": [
+        15,
+        7,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            4,
+            15,
+            7
+          ],
+          "texture": "#plinth"
+        },
+        "east": {
+          "uv": [
+            1,
+            4,
+            15,
+            7
+          ],
+          "texture": "#plinth"
+        },
+        "south": {
+          "uv": [
+            1,
+            4,
+            15,
+            7
+          ],
+          "texture": "#plinth"
+        },
+        "west": {
+          "uv": [
+            1,
+            4,
+            15,
+            7
+          ],
+          "texture": "#plinth"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#basalt"
+        }
+      }
+    },
+    {
+      "name": "shaft",
+      "from": [
+        2,
+        7,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            0,
+            14,
+            9
+          ],
+          "texture": "#end"
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            14,
+            9
+          ],
+          "texture": "#end"
+        },
+        "south": {
+          "uv": [
+            2,
+            0,
+            14,
+            9
+          ],
+          "texture": "#end"
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            14,
+            9
+          ],
+          "texture": "#end"
+        }
+      }
+    }
+  ]
+}

@@ -1,18 +1,9 @@
 {
   "type": "principiamagica:meridian",
   "base_isfet": 4,
-  "centerpiece": "principiamagica:glazed_lamp",
-  "centerpiece_patch": {
-    "principiamagica:imbuement": {
-      "links": [
-        {
-          "principle": "principiamagica:faience"
-        },
-        {
-          "principle": "principiamagica:ash"
-        }
-      ]
-    }
+  "centerpiece": "principiamagica:clay_lamp",
+  "result": {
+    "id": "principiamagica:sunfire_lamp"
   },
   "sky": "solar_only",
   "step_time": 120,

@@ -1,0 +1,26 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 1,
+  "centerpiece": "principiamagica:papyrus_vase",
+  "result": {
+    "id": "principiamagica:alabaster_papyrus_vase"
+  },
+  "step_time": 80,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "items": [
+        "minecraft:quartz",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 100
+    }
+  ]
+}

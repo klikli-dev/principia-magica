@@ -212,9 +212,15 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         registerVessel(event, BlockEntityTypeRegistry.LOTUS_VASE.get());
         registerVessel(event, BlockEntityTypeRegistry.PAPYRUS_VASE.get());
         registerVessel(event, BlockEntityTypeRegistry.SEMA_TABLE.get());
+        registerVessel(event, BlockEntityTypeRegistry.LUSTRAL_BASIN.get());
+        registerVessel(event, BlockEntityTypeRegistry.ABZU_BASIN.get());
+        registerVessel(event, BlockEntityTypeRegistry.FERMENTING_VAT.get());
+        registerVessel(event, BlockEntityTypeRegistry.ALABASTER_AMPHORA.get());
+        registerVessel(event, BlockEntityTypeRegistry.ALABASTER_LOTUS_VASE.get());
+        registerVessel(event, BlockEntityTypeRegistry.ALABASTER_PAPYRUS_VASE.get());
     }
 
-    private static void registerVessel(RegisterCapabilitiesEvent event, BlockEntityType<VesselBlockEntity> type) {
+    private static void registerVessel(RegisterCapabilitiesEvent event, BlockEntityType<? extends VesselBlockEntity> type) {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, type, (vessel, side) -> vessel.libationTank());
     }
 
@@ -300,20 +306,59 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         }
 
         int time = passTime(input.volume(), this.vessel.timeFactor());
+        float rate = this.passRate();
+        if (rate <= 0.0F) {
+            // The rate paused the pass and set the reason it waits
+            return;
+        }
+        this.setBlocked(null);
+        this.pass.advance(rate, time, this::completePass);
+    }
+
+    /**
+     * The rate at which the pass advances right now, per tick. A rate of zero or less means the pass waits: the implementation then pauses
+     * the pass and sets the reason, see {@link #pausePass}. The default follows the light above a light driven vessel, and the kiln boost.
+     *
+     * @return the rate of the pass.
+     */
+    protected float passRate() {
         if (this.vessel.lightDriven()) {
             int light = this.light();
             if (light < VesselProperties.MIN_LIGHT) {
-                this.pass.pause();
-                this.setBlocked(Outcome.Reason.TOO_DARK);
-                return;
+                this.pausePass(Outcome.Reason.TOO_DARK);
+                return 0.0F;
             }
-            this.setBlocked(null);
-            this.pass.advance(light / (float) VesselProperties.FULL_LIGHT * this.kiln.multiplier(this.level, this.worldPosition), time, this::completePass);
-            return;
+            return light / (float) VesselProperties.FULL_LIGHT * this.kilnMultiplier();
         }
+        return this.kilnMultiplier();
+    }
 
-        this.setBlocked(null);
-        this.pass.advance(this.kiln.multiplier(this.level, this.worldPosition), time, this::completePass);
+    /**
+     * @return the speed multiplier of the Ash lamps nearby, see {@link KilnBoost}.
+     */
+    protected float kilnMultiplier() {
+        return this.kiln.multiplier(this.level, this.worldPosition);
+    }
+
+    /**
+     * Pauses the pass with its progress kept, and says why it waits.
+     */
+    protected void pausePass(Outcome.Reason reason) {
+        this.pass.pause();
+        this.setBlocked(reason);
+    }
+
+    /**
+     * @return true while a pass runs on contents that are not processed yet.
+     */
+    protected boolean isPassActive() {
+        return this.pass.progress() > 0.0F && !this.processed;
+    }
+
+    /**
+     * Called when a pass completed, with the libation that the vessel now holds. Does nothing by default.
+     */
+    protected void onPassCompleted(Libation result) {
     }
 
     /**
@@ -329,6 +374,7 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
         this.processed = true;
         this.level.playSound(null, this.worldPosition, SoundRegistry.VESSEL_CURE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         this.sync.syncNow();
+        this.onPassCompleted(ok.value().main());
     }
 
     /**
@@ -362,6 +408,9 @@ public class VesselBlockEntity extends LibationBlockEntity implements LibationCo
             case NONE -> new Outcome.Blocked<PassResult>(Outcome.Reason.EMPTY);
             case UNION_LIGHT -> single(Operations.union(input, Principle.Polarity.LIGHT, limits));
             case UNION_DARK -> single(Operations.union(input, Principle.Polarity.DARK, limits));
+            case EXALTED_UNION_LIGHT -> single(Operations.exaltedUnion(input, Principle.Polarity.LIGHT, limits));
+            case EXALTED_UNION_DARK -> single(Operations.exaltedUnion(input, Principle.Polarity.DARK, limits));
+            case FERMENTATION -> single(Operations.ferment(input, limits));
             case DISTILLATION -> single(Operations.distill(input, limits));
             case PURIFICATION -> split(Operations.purify(input, limits));
         };

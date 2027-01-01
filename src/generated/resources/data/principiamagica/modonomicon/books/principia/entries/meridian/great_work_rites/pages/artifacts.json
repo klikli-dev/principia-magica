@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "artifacts",
+  "show_title_separator": true,
+  "sort_number": 2,
+  "text": "book.principiamagica.principia.meridian.great_work_rites.artifacts.text",
+  "title": "book.principiamagica.principia.meridian.great_work_rites.artifacts.title"
+}

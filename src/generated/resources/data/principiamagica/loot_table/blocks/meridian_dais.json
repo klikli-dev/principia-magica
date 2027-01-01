@@ -3,15 +3,29 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "principiamagica:meridian_dais"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
       "conditions": [
         {
-          "condition": "minecraft:survives_explosion"
+          "block": "principiamagica:meridian_dais",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "great_work": "true"
+          }
         }
       ],
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "principiamagica:meridian_dais"
+          "name": "principiamagica:electrum_aperture"
         }
       ],
       "rolls": 1.0

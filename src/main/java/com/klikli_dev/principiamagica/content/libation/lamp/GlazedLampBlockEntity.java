@@ -6,8 +6,6 @@ package com.klikli_dev.principiamagica.content.libation.lamp;
 
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.ImbuementStrength;
-import com.klikli_dev.principiamagica.content.chain.Link;
-import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
@@ -31,15 +29,9 @@ import java.util.List;
  * <ul>
  *     <li>Gleam repels hostile mobs, see {@link GleamRepulsion}: {@link #repelRange} blocks with one Gleam, more with two.</li>
  *     <li>Ash is a kiln light: it speeds up the timed alchemy nearby, see {@link KilnBoost}.</li>
- *     <li>A lamp with an Exalted principle (tier 2) and Ash also burns the undead nearby, see {@link LampSunlight}.</li>
  * </ul>
  */
 public class GlazedLampBlockEntity extends LibationBlockEntity {
-
-    /**
-     * Ticks between two scans for undead, see {@link LampSunlight}. The scan is a box search for mobs, so it does not run every tick.
-     */
-    public static final int BURN_INTERVAL = 10;
 
     private Imbuement imbuement = new Imbuement(List.of());
 
@@ -88,36 +80,6 @@ public class GlazedLampBlockEntity extends LibationBlockEntity {
     }
 
     /**
-     * A tier 2 lamp is one whose extra principles contain an Exalted principle. Tier 2 is not made by any recipe yet, so only an
-     * imbuement set by command or datapack reaches it.
-     *
-     * @return true if an extra principle of the lamp is Exalted.
-     */
-    public boolean isTier2() {
-        return isTier2(this.imbuement);
-    }
-
-    /**
-     * @param imbuement the extra principles of a lamp.
-     * @return true if an extra principle of the imbuement is Exalted, see {@link #isTier2()}.
-     */
-    public static boolean isTier2(Imbuement imbuement) {
-        for (Link link : imbuement.links()) {
-            if (link.principle().value().grade() == Principle.Grade.EXALTED) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * @return true if the lit lamp burns the undead in range, like daylight: a tier 2 lamp with Ash.
-     */
-    public boolean burnsUndead() {
-        return this.isTier2() && this.ashStrength() > 0;
-    }
-
-    /**
      * The server tick of the lamp. Nothing runs unless the lamp is lit, so an unlit lamp keeps no effect.
      */
     public static void tick(Level level, BlockPos pos, BlockState state, GlazedLampBlockEntity lamp) {
@@ -127,9 +89,6 @@ public class GlazedLampBlockEntity extends LibationBlockEntity {
         int range = lamp.repelRange();
         if (range > 0) {
             GleamRepulsion.push(level, pos, range);
-        }
-        if (lamp.burnsUndead() && Math.floorMod(level.getGameTime() + pos.asLong(), BURN_INTERVAL) == 0) {
-            LampSunlight.burn(level, pos, BURN_INTERVAL);
         }
     }
 

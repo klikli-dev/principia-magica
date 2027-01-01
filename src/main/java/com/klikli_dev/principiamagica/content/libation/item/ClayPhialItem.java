@@ -110,12 +110,12 @@ public class ClayPhialItem extends Item {
      *
      * @param phial     the phial to join onto. A phial that holds nothing takes the principle as a fresh phial.
      * @param principle the principle to join.
-     * @return the phial holding the joined libation. Empty if the join exceeds the limits of {@link VesselLimits#T1}.
+     * @return the phial holding the joined libation. Empty if the join exceeds the limits of {@link VesselLimits#T3}.
      */
     public static Optional<ItemStack> withAppended(ItemStack phial, Holder<Principle> principle) {
         Libation base = getStored(phial).portion(CAPACITY);
         Libation addition = Libation.ofVolume(Chain.of(new Link(principle, 1)), CAPACITY);
-        return switch (Settling.combine(base, addition, VesselLimits.T1)) {
+        return switch (Settling.combine(base, addition, VesselLimits.T3)) {
             case Outcome.Blocked<Settling.Settled> blocked -> Optional.empty();
             case Outcome.Ok<Settling.Settled> ok -> Optional.of(ofLibation(ok.value().libation()));
         };

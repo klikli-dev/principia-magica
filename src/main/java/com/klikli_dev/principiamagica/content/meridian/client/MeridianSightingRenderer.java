@@ -5,12 +5,12 @@
 package com.klikli_dev.principiamagica.content.meridian.client;
 
 import com.klikli_dev.principiamagica.content.golem.client.render.workplace.WorkplaceGeometry;
+import com.klikli_dev.principiamagica.content.golem.item.StylusItem;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticAim;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticNode;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticalTrace;
 import com.klikli_dev.principiamagica.content.sight.ClientSight;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
-import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -125,10 +125,10 @@ public final class MeridianSightingRenderer {
     }
 
     private static @Nullable ItemStack heldStylus(LocalPlayer player) {
-        if (player.getMainHandItem().is(ItemRegistry.COPPER_STYLUS.get())) {
+        if (player.getMainHandItem().getItem() instanceof StylusItem) {
             return player.getMainHandItem();
         }
-        if (player.getOffhandItem().is(ItemRegistry.COPPER_STYLUS.get())) {
+        if (player.getOffhandItem().getItem() instanceof StylusItem) {
             return player.getOffhandItem();
         }
         return null;

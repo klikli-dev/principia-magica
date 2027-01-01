@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -31,6 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 public class MeridianDaisBlock extends BaseEntityBlock {
     public static final MapCodec<MeridianDaisBlock> CODEC = simpleCodec(MeridianDaisBlock::new);
+    public static final BooleanProperty GREAT_WORK = BooleanProperty.create("great_work");
     private static final VoxelShape SHAPE = Shapes.or(
             Block.box(0, 0, 0, 16, 2, 16),
             Block.box(1, 2, 1, 15, 4, 15),
@@ -40,6 +43,12 @@ public class MeridianDaisBlock extends BaseEntityBlock {
 
     public MeridianDaisBlock(BlockBehaviour.Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(GREAT_WORK, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(GREAT_WORK);
     }
 
     @Override

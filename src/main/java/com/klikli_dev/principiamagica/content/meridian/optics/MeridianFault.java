@@ -15,7 +15,9 @@ import net.minecraft.util.StringRepresentable;
 public enum MeridianFault implements StringRepresentable {
     TOO_CLOSE("too_close"),
     NOT_BENT_AFTER_INGREDIENT("not_bent_after_ingredient"),
-    EACH_PHASE_NEEDS_OWN_RAY("each_phase_needs_own_ray");
+    EACH_PHASE_NEEDS_OWN_RAY("each_phase_needs_own_ray"),
+    REQUIRES_ELECTRUM_APERTURE("requires_electrum_aperture"),
+    REQUIRES_ELECTRUM_OBELISKS("requires_electrum_obelisk_pairs");
 
     public static final Codec<MeridianFault> CODEC = StringRepresentable.fromEnum(MeridianFault::values);
 

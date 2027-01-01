@@ -27,6 +27,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
+import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlock;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 
 import java.util.List;
 import java.util.Set;
@@ -75,6 +77,12 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.add(BlockRegistry.LOTUS_VASE.get(), this.createLibationContainerTable(BlockRegistry.LOTUS_VASE.get()));
         this.add(BlockRegistry.PAPYRUS_VASE.get(), this.createLibationContainerTable(BlockRegistry.PAPYRUS_VASE.get()));
         this.add(BlockRegistry.SEMA_TABLE.get(), this.createLibationContainerTable(BlockRegistry.SEMA_TABLE.get()));
+        this.add(BlockRegistry.LUSTRAL_BASIN.get(), this.createLibationContainerTable(BlockRegistry.LUSTRAL_BASIN.get()));
+        this.add(BlockRegistry.ABZU_BASIN.get(), this.createLibationContainerTable(BlockRegistry.ABZU_BASIN.get()));
+        this.add(BlockRegistry.FERMENTING_VAT.get(), this.createLibationContainerTable(BlockRegistry.FERMENTING_VAT.get()));
+        this.add(BlockRegistry.ALABASTER_AMPHORA.get(), this.createLibationContainerTable(BlockRegistry.ALABASTER_AMPHORA.get()));
+        this.add(BlockRegistry.ALABASTER_LOTUS_VASE.get(), this.createLibationContainerTable(BlockRegistry.ALABASTER_LOTUS_VASE.get()));
+        this.add(BlockRegistry.ALABASTER_PAPYRUS_VASE.get(), this.createLibationContainerTable(BlockRegistry.ALABASTER_PAPYRUS_VASE.get()));
         this.add(BlockRegistry.LIBATION_CHANNEL.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_CHANNEL.get()));
         this.dropSelf(BlockRegistry.LIBATION_RISER.get());
         this.add(BlockRegistry.LIBATION_LIFT.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_LIFT.get()));
@@ -85,16 +93,36 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.BLACK_EARTH.get());
         this.add(BlockRegistry.BLACK_EARTH_FARMLAND.get(), this.createFarmlandTable());
         this.dropSelf(BlockRegistry.BRASS_BLOCK.get());
-        this.dropSelf(BlockRegistry.MERIDIAN_DAIS.get());
+        this.add(BlockRegistry.MERIDIAN_DAIS.get(), this.createMeridianDaisTable());
         this.dropSelf(BlockRegistry.CELESTIAL_COLLECTOR.get());
         this.dropSelf(BlockRegistry.RELAY_MIRROR.get());
+        this.dropSelf(BlockRegistry.ELECTRUM_RELAY_MIRROR.get());
         this.dropSelf(BlockRegistry.LENS_STAND.get());
         this.add(BlockRegistry.LIBATION_PRISM.get(), this.createLibationContainerTable(BlockRegistry.LIBATION_PRISM.get()));
+        this.add(BlockRegistry.ELECTRUM_LIBATION_PRISM.get(), this.createLibationContainerTable(BlockRegistry.ELECTRUM_LIBATION_PRISM.get()));
         this.dropSelf(BlockRegistry.SPLITTER_PRISM.get());
         this.dropSelf(BlockRegistry.ALABASTER_OBELISK.get());
         this.dropSelf(BlockRegistry.BRASS_OBELISK.get());
         this.dropSelf(BlockRegistry.LAPIS_OBELISK.get());
+        this.dropSelf(BlockRegistry.ELECTRUM_OBELISK.get());
+        this.dropSelf(BlockRegistry.SUNFIRE_LAMP.get());
         this.dropSelf(BlockRegistry.MOONVEIL_LAMP.get());
+    }
+
+    /**
+     * Drops the Meridian Dais itself, and also drops the installed Electrum Aperture when upgraded.
+     */
+    private LootTable.Builder createMeridianDaisTable() {
+        return LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(BlockRegistry.MERIDIAN_DAIS.get())))
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(BlockRegistry.MERIDIAN_DAIS.get())
+                                .setProperties(StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(MeridianDaisBlock.GREAT_WORK, true)))
+                        .add(LootItem.lootTableItem(ItemRegistry.ELECTRUM_APERTURE.get())));
     }
 
     /**
@@ -262,6 +290,12 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.LOTUS_VASE.get(),
                 BlockRegistry.PAPYRUS_VASE.get(),
                 BlockRegistry.SEMA_TABLE.get(),
+                BlockRegistry.LUSTRAL_BASIN.get(),
+                BlockRegistry.ABZU_BASIN.get(),
+                BlockRegistry.FERMENTING_VAT.get(),
+                BlockRegistry.ALABASTER_AMPHORA.get(),
+                BlockRegistry.ALABASTER_LOTUS_VASE.get(),
+                BlockRegistry.ALABASTER_PAPYRUS_VASE.get(),
                 BlockRegistry.LIBATION_CHANNEL.get(),
                 BlockRegistry.DRYING_SLAB.get(),
                 BlockRegistry.GLAZED_LAMP.get(),
@@ -274,12 +308,16 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.MERIDIAN_DAIS.get(),
                 BlockRegistry.CELESTIAL_COLLECTOR.get(),
                 BlockRegistry.RELAY_MIRROR.get(),
+                BlockRegistry.ELECTRUM_RELAY_MIRROR.get(),
                 BlockRegistry.LENS_STAND.get(),
                 BlockRegistry.LIBATION_PRISM.get(),
+                BlockRegistry.ELECTRUM_LIBATION_PRISM.get(),
                 BlockRegistry.SPLITTER_PRISM.get(),
                 BlockRegistry.ALABASTER_OBELISK.get(),
                 BlockRegistry.BRASS_OBELISK.get(),
                 BlockRegistry.LAPIS_OBELISK.get(),
+                BlockRegistry.ELECTRUM_OBELISK.get(),
+                BlockRegistry.SUNFIRE_LAMP.get(),
                 BlockRegistry.MOONVEIL_LAMP.get()
         );
     }

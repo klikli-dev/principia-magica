@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.meridian.block;
 
+import com.klikli_dev.principiamagica.content.chain.VesselLimits;
 import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
@@ -28,8 +29,25 @@ public class LibationPrismBlock extends BaseEntityBlock {
             Block.box(2.5, 1, 2.5, 13.5, 14, 13.5),
             Block.box(6.5, 14, 6.5, 9.5, 15.75, 9.5));
 
+    private final VesselLimits limits;
+    private final boolean electrum;
+
     public LibationPrismBlock(BlockBehaviour.Properties properties) {
+        this(properties, VesselLimits.T2, false);
+    }
+
+    public LibationPrismBlock(BlockBehaviour.Properties properties, VesselLimits limits, boolean electrum) {
         super(properties);
+        this.limits = limits;
+        this.electrum = electrum;
+    }
+
+    public VesselLimits limits() {
+        return this.limits;
+    }
+
+    public boolean isElectrum() {
+        return this.electrum;
     }
 
     @Override

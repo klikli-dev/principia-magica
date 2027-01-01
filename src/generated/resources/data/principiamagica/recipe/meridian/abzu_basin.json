@@ -1,0 +1,39 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 2,
+  "centerpiece": "principiamagica:wabet_basin",
+  "result": {
+    "id": "principiamagica:abzu_basin"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:kohl"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 120
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:sap"
+        },
+        {
+          "principle": "principiamagica:ash"
+        }
+      ],
+      "items": [
+        "minecraft:obsidian"
+      ],
+      "ka": 100
+    }
+  ]
+}

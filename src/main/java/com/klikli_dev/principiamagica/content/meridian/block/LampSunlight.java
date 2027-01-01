@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-package com.klikli_dev.principiamagica.content.libation.lamp;
+package com.klikli_dev.principiamagica.content.meridian.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.EntityTypeTags;
@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * The sunlight of a tier 2 Glazed Lamp with Ash: undead in range burn as if in daylight, whatever the time of day. It follows the rules of
+ * The sunlight of a lit {@link SunfireLampBlock}: undead in range burn as if in daylight, whatever the time of day. It follows the rules of
  * vanilla sun burning, see {@code Mob#burnUndead} and {@code Mob#isSunBurnTick}, except that the lamp is the sun and needs no sky access.
  * <ul>
  *     <li>Only the mobs of the {@code minecraft:burn_in_daylight} tag burn, as in vanilla.</li>
@@ -32,9 +32,9 @@ import net.minecraft.world.phys.AABB;
 public final class LampSunlight {
 
     /**
-     * The radius in blocks of the burning, the same as the kiln range of Ash.
+     * The radius in blocks of the burning.
      */
-    public static final int RANGE = KilnBoost.RANGE;
+    public static final int RANGE = 4;
 
     /**
      * The chance per tick that the sun sets a mob on fire in full daylight in vanilla: {@code (1 - 0.4) * 2 / 30}, see {@code Mob#isSunBurnTick}.

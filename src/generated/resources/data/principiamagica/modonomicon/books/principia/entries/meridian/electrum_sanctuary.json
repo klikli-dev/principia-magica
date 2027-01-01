@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:meridian",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_electrum_sanctuary",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.meridian.electrum_sanctuary.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.meridian.electrum_sanctuary.description",
+  "icon": {
+    "id": "principiamagica:electrum_obelisk"
+  },
+  "id": "principiamagica:meridian/electrum_sanctuary",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.meridian.electrum_sanctuary.name",
+  "parents": [
+    {
+      "entry": "principiamagica:meridian/electrum_aperture"
+    }
+  ],
+  "sort_number": 7,
+  "x": 4,
+  "y": 2
+}

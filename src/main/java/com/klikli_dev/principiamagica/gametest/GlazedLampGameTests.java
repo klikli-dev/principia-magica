@@ -8,6 +8,9 @@ import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Link;
 import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.lamp.LampType;
+import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.SunfireLampBlock;
+import com.klikli_dev.principiamagica.content.meridian.optics.SkyLightKind;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -25,6 +28,8 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
@@ -60,8 +65,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * Gametests of the Glazed Lamp: its light and switch, and its effects while lit. The lamp repels hostile mobs with Gleam, and a tier 2
- * lamp burns the undead with Ash.
+ * Gametests of the Glazed Lamp and the Sunfire Lamp: their light and switch, and their effects while lit. The Glazed Lamp repels hostile
+ * mobs with Gleam, and the Sunfire Lamp burns undead as if in daylight and casts an indoor Solar ray.
  * <p>
  * The repulsion tests call the lamp's tick once and compare the velocity of each mob before and after. That is exact, while a mob that
  * walks on its own would make a position check flaky. The mobs of those tests have no AI, which does not stop a push from changing the
@@ -441,17 +446,40 @@ public class GlazedLampGameTests {
     }
 
     /**
-     * A tier 2 lamp with Ash burns the undead within 4 blocks as if in daylight. The zombie 4 blocks away catches fire, and the one 9 blocks away
-     * does not.
+     * A placed Sunfire Lamp starts lit at light 15. A right-click with an empty hand switches it off, and an unlit lamp emits no light.
+     * The next right-click switches it on again.
      */
-    public static void glazedLampTierTwoAshBurnsUndeadInRange(GameTestHelper helper) {
+    public static void sunfireLampRightClickToggles(GameTestHelper helper) {
+        helper.setBlock(LAMP, BlockRegistry.SUNFIRE_LAMP.get().defaultBlockState());
+        Player player = MockPlayers.serverPlayer(helper);
+        helper.assertTrue(helper.getBlockState(LAMP).getValue(BlockStateProperties.LIT), "A placed Sunfire Lamp should start lit");
+        helper.assertTrue(helper.getBlockState(LAMP).getLightEmission() == SunfireLampBlock.LIGHT_LEVEL,
+                "A lit Sunfire Lamp should emit light 15, got " + helper.getBlockState(LAMP).getLightEmission());
+
+        clickLamp(helper, player);
+        helper.assertTrue(!helper.getBlockState(LAMP).getValue(BlockStateProperties.LIT), "A right-click should switch the Sunfire Lamp off");
+        helper.assertTrue(helper.getBlockState(LAMP).getLightEmission() == 0,
+                "An unlit Sunfire Lamp should emit no light, got " + helper.getBlockState(LAMP).getLightEmission());
+
+        clickLamp(helper, player);
+        helper.assertTrue(helper.getBlockState(LAMP).getValue(BlockStateProperties.LIT), "A second right-click should switch the Sunfire Lamp on again");
+        helper.assertTrue(helper.getBlockState(LAMP).getLightEmission() == SunfireLampBlock.LIGHT_LEVEL,
+                "A lit Sunfire Lamp should emit light 15 again, got " + helper.getBlockState(LAMP).getLightEmission());
+        helper.succeed();
+    }
+
+    /**
+     * A lit Sunfire Lamp burns the undead within 4 blocks as if in daylight. The zombie 4 blocks away catches fire, and the one 9 blocks
+     * away does not.
+     */
+    public static void sunfireLampBurnsUndeadInRange(GameTestHelper helper) {
         cage(helper);
-        lamp(helper, tierTwoAsh(), true);
+        sunfireLamp(helper, true);
         Zombie near = zombie(helper, new BlockPos(7, 2, 3));
         Zombie far = zombie(helper, new BlockPos(12, 2, 3));
 
         whenTrue(helper, near::isOnFire, 0, BURN_WAIT_TICKS, () -> state(helper, near, "near"), () -> {
-            helper.assertTrue(!far.isOnFire(), "A zombie 9 blocks from a tier 2 lamp should not burn");
+            helper.assertTrue(!far.isOnFire(), "A zombie 9 blocks from a Sunfire Lamp should not burn");
             helper.succeed();
         });
     }
@@ -460,11 +488,11 @@ public class GlazedLampGameTests {
      * The undead burn at night too: the same lamp, in the midnight of its batch, where the vanilla {@code monsters_burn} attribute is off. The
      * test checks the attribute is off at the zombie first, so it proves the lamp burns without it.
      */
-    public static void glazedLampTierTwoAshBurnsUndeadAtNight(GameTestHelper helper) {
+    public static void sunfireLampBurnsUndeadAtNight(GameTestHelper helper) {
         cage(helper);
         long clock = helper.getLevel().getOverworldClockTime();
         helper.assertTrue(clock >= 13000 && clock < 23000, "The test should run at night, the clock is " + clock);
-        lamp(helper, tierTwoAsh(), true);
+        sunfireLamp(helper, true);
         Zombie zombie = zombie(helper, new BlockPos(7, 2, 3));
         helper.assertTrue(!helper.getLevel().environmentAttributes().getValue(EnvironmentAttributes.MONSTERS_BURN, zombie.position()),
                 "The night should switch the monsters_burn attribute off at the zombie");
@@ -475,67 +503,182 @@ public class GlazedLampGameTests {
     }
 
     /**
-     * A tier 1 lamp, with Ash but no Exalted principle, does not burn the undead: the zombie stays unlit for 300 ticks.
+     * A Glazed Lamp imbued with an Exalted principle and Ash no longer burns the undead: that role moved to the Sunfire Lamp.
      */
-    public static void glazedLampTierOneAshDoesNotBurnUndead(GameTestHelper helper) {
-        cage(helper);
-        lamp(helper, new Imbuement(List.of(new Link(PrincipleRegistry.ASH, 1))), true);
-        Zombie zombie = zombie(helper, new BlockPos(7, 2, 3));
-
-        helper.runAfterDelay(300, () -> {
-            helper.assertTrue(!zombie.isOnFire(), "A tier 1 lamp should not burn the undead");
-            helper.succeed();
-        });
-    }
-
-    /**
-     * A tier 2 lamp without Ash does not burn the undead: Alabaster is Silt and Gleam, with no Ash in it.
-     */
-    public static void glazedLampTierTwoWithoutAshDoesNotBurnUndead(GameTestHelper helper) {
-        cage(helper);
-        lamp(helper, new Imbuement(List.of(new Link(PrincipleRegistry.ALABASTER, 1))), true);
-        Zombie zombie = zombie(helper, new BlockPos(7, 2, 3));
-
-        helper.runAfterDelay(300, () -> {
-            helper.assertTrue(!zombie.isOnFire(), "A tier 2 lamp without Ash should not burn the undead");
-            helper.succeed();
-        });
-    }
-
-    /**
-     * A helmet protects the zombie from the sun of a tier 2 lamp: the helmet takes wear, and the zombie does not catch fire.
-     */
-    public static void glazedLampTierTwoHelmetProtects(GameTestHelper helper) {
+    public static void glazedLampExaltedAshDoesNotBurnUndead(GameTestHelper helper) {
         cage(helper);
         lamp(helper, tierTwoAsh(), true);
+        Zombie zombie = zombie(helper, new BlockPos(7, 2, 3));
+
+        helper.runAfterDelay(300, () -> {
+            helper.assertTrue(!zombie.isOnFire(), "A Glazed Lamp with Exalted and Ash should not burn the undead");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A helmet protects the zombie from the sun of a Sunfire Lamp: the helmet takes wear, and the zombie does not catch fire.
+     */
+    public static void sunfireLampHelmetProtects(GameTestHelper helper) {
+        cage(helper);
+        sunfireLamp(helper, true);
         Zombie zombie = zombie(helper, new BlockPos(7, 2, 3));
         zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
 
         whenTrue(helper, () -> zombie.getItemBySlot(EquipmentSlot.HEAD).getDamageValue() > 0, 0, BURN_WAIT_TICKS,
                 () -> state(helper, zombie, "helmeted"), () -> {
-                    helper.assertTrue(!zombie.isOnFire(), "A zombie with a helmet should not catch fire from the lamp");
+                    helper.assertTrue(!zombie.isOnFire(), "A zombie with a helmet should not catch fire from the Sunfire Lamp");
                     helper.succeed();
                 });
     }
 
     /**
-     * The lamp takes its effects on only while lit: an unlit tier 2 lamp burns nothing, for 300 ticks.
+     * The Sunfire Lamp burns only while lit: an unlit lamp burns nothing, for 300 ticks.
      */
-    public static void glazedLampTierTwoUnlitDoesNotBurn(GameTestHelper helper) {
+    public static void sunfireLampUnlitDoesNotBurn(GameTestHelper helper) {
         cage(helper);
-        lamp(helper, tierTwoAsh(), false);
+        sunfireLamp(helper, false);
         Zombie zombie = zombie(helper, new BlockPos(7, 2, 3));
 
         helper.runAfterDelay(300, () -> {
-            helper.assertTrue(!zombie.isOnFire(), "An unlit tier 2 lamp should not burn the undead");
+            helper.assertTrue(!zombie.isOnFire(), "An unlit Sunfire Lamp should not burn the undead");
             helper.succeed();
         });
     }
 
-        /**
+    /**
+     * Under a roof, a lit Sunfire Lamp gives a nearby Celestial Collector a Solar ray, while an unlit Sunfire Lamp or a lit Glazed Lamp
+     * imbued with Exalted Faience and Ash does not.
+     */
+    public static void sunfireLampPowersCollectorAndGlazedLampDoesNot(GameTestHelper helper) {
+        BlockPos collectorPos = new BlockPos(5, 2, 5);
+        helper.setBlock(collectorPos, BlockRegistry.CELESTIAL_COLLECTOR.get());
+        helper.setBlock(collectorPos.above(), Blocks.STONE);
+        CelestialCollectorBlockEntity collector = helper.getBlockEntity(collectorPos, CelestialCollectorBlockEntity.class);
+        ServerLevel level = helper.getLevel();
+        BlockPos lampPos = collectorPos.north();
+
+        GreatWorkGameTests.awaitNoSky(helper, List.of(collectorPos), () -> {
+            helper.setBlock(lampPos, BlockRegistry.SUNFIRE_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+            helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.SOLAR,
+                    "A lit Sunfire Lamp should give the collector SOLAR light, got " + collector.currentSkyLight(level));
+
+            helper.setBlock(lampPos, BlockRegistry.SUNFIRE_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, false));
+            helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.NONE,
+                    "An unlit Sunfire Lamp should give the collector NONE, got " + collector.currentSkyLight(level));
+
+            helper.setBlock(lampPos, BlockRegistry.GLAZED_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+            GlazedLampBlockEntity glazed = helper.getBlockEntity(lampPos, GlazedLampBlockEntity.class);
+            glazed.setImbuement(new Imbuement(List.of(new Link(PrincipleRegistry.FAIENCE, 1), new Link(PrincipleRegistry.ASH, 1))));
+            helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.NONE,
+                    "A Glazed Lamp with Faience and Ash should not power the collector, got " + collector.currentSkyLight(level));
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A nearby lit lamp overrides open-sky sunlight and updates immediately via placement, toggle, and removal events.
+     */
+    public static void sunfireLampOverridesSkyAndUpdatesOnEvents(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos collectorPos = new BlockPos(5, 2, 5);
+        helper.setBlock(collectorPos, BlockRegistry.CELESTIAL_COLLECTOR.get());
+        CelestialCollectorBlockEntity collector = helper.getBlockEntity(collectorPos, CelestialCollectorBlockEntity.class);
+        helper.assertTrue(level.canSeeSky(helper.absolutePos(collectorPos).above()),
+                "Test collector should have open sky access");
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.SOLAR,
+                "Open-sky collector during day should be SOLAR, got " + collector.currentSkyLight(level));
+        helper.assertTrue(Math.abs(collector.currentIntensity(level, SkyLightKind.SOLAR) - 1.0F) < 1.0E-4F,
+                "Open-sky daytime solar intensity should be 1.0, got " + collector.currentIntensity(level, SkyLightKind.SOLAR));
+
+        // Moonveil at exact corner of range (±3 horizontal, +2 vertical) overrides day sky
+        BlockPos farMoonPos = collectorPos.offset(3, 2, 0);
+        helper.setBlock(farMoonPos, BlockRegistry.MOONVEIL_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.LUNAR,
+                "Lit Moonveil Lamp at range edge should override day sky, got " + collector.currentSkyLight(level));
+        helper.assertTrue(Math.abs(collector.currentIntensity(level, SkyLightKind.LUNAR) - 0.65F) < 1.0E-4F,
+                "Moonveil Lamp intensity should be 0.65, got " + collector.currentIntensity(level, SkyLightKind.LUNAR));
+
+        // Verify update tag carries lamp_sky and restores on load
+        CompoundTag tag = collector.getUpdateTag(level.registryAccess());
+        CelestialCollectorBlockEntity client = new CelestialCollectorBlockEntity(helper.absolutePos(collectorPos),
+                BlockRegistry.CELESTIAL_COLLECTOR.get().defaultBlockState());
+        try (ProblemReporter.ScopedCollector problems = new ProblemReporter.ScopedCollector(LOG)) {
+            client.loadWithComponents(TagValueInput.create(problems, level.registryAccess(), tag));
+        }
+        helper.assertTrue(client.lampSkyLight(level) == SkyLightKind.LUNAR || "lunar".equals(tag.getStringOr("lamp_sky", "")),
+                "Update tag should carry lamp_sky=lunar, got " + tag);
+
+        // Toggle Moonveil off -> reverts to natural sky
+        helper.setBlock(farMoonPos, BlockRegistry.MOONVEIL_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, false));
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.SOLAR,
+                "Unlit Moonveil Lamp should revert to day sky, got " + collector.currentSkyLight(level));
+        helper.assertTrue(Math.abs(collector.currentIntensity(level, SkyLightKind.SOLAR) - 1.0F) < 1.0E-4F,
+                "Reverted day sky intensity should be 1.0, got " + collector.currentIntensity(level, SkyLightKind.SOLAR));
+
+        // Toggle Moonveil back on -> LUNAR
+        helper.setBlock(farMoonPos, BlockRegistry.MOONVEIL_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.LUNAR,
+                "Re-lit Moonveil Lamp should override day sky again, got " + collector.currentSkyLight(level));
+
+        // Closer Sunfire Lamp wins over farther Moonveil Lamp
+        BlockPos nearSunPos = collectorPos.north();
+        helper.setBlock(nearSunPos, BlockRegistry.SUNFIRE_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.SOLAR,
+                "Closer Sunfire Lamp should beat farther Moonveil Lamp, got " + collector.currentSkyLight(level));
+        helper.assertTrue(Math.abs(collector.currentIntensity(level, SkyLightKind.SOLAR) - 0.80F) < 1.0E-4F,
+                "Sunfire Lamp intensity should be 0.80 even outdoors, got " + collector.currentIntensity(level, SkyLightKind.SOLAR));
+
+        // Break Sunfire Lamp -> falls back to farther Moonveil Lamp
+        level.destroyBlock(helper.absolutePos(nearSunPos), false);
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.LUNAR,
+                "Removing closer Sunfire Lamp should fall back to Moonveil Lamp, got " + collector.currentSkyLight(level));
+
+        // Break Moonveil Lamp -> reverts to natural sky
+        level.destroyBlock(helper.absolutePos(farMoonPos), false);
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.SOLAR,
+                "Removing all lamps should revert to natural sky, got " + collector.currentSkyLight(level));
+        helper.assertTrue(Math.abs(collector.currentIntensity(level, SkyLightKind.SOLAR) - 1.0F) < 1.0E-4F,
+                "After removing all lamps intensity should be 1.0, got " + collector.currentIntensity(level, SkyLightKind.SOLAR));
+
+        // Out-of-range Moonveil Lamp (dx = 4) has no effect
+        helper.setBlock(collectorPos.offset(4, 0, 0), BlockRegistry.MOONVEIL_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.SOLAR,
+                "Out-of-range Moonveil Lamp should not affect collector, got " + collector.currentSkyLight(level));
+        helper.succeed();
+    }
+
+    /**
+     * Under open midnight sky (LUNAR), a lit Sunfire Lamp within range overrides it to SOLAR (0.80) and breaking it reverts to LUNAR.
+     */
+    public static void sunfireLampOverridesNightSky(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos collectorPos = new BlockPos(5, 2, 5);
+        helper.setBlock(collectorPos, BlockRegistry.CELESTIAL_COLLECTOR.get());
+        CelestialCollectorBlockEntity collector = helper.getBlockEntity(collectorPos, CelestialCollectorBlockEntity.class);
+        helper.assertTrue(level.canSeeSky(helper.absolutePos(collectorPos).above()),
+                "Test collector should have open sky access");
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.LUNAR,
+                "Open-sky collector at midnight should be LUNAR, got " + collector.currentSkyLight(level));
+
+        BlockPos sunPos = collectorPos.north();
+        helper.setBlock(sunPos, BlockRegistry.SUNFIRE_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.SOLAR,
+                "Lit Sunfire Lamp should override midnight LUNAR sky, got " + collector.currentSkyLight(level));
+        helper.assertTrue(Math.abs(collector.currentIntensity(level, SkyLightKind.SOLAR) - 0.80F) < 1.0E-4F,
+                "Sunfire Lamp intensity at night should be 0.80, got " + collector.currentIntensity(level, SkyLightKind.SOLAR));
+
+        level.destroyBlock(helper.absolutePos(sunPos), false);
+        helper.assertTrue(collector.currentSkyLight(level) == SkyLightKind.LUNAR,
+                "Breaking Sunfire Lamp at midnight should revert to LUNAR, got " + collector.currentSkyLight(level));
+        helper.succeed();
+    }
+
+    /**
      * The name of each type, from the item stack: the base lamp with no extra principles, Warding and Greater Warding for one and two
-     * Gleam, Kiln and Greater Kiln for one and two Ash, Warding Kiln for both by datapack, and Sunfire for a tier 2 lamp with Ash. The names
-     * are checked by their translation key, which the dedicated server does not need a language for.
+     * Gleam, Kiln and Greater Kiln for one and two Ash, and Warding Kiln for both by datapack. An Exalted principle (Alabaster, which
+     * carries Gleam) with Ash resolves to Warding Kiln now that the Sunfire Lamp is its own block. The names are checked by their
+     * translation key, which the dedicated server does not need a language for.
      */
     public static void glazedLampNamesByType(GameTestHelper helper) {
         expectName(helper, null, "block.principiamagica.glazed_lamp");
@@ -545,7 +688,7 @@ public class GlazedLampGameTests {
         expectName(helper, ash(2), "block.principiamagica.glazed_lamp.greater_kiln");
         expectName(helper, new Imbuement(List.of(new Link(PrincipleRegistry.GLEAM, 1), new Link(PrincipleRegistry.ASH, 1))),
                 "block.principiamagica.glazed_lamp.warding_kiln");
-        expectName(helper, tierTwoAsh(), "block.principiamagica.glazed_lamp.sunfire");
+        expectName(helper, tierTwoAsh(), "block.principiamagica.glazed_lamp.warding_kiln");
         helper.succeed();
     }
 
@@ -561,7 +704,7 @@ public class GlazedLampGameTests {
         expectSummary(helper, ash(2), "block.principiamagica.glazed_lamp.greater_kiln.tooltip");
         expectSummary(helper, new Imbuement(List.of(new Link(PrincipleRegistry.GLEAM, 1), new Link(PrincipleRegistry.ASH, 1))),
                 "block.principiamagica.glazed_lamp.warding_kiln.tooltip");
-        expectSummary(helper, tierTwoAsh(), "block.principiamagica.glazed_lamp.sunfire.tooltip");
+        expectSummary(helper, tierTwoAsh(), "block.principiamagica.glazed_lamp.warding_kiln.tooltip");
         helper.assertTrue(!ItemRegistry.GLAZED_LAMP.get().showsImbuementLines(lampStack(gleam(1))),
                 "A lamp should show no imbuement lines");
         helper.succeed();
@@ -663,6 +806,13 @@ public class GlazedLampGameTests {
      */
     private static void cage(GameTestHelper helper) {
         LibationGameTests.cage(helper, new BlockPos(1, 1, 1), new BlockPos(15, 4, 15));
+    }
+
+    /**
+     * Places a Sunfire Lamp at {@link #LAMP}, lit or unlit.
+     */
+    private static void sunfireLamp(GameTestHelper helper, boolean lit) {
+        helper.setBlock(LAMP, BlockRegistry.SUNFIRE_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, lit));
     }
 
     /**

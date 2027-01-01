@@ -24,7 +24,7 @@ public class MeridianCategoryProvider extends CategoryProvider {
                 .withBackground(this.modLoc("textures/gui/sprites/modonomicon/themes/clay/background.png"))
                 .withBackgroundSize(140, 140)
                 .withSortNumber(5)
-                .withCondition(this.entryStageCompleted("first_principles/discovering_libation", "slab"));
+                .withCondition(this.entryStageCompleted("khemia/brass", "brass"));
     }
 
     /*
@@ -59,6 +59,22 @@ y=2         solar_and_lunar_works   maat_and_isfet
         var solarAndLunarWorks = this.add(new SolarAndLunarWorksEntry(this).generate());
         this.layout().entry(solarAndLunarWorks).at(-2, 2);
         solarAndLunarWorks.withParent(meridianDais);
+
+        var electrumAperture = this.add(new ElectrumApertureEntry(this).generate());
+        this.layout().entry(electrumAperture).at(2, 2);
+        electrumAperture.withParent(meridianDais);
+
+        var electrumSanctuary = this.add(new ElectrumSanctuaryEntry(this).generate());
+        this.layout().entry(electrumSanctuary).at(4, 2);
+        electrumSanctuary.withParent(electrumAperture);
+
+        var greatWorkRites = this.add(new GreatWorkRitesEntry(this).generate());
+        this.layout().entry(greatWorkRites).at(2, 4);
+        greatWorkRites.withParent(electrumAperture);
+
+        var stackRites = this.add(new StackRitesEntry(this).generate());
+        this.layout().entry(stackRites).at(4, 4);
+        stackRites.withParent(electrumSanctuary);
     }
 
     @Override

@@ -1,0 +1,35 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 2,
+  "centerpiece": "principiamagica:relay_mirror",
+  "result": {
+    "id": "principiamagica:electrum_relay_mirror"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:faience"
+        }
+      ],
+      "items": [
+        "principiamagica:electrum_ingot",
+        "minecraft:glass"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:alabaster"
+        }
+      ],
+      "items": [
+        "minecraft:quartz"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    }
+  ]
+}

@@ -40,7 +40,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
 /**
- * Datagen provider for T2/T3 Meridian Dais optical ritual recipes.
+ * Datagen provider for T2/T3 Meridian Dais optical ritual recipes, including T2 Khemia vessel progression bridges,
+ * T2→T3 Electrum Sanctuary bridges, and T3 Great Work / stack-capable rites.
  */
 public class MeridianRecipeProvider implements DataProvider {
 
@@ -73,14 +74,11 @@ public class MeridianRecipeProvider implements DataProvider {
     }
 
     private void buildRecipes(BiConsumer<Identifier, Recipe<?>> consumer) {
-        // 1. Sunfire Lamp (SOLAR_ONLY — unlocks PRINCIPIA-66 via Exalted Faience + Ash imbuement patch!)
-        DataComponentPatch sunfirePatch = DataComponentPatch.builder()
-                .set(DataComponentRegistry.IMBUEMENT.get(), new Imbuement(List.of(
-                        link(PrincipleRegistry.FAIENCE, 1),
-                        link(PrincipleRegistry.ASH, 1))))
-                .build();
+        // --- Early Meridian Dais recipes (T1 Primal/Compound chains) ---
+
+        // 1. Sunfire Lamp (SOLAR_ONLY — bright solar counterpart to the Moonveil Lamp)
         consumer.accept(PrincipiaMagica.loc("meridian/sunfire_lamp"), new MeridianRecipe(
-                Ingredient.of(ItemRegistry.GLAZED_LAMP.get()),
+                Ingredient.of(ItemRegistry.CLAY_LAMP.get()),
                 List.of(
                         new MeridianStep(Chain.of(link(PrincipleRegistry.GLAZE, 1), link(PrincipleRegistry.ASH, 1)),
                                 150, List.of(Ingredient.of(Items.GOLD_INGOT), Ingredient.of(ItemRegistry.PITCH_CAKE.get())), 0.50F),
@@ -88,7 +86,7 @@ public class MeridianRecipeProvider implements DataProvider {
                                 150, List.of(Ingredient.of(Items.GLOWSTONE_DUST)), 0.50F)
                 ),
                 SkyRequirement.SOLAR_ONLY, 4, 120,
-                Optional.empty(), Optional.of(sunfirePatch)));
+                Optional.of(new ItemStackTemplate(ItemRegistry.SUNFIRE_LAMP.get(), 1)), Optional.empty()));
 
         // 2. Moonveil Lamp (LUNAR_ONLY — dark lunar counterpart to the Sunfire Lamp)
         consumer.accept(PrincipiaMagica.loc("meridian/moonveil_lamp"), new MeridianRecipe(
@@ -148,6 +146,249 @@ public class MeridianRecipeProvider implements DataProvider {
                 ),
                 SkyRequirement.ANY, 3, 100,
                 Optional.empty(), Optional.of(awakenedSandals)));
+
+        // --- T2 Khemia progression bridge recipes (forged on early Meridian Dais) ---
+
+        consumer.accept(PrincipiaMagica.loc("meridian/lustral_basin"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.WABET_BASIN.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.GLAZE, 1), link(PrincipleRegistry.GLEAM, 1)),
+                                120, List.of(Ingredient.of(Items.QUARTZ), Ingredient.of(ItemRegistry.BRASS_INGOT.get())), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.GLEAM, 1)),
+                                100, List.of(Ingredient.of(Items.GOLD_INGOT)), 0.35F)
+                ),
+                SkyRequirement.ANY, 2, 100,
+                Optional.of(new ItemStackTemplate(ItemRegistry.LUSTRAL_BASIN.get(), 1)), Optional.empty()));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/abzu_basin"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.WABET_BASIN.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.KOHL, 1), link(PrincipleRegistry.ASH, 1)),
+                                120, List.of(Ingredient.of(Items.LAPIS_LAZULI), Ingredient.of(ItemRegistry.BRASS_INGOT.get())), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.SAP, 1), link(PrincipleRegistry.ASH, 1)),
+                                100, List.of(Ingredient.of(Items.OBSIDIAN)), 0.35F)
+                ),
+                SkyRequirement.ANY, 2, 100,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ABZU_BASIN.get(), 1)), Optional.empty()));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/fermenting_vat"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.STEEPING_JAR.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.BITUMEN, 1)),
+                                100, List.of(Ingredient.of(ItemRegistry.PITCH_CAKE.get()), Ingredient.of(ItemRegistry.BRASS_INGOT.get())), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.UNGUENT, 1)),
+                                100, List.of(Ingredient.of(Items.COPPER_INGOT)), 0.35F)
+                ),
+                SkyRequirement.ANY, 3, 100,
+                Optional.of(new ItemStackTemplate(ItemRegistry.FERMENTING_VAT.get(), 1)), Optional.empty()));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/alabaster_amphora"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.STORAGE_JAR.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.GLEAM, 1)),
+                                100, List.of(Ingredient.of(Items.QUARTZ), Ingredient.of(ItemRegistry.NATRON.get())), 0.35F)
+                ),
+                SkyRequirement.ANY, 1, 80,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ALABASTER_AMPHORA.get(), 1)), Optional.empty()));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/alabaster_lotus_vase"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.LOTUS_VASE.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.SILT, 1), link(PrincipleRegistry.GLEAM, 1)),
+                                100, List.of(Ingredient.of(Items.QUARTZ), Ingredient.of(ItemRegistry.BRASS_INGOT.get())), 0.35F)
+                ),
+                SkyRequirement.ANY, 1, 80,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ALABASTER_LOTUS_VASE.get(), 1)), Optional.empty()));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/alabaster_papyrus_vase"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.PAPYRUS_VASE.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.SAP, 1), link(PrincipleRegistry.ASH, 1)),
+                                100, List.of(Ingredient.of(Items.QUARTZ), Ingredient.of(ItemRegistry.BRASS_INGOT.get())), 0.35F)
+                ),
+                SkyRequirement.ANY, 1, 80,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ALABASTER_PAPYRUS_VASE.get(), 1)), Optional.empty()));
+
+        // --- T2 → T3 bridge recipes (Exalted chains, early Dais) ---
+
+        consumer.accept(PrincipiaMagica.loc("meridian/electrum_ingot"), new MeridianRecipe(
+                Ingredient.of(Items.GOLD_INGOT),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.ALABASTER, 1)),
+                                150, List.of(Ingredient.of(Items.COPPER_INGOT), Ingredient.of(Items.QUARTZ)), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.MARROW, 1)),
+                                150, List.of(Ingredient.of(ItemRegistry.BRASS_INGOT.get())), 0.35F)
+                ),
+                SkyRequirement.ANY, 3, 100,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ELECTRUM_INGOT.get(), 2)), Optional.empty()));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/electrum_aperture"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.BRASS_BLOCK.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.FAIENCE, 1)),
+                                200, List.of(Ingredient.of(ItemRegistry.ELECTRUM_INGOT.get()), Ingredient.of(Items.AMETHYST_SHARD)), 0.45F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.KYPHI, 1)),
+                                200, List.of(Ingredient.of(Items.GOLD_INGOT)), 0.45F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.SINEW, 1)),
+                                200, List.of(Ingredient.of(ItemRegistry.ELECTRUM_INGOT.get())), 0.45F)
+                ),
+                SkyRequirement.ANY, 5, 120,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ELECTRUM_APERTURE.get(), 1)), Optional.empty()));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/electrum_obelisk"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.ALABASTER_OBELISK.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.STELE, 1)),
+                                150, List.of(Ingredient.of(ItemRegistry.ELECTRUM_INGOT.get())), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.ALABASTER, 1)),
+                                150, List.of(Ingredient.of(Items.QUARTZ)), 0.40F)
+                ),
+                SkyRequirement.ANY, 3, 100,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ELECTRUM_OBELISK.get(), 6)), Optional.empty()));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/electrum_relay_mirror"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.RELAY_MIRROR.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.FAIENCE, 1)),
+                                150, List.of(Ingredient.of(ItemRegistry.ELECTRUM_INGOT.get()), Ingredient.of(Items.GLASS)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.ALABASTER, 1)),
+                                150, List.of(Ingredient.of(Items.QUARTZ)), 0.40F)
+                ),
+                SkyRequirement.ANY, 2, 100,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ELECTRUM_RELAY_MIRROR.get(), 1)), Optional.empty()));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/electrum_libation_prism"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.LIBATION_PRISM.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.FAIENCE, 1)),
+                                180, List.of(Ingredient.of(ItemRegistry.ELECTRUM_INGOT.get()), Ingredient.of(Items.AMETHYST_SHARD)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.MARROW, 1)),
+                                180, List.of(Ingredient.of(Items.LAPIS_LAZULI)), 0.40F)
+                ),
+                SkyRequirement.ANY, 3, 100,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ELECTRUM_LIBATION_PRISM.get(), 1)), Optional.empty()));
+
+        // --- T3 Great Work rites (Electrum Aperture required) ---
+
+        consumer.accept(PrincipiaMagica.loc("meridian/electrum_nib"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.ELECTRUM_INGOT.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.FAIENCE, 1)),
+                                150, List.of(Ingredient.of(Items.AMETHYST_SHARD)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.KYPHI, 1)),
+                                150, List.of(Ingredient.of(Items.GOLD_NUGGET)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.BRINE, 1)),
+                                150, List.of(Ingredient.of(Items.LAPIS_LAZULI)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.VEIL, 1)),
+                                150, List.of(Ingredient.of(Items.QUARTZ)), 0.40F)
+                ),
+                SkyRequirement.SOLAR_AND_LUNAR, 6, 120,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ELECTRUM_NIB.get(), 1)), Optional.empty(),
+                1, false, Optional.empty(), true, 1));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/electrum_stylus"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.COPPER_STYLUS.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.STELE, 1)),
+                                200, List.of(Ingredient.of(ItemRegistry.ELECTRUM_NIB.get())), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.ALABASTER, 1)),
+                                150, List.of(Ingredient.of(ItemRegistry.ELECTRUM_INGOT.get())), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.MARROW, 1)),
+                                150, List.of(Ingredient.of(Items.LAPIS_LAZULI)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.SINEW, 1)),
+                                150, List.of(Ingredient.of(Items.AMETHYST_SHARD)), 0.40F)
+                ),
+                SkyRequirement.SOLAR_AND_LUNAR, 8, 120,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ELECTRUM_STYLUS.get(), 1)), Optional.empty(),
+                1, false, Optional.empty(), true, 1));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/aegis_of_maat"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.ELECTRUM_APERTURE.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.ALABASTER, 1)),
+                                200, List.of(Ingredient.of(Items.GOLD_INGOT)), 0.45F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.FAIENCE, 1)),
+                                200, List.of(Ingredient.of(Items.LAPIS_LAZULI)), 0.45F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.KYPHI, 1)),
+                                200, List.of(Ingredient.of(Items.GLOWSTONE_DUST)), 0.45F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.MARROW, 1)),
+                                200, List.of(Ingredient.of(Items.AMETHYST_SHARD)), 0.45F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.VEIL, 1)),
+                                200, List.of(Ingredient.of(Items.OBSIDIAN)), 0.45F)
+                ),
+                SkyRequirement.SOLAR_AND_LUNAR, 10, 140,
+                Optional.of(new ItemStackTemplate(ItemRegistry.AEGIS_OF_MAAT.get(), 1)), Optional.empty(),
+                1, false, Optional.empty(), true, 2));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/tablet_of_destinies"), new MeridianRecipe(
+                Ingredient.of(ItemRegistry.AXIOM_TABLET.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.ALABASTER, 1)),
+                                200, List.of(Ingredient.of(ItemRegistry.ELECTRUM_INGOT.get())), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.FAIENCE, 1)),
+                                200, List.of(Ingredient.of(Items.LAPIS_LAZULI)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.KYPHI, 1)),
+                                200, List.of(Ingredient.of(Items.GLOWSTONE_DUST)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.STELE, 1)),
+                                200, List.of(Ingredient.of(Items.QUARTZ)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.MARROW, 1)),
+                                200, List.of(Ingredient.of(Items.AMETHYST_SHARD)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.VEIL, 1)),
+                                200, List.of(Ingredient.of(Items.OBSIDIAN)), 0.40F)
+                ),
+                SkyRequirement.SOLAR_AND_LUNAR, 12, 140,
+                Optional.of(new ItemStackTemplate(ItemRegistry.TABLET_OF_DESTINIES.get(), 1)), Optional.empty(),
+                1, false, Optional.empty(), true, 2));
+
+        // --- Stack-capable Projection & Multiplication rites ---
+
+        consumer.accept(PrincipiaMagica.loc("meridian/projection_iron_to_gold"), new MeridianRecipe(
+                Ingredient.of(Items.IRON_INGOT),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.ALABASTER, 1)),
+                                100, List.of(Ingredient.of(Items.GLOWSTONE_DUST)), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.FAIENCE, 1)),
+                                100, List.of(Ingredient.of(Items.QUARTZ)), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.MARROW, 1)),
+                                100, List.of(Ingredient.of(Items.COAL)), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.BRINE, 1)),
+                                100, List.of(Ingredient.of(Items.LAPIS_LAZULI)), 0.35F)
+                ),
+                SkyRequirement.SOLAR_AND_LUNAR, 6, 100,
+                Optional.of(new ItemStackTemplate(Items.GOLD_INGOT, 1)), Optional.empty(),
+                2, true, Optional.of(new ItemStackTemplate(Items.IRON_NUGGET, 1)), true, 1));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/projection_copper_to_electrum"), new MeridianRecipe(
+                Ingredient.of(Items.COPPER_INGOT),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.KYPHI, 1)),
+                                100, List.of(Ingredient.of(Items.GOLD_NUGGET)), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.STELE, 1)),
+                                100, List.of(Ingredient.of(Items.QUARTZ)), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.SINEW, 1)),
+                                100, List.of(Ingredient.of(Items.AMETHYST_SHARD)), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.VEIL, 1)),
+                                100, List.of(Ingredient.of(Items.LAPIS_LAZULI)), 0.35F)
+                ),
+                SkyRequirement.SOLAR_AND_LUNAR, 6, 100,
+                Optional.of(new ItemStackTemplate(ItemRegistry.ELECTRUM_INGOT.get(), 1)), Optional.empty(),
+                2, true, Optional.empty(), true, 1));
+
+        consumer.accept(PrincipiaMagica.loc("meridian/multiplication_raw_iron"), new MeridianRecipe(
+                Ingredient.of(Items.RAW_IRON),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.ALABASTER, 1)),
+                                100, List.of(Ingredient.of(Items.QUARTZ)), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.STELE, 1)),
+                                100, List.of(Ingredient.of(ItemRegistry.NATRON.get())), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.MARROW, 1)),
+                                100, List.of(Ingredient.of(Items.COAL)), 0.35F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.BRINE, 1)),
+                                100, List.of(Ingredient.of(Items.FLINT)), 0.35F)
+                ),
+                SkyRequirement.ANY, 5, 100,
+                Optional.of(new ItemStackTemplate(Items.RAW_IRON, 2)), Optional.empty(),
+                1, true, Optional.of(new ItemStackTemplate(Items.IRON_NUGGET, 1)), true, 1));
     }
 
     private void pairObelisk(BiConsumer<Identifier, Recipe<?>> consumer, String name, Chain chain, int ka,

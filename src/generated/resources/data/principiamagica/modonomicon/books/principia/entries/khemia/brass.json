@@ -40,6 +40,9 @@
       "line_enabled": false
     }
   ],
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/khemia_brass"
+  },
   "sort_number": 15,
   "x": 4,
   "y": -8

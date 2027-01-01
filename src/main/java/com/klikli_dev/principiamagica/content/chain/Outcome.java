@@ -104,7 +104,19 @@ public sealed interface Outcome<T> permits Outcome.Ok, Outcome.Blocked {
         /**
          * A redstone signal pauses the Sema Table.
          */
-        PAUSED_BY_REDSTONE;
+        PAUSED_BY_REDSTONE,
+        /**
+         * Fermentation cannot act: the first link has no opposite, as an exalted principle has none.
+         */
+        NO_OPPOSITE,
+        /**
+         * A Lustral Basin needs a directed Solar beam from Meridian Optics. Open sky alone is not enough.
+         */
+        NO_SOLAR_BEAM,
+        /**
+         * An Abzu Basin needs a directed Lunar beam from Meridian Optics. Open sky alone is not enough.
+         */
+        NO_LUNAR_BEAM;
 
         /**
          * @return the reason with the given name, or null if there is none.

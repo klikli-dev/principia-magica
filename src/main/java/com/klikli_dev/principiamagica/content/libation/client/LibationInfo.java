@@ -38,6 +38,8 @@ import com.klikli_dev.principiamagica.content.meridian.optics.MeridianBalance;
 import com.klikli_dev.principiamagica.content.meridian.optics.MeridianFault;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticNode;
 import com.klikli_dev.principiamagica.content.meridian.optics.SkyLightKind;
+import com.klikli_dev.principiamagica.content.libation.vessel.BeamVesselBlockEntity;
+import com.klikli_dev.principiamagica.content.libation.vessel.FermentingVatBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselProperties;
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRecipe;
@@ -143,6 +145,18 @@ public final class LibationInfo {
             if (pass != null) {
                 rows.add(pass);
             }
+            if (vessel instanceof BeamVesselBlockEntity beamVessel) {
+                if (beamVessel.isBeamPowered()) {
+                    rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.vessel.beam_powered",
+                            beamVessel.requiredSky().displayName(), Math.round(beamVessel.beamIntensity() * 100.0F))));
+                } else {
+                    rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.vessel.beam_missing",
+                            beamVessel.requiredSky().displayName()), InfoRow.NEUTRAL_COLOR));
+                }
+            }
+            if (vessel instanceof FermentingVatBlockEntity vat && vat.isEmittingIsfet()) {
+                rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.vessel.isfet_residue"), BURN_COLOR));
+            }
         } else if (blockEntity instanceof FireLiftBlockEntity lift) {
             Libation libation = lift.getLibation();
             rows.add(libationRow(libation, libation.volume() / (float) lift.libationTank().limits().maxVolume()));
@@ -200,7 +214,13 @@ public final class LibationInfo {
         List<InfoRow> rows = new ArrayList<>();
         ItemStack held = dais.getItem();
         if (!held.isEmpty()) {
-            rows.add(InfoRow.withItem(held, Component.translatable("hud.principiamagica.trough.input", held.getHoverName())));
+            Component label = held.getCount() > 1
+                    ? Component.translatable("hud.principiamagica.meridian.input_stack", held.getCount(), held.getHoverName())
+                    : Component.translatable("hud.principiamagica.trough.input", held.getHoverName());
+            rows.add(InfoRow.withItem(held, label));
+        }
+        if (dais.isGreatWork()) {
+            rows.add(InfoRow.colored(Component.translatable("hud.principiamagica.meridian.great_work"), READY_COLOR));
         }
         rows.add(InfoRow.plain(Component.translatable("hud.principiamagica.meridian.sky", dais.syncedSky().displayName())));
         MeridianBalance bal = dais.balance();
@@ -355,8 +375,8 @@ public final class LibationInfo {
     }
 
     /**
-     * The rows of the Glazed Lamp: whether it is on or off, and its active effects: the repel range of Gleam, the alchemy boost of Ash
-     * and the burning of a tier 2 lamp. Unlit, each effect says it is off too. The right-click that switches the lamp is the last row.
+     * The rows of the Glazed Lamp: whether it is on or off, and its active effects: the repel range of Gleam and the alchemy boost of Ash.
+     * Unlit, each effect says it is off too. The right-click that switches the lamp is the last row.
      *
      * @return the rows of the lamp.
      */
@@ -376,11 +396,6 @@ public final class LibationInfo {
             rows.add(InfoRow.plain(lit
                     ? Component.translatable("hud.principiamagica.lamp.kiln", ash * 25, KilnBoost.RANGE)
                     : Component.translatable("hud.principiamagica.lamp.kiln_off")));
-        }
-        if (lamp.burnsUndead()) {
-            rows.add(InfoRow.plain(lit
-                    ? Component.translatable("hud.principiamagica.lamp.burn", KilnBoost.RANGE)
-                    : Component.translatable("hud.principiamagica.lamp.burn_off")));
         }
         rows.add(InfoRow.colored(Component.translatable(lit
                 ? "hud.principiamagica.lamp.hint.switch_off"

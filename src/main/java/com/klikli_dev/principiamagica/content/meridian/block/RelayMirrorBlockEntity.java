@@ -9,6 +9,7 @@ import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticAim;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticHelper;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticNode;
+import com.klikli_dev.principiamagica.content.meridian.optics.SkyLightKind;
 import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +28,17 @@ public class RelayMirrorBlockEntity extends LibationBlockEntity implements Optic
 
     public RelayMirrorBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.RELAY_MIRROR.get(), pos, state);
+    }
+
+    public float bounceLoss(SkyLightKind sky) {
+        if (this.getBlockState().getBlock() instanceof RelayMirrorBlock mirror) {
+            return sky == SkyLightKind.SOLAR ? mirror.solarLoss() : mirror.lunarLoss();
+        }
+        return sky == SkyLightKind.SOLAR ? RelayMirrorBlock.DEFAULT_SOLAR_LOSS : RelayMirrorBlock.DEFAULT_LUNAR_LOSS;
+    }
+
+    public boolean isElectrum() {
+        return this.getBlockState().getBlock() instanceof RelayMirrorBlock mirror && mirror.isElectrum();
     }
 
     @Override

@@ -492,7 +492,26 @@ public class StylusItem extends Item {
     }
 
     public static boolean isWithinRange(ServerPlayer player, GolemEntity golem) {
-        return golem.distanceToSqr(player) <= MAX_DISTANCE_SQR;
+        return golem.distanceToSqr(player) <= maxDistanceSqr(player);
+    }
+
+    protected double selectionRange() {
+        return Math.sqrt(MAX_DISTANCE_SQR);
+    }
+
+    public static double maxDistanceSqr(ItemStack stack) {
+        double range = stack.getItem() instanceof StylusItem stylus ? stylus.selectionRange() : Math.sqrt(MAX_DISTANCE_SQR);
+        return range * range;
+    }
+
+    private static double maxDistanceSqr(ServerPlayer player) {
+        double best = MAX_DISTANCE_SQR;
+        for (ItemStack held : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
+            if (held.getItem() instanceof StylusItem) {
+                best = Math.max(best, maxDistanceSqr(held));
+            }
+        }
+        return best;
     }
 
     @Override
@@ -564,7 +583,7 @@ public class StylusItem extends Item {
             return Optional.empty();
         }
 
-        if (!(level.getEntity(selected) instanceof GolemEntity golem) || golem.distanceToSqr(player) > MAX_DISTANCE_SQR) {
+        if (!(level.getEntity(selected) instanceof GolemEntity golem) || golem.distanceToSqr(player) > maxDistanceSqr(stack)) {
             return Optional.empty();
         }
 

@@ -8,7 +8,6 @@ import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Imbuement;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
-import com.klikli_dev.principiamagica.content.libation.lamp.GlazedLampBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlockEntity;
@@ -219,14 +218,7 @@ public final class MeridianTestLayouts {
     }
 
     public static void placeSunfireLamp(GameTestHelper helper, BlockPos pos) {
-        ItemStack stack = new ItemStack(ItemRegistry.GLAZED_LAMP.get());
-        stack.set(DataComponentRegistry.IMBUEMENT.get(), new Imbuement(List.of(
-                new Link(PrincipleRegistry.FAIENCE, 1),
-                new Link(PrincipleRegistry.ASH, 1))));
-        helper.setBlock(pos, BlockRegistry.GLAZED_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
-        if (helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof GlazedLampBlockEntity lamp) {
-            lamp.setImbuement(stack.get(DataComponentRegistry.IMBUEMENT.get()));
-        }
+        helper.setBlock(pos, BlockRegistry.SUNFIRE_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
     }
 
     public static void placeMoonveilLamp(GameTestHelper helper, BlockPos pos) {

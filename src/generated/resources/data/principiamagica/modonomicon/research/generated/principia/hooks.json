@@ -100,6 +100,14 @@
     "trigger_type": "modonomicon:item_acquired"
   },
   {
+    "fact_id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/brass_ingot",
+    "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/brass_ingot_hook",
+    "trigger_target": {
+      "id": "principiamagica:brass_ingot"
+    },
+    "trigger_type": "modonomicon:item_acquired"
+  },
+  {
     "fact_id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/black_earth",
     "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/black_earth_hook",
     "trigger_target": {
@@ -179,6 +187,12 @@
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_natron",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_natron_hook",
     "trigger_target": "principiamagica:khemia/natron",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass_hook",
+    "trigger_target": "principiamagica:khemia/brass",
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
@@ -356,12 +370,6 @@
     "trigger_type": "modonomicon:entry_viewed_once"
   },
   {
-    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass",
-    "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_brass_hook",
-    "trigger_target": "principiamagica:khemia/brass",
-    "trigger_type": "modonomicon:entry_viewed_once"
-  },
-  {
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_vessel_tap",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/khemia_vessel_tap_hook",
     "trigger_target": "principiamagica:khemia/vessel_tap",
@@ -479,6 +487,18 @@
     "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_chain_routing",
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_chain_routing_hook",
     "trigger_target": "principiamagica:meridian/chain_routing",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_aperture",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_aperture_hook",
+    "trigger_target": "principiamagica:meridian/electrum_aperture",
+    "trigger_type": "modonomicon:entry_viewed_once"
+  },
+  {
+    "fact_id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_sanctuary",
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_sanctuary_hook",
+    "trigger_target": "principiamagica:meridian/electrum_sanctuary",
     "trigger_type": "modonomicon:entry_viewed_once"
   }
 ]

@@ -17,5 +17,5 @@ public record LiftTier(int maxRisers, VesselLimits limits) {
     /**
      * The first tier: eight risers, a tank of 500 mB.
      */
-    public static final LiftTier T1 = new LiftTier(8, new VesselLimits(4, 3, 500));
+    public static final LiftTier T1 = new LiftTier(8, new VesselLimits(VesselLimits.T3.maxLinks(), VesselLimits.T3.maxMultiplicity(), 500));
 }

@@ -145,17 +145,26 @@ public class SemaTableGameTests {
      */
     public static void limitBlocksJoin(GameTestHelper helper) {
         SemaTableBlockEntity table = table(helper);
-        VesselBlockEntity lotus = vase(helper, LOTUS, BlockRegistry.LOTUS_VASE.get());
-        VesselBlockEntity papyrus = vase(helper, PAPYRUS, BlockRegistry.PAPYRUS_VASE.get());
+        VesselBlockEntity lotus = vase(helper, LOTUS, BlockRegistry.ALABASTER_LOTUS_VASE.get());
+        VesselBlockEntity papyrus = vase(helper, PAPYRUS, BlockRegistry.ALABASTER_PAPYRUS_VASE.get());
         NemsetJarGameTests.pour(helper, lotus, Libation.ofVolume(Chain.of(NemsetJarGameTests.silt(3)), 100));
         NemsetJarGameTests.pour(helper, papyrus, Libation.ofVolume(Chain.of(NemsetJarGameTests.silt(1)), 100));
 
         helper.runAfterDelay(CYCLE + 20, () -> {
-            helper.assertTrue(table.libationTank().isEmpty(), "A blocked join should make nothing, the output holds " + table.libationTank().libation());
-            helper.assertTrue(lotus.libationTank().volume() == 100 && papyrus.libationTank().volume() == 100,
-                    "A blocked join should keep both measures, holds " + lotus.libationTank().volume() + " and " + papyrus.libationTank().volume());
-            helper.assertTrue(table.blockedReason() == Outcome.Reason.TOO_HIGH_MULTIPLICITY,
-                    "The table should say the multiplicity is too high, says " + table.blockedReason());
+            Libation expected = Libation.ofVolume(Chain.of(NemsetJarGameTests.silt(4)), 100);
+            NemsetJarGameTests.expectLibation(helper, table.libationTank().libation(), expected,
+                    "The uncapped Sema Table should join Silt^3 and Silt into Silt^4");
+            helper.assertTrue(lotus.libationTank().isEmpty() && papyrus.libationTank().isEmpty(),
+                    "Both vases should have released their measures");
+            // A T1 storage jar refuses multiplicity 4 while a T2 Alabaster Amphora accepts it.
+            helper.setBlock(new BlockPos(2, 2, 4), BlockRegistry.STORAGE_JAR.get());
+            VesselBlockEntity t1Jar = helper.getBlockEntity(new BlockPos(2, 2, 4), VesselBlockEntity.class);
+            helper.assertTrue(t1Jar.libationTank().fill(expected, false).isEmpty(),
+                    "A T1 Storage Jar must refuse Silt^4");
+            helper.setBlock(new BlockPos(3, 2, 4), BlockRegistry.ALABASTER_AMPHORA.get());
+            VesselBlockEntity t2Amphora = helper.getBlockEntity(new BlockPos(3, 2, 4), VesselBlockEntity.class);
+            helper.assertTrue(t2Amphora.libationTank().fill(expected, false).volume() == 100,
+                    "A T2 Alabaster Amphora must accept Silt^4");
             helper.succeed();
         });
     }

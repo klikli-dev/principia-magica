@@ -1,0 +1,35 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "principiamagica:alabaster_obelisk",
+  "result": {
+    "count": 6,
+    "id": "principiamagica:electrum_obelisk"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:stele"
+        }
+      ],
+      "items": [
+        "principiamagica:electrum_ingot"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:alabaster"
+        }
+      ],
+      "items": [
+        "minecraft:quartz"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    }
+  ]
+}

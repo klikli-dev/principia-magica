@@ -1,0 +1,61 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 5,
+  "byproduct": {
+    "id": "minecraft:iron_nugget"
+  },
+  "centerpiece": "minecraft:raw_iron",
+  "min_electrum_obelisks": 1,
+  "requires_great_work": true,
+  "result": {
+    "count": 2,
+    "id": "minecraft:raw_iron"
+  },
+  "scale_with_stack": true,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:alabaster"
+        }
+      ],
+      "items": [
+        "minecraft:quartz"
+      ],
+      "ka": 100
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:stele"
+        }
+      ],
+      "items": [
+        "principiamagica:natron"
+      ],
+      "ka": 100
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:marrow"
+        }
+      ],
+      "items": [
+        "minecraft:coal"
+      ],
+      "ka": 100
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:brine"
+        }
+      ],
+      "items": [
+        "minecraft:flint"
+      ],
+      "ka": 100
+    }
+  ]
+}

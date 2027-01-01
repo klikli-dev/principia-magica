@@ -1,0 +1,62 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 6,
+  "centerpiece": "principiamagica:electrum_ingot",
+  "min_electrum_obelisks": 1,
+  "requires_great_work": true,
+  "result": {
+    "id": "principiamagica:electrum_nib"
+  },
+  "sky": "solar_and_lunar",
+  "step_time": 120,
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:faience"
+        }
+      ],
+      "items": [
+        "minecraft:amethyst_shard"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:kyphi"
+        }
+      ],
+      "items": [
+        "minecraft:gold_nugget"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:brine"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:veil"
+        }
+      ],
+      "items": [
+        "minecraft:quartz"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    }
+  ]
+}
