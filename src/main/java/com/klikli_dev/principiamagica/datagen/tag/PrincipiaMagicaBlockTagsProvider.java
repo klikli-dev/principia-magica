@@ -117,7 +117,8 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
                 .add(BlockRegistry.SLATE_PILLAR.get())
                 .add(BlockRegistry.SLATE_RELIEF.get())
                 .add(BlockRegistry.SLATE_RELIEF_INLAID.get())
-                .add(BlockRegistry.SLATE_RELIEF_GILDED.get());
+                .add(BlockRegistry.SLATE_RELIEF_GILDED.get())
+                .add(BlockRegistry.TRAVEL_ANCHOR.get());
 
         // The scribe's desk is wooden furniture: an axe and a pickaxe both break it quickly, and it drops with either, or by hand.
         this.tag(BlockTags.MINEABLE_WITH_AXE)
@@ -162,5 +163,7 @@ public class PrincipiaMagicaBlockTagsProvider extends BlockTagsProvider {
         this.tag(SightGlintRule.GLINTS)
                 .add(Blocks.SUSPICIOUS_SAND)
                 .add(Blocks.SUSPICIOUS_GRAVEL);
+
+        // Sun motes are deliberately not replaceable: they persist until broken by hand or removed by commands/blasts.
     }
 }

@@ -10,6 +10,10 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.PrincipiaMagicaConstants;
 import com.klikli_dev.principiamagica.client.principle.PrincipleTooltips;
 import com.klikli_dev.principiamagica.content.readings.client.ClientReadings;
+import com.klikli_dev.principiamagica.content.stylus.world.PassageAnchorColor;
+import com.klikli_dev.principiamagica.content.stylus.world.PassageAnchorIcon;
+import com.klikli_dev.principiamagica.registry.DataComponentRegistry;
+import com.klikli_dev.principiamagica.registry.ItemRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
@@ -17,6 +21,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -60,6 +65,25 @@ public final class TooltipHandler {
             Object[] additionalTooltipData = getAdditionalTooltipData(stack).toArray();
             tooltip.add(Component.translatable(summaryKey, additionalTooltipData)
                     .withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)));
+        }
+
+        if (stack.is(ItemRegistry.TRAVEL_ANCHOR.get())) {
+            String iconId = stack.get(DataComponentRegistry.ANCHOR_ICON.get());
+            PassageAnchorIcon icon = PassageAnchorIcon.fromId(iconId);
+            if (!icon.isDefault()) {
+                tooltip.add(Component.translatable("tooltip.principiamagica.travel_anchor.icon", icon.displayName())
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            Integer storedColor = stack.get(DataComponentRegistry.ANCHOR_COLOR.get());
+            if (storedColor != null && !PassageAnchorColor.isDefault(storedColor)) {
+                int normalized = PassageAnchorColor.normalize(storedColor);
+                DyeColor dye = PassageAnchorColor.matchingDye(normalized);
+                Component colorLabel = dye != null
+                        ? PassageAnchorColor.dyeName(dye)
+                        : Component.literal(PassageAnchorColor.formatHex(normalized));
+                tooltip.add(Component.translatable("tooltip.principiamagica.travel_anchor.color", colorLabel)
+                        .withStyle(ChatFormatting.GRAY));
+            }
         }
 
         Optional<Component> chain = ClientReadings.chainText(stack.getItem());

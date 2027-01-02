@@ -6,6 +6,7 @@ package com.klikli_dev.principiamagica.content.golem.client.render.workplace;
 
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.golem.workshop.MarkerRow;
+import com.klikli_dev.principiamagica.content.stylus.world.PassageAnchorIcon;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
@@ -21,6 +22,9 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.jspecify.annotations.Nullable;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 public final class WorkplaceRenderTypes {
 
     private static final Identifier RIBBON_VERTEX_SHADER = PrincipiaMagica.loc("core/workplace_ribbon");
@@ -32,6 +36,11 @@ public final class WorkplaceRenderTypes {
      * Placeholder glyph art, a white texture that is tinted by the vertex colour.
      */
     public static final Identifier GLYPH_TEXTURE = PrincipiaMagica.loc("textures/misc/kudurru_glyph.png");
+
+    /**
+     * The white strokes, dark disc and cutout silhouette of the Seal of Ma'at, tinted in the translucent icon pipeline.
+     */
+    public static final Identifier WARD_SEAL_TEXTURE = PrincipiaMagica.loc("textures/misc/ward_seal.png");
 
     /**
      * Glowing camera-facing ribbons (zone edges, link frames, rune rings). Additive, depth tested, no depth write.
@@ -96,6 +105,41 @@ public final class WorkplaceRenderTypes {
     public static final RenderType FILL_XRAY = create("principiamagica_workplace_fill_xray", FILL_XRAY_PIPELINE);
     public static final RenderType GLYPH = createTextured("principiamagica_workplace_glyph", GLYPH_PIPELINE, GLYPH_TEXTURE);
     public static final RenderType GLYPH_XRAY = createTextured("principiamagica_workplace_glyph_xray", GLYPH_XRAY_PIPELINE, GLYPH_TEXTURE);
+
+    /**
+     * Tinted Seal of Ma'at decal in the translucent icon pipeline: keeps its hue over bright surfaces instead of
+     * clipping to white, used for the Casting Stylus ward hit and seal mark effects.
+     */
+    public static final RenderType WARD_SEAL = createTextured("principiamagica_workplace_ward_seal", ICON_PIPELINE, WARD_SEAL_TEXTURE);
+
+    /**
+     * The white Travel Anchor glyph, tinted by the vertex colour and drawn through blocks as an x-ray marker. Uses the
+     * translucent icon pipeline, not the additive glyph pipeline: additive blending clips every anchor colour toward
+     * white on a bright sky (and washes the lifted grey of a near-black anchor into the sky entirely), so the marker
+     * would not show its configured colour.
+     */
+    public static final Identifier TRAVEL_ANCHOR_GLYPH_TEXTURE = PrincipiaMagica.loc("textures/misc/travel_anchor_glyph.png");
+    public static final RenderType TRAVEL_ANCHOR_GLYPH_XRAY = createTextured("principiamagica_travel_anchor_glyph_xray",
+            ICON_XRAY_PIPELINE, TRAVEL_ANCHOR_GLYPH_TEXTURE);
+
+    /**
+     * X-ray render types for the 24 Travel Anchor icons, referencing the exact same PNG files in
+     * {@code textures/gui/sprites/anchor_icon/} with no duplication.
+     */
+    private static final Map<PassageAnchorIcon, RenderType> TRAVEL_ANCHOR_ICONS_XRAY = createAnchorIconRenderTypes();
+
+    private static Map<PassageAnchorIcon, RenderType> createAnchorIconRenderTypes() {
+        Map<PassageAnchorIcon, RenderType> map = new EnumMap<>(PassageAnchorIcon.class);
+        for (PassageAnchorIcon icon : PassageAnchorIcon.values()) {
+            map.put(icon, createTextured("principiamagica_travel_anchor_icon_" + icon.id() + "_xray",
+                    ICON_XRAY_PIPELINE, icon.texture()));
+        }
+        return map;
+    }
+
+    public static RenderType travelAnchorIconXray(PassageAnchorIcon icon) {
+        return TRAVEL_ANCHOR_ICONS_XRAY.getOrDefault(icon, TRAVEL_ANCHOR_ICONS_XRAY.get(PassageAnchorIcon.ANCHOR));
+    }
 
     /**
      * The role icons that float over linked containers: the same art as the Job tab's icons.

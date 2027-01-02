@@ -74,6 +74,7 @@ public final class GuiStyles {
         sprite("tab_hover", 32, 28);
         sprite("tab_selected", 32, 28);
         sprite("icon_golem", 16, 16);
+        sprite("icon_auto_slip", 16, 16);
         sprite("button", 24, 24);
         sprite("button_hover", 24, 24);
         sprite("button_selected", 24, 24);

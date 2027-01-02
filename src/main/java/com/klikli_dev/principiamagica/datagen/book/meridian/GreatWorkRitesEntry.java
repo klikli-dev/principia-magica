@@ -23,7 +23,7 @@ public class GreatWorkRitesEntry extends PrincipiaEntryProvider {
     protected void generatePages() {
         this.scribePage("scribe", "sun and moon brought to one point");
         this.notebookPage("notebook", "Great Work rites require an upgraded Electrum Aperture Dais, mirrored Electrum Obelisk pairs, and both Solar and Lunar rays converging simultaneously on distinct Splitter/Combiner paths.");
-        this.notebookPage("artifacts", "Through these rites you forge the Electrum Nib and Electrum Stylus (double range: 128 blocks), the Aegis of Ma'at (calms Isfet and clears slipped optics on a Dais, or cleanses and wards you), and the Tablet of Destinies (grants extended Sight and counts your Readings).");
+        this.notebookPage("artifacts", "Through these rites you forge the Electrum Nib and Electrum Stylus (double range: 128 blocks) and the Aegis of Ma'at (calms Isfet and clears slipped optics on a Dais, or cleanses and wards you).");
     }
 
     @Override
@@ -38,7 +38,7 @@ public class GreatWorkRitesEntry extends PrincipiaEntryProvider {
 
     @Override
     protected BookIconModel entryIcon() {
-        return BookIconModel.create(ItemRegistry.TABLET_OF_DESTINIES.get());
+        return BookIconModel.create(ItemRegistry.AEGIS_OF_MAAT.get());
     }
 
     @Override

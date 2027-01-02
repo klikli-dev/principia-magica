@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "meridian",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.casting.stylus_collets.meridian.text",
+  "title": "book.principiamagica.principia.casting.stylus_collets.meridian.title"
+}

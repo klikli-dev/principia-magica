@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.job.JobTargetBehaviour;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackTargets;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.TreeAccess;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.TreeDetector;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -54,7 +55,7 @@ public class ClearTreeAccess extends JobTargetBehaviour {
             }
 
             Optional<TreeAccess.Plan> found = this.carvePlan(level, golem, stump);
-            if (found.isPresent()) {
+            if (found.isPresent() && found.get().leaf() != null && !WardedBlocksData.isWarded(level, found.get().leaf())) {
                 this.plan = found.get();
                 return Optional.of(this.plan.leaf());
             }
@@ -80,6 +81,7 @@ public class ClearTreeAccess extends JobTargetBehaviour {
     protected boolean isTargetValid(ServerLevel level, GolemEntity golem, BlockPos leaf) {
         return LumberjackTargets.holdsAxe(golem)
                 && LumberjackTargets.clearsLeaves(level, golem)
+                && !WardedBlocksData.isWarded(level, leaf)
                 && TreeDetector.isNaturalLeaf(level.getBlockState(leaf));
     }
 
@@ -100,6 +102,9 @@ public class ClearTreeAccess extends JobTargetBehaviour {
 
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos leaf) {
+        if (WardedBlocksData.isWarded(level, leaf)) {
+            return;
+        }
         BlockState state = level.getBlockState(leaf);
         if (!TreeDetector.isNaturalLeaf(state)) {
             return;

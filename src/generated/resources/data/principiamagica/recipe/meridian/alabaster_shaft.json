@@ -1,0 +1,40 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": [
+    "principiamagica:sun_inlaid_brass_shaft",
+    "principiamagica:moon_inlaid_brass_shaft"
+  ],
+  "result": {
+    "id": "principiamagica:alabaster_shaft"
+  },
+  "sky": "solar_and_lunar",
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:silt"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:quartz",
+        "minecraft:gold_ingot"
+      ],
+      "ka": 150
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:kohl"
+        }
+      ],
+      "items": [
+        "minecraft:glowstone_dust"
+      ],
+      "ka": 150
+    }
+  ]
+}

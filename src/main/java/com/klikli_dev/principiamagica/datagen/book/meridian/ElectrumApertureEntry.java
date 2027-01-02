@@ -23,7 +23,7 @@ public class ElectrumApertureEntry extends PrincipiaEntryProvider {
     protected void generatePages() {
         this.scribePage("scribe", "gold and silver wedded to open the great work");
         this.notebookPage("notebook", "Forge Electrum Ingots on the Meridian Dais using Alabaster and Marrow rays, then shape an Electrum Aperture from a Block of Brass using Faience, Kyphi, and Sinew rays.");
-        this.notebookPage("upgrade", "Apply the Electrum Aperture directly to an idle Meridian Dais to crown it with hovering Electrum and Faience rings. This unlocks T3 Great Work rites, 4-6 step converging Solar+Lunar rituals, and stack-capable Projection and Multiplication.");
+        this.notebookPage("upgrade", "Apply the Electrum Aperture directly to an idle Meridian Dais to crown it with hovering Electrum and Faience rings. This unlocks T3 Great Work rites, 4-5 step converging Solar+Lunar rituals, and stack-capable Projection and Multiplication.");
     }
 
     @Override

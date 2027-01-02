@@ -1,0 +1,17 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:glaze"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 200
+  },
+  "input": "principiamagica:brass_collet",
+  "result": {
+    "id": "principiamagica:glazed_collet"
+  },
+  "time": 200
+}

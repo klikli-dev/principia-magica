@@ -176,6 +176,42 @@ public class PrincipleRecipeProvider implements DataProvider {
                         new ImbuingRecipe.Cost.PerCharge(SeekingScarabItem.KA_PER_CHARGE),
                         IMBUING_TIME
                 ));
+
+        // Casting Stylus Tier 2 parts (PRINCIPIA-97)
+        this.imbuing(consumer, "sun_inlaid_brass_shaft", ItemRegistry.BRASS_INGOT.get(),
+                Chain.of(link(PrincipleRegistry.GLEAM, 1)),
+                new ImbuingRecipe.Cost.PerItem(200),
+                ItemRegistry.SUN_INLAID_BRASS_SHAFT.get());
+        this.imbuing(consumer, "moon_inlaid_brass_shaft", ItemRegistry.BRASS_INGOT.get(),
+                Chain.of(link(PrincipleRegistry.KOHL, 1)),
+                new ImbuingRecipe.Cost.PerItem(200),
+                ItemRegistry.MOON_INLAID_BRASS_SHAFT.get());
+        this.imbuing(consumer, "glazed_collet", ItemRegistry.BRASS_COLLET.get(),
+                Chain.of(link(PrincipleRegistry.GLAZE, 1)),
+                new ImbuingRecipe.Cost.PerItem(200),
+                ItemRegistry.GLAZED_COLLET.get());
+        this.imbuing(consumer, "quickened_grip", ItemRegistry.PITCH_WRAPPED_GRIP.get(),
+                Chain.of(link(PrincipleRegistry.UNGUENT, 1)),
+                new ImbuingRecipe.Cost.PerItem(200),
+                ItemRegistry.QUICKENED_GRIP.get());
+
+        // Casting Stylus Tier 1 Lenses (PRINCIPIA-97)
+        this.imbuing(consumer, "lens_of_cleaving", ItemRegistry.BLANK_LENS.get(),
+                Chain.of(link(PrincipleRegistry.SHARD, 1), link(PrincipleRegistry.GLEAM, 1)),
+                new ImbuingRecipe.Cost.PerItem(250),
+                ItemRegistry.LENS_OF_CLEAVING.get());
+        this.imbuing(consumer, "lens_of_searing", ItemRegistry.BLANK_LENS.get(),
+                Chain.of(link(PrincipleRegistry.GLAZE, 1), link(PrincipleRegistry.ASH, 1)),
+                new ImbuingRecipe.Cost.PerItem(250),
+                ItemRegistry.LENS_OF_SEARING.get());
+        this.imbuing(consumer, "lens_of_illumination", ItemRegistry.BLANK_LENS.get(),
+                Chain.of(link(PrincipleRegistry.GLEAM, 1), link(PrincipleRegistry.KOHL, 1)),
+                new ImbuingRecipe.Cost.PerItem(250),
+                ItemRegistry.LENS_OF_ILLUMINATION.get());
+        this.imbuing(consumer, "lens_of_verdure", ItemRegistry.BLANK_LENS.get(),
+                Chain.of(link(PrincipleRegistry.SAP, 1), link(PrincipleRegistry.LOAM, 1)),
+                new ImbuingRecipe.Cost.PerItem(250),
+                ItemRegistry.LENS_OF_VERDURE.get());
     }
 
     private void imbuing(BiConsumer<Identifier, Recipe<?>> consumer, String name, Item input, Chain chain, ImbuingRecipe.Cost cost, Item result) {

@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemTask;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.JobTargetBehaviour;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingTargets;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -43,6 +44,9 @@ public class TillSoil extends JobTargetBehaviour {
 
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return;
+        }
         BlockState farmland = Blocks.FARMLAND.defaultBlockState();
         level.setBlock(pos, farmland, Block.UPDATE_ALL);
         level.playSound(null, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);

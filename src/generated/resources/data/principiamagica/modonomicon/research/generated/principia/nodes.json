@@ -12,6 +12,18 @@
     ]
   },
   {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/casting_lenses",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/casting_lenses"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/required/casting_passage",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/casting_passage"
+    ]
+  },
+  {
     "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/copper_stylus",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
@@ -57,6 +69,12 @@
     "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/axiom_tablet",
     "required_facts": [
       "principiamagica:generated/principia/facts/item_crafted/principiamagica/axiom_tablet"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/item_crafted/principiamagica/casting_stylus",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/item_crafted/principiamagica/casting_stylus"
     ]
   },
   {
@@ -613,6 +631,31 @@
         "id": "principiamagica:generated/principia/nodes/entry_research/golems_long_planning/stages/long_planning",
         "required_facts": [
           "principiamagica:golem_long_planning"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_research/casting_casting_stylus",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/casting_casting_stylus"
+    ],
+    "stages": [
+      {
+        "display": {
+          "description": {
+            "translate": "book.principiamagica.principia.casting.casting_stylus.stage.stylus.description"
+          },
+          "icon": {
+            "id": "principiamagica:casting_stylus"
+          },
+          "title": {
+            "translate": "book.principiamagica.principia.casting.casting_stylus.stage.stylus.title"
+          }
+        },
+        "id": "principiamagica:generated/principia/nodes/entry_research/casting_casting_stylus/stages/stylus",
+        "required_facts": [
+          "principiamagica:generated/principia/facts/item_crafted/principiamagica/casting_stylus"
         ]
       }
     ]
@@ -1262,6 +1305,63 @@
     "id": "principiamagica:generated/principia/nodes/entry_viewed_once/meridian_stack_rites",
     "required_facts": [
       "principiamagica:generated/principia/facts/entry_viewed_once/meridian_electrum_sanctuary"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_casting_stylus",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_the_stylus",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/first_principles_the_stylus/stages/wedge"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_stylus_light",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/casting_casting_stylus",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/casting_casting_stylus/stages/stylus"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_lenses",
+    "required_stages": [
+      {
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/casting_casting_stylus",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/casting_casting_stylus/stages/stylus"
+      }
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_lens_pouch",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/casting_lenses"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_cleaving",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/casting_lenses"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_searing",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/casting_lenses"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_illumination",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/casting_lenses"
+    ]
+  },
+  {
+    "id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_verdure",
+    "required_facts": [
+      "principiamagica:generated/principia/facts/entry_viewed_once/casting_lenses"
     ]
   }
 ]

@@ -278,6 +278,23 @@ public class ShapedRecipeProvider implements DataProvider {
         this.shaped(consumer, ItemRegistry.LIBATION_PRISM.get(),
                 List.of(" Q ", "GNG", "SBS"),
                 Map.of('Q', Items.QUARTZ, 'G', Items.GLASS, 'N', ItemRegistry.NATRON.get(), 'S', Items.SANDSTONE, 'B', ItemRegistry.BRASS_INGOT.get()));
+
+        // Casting Stylus starter parts, Blank Lens, and Lens Pouch (PRINCIPIA-97)
+        this.shaped(consumer, ItemRegistry.BRASS_COLLET.get(),
+                List.of(" B ", "BGB", " B "),
+                Map.of('B', ItemRegistry.BRASS_INGOT.get(), 'G', Items.GLASS_PANE));
+
+        this.shaped(consumer, ItemRegistry.PITCH_WRAPPED_GRIP.get(),
+                List.of("LP ", " S ", " PL"),
+                Map.of('L', Items.LEATHER, 'P', ItemRegistry.PITCH.get(), 'S', Items.STICK));
+
+        this.shaped(consumer, ItemRegistry.BLANK_LENS.get(),
+                List.of(" N ", "NQN", " N "),
+                Map.of('N', ItemRegistry.BRASS_NUGGET.get(), 'Q', Items.QUARTZ));
+
+        this.shaped(consumer, ItemRegistry.LENS_POUCH.get(),
+                List.of(" S ", "LBL", " L "),
+                Map.of('S', Items.STRING, 'L', Items.LEATHER, 'B', ItemRegistry.BRASS_INGOT.get()));
     }
 
     private void woodGolemRecipe(BiConsumer<Identifier, JsonObject> consumer) {

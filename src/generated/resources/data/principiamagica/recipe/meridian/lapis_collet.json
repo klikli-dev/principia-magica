@@ -1,0 +1,36 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "principiamagica:glazed_collet",
+  "result": {
+    "id": "principiamagica:lapis_collet"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:glaze"
+        },
+        {
+          "principle": "principiamagica:silt"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 150
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:amethyst_shard"
+      ],
+      "ka": 150
+    }
+  ]
+}

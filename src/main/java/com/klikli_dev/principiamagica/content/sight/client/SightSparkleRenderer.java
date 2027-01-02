@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.sight.client;
 
 import com.klikli_dev.principiamagica.content.sight.SightEffect;
+import com.klikli_dev.principiamagica.content.sight.SightPulse;
 import com.klikli_dev.principiamagica.content.sight.SightSparkles;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -76,6 +77,14 @@ public final class SightSparkleRenderer {
     private static final float ORE_GREEN_TINT = 0.8F;
     private static final float ORE_BLUE_TINT = 0.45F;
 
+    /**
+     * Container sparkles are pulled toward a cool mint-teal in the same palette, distinct from the blue-white
+     * suspicious glints and the warm golden ore glints.
+     */
+    private static final float CONTAINER_RED_TINT = 0.45F;
+    private static final float CONTAINER_GREEN_TINT = 1.0F;
+    private static final float CONTAINER_BLUE_TINT = 0.85F;
+
     private MultiBufferSource.@Nullable BufferSource buffers;
 
     /**
@@ -143,8 +152,17 @@ public final class SightSparkleRenderer {
                           Vec3 camera, Vector3fc left, Vector3fc up, float alpha, float partialTick) {
         BlockPos pos = glint.target;
         SightSparkles sparkles = glint.sparkles;
-        float green = glint.ore ? GREEN * ORE_GREEN_TINT : GREEN;
-        float blue = glint.ore ? BLUE * ORE_BLUE_TINT : BLUE;
+        float red = RED;
+        float green = GREEN;
+        float blue = BLUE;
+        if (glint.category == SightPulse.Category.ORE) {
+            green *= ORE_GREEN_TINT;
+            blue *= ORE_BLUE_TINT;
+        } else if (glint.category == SightPulse.Category.CONTAINER) {
+            red *= CONTAINER_RED_TINT;
+            green *= CONTAINER_GREEN_TINT;
+            blue *= CONTAINER_BLUE_TINT;
+        }
         for (int slot = 0; slot < SightSparkles.SLOT_COUNT; slot++) {
             float progress = sparkles.progress(slot, partialTick);
             float sparkleAlpha = PEAK_ALPHA * SightSparkles.envelope(progress) * alpha;
@@ -156,7 +174,7 @@ public final class SightSparkleRenderer {
             double x = pos.getX() + sparkles.position(slot, 0) - camera.x;
             double y = pos.getY() + sparkles.position(slot, 1) + SightSparkles.rise(progress) - camera.y;
             double z = pos.getZ() + sparkles.position(slot, 2) - camera.z;
-            int argb = ARGB.colorFromFloat(sparkleAlpha, RED, green, blue);
+            int argb = ARGB.colorFromFloat(sparkleAlpha, red, green, blue);
             quad(slot % 2 == 0 ? first : second, pose, x, y, z, left, up, halfSize, argb);
         }
     }

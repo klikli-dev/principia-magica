@@ -1,0 +1,17 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:kohl"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 200
+  },
+  "input": "principiamagica:brass_ingot",
+  "result": {
+    "id": "principiamagica:moon_inlaid_brass_shaft"
+  },
+  "time": 200
+}

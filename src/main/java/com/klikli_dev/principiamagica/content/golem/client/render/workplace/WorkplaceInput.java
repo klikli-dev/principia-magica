@@ -111,7 +111,7 @@ public class WorkplaceInput {
      * corner's face up or down and maintains the sticky lock on the corner's starting block.
      */
     public static void onMouseScrolling(InputEvent.MouseScrollingEvent event) {
-        if (event.getScrollDeltaY() == 0.0 || WorldPickMode.isActive()) {
+        if (event.isCanceled() || event.getScrollDeltaY() == 0.0 || WorldPickMode.isActive()) {
             return;
         }
 

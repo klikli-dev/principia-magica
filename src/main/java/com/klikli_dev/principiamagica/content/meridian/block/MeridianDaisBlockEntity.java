@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.libation.FixedSizeItemStacksResourceHandler;
 import com.klikli_dev.principiamagica.content.libation.LibationBlockEntity;
 import com.klikli_dev.principiamagica.content.libation.LibationUtils;
+import com.klikli_dev.principiamagica.content.meridian.MeridianApertureAnimation;
 import com.klikli_dev.principiamagica.content.meridian.optics.MeridianBalance;
 import com.klikli_dev.principiamagica.content.meridian.optics.MeridianFault;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticAim;
@@ -115,6 +116,13 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
     private boolean activeAligned;
 
     private @Nullable ClientState lastClientState;
+
+    // Client-only aperture animation, never synced, saved or touched by server logic.
+    private float previousApertureYawDegrees;
+    private float apertureYawDegrees;
+    private float previousApertureSwingDegrees = MeridianApertureAnimation.IDLE_SWING_DEGREES;
+    private float apertureSwingDegrees = MeridianApertureAnimation.IDLE_SWING_DEGREES;
+    private boolean aperturePaused;
 
     public MeridianDaisBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityTypeRegistry.MERIDIAN_DAIS.get(), pos, state);
@@ -514,6 +522,44 @@ public class MeridianDaisBlockEntity extends LibationBlockEntity implements Opti
         }
         this.syncClientState();
         return true;
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, MeridianDaisBlockEntity dais) {
+        if (level.isClientSide()) {
+            dais.tickClientAperture();
+            return;
+        }
+        serverTick(level, pos, state, dais);
+    }
+
+    public void setAperturePaused(boolean paused) {
+        this.aperturePaused = paused;
+    }
+
+    /**
+     * Advances the client-side aperture ring yaw and blade swing by one tick. While the game is paused the last angles
+     * stay put, so the floating parts stop with the world.
+     */
+    private void tickClientAperture() {
+        if (this.aperturePaused) {
+            this.previousApertureYawDegrees = this.apertureYawDegrees;
+            this.previousApertureSwingDegrees = this.apertureSwingDegrees;
+            return;
+        }
+        boolean running = this.isRunning();
+        this.previousApertureYawDegrees = this.apertureYawDegrees;
+        this.apertureYawDegrees = MeridianApertureAnimation.advanceYawDegrees(this.previousApertureYawDegrees, running);
+        this.previousApertureSwingDegrees = this.apertureSwingDegrees;
+        this.apertureSwingDegrees = MeridianApertureAnimation.easeSwingDegrees(this.apertureSwingDegrees,
+                MeridianApertureAnimation.targetSwingDegrees(running, !this.syncedBeams.isEmpty()));
+    }
+
+    public float apertureYawDegrees(float partialTicks) {
+        return MeridianApertureAnimation.interpolateDegrees(this.previousApertureYawDegrees, this.apertureYawDegrees, partialTicks);
+    }
+
+    public float apertureSwingDegrees(float partialTicks) {
+        return MeridianApertureAnimation.interpolateLinear(this.previousApertureSwingDegrees, this.apertureSwingDegrees, partialTicks);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, MeridianDaisBlockEntity dais) {

@@ -15,6 +15,7 @@ import com.klikli_dev.principiamagica.content.golem.job.GolemBreaking;
 import com.klikli_dev.principiamagica.content.golem.job.GolemDrops;
 import com.klikli_dev.principiamagica.content.golem.job.JobTargetBehaviour;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingTargets;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -58,6 +59,9 @@ public class ClearObstruction extends JobTargetBehaviour {
 
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return;
+        }
         BlockState state = level.getBlockState(pos);
         List<ItemStack> drops = GolemDrops.breakBlock(level, golem, pos, state);
         GolemDrops.collect(level, golem, pos, drops);

@@ -309,7 +309,7 @@ public class ClayPhialItem extends Item {
      *
      * @return whether the phial was written.
      */
-    static boolean store(ItemAccess itemAccess, Libation libation) {
+    public static boolean store(ItemAccess itemAccess, Libation libation) {
         ItemResource current = itemAccess.getResource();
         ItemResource next = libation.isEmpty()
                 ? current.without(DataComponentRegistry.STORED_LIBATION.get())
@@ -323,8 +323,10 @@ public class ClayPhialItem extends Item {
         return false;
     }
 
+
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
         adder.accept(Component.translatable("tooltip.principiamagica.clay_phial.hint_use", KeyCombo.RIGHT_CLICK.component()).withStyle(ChatFormatting.DARK_GRAY));
+        adder.accept(Component.translatable("tooltip.principiamagica.clay_phial.hint_stylus").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

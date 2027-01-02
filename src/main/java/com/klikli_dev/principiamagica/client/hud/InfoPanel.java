@@ -24,20 +24,20 @@ public final class InfoPanel {
      * The gap kept between a panel and the edge of the screen.
      */
     public static final int EDGE_MARGIN = 4;
-    private static final int LINE_HEIGHT = 9;
-    private static final int ICON_SIZE = 16;
-    private static final int ICON_GAP = 3;
-    private static final int MARKER_SIZE = 4;
-    private static final int MARKER_GAP = 4;
-    private static final int BAR_GAP = 2;
-    private static final int BAR_HEIGHT = 3;
-    private static final int BAR_WIDTH = 60;
+    public static final int LINE_HEIGHT = 9;
+    public static final int ICON_SIZE = 16;
+    public static final int ICON_GAP = 3;
+    public static final int MARKER_SIZE = 4;
+    public static final int MARKER_GAP = 4;
+    public static final int BAR_GAP = 2;
+    public static final int BAR_HEIGHT = 3;
+    public static final int BAR_WIDTH = 60;
     /**
      * The narrowest text a wrapped line may get, so a row beside a large icon still wraps into readable lines.
      */
     private static final int MIN_TEXT_WIDTH = 24;
-    private static final int BACKGROUND_COLOR = 0xA0000000;
-    private static final int BAR_TRACK_COLOR = 0xFF303030;
+    public static final int BACKGROUND_COLOR = 0xA0000000;
+    public static final int BAR_TRACK_COLOR = 0xFF303030;
 
     private InfoPanel() {
     }
@@ -81,6 +81,16 @@ public final class InfoPanel {
                 return;
             }
             graphics.fill(x, y, x + this.width, y + this.height, BACKGROUND_COLOR);
+            this.drawRows(graphics, x, y);
+        }
+
+        /**
+         * Draws only the panel's rows (with panel padding, without background fill).
+         */
+        public void drawRows(GuiGraphicsExtractor graphics, int x, int y) {
+            if (this.height == 0) {
+                return;
+            }
 
             int rowY = y + PADDING;
             for (RowLayout layout : this.rows) {
@@ -115,6 +125,38 @@ public final class InfoPanel {
      * One row, wrapped: its text lines and the sizes of its parts.
      */
     private record RowLayout(InfoRow row, List<FormattedCharSequence> lines, int textHeight, int content, int height) {
+    }
+
+    /**
+     * Draws the shared borderless translucent panel background.
+     */
+    public static void drawBackground(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+        graphics.fill(x, y, x + width, y + height, BACKGROUND_COLOR);
+    }
+
+    /**
+     * Draws one line of shadowed panel text.
+     */
+    public static void drawText(GuiGraphicsExtractor graphics, Font font, String text, int x, int y, int color) {
+        graphics.text(font, text, x, y, color, true);
+    }
+
+    /**
+     * Draws one line of shadowed panel text.
+     */
+    public static void drawText(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence text, int x, int y, int color) {
+        graphics.text(font, text, x, y, color, true);
+    }
+
+    /**
+     * Draws the shared bar track with a fill of the given fraction in the given ARGB colour.
+     */
+    public static void drawBar(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float fraction, int fillColor) {
+        graphics.fill(x, y, x + width, y + height, BAR_TRACK_COLOR);
+        int fillWidth = Math.round(width * Math.clamp(fraction, 0.0F, 1.0F));
+        if (fillWidth > 0) {
+            graphics.fill(x, y, x + fillWidth, y + height, fillColor);
+        }
     }
 
     /**

@@ -105,8 +105,9 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
         this.dropSelf(BlockRegistry.BRASS_OBELISK.get());
         this.dropSelf(BlockRegistry.LAPIS_OBELISK.get());
         this.dropSelf(BlockRegistry.ELECTRUM_OBELISK.get());
-        this.dropSelf(BlockRegistry.SUNFIRE_LAMP.get());
-        this.dropSelf(BlockRegistry.MOONVEIL_LAMP.get());
+        this.add(BlockRegistry.SUNFIRE_LAMP.get(), this.createLibationContainerTable(BlockRegistry.SUNFIRE_LAMP.get()));
+        this.add(BlockRegistry.MOONVEIL_LAMP.get(), this.createLibationContainerTable(BlockRegistry.MOONVEIL_LAMP.get()));
+        this.dropSelf(BlockRegistry.TRAVEL_ANCHOR.get());
     }
 
     /**
@@ -318,7 +319,8 @@ public class PrincipiaMagicaBlockLootSubProvider extends BlockLootSubProvider {
                 BlockRegistry.LAPIS_OBELISK.get(),
                 BlockRegistry.ELECTRUM_OBELISK.get(),
                 BlockRegistry.SUNFIRE_LAMP.get(),
-                BlockRegistry.MOONVEIL_LAMP.get()
+                BlockRegistry.MOONVEIL_LAMP.get(),
+                BlockRegistry.TRAVEL_ANCHOR.get()
         );
     }
 }

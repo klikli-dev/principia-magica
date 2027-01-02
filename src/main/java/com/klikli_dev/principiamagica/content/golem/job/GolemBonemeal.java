@@ -5,6 +5,8 @@
 package com.klikli_dev.principiamagica.content.golem.job;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlockGuard;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BoneMealItem;
@@ -31,12 +33,22 @@ public final class GolemBonemeal {
      * @return true if a bone meal was applied
      */
     public static boolean apply(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return false;
+        }
         ItemStack hand = golem.getHandItem();
         ItemStack boneMeal = hand.is(Items.BONE_MEAL) ? hand : null;
 
-        if (boneMeal != null && BoneMealItem.growCrop(boneMeal, level, pos)) {
-            level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, GROWTH_EVENT_DATA);
-            return true;
+        if (boneMeal != null) {
+            WardedBlockGuard.pushAreaGrowth(level);
+            try {
+                if (BoneMealItem.growCrop(boneMeal, level, pos)) {
+                    level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, GROWTH_EVENT_DATA);
+                    return true;
+                }
+            } finally {
+                WardedBlockGuard.popAreaGrowth(level);
+            }
         }
 
         return false;

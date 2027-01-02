@@ -37,9 +37,11 @@ import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorB
 import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.MoonveilLampBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.RelayMirrorBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.SunfireLampBlockEntity;
+import com.klikli_dev.principiamagica.content.stylus.world.SunMoteBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -197,6 +199,9 @@ public class BlockEntityTypeRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SunfireLampBlockEntity>> SUNFIRE_LAMP = BLOCK_ENTITY_TYPES.register("sunfire_lamp",
             () -> new BlockEntityType<>(SunfireLampBlockEntity::new, BlockRegistry.SUNFIRE_LAMP.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MoonveilLampBlockEntity>> MOONVEIL_LAMP = BLOCK_ENTITY_TYPES.register("moonveil_lamp",
+            () -> new BlockEntityType<>(MoonveilLampBlockEntity::new, BlockRegistry.MOONVEIL_LAMP.get()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CenserBlockEntity>> CENSER = BLOCK_ENTITY_TYPES.register("censer",
             () -> new BlockEntityType<>(CenserBlockEntity::new, BlockRegistry.CENSER.get()));
 
@@ -223,4 +228,7 @@ public class BlockEntityTypeRegistry {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SplitterPrismBlockEntity>> SPLITTER_PRISM = BLOCK_ENTITY_TYPES.register("splitter_prism",
             () -> new BlockEntityType<>(SplitterPrismBlockEntity::new, BlockRegistry.SPLITTER_PRISM.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SunMoteBlockEntity>> SUN_MOTE = BLOCK_ENTITY_TYPES.register("sun_mote",
+            () -> new BlockEntityType<>(SunMoteBlockEntity::new, BlockRegistry.SUN_MOTE.get()));
 }

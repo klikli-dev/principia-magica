@@ -17,6 +17,7 @@ import com.klikli_dev.principiamagica.content.golem.job.JobTargetBehaviour;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.LumberjackTargets;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.TreeAccess;
 import com.klikli_dev.principiamagica.content.golem.job.lumberjack.TreeDetector;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -103,7 +104,7 @@ public class FellTree extends JobTargetBehaviour {
             }
 
             BlockState state = level.getBlockState(log);
-            if (!TreeDetector.isLog(state)) {
+            if (!TreeDetector.isLog(state) || WardedBlocksData.isWarded(level, log)) {
                 continue;
             }
 

@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "lamps",
+  "show_title_separator": true,
+  "sort_number": 4,
+  "text": "book.principiamagica.principia.casting.stylus_light.lamps.text",
+  "title": "book.principiamagica.principia.casting.stylus_light.lamps.title"
+}

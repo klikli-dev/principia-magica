@@ -12,6 +12,7 @@ import com.klikli_dev.principiamagica.content.golem.item.RecipeTabletMenu;
 import com.klikli_dev.principiamagica.content.golem.workshop.board.OrderBoardMenu;
 import com.klikli_dev.principiamagica.content.libation.gauge.PrincipleGaugeMenu;
 import com.klikli_dev.principiamagica.content.seal.SealMenu;
+import com.klikli_dev.principiamagica.content.stylus.pouch.LensPouchMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -56,4 +57,7 @@ public class MenuRegistry {
      */
     public static final DeferredHolder<MenuType<?>, MenuType<PrincipleGaugeMenu>> PRINCIPLE_GAUGE = MENU_TYPES.register("principle_gauge",
             () -> IMenuTypeExtension.<PrincipleGaugeMenu>create(PrincipleGaugeMenu::fromNetwork));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<LensPouchMenu>> LENS_POUCH = MENU_TYPES.register("lens_pouch",
+            () -> IMenuTypeExtension.<LensPouchMenu>create(LensPouchMenu::fromNetwork));
 }

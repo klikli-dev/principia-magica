@@ -18,6 +18,7 @@ import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingTargets;
 import com.klikli_dev.principiamagica.content.golem.job.farming.crop.CropHandler;
 import com.klikli_dev.principiamagica.content.golem.job.farming.crop.CropHandlers;
 import com.klikli_dev.principiamagica.content.golem.job.farming.crop.HarvestResult;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -66,6 +67,9 @@ public class HarvestCrop extends JobTargetBehaviour {
 
     @Override
     protected void interact(ServerLevel level, GolemEntity golem, BlockPos pos) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return;
+        }
         BlockState state = level.getBlockState(pos);
         Optional<CropHandler> handler = CropHandlers.find(state);
         if (handler.isEmpty()) {

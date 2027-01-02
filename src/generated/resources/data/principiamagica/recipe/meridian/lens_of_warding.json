@@ -1,0 +1,25 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "principiamagica:blank_lens",
+  "result": {
+    "id": "principiamagica:lens_of_warding"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:shard"
+        },
+        {
+          "principle": "principiamagica:silt"
+        }
+      ],
+      "items": [
+        "minecraft:obsidian",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 150
+    }
+  ]
+}

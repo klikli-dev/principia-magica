@@ -3,12 +3,8 @@
   "textures": {
     "particle": "principiamagica:block/meridian_obelisk_electrum",
     "end": "principiamagica:block/meridian_obelisk_electrum_end",
-    "stone": "principiamagica:block/meridian_obelisk_brass",
-    "cap": "principiamagica:block/meridian_obelisk_brass_cap",
-    "bronze": "principiamagica:block/meridian_bronze",
-    "all": "principiamagica:block/meridian_obelisk_electrum",
-    "side": "principiamagica:block/meridian_obelisk_electrum",
-    "top": "principiamagica:block/meridian_obelisk_electrum_end"
+    "stone": "principiamagica:block/meridian_obelisk_electrum",
+    "cap": "principiamagica:block/meridian_obelisk_electrum_cap"
   },
   "elements": [
     {
@@ -391,7 +387,7 @@
             8.5,
             1
           ],
-          "texture": "#bronze"
+          "texture": "#stone"
         },
         "east": {
           "uv": [
@@ -400,7 +396,7 @@
             8.5,
             1
           ],
-          "texture": "#bronze"
+          "texture": "#stone"
         },
         "south": {
           "uv": [
@@ -409,7 +405,7 @@
             8.5,
             1
           ],
-          "texture": "#bronze"
+          "texture": "#stone"
         },
         "west": {
           "uv": [
@@ -418,7 +414,7 @@
             8.5,
             1
           ],
-          "texture": "#bronze"
+          "texture": "#stone"
         },
         "up": {
           "uv": [
@@ -427,7 +423,7 @@
             8.5,
             8.5
           ],
-          "texture": "#bronze"
+          "texture": "#stone"
         }
       }
     }

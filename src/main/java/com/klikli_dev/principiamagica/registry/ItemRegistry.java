@@ -40,11 +40,18 @@ import com.klikli_dev.principiamagica.content.libation.item.NatronSpongeItem;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianObeliskBlockItem;
 import com.klikli_dev.principiamagica.content.meridian.item.AegisOfMaatItem;
 import com.klikli_dev.principiamagica.content.meridian.item.ElectrumStylusItem;
-import com.klikli_dev.principiamagica.content.meridian.item.TabletOfDestiniesItem;
 import com.klikli_dev.principiamagica.content.soil.BlackEarthFarmlandBlock;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusItem;
 import com.klikli_dev.principiamagica.content.seal.SealItem;
 import com.klikli_dev.principiamagica.content.seal.SealKind;
+import com.klikli_dev.principiamagica.content.stylus.item.CastingStylusItem;
+import com.klikli_dev.principiamagica.content.stylus.item.StylusCollet;
+import com.klikli_dev.principiamagica.content.stylus.item.StylusHandle;
+import com.klikli_dev.principiamagica.content.stylus.item.StylusPartItem;
+import com.klikli_dev.principiamagica.content.stylus.item.StylusShaft;
+import com.klikli_dev.principiamagica.content.stylus.lens.StylusLensItem;
+import com.klikli_dev.principiamagica.content.stylus.lens.StylusLensKind;
+import com.klikli_dev.principiamagica.content.stylus.pouch.LensPouchItem;
 import com.klikli_dev.principiamagica.content.sight.KohlMakeupItem;
 import com.klikli_dev.principiamagica.content.sight.SightEffect;
 import net.minecraft.core.component.DataComponentPatch;
@@ -354,6 +361,8 @@ public class ItemRegistry {
     public static final DeferredItem<BlockItem> ELECTRUM_OBELISK = ITEMS.registerItem("electrum_obelisk", p -> new MeridianObeliskBlockItem(BlockRegistry.ELECTRUM_OBELISK.get(), p.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> SUNFIRE_LAMP = ITEMS.registerSimpleBlockItem("sunfire_lamp", BlockRegistry.SUNFIRE_LAMP);
     public static final DeferredItem<BlockItem> MOONVEIL_LAMP = ITEMS.registerSimpleBlockItem("moonveil_lamp", BlockRegistry.MOONVEIL_LAMP);
+    public static final DeferredItem<BlockItem> TRAVEL_ANCHOR = ITEMS.registerItem("travel_anchor",
+            p -> new BlockItem(BlockRegistry.TRAVEL_ANCHOR.get(), p.useBlockDescriptionPrefix()));
 
     // T3 Great Work items
     public static final DeferredItem<Item> ELECTRUM_INGOT = ITEMS.registerSimpleItem("electrum_ingot");
@@ -361,10 +370,50 @@ public class ItemRegistry {
     public static final DeferredItem<Item> ELECTRUM_NIB = ITEMS.registerSimpleItem("electrum_nib", p -> p.stacksTo(16));
     public static final DeferredItem<ElectrumStylusItem> ELECTRUM_STYLUS = ITEMS.registerItem("electrum_stylus",
             p -> new ElectrumStylusItem(p.stacksTo(1).craftRemainder(selfTemplate("electrum_stylus"))));
-    public static final DeferredItem<TabletOfDestiniesItem> TABLET_OF_DESTINIES = ITEMS.registerItem("tablet_of_destinies",
-            p -> new TabletOfDestiniesItem(p.stacksTo(1)));
     public static final DeferredItem<AegisOfMaatItem> AEGIS_OF_MAAT = ITEMS.registerItem("aegis_of_maat",
             p -> new AegisOfMaatItem(p.stacksTo(1)));
+
+    // Casting Stylus, Upgrade Parts, Cut Lenses & Lens Pouch (PRINCIPIA-97)
+    public static final DeferredItem<CastingStylusItem> CASTING_STYLUS = ITEMS.registerItem("casting_stylus",
+            p -> new CastingStylusItem(p.stacksTo(1)));
+
+    public static final DeferredItem<StylusPartItem> BRASS_COLLET = ITEMS.registerItem("brass_collet",
+            p -> StylusPartItem.collet(p.stacksTo(16), StylusCollet.BRASS));
+    public static final DeferredItem<StylusPartItem> PITCH_WRAPPED_GRIP = ITEMS.registerItem("pitch_wrapped_grip",
+            p -> StylusPartItem.handle(p.stacksTo(16), StylusHandle.PITCH));
+    public static final DeferredItem<StylusPartItem> SUN_INLAID_BRASS_SHAFT = ITEMS.registerItem("sun_inlaid_brass_shaft",
+            p -> StylusPartItem.shaft(p.stacksTo(16), StylusShaft.SUN_BRASS));
+    public static final DeferredItem<StylusPartItem> MOON_INLAID_BRASS_SHAFT = ITEMS.registerItem("moon_inlaid_brass_shaft",
+            p -> StylusPartItem.shaft(p.stacksTo(16), StylusShaft.MOON_BRASS));
+    public static final DeferredItem<StylusPartItem> GLAZED_COLLET = ITEMS.registerItem("glazed_collet",
+            p -> StylusPartItem.collet(p.stacksTo(16), StylusCollet.GLAZED));
+    public static final DeferredItem<StylusPartItem> QUICKENED_GRIP = ITEMS.registerItem("quickened_grip",
+            p -> StylusPartItem.handle(p.stacksTo(16), StylusHandle.QUICKENED));
+    public static final DeferredItem<StylusPartItem> ALABASTER_SHAFT = ITEMS.registerItem("alabaster_shaft",
+            p -> StylusPartItem.shaft(p.stacksTo(16), StylusShaft.ALABASTER));
+    public static final DeferredItem<StylusPartItem> LAPIS_COLLET = ITEMS.registerItem("lapis_collet",
+            p -> StylusPartItem.collet(p.stacksTo(16), StylusCollet.LAPIS));
+    public static final DeferredItem<StylusPartItem> GILDED_GRIP = ITEMS.registerItem("gilded_grip",
+            p -> StylusPartItem.handle(p.stacksTo(16), StylusHandle.GILDED));
+
+    public static final DeferredItem<Item> BLANK_LENS = registerStackable("blank_lens", 16);
+    public static final DeferredItem<StylusLensItem> LENS_OF_CLEAVING = ITEMS.registerItem("lens_of_cleaving",
+            p -> new StylusLensItem(p.stacksTo(1), StylusLensKind.CLEAVING));
+    public static final DeferredItem<StylusLensItem> LENS_OF_SEARING = ITEMS.registerItem("lens_of_searing",
+            p -> new StylusLensItem(p.stacksTo(1), StylusLensKind.SEARING));
+    public static final DeferredItem<StylusLensItem> LENS_OF_ILLUMINATION = ITEMS.registerItem("lens_of_illumination",
+            p -> new StylusLensItem(p.stacksTo(1), StylusLensKind.ILLUMINATION));
+    public static final DeferredItem<StylusLensItem> LENS_OF_VERDURE = ITEMS.registerItem("lens_of_verdure",
+            p -> new StylusLensItem(p.stacksTo(1), StylusLensKind.VERDURE));
+    public static final DeferredItem<StylusLensItem> LENS_OF_PASSAGE = ITEMS.registerItem("lens_of_passage",
+            p -> new StylusLensItem(p.stacksTo(1), StylusLensKind.PASSAGE));
+    public static final DeferredItem<StylusLensItem> LENS_OF_WARDING = ITEMS.registerItem("lens_of_warding",
+            p -> new StylusLensItem(p.stacksTo(1), StylusLensKind.WARDING));
+    public static final DeferredItem<StylusLensItem> LENS_OF_MENDING = ITEMS.registerItem("lens_of_mending",
+            p -> new StylusLensItem(p.stacksTo(1), StylusLensKind.MENDING));
+
+    public static final DeferredItem<LensPouchItem> LENS_POUCH = ITEMS.registerItem("lens_pouch",
+            p -> new LensPouchItem(p.stacksTo(1).component(DataComponentRegistry.LENS_POUCH_AUTO_SLIP.get(), true)));
 
     /**
      * Black earth, dirt imbued with a Loam chain. Tilled with a hoe it becomes farmland that never dries out.

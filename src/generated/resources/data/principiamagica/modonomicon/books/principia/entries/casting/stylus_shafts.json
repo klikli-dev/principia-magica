@@ -1,0 +1,45 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:casting",
+  "condition": {
+    "type": "modonomicon:and",
+    "children": [
+      {
+        "type": "modonomicon:research_stage_completed",
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/casting_casting_stylus",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/casting_casting_stylus/stages/stylus"
+      },
+      {
+        "type": "modonomicon:research_stage_completed",
+        "node_id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass",
+        "stage_id": "principiamagica:generated/principia/nodes/entry_research/khemia_brass/stages/brass"
+      }
+    ]
+  },
+  "description": "book.principiamagica.principia.casting.stylus_shafts.description",
+  "icon": {
+    "id": "principiamagica:alabaster_shaft"
+  },
+  "id": "principiamagica:casting/stylus_shafts",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.casting.stylus_shafts.name",
+  "parents": [
+    {
+      "entry": "principiamagica:casting/casting_stylus"
+    },
+    {
+      "entry": "principiamagica:meridian/meridian_dais",
+      "line_enabled": false
+    }
+  ],
+  "sort_number": 2,
+  "x": -1,
+  "y": -2
+}

@@ -16,6 +16,7 @@ import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.JobTargetBehaviour;
 import com.klikli_dev.principiamagica.content.golem.job.farming.FarmingTargets;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -64,6 +65,9 @@ public class PlantSeed extends JobTargetBehaviour {
         }
 
         BlockPos plantPos = soilPos.above();
+        if (WardedBlocksData.isWarded(level, soilPos) || WardedBlocksData.isWarded(level, plantPos)) {
+            return;
+        }
         BlockState plant = blockItem.getBlock().defaultBlockState();
         if (!plant.canSurvive(level, plantPos)) {
             return;

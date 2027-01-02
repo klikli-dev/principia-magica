@@ -68,10 +68,7 @@ public class MeridianDaisBlock extends BaseEntityBlock {
 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide()) {
-            return null;
-        }
-        return createTickerHelper(type, BlockEntityTypeRegistry.MERIDIAN_DAIS.get(), MeridianDaisBlockEntity::serverTick);
+        return createTickerHelper(type, BlockEntityTypeRegistry.MERIDIAN_DAIS.get(), MeridianDaisBlockEntity::tick);
     }
 
     @Override

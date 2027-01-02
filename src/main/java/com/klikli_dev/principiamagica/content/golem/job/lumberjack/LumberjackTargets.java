@@ -13,6 +13,7 @@ import com.klikli_dev.principiamagica.content.golem.job.SupplyWantCache;
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkZone;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import com.klikli_dev.principiamagica.registry.MemoryModuleTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -78,7 +79,9 @@ public final class LumberjackTargets {
     }
 
     public static boolean isFellTarget(ServerLevel level, BlockPos pos) {
-        return TreeDetector.isStumpCandidate(level, pos) && TreeDetector.naturalTree(level, pos).isPresent();
+        return !WardedBlocksData.isWarded(level, pos)
+                && TreeDetector.isStumpCandidate(level, pos)
+                && TreeDetector.naturalTree(level, pos).isPresent();
     }
 
     public static boolean isPlantTarget(ServerLevel level, GolemEntity golem, BlockPos pos) {
@@ -101,7 +104,8 @@ public final class LumberjackTargets {
      * A sapling in the zone that the golem can apply bone meal to, and that has not stalled (see BONEMEAL_STALL_ATTEMPTS).
      */
     public static boolean canBonemeal(ServerLevel level, GolemEntity golem, Workplace workplace, BlockPos pos) {
-        if (!workplace.options().get(BONEMEAL) || !GolemBonemeal.hasBoneMeal(golem) || isBonemealStalled(golem, pos)) {
+        if (!workplace.options().get(BONEMEAL) || !GolemBonemeal.hasBoneMeal(golem) || isBonemealStalled(golem, pos)
+                || WardedBlocksData.isWarded(level, pos)) {
             return false;
         }
 
@@ -133,6 +137,9 @@ public final class LumberjackTargets {
             return false;
         }
 
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return false;
+        }
         BlockState state = level.getBlockState(pos);
         return state.isAir() || state.canBeReplaced();
     }
@@ -205,6 +212,9 @@ public final class LumberjackTargets {
     public static boolean wantsSupply(ServerLevel level, GolemEntity golem, Workplace workplace, ItemStack template) {
         if (template.is(Items.BONE_MEAL)) {
             return golem.supplyWants().get(level, workplace, template.getItem(), () -> workplace.options().get(BONEMEAL) && anyInZone(level, workplace, pos -> {
+                if (WardedBlocksData.isWarded(level, pos)) {
+                    return false;
+                }
                 BlockState state = level.getBlockState(pos);
                 return !isBonemealStalled(golem, pos)
                         && state.is(BlockTags.SAPLINGS)

@@ -83,11 +83,241 @@ public class GameTestRegistry {
             TEST_FUNCTIONS.register("great_work_electrum_libation_prism_holds_t3_limits", () -> GreatWorkGameTests::electrumLibationPrismHoldsT3Limits);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_STACK_PROJECTION_AND_BYPRODUCT =
             TEST_FUNCTIONS.register("great_work_stack_projection_and_byproduct", () -> GreatWorkGameTests::stackProjectionAndByproduct);
-    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_SIX_STEP_TABLET_OF_DESTINIES =
-            TEST_FUNCTIONS.register("great_work_six_step_tablet_of_destinies", () -> GreatWorkGameTests::sixStepTabletOfDestinies);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_SIX_STEP_RITE =
+            TEST_FUNCTIONS.register("great_work_six_step_rite", () -> GreatWorkGameTests::sixStepGreatWorkRite);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GREAT_WORK_SOLAR_AND_LUNAR_REJECTS_SOLAR_ONLY =
             TEST_FUNCTIONS.register("great_work_solar_and_lunar_rejects_solar_only", () -> GreatWorkGameTests::solarAndLunarRejectsSolarOnly);
 
+    // --- Casting Stylus (PRINCIPIA-104) ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_CRAFT_AND_UPGRADE_PRESERVES_STATE =
+            TEST_FUNCTIONS.register("stylus_casting_craft_and_upgrade_preserves_state", () -> CastingStylusGameTests::craftAndUpgradePreservesState);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_SHAFT_CAPS_AND_SKY_RATES =
+            TEST_FUNCTIONS.register("stylus_casting_shaft_caps_and_sky_rates", () -> CastingStylusGameTests::shaftCapsAndSkyRates);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_PURE_PHIAL_RECHARGE_AND_REJECTION =
+            TEST_FUNCTIONS.register("stylus_casting_pure_phial_recharge_and_rejection", () -> CastingStylusGameTests::purePhialRechargeAndRejection);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_OPEN_SKY_RECHARGE =
+            TEST_FUNCTIONS.register("stylus_casting_open_sky_recharge", () -> CastingStylusGameTests::openSkyRecharge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_LAMP_CONVERSION_AND_REMOTE_RECHARGE =
+            TEST_FUNCTIONS.register("stylus_casting_lamp_conversion_and_remote_recharge", () -> CastingStylusGameTests::lampConversionAndRemoteRecharge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_SIPPING_AND_KA_ACCOUNTING =
+            TEST_FUNCTIONS.register("stylus_casting_sipping_and_ka_accounting", () -> CastingStylusGameTests::sippingAndKaAccounting);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_FULL_TANK_FALLTHROUGH =
+            TEST_FUNCTIONS.register("stylus_casting_full_tank_fallthrough", () -> CastingStylusGameTests::fullTankFallthrough);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_REJECTS_MULTI_PRINCIPLE_CHAINS =
+            TEST_FUNCTIONS.register("stylus_casting_rejects_multi_principle_chains", () -> CastingStylusGameTests::rejectsMultiPrincipleChains);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_LENS_POUCH_AND_SCROLLING =
+            TEST_FUNCTIONS.register("stylus_casting_lens_pouch_and_scrolling", () -> CastingStylusGameTests::lensPouchAndScrolling);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_POUCH_NINE_SLOTS_AND_TOLERANCE =
+            TEST_FUNCTIONS.register("stylus_casting_pouch_nine_slots_and_tolerance", () -> CastingStylusGameTests::pouchNineSlotsAndTolerance);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_POUCH_AUTO_SLIP =
+            TEST_FUNCTIONS.register("stylus_casting_pouch_auto_slip", () -> CastingStylusGameTests::pouchAutoSlip);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_POUCH_LAYOUT =
+            TEST_FUNCTIONS.register("stylus_casting_pouch_layout", () -> CastingStylusGameTests::pouchLayout);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_PHIAL_DUPE_PROTECTION =
+            TEST_FUNCTIONS.register("stylus_casting_phial_dupe_protection", () -> CastingStylusGameTests::phialDupeProtection);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_COPPER_STYLUS_UNAFFECTED =
+            TEST_FUNCTIONS.register("stylus_casting_copper_stylus_unaffected", () -> CastingStylusGameTests::copperStylusUnaffected);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_CLEAVING_SMELT_AND_SILK =
+            TEST_FUNCTIONS.register("stylus_casting_cleaving_smelt_and_silk", () -> CastingStylusGameTests::cleavingSmeltAndSilk);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_SEARING_LANCE_AND_CRESCENT =
+            TEST_FUNCTIONS.register("stylus_casting_searing_lance_and_crescent", () -> CastingStylusGameTests::searingLanceAndCrescent);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_PASSAGE_BLINK =
+            TEST_FUNCTIONS.register("stylus_casting_passage_blink", () -> CastingStylusGameTests::passageBlink);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARDING_FLARE_AND_SEAL =
+            TEST_FUNCTIONS.register("stylus_casting_warding_flare_and_seal", () -> CastingStylusGameTests::wardingFlareAndSeal);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_MENDING_VITAL_AND_WITHERING =
+            TEST_FUNCTIONS.register("stylus_casting_mending_vital_and_withering", () -> CastingStylusGameTests::mendingVitalAndWithering);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_LENS_ORDER_AND_IMBUING_RECIPES =
+            TEST_FUNCTIONS.register("stylus_casting_lens_order_and_imbuing_recipes", () -> CastingStylusGameTests::lensOrderAndImbuingRecipes);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_ILLUMINATION_SUN_MOTE =
+            TEST_FUNCTIONS.register("stylus_casting_illumination_sun_mote", () -> CastingStylusGameTests::illuminationSunMote);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_ILLUMINATION_REVEAL_PULSE =
+            TEST_FUNCTIONS.register("stylus_casting_illumination_reveal_pulse", () -> CastingStylusGameTests::illuminationRevealPulse);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_VERDURE_SUN_BLOOM =
+            TEST_FUNCTIONS.register("stylus_casting_verdure_sun_bloom", () -> CastingStylusGameTests::verdureSunBloom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_VERDURE_REAPING_ARC =
+            TEST_FUNCTIONS.register("stylus_casting_verdure_reaping_arc", () -> CastingStylusGameTests::verdureReapingArc);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_SYNC_SCOPE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_sync_scope", () -> CastingStylusGameTests::wardSyncScope);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_MENDING_TARGETS_AND_SELF_HEAL =
+            TEST_FUNCTIONS.register("stylus_casting_mending_targets_and_self_heal", () -> CastingStylusGameTests::mendingTargetsAndSelfHeal);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_ILLUMINATION_REVEAL_PULSE_NEAREST_FIRST =
+            TEST_FUNCTIONS.register("stylus_casting_illumination_reveal_pulse_nearest_first", () -> PassageAnchorGameTests::revealPulseNearestFirst);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_BREAK_PREVENTION =
+            TEST_FUNCTIONS.register("stylus_casting_ward_break_prevention", () -> WardedBlocksGameTests::wardBreakPrevention);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_EXPLOSION_AND_FIRE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_explosion_and_fire", () -> WardedBlocksGameTests::wardExplosionAndFire);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PISTON_PUSH_AND_DESTROY_REACTION =
+            TEST_FUNCTIONS.register("stylus_casting_ward_piston_push_and_destroy_reaction", () -> WardedBlocksGameTests::wardPistonPushAndDestroyReaction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PISTON_STICKY_PULL =
+            TEST_FUNCTIONS.register("stylus_casting_ward_piston_sticky_pull", () -> WardedBlocksGameTests::wardPistonStickyPull);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_MOBS_GOLEMS_AND_CLEAVING =
+            TEST_FUNCTIONS.register("stylus_casting_ward_mobs_golems_and_cleaving", () -> WardedBlocksGameTests::wardMobsGolemsAndCleaving);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_MULTIPART_AND_STATE_CHANGES =
+            TEST_FUNCTIONS.register("stylus_casting_ward_multipart_and_state_changes", () -> WardedBlocksGameTests::wardMultipartAndStateChanges);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_HIT_BROADCAST_THROTTLE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_hit_broadcast_throttle", () -> WardedBlocksGameTests::wardHitBroadcastThrottle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_SILVERFISH_NOT_MERGING =
+            TEST_FUNCTIONS.register("stylus_casting_ward_silverfish_not_merging", () -> WardedBlocksGameTests::wardSilverfishDoesNotMerge);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_SEAL_COST_PER_BLOCK =
+            TEST_FUNCTIONS.register("stylus_casting_ward_seal_cost_per_block", () -> WardedBlocksGameTests::wardSealCostPerBlock);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_HOE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_hoe", () -> WardedBlocksGameTests::wardProtectsHoe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_SHOVEL =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_shovel", () -> WardedBlocksGameTests::wardProtectsShovel);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_AXE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_axe", () -> WardedBlocksGameTests::wardProtectsAxe);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_BONE_MEAL =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_bone_meal", () -> WardedBlocksGameTests::wardProtectsBoneMeal);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_HONEYCOMB =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_honeycomb", () -> WardedBlocksGameTests::wardProtectsHoneycomb);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_BUCKET =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_bucket", () -> WardedBlocksGameTests::wardProtectsBucket);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_CREATIVE_TOOLS =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_creative_tools", () -> WardedBlocksGameTests::wardProtectsCreativeTools);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_ALLOWS_DOOR_USE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_allows_door_use", () -> WardedBlocksGameTests::wardAllowsDoorUse);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_SURVIVES_TYPE_CHANGE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_survives_type_change", () -> WardedBlocksGameTests::wardSurvivesTypeChange);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_REMOVED_ON_AIR =
+            TEST_FUNCTIONS.register("stylus_casting_ward_removed_on_air", () -> WardedBlocksGameTests::wardRemovedOnAir);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_OTHER_RIGHT_CLICKS =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_other_right_clicks",
+                    () -> WardedBlocksGameTests::wardProtectsOtherRightClicks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_DRAGON_EGG =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_dragon_egg",
+                    () -> WardedBlocksGameTests::wardProtectsDragonEgg);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_TNT =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_tnt",
+                    () -> WardedBlocksGameTests::wardProtectsTnt);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_PROTECTS_DISPENSER_ACTIONS =
+            TEST_FUNCTIONS.register("stylus_casting_ward_protects_dispenser_actions",
+                    () -> WardedBlocksGameTests::wardProtectsDispenserActions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_ALLOWS_HARMLESS_DISPENSE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_allows_harmless_dispense",
+                    () -> WardedBlocksGameTests::wardAllowsHarmlessDispense);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_AREA_GROWTH =
+            TEST_FUNCTIONS.register("stylus_casting_ward_area_growth",
+                    () -> WardedBlocksGameTests::wardAreaGrowth);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_TREE_GROUND =
+            TEST_FUNCTIONS.register("stylus_casting_ward_tree_ground",
+                    () -> WardedBlocksGameTests::wardTreeGround);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_SCULK_SPREAD =
+            TEST_FUNCTIONS.register("stylus_casting_ward_sculk_spread",
+                    () -> WardedBlocksGameTests::wardSculkSpread);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_BRUSHABLE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_brushable",
+                    () -> WardedBlocksGameTests::wardBrushable);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_TRIDENT_DRIPSTONE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_trident_dripstone",
+                    () -> WardedBlocksGameTests::wardTridentDripstone);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_TURTLE_EGG =
+            TEST_FUNCTIONS.register("stylus_casting_ward_turtle_egg",
+                    () -> WardedBlocksGameTests::wardTurtleEgg);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_ENDER_EYE_FRAME =
+            TEST_FUNCTIONS.register("stylus_casting_ward_ender_eye_frame",
+                    () -> WardedBlocksGameTests::wardEnderEyeFrame);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_SPONGE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_sponge",
+                    () -> WardedBlocksGameTests::wardSponge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_BED_AND_ANCHOR_EXPLODE =
+            TEST_FUNCTIONS.register("stylus_casting_ward_bed_and_anchor_explode",
+                    () -> WardedBlocksGameTests::wardBedAndAnchorExplode);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_WARD_FULL_CUBE_GEOMETRY =
+            TEST_FUNCTIONS.register("stylus_casting_ward_full_cube_geometry",
+                    () -> WardedBlocksGameTests::wardFullCubeGeometry);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_CLEAVING_PROTECTION_AND_SPECIAL_DROPS =
+            TEST_FUNCTIONS.register("stylus_casting_cleaving_protection_and_special_drops", () -> CastingStylusGameTests::cleavingProtectionAndSpecialDrops);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_CHANNEL_PERSISTS_AND_CONSUMES_ONLY_ON_EFFECT =
+            TEST_FUNCTIONS.register("stylus_casting_channel_persists_and_consumes_only_on_effect", () -> CastingStylusGameTests::channelPersistsAndConsumesOnlyOnEffect);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_SOLAR_LANCE_DAMAGE_RATE =
+            TEST_FUNCTIONS.register("stylus_casting_solar_lance_damage_rate", () -> CastingStylusGameTests::solarLanceDamageRateAndInvulnerabilityFrames);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_CLEAVING_TIME_AND_CONTINUATION =
+            TEST_FUNCTIONS.register("stylus_casting_cleaving_time_and_continuation", () -> CastingStylusGameTests::cleavingTimeAndChannelContinuation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_CLEAVING_BALANCE =
+            TEST_FUNCTIONS.register("stylus_casting_cleaving_balance", () -> CastingStylusGameTests::cleavingBalanceAndExactDiscount);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_MENDING_FULL_HEALTH_SELF_HEAL =
+            TEST_FUNCTIONS.register("stylus_casting_mending_full_health_self_heal", () -> CastingStylusGameTests::mendingFullHealthSelfHealConsumesNothing);    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_DRAG_RECHARGE_AND_NO_WORLD_RECHARGE =
+            TEST_FUNCTIONS.register("stylus_casting_drag_recharge_and_no_world_recharge", () -> CastingStylusGameTests::dragRechargeBothDirectionsAndNoWorldRecharge);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_EFFECT_GEOMETRY_BOUNDS_AND_HANDEDNESS =
+            TEST_FUNCTIONS.register("stylus_casting_effect_geometry_bounds_and_handedness", () -> CastingStylusGameTests::effectGeometryBoundsAndHandedness);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_PHIAL_PARTIAL_RECHARGE_KEEPS_REMAINDER =
+            TEST_FUNCTIONS.register("stylus_casting_phial_partial_recharge_keeps_remainder", () -> CastingStylusGameTests::phialPartialRechargeKeepsRemainder);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_LAMP_SIPHON_AND_PLAIN_LENS_CAST =
+            TEST_FUNCTIONS.register("stylus_casting_lamp_siphon_and_plain_lens_cast", () -> CastingStylusGameTests::lampSiphonAndPlainLensCast);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_COOLDOWN_CHECKS_AND_SEAL_COOLDOWN =
+            TEST_FUNCTIONS.register("stylus_casting_cooldown_checks_and_seal_cooldown", () -> CastingStylusGameTests::cooldownChecksAndSealCooldown);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_GOLEM_DROPS_PLAYER_HARVESTER_IGNORES_MAIN_HAND =
+            TEST_FUNCTIONS.register("stylus_casting_golem_drops_player_harvester_ignores_main_hand", () -> CastingStylusGameTests::golemDropsPlayerHarvesterIgnoresMainHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_DAMAGE_ATTRIBUTION_AND_PVP_RULES =
+            TEST_FUNCTIONS.register("stylus_casting_damage_attribution_and_pvp_rules", () -> CastingStylusGameTests::damageAttributionAndPvpRules);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_VERDURE_AND_WARDING_PROTECTION =
+            TEST_FUNCTIONS.register("stylus_casting_verdure_and_warding_protection", () -> CastingStylusGameTests::verdureAndWardingRespectProtection);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_INPUT_STATE_MACHINE =
+            TEST_FUNCTIONS.register("stylus_casting_input_state_machine", () -> CastingStylusGameTests::inputStateMachineTransitions);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_HUD_LAYOUT =
+            TEST_FUNCTIONS.register("stylus_casting_hud_layout", () -> CastingStylusGameTests::hudLayoutInvariants);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_ACTION_HINTS_LAYOUT =
+            TEST_FUNCTIONS.register("stylus_casting_action_hints_layout", () -> CastingStylusGameTests::actionHintsLayoutInvariants);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> STYLUS_CASTING_ACTION_PLAN =
+            TEST_FUNCTIONS.register("stylus_casting_action_plan", () -> CastingStylusGameTests::actionPlanRows);
+
+    // --- Travel Anchors and Passage (PRINCIPIA-104 step 2b) ---
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_REGISTRATION_AND_NAMING =
+            TEST_FUNCTIONS.register("passage_anchor_registration_and_naming", () -> PassageAnchorGameTests::registrationAndNaming);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_SYNC_AND_CODEC_VALIDATION =
+            TEST_FUNCTIONS.register("passage_anchor_sync_and_codec_validation", () -> PassageAnchorGameTests::syncAndCodecValidation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_STALE_PRUNING_AND_BLOCKED_HEADROOM =
+            TEST_FUNCTIONS.register("passage_anchor_stale_pruning_and_blocked_headroom", () -> PassageAnchorGameTests::stalePruningAndBlockedHeadroom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_RANGES_AND_COST =
+            TEST_FUNCTIONS.register("passage_anchor_ranges_and_cost", () -> PassageAnchorGameTests::rangesAndCost);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_ANCHOR_STEP_SUCCESS_RANGE_AND_COST =
+            TEST_FUNCTIONS.register("passage_anchor_anchor_step_success_range_and_cost", () -> PassageAnchorGameTests::anchorStepSuccessRangeAndCost);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_STANDALONE_USE =
+            TEST_FUNCTIONS.register("passage_anchor_standalone_use", () -> PassageAnchorGameTests::standaloneUse);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_AIM_FUNCTION =
+            TEST_FUNCTIONS.register("passage_anchor_aim_function", () -> PassageAnchorGameTests::aimFunction);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_MOON_STEP_SAFETY =
+            TEST_FUNCTIONS.register("passage_anchor_moon_step_safety", () -> PassageAnchorGameTests::moonStepSafety);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_SYNC_BATCHES_ABOVE_4096_ANCHORS =
+            TEST_FUNCTIONS.register("passage_anchor_sync_batches_above_4096_anchors", () -> PassageAnchorGameTests::syncBatchesAbove4096Anchors);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_MOON_STEP_KEEPS_HEIGHT_AND_STEPS_UP =
+            TEST_FUNCTIONS.register("passage_anchor_moon_step_keeps_height_and_steps_up", () -> PassageAnchorGameTests::moonStepKeepsHeightAndStepsUp);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_TELEPORT_CHEAP_CHECKS_AND_FAILURE_RATE_LIMIT =
+            TEST_FUNCTIONS.register("passage_anchor_teleport_cheap_checks_and_failure_rate_limit", () -> PassageAnchorGameTests::teleportCheapChecksAndFailureRateLimit);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_LIST_FILTER_SORT_AND_STATUS =
+            TEST_FUNCTIONS.register("passage_anchor_list_filter_sort_and_status", () -> PassageAnchorGameTests::listFilterSortAndStatus);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_TELEPORT_REQUEST_VALIDATION =
+            TEST_FUNCTIONS.register("passage_anchor_teleport_request_validation", () -> PassageAnchorGameTests::teleportRequestValidation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_ICON_CODEC_AND_LEGACY_LOAD =
+            TEST_FUNCTIONS.register("passage_anchor_icon_codec_and_legacy_load", () -> PassageAnchorGameTests::iconCodecAndLegacyLoad);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_UPDATE_VALIDATION =
+            TEST_FUNCTIONS.register("passage_anchor_update_validation", () -> PassageAnchorGameTests::updateValidation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_DELTA_AND_DROP_ICON =
+            TEST_FUNCTIONS.register("passage_anchor_delta_and_drop_icon", () -> PassageAnchorGameTests::deltaAndDropIcon);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_OPENING_PRIORITY =
+            TEST_FUNCTIONS.register("passage_anchor_opening_priority", () -> PassageAnchorGameTests::openingPriority);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_COLOR_CODEC_AND_VALIDATION =
+            TEST_FUNCTIONS.register("passage_anchor_color_codec_and_validation", () -> PassageAnchorGameTests::colorCodecAndValidation);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_COLOR_HEX_PARSING =
+            TEST_FUNCTIONS.register("passage_anchor_color_hex_parsing", () -> PassageAnchorGameTests::colorHexParsing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_EDIT_LAYOUT =
+            TEST_FUNCTIONS.register("passage_anchor_edit_layout", () -> PassageAnchorGameTests::editLayoutGeometry);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_ELEVATOR_UP_DOWN_NEAREST_AND_OFFSET =
+            TEST_FUNCTIONS.register("passage_anchor_elevator_up_down_nearest_and_offset", () -> PassageAnchorGameTests::elevatorUpDownNearestAndOffset);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PASSAGE_ANCHOR_ELEVATOR_BLOCKED_SEALED_RANGE_AND_ELIGIBILITY =
+            TEST_FUNCTIONS.register("passage_anchor_elevator_blocked_sealed_range_and_eligibility", () -> PassageAnchorGameTests::elevatorBlockedSealedRangeAndEligibility);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> GOLEM_SPAWNS_WITH_BRAIN =
             TEST_FUNCTIONS.register("golem_spawns_with_brain", () -> GolemGameTests::spawnsWithBrain);
 
@@ -2879,6 +3109,9 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<MapCodec<? extends TestEnvironmentDefinition<?>>, MapCodec<? extends TestEnvironmentDefinition<?>>> GLAZED_LAMP_MIDNIGHT_ENVIRONMENT =
             TEST_ENVIRONMENT_DEFINITION_TYPES.register("glazed_lamp_midnight", () -> GlazedLampGameTests.Midnight.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends TestEnvironmentDefinition<?>>, MapCodec<? extends TestEnvironmentDefinition<?>>> GLAZED_LAMP_MIDDAY_ENVIRONMENT =
+            TEST_ENVIRONMENT_DEFINITION_TYPES.register("glazed_lamp_midday", () -> GlazedLampGameTests.Midday.CODEC);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> TEST_ENVIRONMENTS_ENCODE =
             TEST_FUNCTIONS.register("test_environments_encode", () -> TestEnvironmentGameTests::everyEnvironmentEncodes);
 
@@ -5108,9 +5341,25 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> SELF_CRAFT_RELEASED_NOT_COUNTED =
             TEST_FUNCTIONS.register("self_craft_released_not_counted", () -> SelfCraftingGameTests::releasedBatchResultNotCountedAfterRelink);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONFIG_MAPPINGS_MATCH_SPECS =
+            TEST_FUNCTIONS.register("config_mappings_match_specs", () -> ConfigGameTests::mappingsMatchSpecs);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONFIG_MIGRATION_PRESERVES_NON_DEFAULTS =
+            TEST_FUNCTIONS.register("config_migration_preserves_non_defaults", () -> ConfigGameTests::migrationPreservesNonDefaults);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONFIG_MIGRATION_NEW_VALUE_WINS =
+            TEST_FUNCTIONS.register("config_migration_new_value_wins", () -> ConfigGameTests::migrationNewValueWins);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONFIG_MIGRATION_INVALID_VALUES_FALL_BACK_TO_DEFAULT =
+            TEST_FUNCTIONS.register("config_migration_invalid_values_fall_back_to_default", () -> ConfigGameTests::migrationInvalidValuesFallBackToDefault);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONFIG_MIGRATION_MISSING_AND_UNREADABLE_FILES =
+            TEST_FUNCTIONS.register("config_migration_missing_and_unreadable_files", () -> ConfigGameTests::migrationMissingAndUnreadableFiles);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONFIG_MIGRATION_IDEMPOTENT_AND_KEEPS_UNRELATED =
+            TEST_FUNCTIONS.register("config_migration_idempotent_and_keeps_unrelated", () -> ConfigGameTests::migrationIdempotentAndKeepsUnrelated);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> CONFIG_TRANSLATIONS_EXIST =
+            TEST_FUNCTIONS.register("config_translations_exist", () -> ConfigGameTests::translationsExist);
+
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         registerGolemTests(event);
         registerGlazedLampNightTests(event);
+        registerGlazedLampDayTests(event);
         registerTestEnvironmentTests(event);
         registerProgressionTests(event);
         registerChainTests(event);
@@ -5123,7 +5372,21 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerArchiveTests(event);
         registerMatTests(event);
         registerSelfCraftingTests(event);
+        registerConfigTests(event);
         assertEveryTestFunctionIsRegistered();
+    }
+
+    private static void registerConfigTests(RegisterGameTestsEvent event) {
+        var environment = event.registerEnvironment(PrincipiaMagica.loc("config"));
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, CONFIG_MAPPINGS_MATCH_SPECS, environment, structure, 20, 0);
+        registerTest(event, CONFIG_MIGRATION_PRESERVES_NON_DEFAULTS, environment, structure, 20, 0);
+        registerTest(event, CONFIG_MIGRATION_NEW_VALUE_WINS, environment, structure, 20, 0);
+        registerTest(event, CONFIG_MIGRATION_INVALID_VALUES_FALL_BACK_TO_DEFAULT, environment, structure, 20, 0);
+        registerTest(event, CONFIG_MIGRATION_MISSING_AND_UNREADABLE_FILES, environment, structure, 20, 0);
+        registerTest(event, CONFIG_MIGRATION_IDEMPOTENT_AND_KEEPS_UNRELATED, environment, structure, 20, 0);
+        registerTest(event, CONFIG_TRANSLATIONS_EXIST, environment, structure, 20, 0);
     }
 
     private static void registerArchiveTests(RegisterGameTestsEvent event) {
@@ -5800,6 +6063,17 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
 
         registerTest(event, SUNFIRE_LAMP_BURNS_UNDEAD_AT_NIGHT, midnight, structure, 1600, 0);
         registerTest(event, SUNFIRE_LAMP_OVERRIDES_NIGHT_SKY, midnight, structure, 120, 0);
+    }
+
+    /**
+     * The daytime sky test runs in its own batch, whose environment pins the overworld clock to midday and restores it
+     * afterwards, so it does not depend on how much test time earlier batches consumed.
+     */
+    private static void registerGlazedLampDayTests(RegisterGameTestsEvent event) {
+        var midday = event.registerEnvironment(PrincipiaMagica.loc("glazed_lamp_midday"), new GlazedLampGameTests.Midday());
+        var structure = PrincipiaMagica.loc("golem_test");
+
+        registerTest(event, SUNFIRE_LAMP_OVERRIDES_SKY_AND_UPDATES_ON_EVENTS, midday, structure, 120, 0);
     }
 
     private static void registerTestEnvironmentTests(RegisterGameTestsEvent event) {
@@ -6938,7 +7212,6 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, SUNFIRE_LAMP_HELMET_PROTECTS, environment, structure, 1600, 0);
         registerTest(event, SUNFIRE_LAMP_UNLIT_DOES_NOT_BURN, environment, structure, 400, 0);
         registerTest(event, SUNFIRE_LAMP_POWERS_COLLECTOR_AND_GLAZED_LAMP_DOES_NOT, environment, structure, 120, 0);
-        registerTest(event, SUNFIRE_LAMP_OVERRIDES_SKY_AND_UPDATES_ON_EVENTS, environment, structure, 120, 0);
         registerTest(event, GLAZED_LAMP_NAMES_BY_TYPE, environment, structure, 40, 0);
         registerTest(event, GLAZED_LAMP_TOOLTIP_BY_TYPE, environment, structure, 40, 0);
         registerTest(event, GLAZED_LAMP_ANVIL_NAME_WINS, environment, structure, 40, 0);
@@ -7134,7 +7407,7 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, GREAT_WORK_ELECTRUM_RELAY_MIRROR_LOW_LOSS, environment, structure, 60, 0);
         registerTest(event, GREAT_WORK_ELECTRUM_LIBATION_PRISM_HOLDS_T3_LIMITS, environment, structure, 40, 0);
         registerTest(event, GREAT_WORK_STACK_PROJECTION_AND_BYPRODUCT, environment, structure, 600 + LightSettle.MAX_WAIT_TICKS, 0);
-        registerTest(event, GREAT_WORK_SIX_STEP_TABLET_OF_DESTINIES, environment, structure, 1000 + LightSettle.MAX_WAIT_TICKS, 0);
+        registerTest(event, GREAT_WORK_SIX_STEP_RITE, environment, structure, 1000 + LightSettle.MAX_WAIT_TICKS, 0);
         registerTest(event, GREAT_WORK_SOLAR_AND_LUNAR_REJECTS_SOLAR_ONLY, environment, structure, 80 + LightSettle.MAX_WAIT_TICKS, 0);
     }
 
@@ -7280,6 +7553,107 @@ STACKED_FARM_VOLUME_COVERS_EVERY_LAYER =
         registerTest(event, MOVE_TABLETS_ITEM_DATA_KEPT, environment, structure, 100, 0);
         registerTest(event, MOVE_TABLETS_MID_CRAFT, environment, structure, 100, 0);
         registerTest(event, MOVE_TABLETS_ORDER_AND_STOCK, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_CRAFT_AND_UPGRADE_PRESERVES_STATE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_SHAFT_CAPS_AND_SKY_RATES, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_PURE_PHIAL_RECHARGE_AND_REJECTION, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_OPEN_SKY_RECHARGE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_LAMP_CONVERSION_AND_REMOTE_RECHARGE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_SIPPING_AND_KA_ACCOUNTING, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_FULL_TANK_FALLTHROUGH, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_REJECTS_MULTI_PRINCIPLE_CHAINS, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_LENS_POUCH_AND_SCROLLING, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_POUCH_NINE_SLOTS_AND_TOLERANCE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_POUCH_AUTO_SLIP, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_PHIAL_DUPE_PROTECTION, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_COPPER_STYLUS_UNAFFECTED, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_CLEAVING_SMELT_AND_SILK, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_SEARING_LANCE_AND_CRESCENT, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_PASSAGE_BLINK, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARDING_FLARE_AND_SEAL, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_MENDING_VITAL_AND_WITHERING, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_LENS_ORDER_AND_IMBUING_RECIPES, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_ILLUMINATION_SUN_MOTE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_ILLUMINATION_REVEAL_PULSE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_VERDURE_SUN_BLOOM, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_VERDURE_REAPING_ARC, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_SYNC_SCOPE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_MENDING_TARGETS_AND_SELF_HEAL, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_ILLUMINATION_REVEAL_PULSE_NEAREST_FIRST, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_BREAK_PREVENTION, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_EXPLOSION_AND_FIRE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PISTON_PUSH_AND_DESTROY_REACTION, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PISTON_STICKY_PULL, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_MOBS_GOLEMS_AND_CLEAVING, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_MULTIPART_AND_STATE_CHANGES, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_HIT_BROADCAST_THROTTLE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_SILVERFISH_NOT_MERGING, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_SEAL_COST_PER_BLOCK, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_HOE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_SHOVEL, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_AXE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_BONE_MEAL, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_HONEYCOMB, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_BUCKET, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_CREATIVE_TOOLS, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_ALLOWS_DOOR_USE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_SURVIVES_TYPE_CHANGE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_REMOVED_ON_AIR, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_OTHER_RIGHT_CLICKS, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_DRAGON_EGG, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_TNT, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_PROTECTS_DISPENSER_ACTIONS, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_ALLOWS_HARMLESS_DISPENSE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_AREA_GROWTH, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_TREE_GROUND, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_SCULK_SPREAD, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_BRUSHABLE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_TRIDENT_DRIPSTONE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_TURTLE_EGG, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_ENDER_EYE_FRAME, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_SPONGE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_BED_AND_ANCHOR_EXPLODE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_WARD_FULL_CUBE_GEOMETRY, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_CLEAVING_PROTECTION_AND_SPECIAL_DROPS, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_PHIAL_PARTIAL_RECHARGE_KEEPS_REMAINDER, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_DRAG_RECHARGE_AND_NO_WORLD_RECHARGE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_EFFECT_GEOMETRY_BOUNDS_AND_HANDEDNESS, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_CHANNEL_PERSISTS_AND_CONSUMES_ONLY_ON_EFFECT, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_SOLAR_LANCE_DAMAGE_RATE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_CLEAVING_TIME_AND_CONTINUATION, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_CLEAVING_BALANCE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_MENDING_FULL_HEALTH_SELF_HEAL, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_LAMP_SIPHON_AND_PLAIN_LENS_CAST, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_COOLDOWN_CHECKS_AND_SEAL_COOLDOWN, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_GOLEM_DROPS_PLAYER_HARVESTER_IGNORES_MAIN_HAND, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_DAMAGE_ATTRIBUTION_AND_PVP_RULES, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_VERDURE_AND_WARDING_PROTECTION, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_INPUT_STATE_MACHINE, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_HUD_LAYOUT, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_ACTION_HINTS_LAYOUT, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_ACTION_PLAN, environment, structure, 100, 0);
+        registerTest(event, STYLUS_CASTING_POUCH_LAYOUT, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_REGISTRATION_AND_NAMING, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_SYNC_AND_CODEC_VALIDATION, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_STALE_PRUNING_AND_BLOCKED_HEADROOM, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_RANGES_AND_COST, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_ANCHOR_STEP_SUCCESS_RANGE_AND_COST, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_STANDALONE_USE, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_AIM_FUNCTION, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_MOON_STEP_SAFETY, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_SYNC_BATCHES_ABOVE_4096_ANCHORS, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_MOON_STEP_KEEPS_HEIGHT_AND_STEPS_UP, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_TELEPORT_CHEAP_CHECKS_AND_FAILURE_RATE_LIMIT, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_LIST_FILTER_SORT_AND_STATUS, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_TELEPORT_REQUEST_VALIDATION, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_ICON_CODEC_AND_LEGACY_LOAD, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_UPDATE_VALIDATION, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_DELTA_AND_DROP_ICON, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_OPENING_PRIORITY, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_COLOR_CODEC_AND_VALIDATION, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_COLOR_HEX_PARSING, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_EDIT_LAYOUT, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_ELEVATOR_UP_DOWN_NEAREST_AND_OFFSET, environment, structure, 100, 0);
+        registerTest(event, PASSAGE_ANCHOR_ELEVATOR_BLOCKED_SEALED_RANGE_AND_ELIGIBILITY, environment, structure, 100, 0);
         registerBoardConservationSuite(event, environment, structure);
     }
 

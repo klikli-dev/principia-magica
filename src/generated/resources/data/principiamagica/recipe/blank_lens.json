@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "principiamagica:brass_nugget",
+    "Q": "minecraft:quartz"
+  },
+  "pattern": [
+    " N ",
+    "NQN",
+    " N "
+  ],
+  "result": {
+    "id": "principiamagica:blank_lens"
+  }
+}

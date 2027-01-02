@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "minecraft:leather",
+    "P": "principiamagica:pitch",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "LP ",
+    " S ",
+    " PL"
+  ],
+  "result": {
+    "id": "principiamagica:pitch_wrapped_grip"
+  }
+}

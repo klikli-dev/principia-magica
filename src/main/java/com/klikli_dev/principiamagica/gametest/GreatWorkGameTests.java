@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.gametest;
 
+import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
 import com.klikli_dev.principiamagica.content.chain.Link;
@@ -18,30 +19,43 @@ import com.klikli_dev.principiamagica.content.meridian.optics.MeridianFault;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticAim;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticalNetwork;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticalTrace;
+import com.klikli_dev.principiamagica.content.meridian.recipe.MeridianRecipe;
+import com.klikli_dev.principiamagica.content.meridian.recipe.MeridianStep;
+import com.klikli_dev.principiamagica.content.meridian.recipe.SkyRequirement;
 import com.klikli_dev.principiamagica.content.principle.Principle;
 import com.klikli_dev.principiamagica.registry.BlockRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
-import com.klikli_dev.principiamagica.registry.MobEffectRegistry;
 import com.klikli_dev.principiamagica.registry.PrincipleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Gametests for PRINCIPIA-101: Electrum Aperture Dais upgrade, Electrum Obelisks, low-loss Electrum Relay Mirrors,
- * T3 Electrum Libation Prisms, stack-capable Projection with byproducts, 6-step Tablet of Destinies Great Work rite,
+ * T3 Electrum Libation Prisms, stack-capable Projection with byproducts, 6-step Great Work rite,
  * and SOLAR_AND_LUNAR sky gating.
  */
 public class GreatWorkGameTests {
@@ -294,7 +308,7 @@ public class GreatWorkGameTests {
         });
     }
 
-    public static void sixStepTabletOfDestinies(GameTestHelper helper) {
+    public static void sixStepGreatWorkRite(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos daisPos = new BlockPos(10, 2, 10);
         placeFourBranchLayout(helper, daisPos, false);
@@ -328,24 +342,64 @@ public class GreatWorkGameTests {
         MeridianTestLayouts.placeLens(helper, wBase.offset(4, 0, 0), MeridianTestLayouts.WEST, Items.QUARTZ.getDefaultInstance());
         placeAimedMirror(helper, wBase.offset(2, 0, 0), daisPos);
 
+        // No shipped recipe has six steps anymore, so this test registers an ephemeral six-step T3 recipe for its run only.
+        MeridianRecipe testRecipe = new MeridianRecipe(
+                Ingredient.of(ItemRegistry.AXIOM_TABLET.get()),
+                List.of(
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.ALABASTER, 1)),
+                                200, List.of(Ingredient.of(ItemRegistry.ELECTRUM_INGOT.get())), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.FAIENCE, 1)),
+                                200, List.of(Ingredient.of(Items.LAPIS_LAZULI)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.KYPHI, 1)),
+                                200, List.of(Ingredient.of(Items.GLOWSTONE_DUST)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.STELE, 1)),
+                                200, List.of(Ingredient.of(Items.QUARTZ)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.MARROW, 1)),
+                                200, List.of(Ingredient.of(Items.AMETHYST_SHARD)), 0.40F),
+                        new MeridianStep(Chain.of(link(PrincipleRegistry.VEIL, 1)),
+                                200, List.of(Ingredient.of(Items.OBSIDIAN)), 0.40F)
+                ),
+                SkyRequirement.SOLAR_AND_LUNAR, 12, 140,
+                Optional.of(new ItemStackTemplate(ItemRegistry.AEGIS_OF_MAAT.get(), 1)), Optional.empty(),
+                1, false, Optional.empty(), true, 2);
+        injectTestRecipe(helper, testRecipe);
+
         MeridianDaisBlockEntity dais = helper.getBlockEntity(daisPos, MeridianDaisBlockEntity.class);
         dais.setItem(new ItemStack(ItemRegistry.AXIOM_TABLET.get()));
         awaitNoSky(helper, sixBranchCollectors(daisPos), () -> {
             dais.surveyNow(level);
-            helper.assertTrue(dais.tryActivate(level, null), "Expected 6-step tablet_of_destinies rite to start, faults=" + dais.faults());
+            helper.assertTrue(dais.tryActivate(level, null), "Expected 6-step Great Work rite to start, faults=" + dais.faults());
 
             helper.runAfterDelay(820, () -> {
                 ItemStack out = dais.getItem();
-                helper.assertTrue(out.is(ItemRegistry.TABLET_OF_DESTINIES.get()),
-                        "Expected Tablet of Destinies output, got " + out);
-                ServerPlayer player = MockPlayers.serverPlayer(helper);
-                player.setItemInHand(InteractionHand.MAIN_HAND, out);
-                out.use(level, player, InteractionHand.MAIN_HAND);
-                helper.assertTrue(player.hasEffect(MobEffectRegistry.SIGHT),
-                        "Using Tablet of Destinies should grant Sight effect");
+                helper.assertTrue(out.is(ItemRegistry.AEGIS_OF_MAAT.get()),
+                        "Expected Aegis of Ma'at output, got " + out);
                 helper.succeed();
             });
         });
+    }
+
+    /**
+     * Adds a recipe to the server's recipe manager for this test only, restoring the original map when the test ends.
+     */
+    private static void injectTestRecipe(GameTestHelper helper, MeridianRecipe recipe) {
+        RecipeManager manager = helper.getLevel().getServer().getRecipeManager();
+        RecipeMap original = manager.recipeMap();
+        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, PrincipiaMagica.loc("meridian/test_six_step_rite"));
+        List<RecipeHolder<?>> holders = new ArrayList<>(original.values());
+        holders.add(new RecipeHolder<>(key, recipe));
+        replaceRecipeMap(manager, RecipeMap.create(holders));
+        MockPlayers.onTestEnd(helper, () -> replaceRecipeMap(manager, original));
+    }
+
+    private static void replaceRecipeMap(RecipeManager manager, RecipeMap recipeMap) {
+        try {
+            Field field = RecipeManager.class.getDeclaredField("recipes");
+            field.setAccessible(true);
+            field.set(manager, recipeMap);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("RecipeManager does not expose its recipe map", exception);
+        }
     }
 
     public static void solarAndLunarRejectsSolarOnly(GameTestHelper helper) {

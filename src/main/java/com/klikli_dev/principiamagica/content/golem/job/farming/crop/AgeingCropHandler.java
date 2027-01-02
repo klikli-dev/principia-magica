@@ -4,10 +4,11 @@
 
 package com.klikli_dev.principiamagica.content.golem.job.farming.crop;
 
-import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.job.GolemDrops;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CropBlock;
@@ -33,12 +34,15 @@ public class AgeingCropHandler implements CropHandler {
 
     @Override
     public boolean isHarvestable(ServerLevel level, BlockPos pos, BlockState state) {
-        return ((CropBlock) state.getBlock()).isMaxAge(state);
+        return !WardedBlocksData.isWarded(level, pos) && ((CropBlock) state.getBlock()).isMaxAge(state);
     }
 
     @Override
-    public HarvestResult harvest(ServerLevel level, BlockPos pos, BlockState state, GolemEntity golem) {
-        List<ItemStack> drops = GolemDrops.breakBlock(level, golem, pos, state);
+    public HarvestResult harvest(ServerLevel level, BlockPos pos, BlockState state, LivingEntity harvester) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return new HarvestResult(List.of(), false);
+        }
+        List<ItemStack> drops = GolemDrops.breakBlock(level, harvester, pos, state);
         return new HarvestResult(drops, true);
     }
 

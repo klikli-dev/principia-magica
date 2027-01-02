@@ -4,11 +4,12 @@
 
 package com.klikli_dev.principiamagica.content.golem.job.farming.crop;
 
-import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
@@ -36,11 +37,15 @@ public class BerryBushHandler implements CropHandler {
 
     @Override
     public boolean isHarvestable(ServerLevel level, BlockPos pos, BlockState state) {
-        return state.getValue(BlockStateProperties.AGE_3) >= HARVEST_AGE;
+        return !WardedBlocksData.isWarded(level, pos)
+                && state.getValue(BlockStateProperties.AGE_3) >= HARVEST_AGE;
     }
 
     @Override
-    public HarvestResult harvest(ServerLevel level, BlockPos pos, BlockState state, GolemEntity golem) {
+    public HarvestResult harvest(ServerLevel level, BlockPos pos, BlockState state, LivingEntity harvester) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return new HarvestResult(List.of(), false);
+        }
         int age = state.getValue(BlockStateProperties.AGE_3);
         int count = 1 + level.getRandom().nextInt(2) + (age == 3 ? 1 : 0);
         level.setBlock(pos, state.setValue(BlockStateProperties.AGE_3, RESET_AGE), 2);

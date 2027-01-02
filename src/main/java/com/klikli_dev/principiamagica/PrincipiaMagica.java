@@ -32,7 +32,19 @@ import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlockEn
 import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationAudit;
 import com.klikli_dev.principiamagica.content.libation.vessel.VesselBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorIndex;
+import com.klikli_dev.principiamagica.content.meridian.block.CelestialLampIndex;
+import com.klikli_dev.principiamagica.content.meridian.block.MoonveilLampBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.SunfireLampBlockEntity;
+import com.klikli_dev.principiamagica.content.stylus.item.CastingStylusItem;
+import com.klikli_dev.principiamagica.content.stylus.item.CastingStylusEvents;
+import com.klikli_dev.principiamagica.content.stylus.item.CastingStylusRecharge;
+import com.klikli_dev.principiamagica.content.stylus.lens.LensCasting;
+import com.klikli_dev.principiamagica.content.stylus.lens.CleavingLens;
+import com.klikli_dev.principiamagica.content.stylus.world.PassageAnchorEvents;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlockInteractions;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import com.klikli_dev.principiamagica.network.Networking;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import com.klikli_dev.principiamagica.content.golem.workshop.info.WorkshopInfoBuilder;
 import com.klikli_dev.principiamagica.network.messages.MessageWorkshopInfoRequest;
 import com.klikli_dev.principiamagica.gametest.GameTestRegistry;
@@ -69,6 +81,7 @@ import com.klikli_dev.principiamagica.registry.EntityTypeRegistry;
 import com.klikli_dev.principiamagica.registry.FluidRegistry;
 import com.klikli_dev.principiamagica.registry.GolemJobRegistry;
 import com.klikli_dev.principiamagica.registry.ArchaeologyLootRegistry;
+import com.klikli_dev.principiamagica.registry.AuraNodePresetRegistry;
 import com.klikli_dev.principiamagica.registry.RelicPayloadTypeRegistry;
 import com.klikli_dev.principiamagica.registry.GolemMaterialRegistry;
 import com.klikli_dev.principiamagica.registry.ItemRegistry;
@@ -89,6 +102,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -98,6 +112,11 @@ public class PrincipiaMagica {
     public static final String MODID = "principiamagica";
 
     public PrincipiaMagica(IEventBus modEventBus, ModContainer modContainer) {
+        ConfigMigration.migrateFile(
+                FMLPaths.CONFIGDIR.get().resolve(ConfigMigration.COMMON_FILE_NAME),
+                ConfigMigration.COMMON_MAPPINGS,
+                Config.SPEC
+        );
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 
         ResearchTriggerTypeRegistry.bootstrap();
@@ -111,6 +130,7 @@ public class PrincipiaMagica {
         BlockEntityTypeRegistry.BLOCK_ENTITY_TYPES.register(modEventBus);
         SoundRegistry.SOUND_EVENTS.register(modEventBus);
         ParticleTypeRegistry.PARTICLE_TYPES.register(modEventBus);
+        AuraNodePresetRegistry.PRESETS.register(modEventBus);
         EntityTypeRegistry.ENTITY_TYPES.register(modEventBus);
         DataComponentRegistry.DATA_COMPONENTS.register(modEventBus);
         AttachmentTypeRegistry.ATTACHMENT_TYPES.register(modEventBus);
@@ -193,6 +213,40 @@ public class PrincipiaMagica {
         NeoForge.EVENT_BUS.addListener(CelestialCollectorIndex::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(CelestialCollectorIndex::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(CelestialCollectorIndex::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(CelestialLampIndex::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(CelestialLampIndex::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(CastingStylusEvents::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(CastingStylusEvents::onItemPickup);
+        NeoForge.EVENT_BUS.addListener(WardedBlocksData::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(WardedBlocksData::onChunkWatch);
+        NeoForge.EVENT_BUS.addListener(WardedBlocksData::onBreakSpeed);
+        NeoForge.EVENT_BUS.addListener(WardedBlocksData::onBlockBreak);
+        NeoForge.EVENT_BUS.addListener(WardedBlocksData::onExplosionDetonate);
+        NeoForge.EVENT_BUS.addListener(WardedBlocksData::onLivingDestroyBlock);
+        NeoForge.EVENT_BUS.addListener(WardedBlocksData::onProjectileImpact);
+        NeoForge.EVENT_BUS.addListener(WardedBlockInteractions::onBlockToolModification);
+        NeoForge.EVENT_BUS.addListener(WardedBlockInteractions::onBonemeal);
+        NeoForge.EVENT_BUS.addListener(WardedBlockInteractions::onUseItemOnBlock);
+        NeoForge.EVENT_BUS.addListener(WardedBlockInteractions::onEntityPlace);
+        NeoForge.EVENT_BUS.addListener(WardedBlockInteractions::onFluidPlaceBlock);
+        NeoForge.EVENT_BUS.addListener(WardedBlockInteractions::onAlterGround);
+        NeoForge.EVENT_BUS.addListener(WardedBlockInteractions::onFarmlandTrample);
+        NeoForge.EVENT_BUS.addListener(WardedBlockInteractions::onRightClickItem);
+        NeoForge.EVENT_BUS.addListener(PassageAnchorEvents::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(PassageAnchorEvents::onPlayerRespawn);
+        NeoForge.EVENT_BUS.addListener(PassageAnchorEvents::onPlayerChangedDimension);
+        NeoForge.EVENT_BUS.addListener(PassageAnchorEvents::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(PassageAnchorEvents::onServerTick);
+        NeoForge.EVENT_BUS.addListener(PassageAnchorEvents::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(PassageAnchorEvents::onRightClickItem);
+        NeoForge.EVENT_BUS.addListener(PassageAnchorEvents::onLivingJump);
+        NeoForge.EVENT_BUS.addListener(PassageAnchorEvents::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer sp) {
+                CastingStylusItem.clearPlayerState(sp.getUUID());
+                CleavingLens.stop(sp);
+            }
+        });
         modEventBus.addListener(GameTestRegistry::onRegisterGameTests);
         modEventBus.addListener(LibationSlabBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(DryingSlabBlockEntity::onRegisterCapabilities);
@@ -203,6 +257,8 @@ public class PrincipiaMagica {
         modEventBus.addListener(MeridianDaisBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(LensStandBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(LibationPrismBlockEntity::onRegisterCapabilities);
+        modEventBus.addListener(SunfireLampBlockEntity::onRegisterCapabilities);
+        modEventBus.addListener(MoonveilLampBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(CofferBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(TabletShelfBlockEntity::onRegisterCapabilities);
         modEventBus.addListener(ClayPhialItem::onRegisterCapabilities);
@@ -213,6 +269,8 @@ public class PrincipiaMagica {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             StylusItem.onPlayerTick(serverPlayer);
+            CastingStylusRecharge.onPlayerTick(serverPlayer);
+            LensCasting.onPlayerTick(serverPlayer);
             WorkshopSelection.onPlayerTick(serverPlayer);
             KohlPerks.onPlayerTick(serverPlayer);
         }

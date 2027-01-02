@@ -47,6 +47,7 @@ public final class WorkplaceGeometry {
     private final VertexConsumer fillsXray;
     private final VertexConsumer decals;
     private final VertexConsumer xrayDecals;
+    private final VertexConsumer wardSeals;
     private final VertexConsumer supplyIcons;
     private final VertexConsumer depositIcons;
     private final VertexConsumer intakeIcons;
@@ -56,6 +57,7 @@ public final class WorkplaceGeometry {
     private final VertexConsumer toPlayerIcons;
     private final VertexConsumer deliveryIconsXray;
     private final VertexConsumer toPlayerIconsXray;
+    private final VertexConsumer travelAnchorGlyphs;
 
     /**
      * @return a buffer source with a fixed buffer for each render type of the workplace geometry. The geometry asks for all of its render
@@ -72,6 +74,7 @@ public final class WorkplaceGeometry {
         fixed.put(WorkplaceRenderTypes.WORKSHOP_GLOW_XRAY, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.GLYPH, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.GLYPH_XRAY, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.WARD_SEAL, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.SUPPLY_ICON, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.DEPOSIT_ICON, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.INTAKE_ICON, new ByteBufferBuilder(BUFFER_SIZE));
@@ -81,6 +84,7 @@ public final class WorkplaceGeometry {
         fixed.put(WorkplaceRenderTypes.TO_PLAYER_ICON, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.DELIVERY_ICON_XRAY, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(WorkplaceRenderTypes.TO_PLAYER_ICON_XRAY, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(WorkplaceRenderTypes.TRAVEL_ANCHOR_GLYPH_XRAY, new ByteBufferBuilder(BUFFER_SIZE));
         return MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(BUFFER_SIZE));
     }
 
@@ -95,6 +99,7 @@ public final class WorkplaceGeometry {
         this.fillsXray = buffers.getBuffer(WorkplaceRenderTypes.FILL_XRAY);
         this.decals = buffers.getBuffer(WorkplaceRenderTypes.GLYPH);
         this.xrayDecals = buffers.getBuffer(WorkplaceRenderTypes.GLYPH_XRAY);
+        this.wardSeals = buffers.getBuffer(WorkplaceRenderTypes.WARD_SEAL);
         this.supplyIcons = buffers.getBuffer(WorkplaceRenderTypes.SUPPLY_ICON);
         this.depositIcons = buffers.getBuffer(WorkplaceRenderTypes.DEPOSIT_ICON);
         this.intakeIcons = buffers.getBuffer(WorkplaceRenderTypes.INTAKE_ICON);
@@ -104,6 +109,7 @@ public final class WorkplaceGeometry {
         this.toPlayerIcons = buffers.getBuffer(WorkplaceRenderTypes.TO_PLAYER_ICON);
         this.deliveryIconsXray = buffers.getBuffer(WorkplaceRenderTypes.DELIVERY_ICON_XRAY);
         this.toPlayerIconsXray = buffers.getBuffer(WorkplaceRenderTypes.TO_PLAYER_ICON_XRAY);
+        this.travelAnchorGlyphs = buffers.getBuffer(WorkplaceRenderTypes.TRAVEL_ANCHOR_GLYPH_XRAY);
     }
 
     public static int argb(int rgb, float alpha) {
@@ -152,6 +158,96 @@ public final class WorkplaceGeometry {
      */
     public void glowRibbon(Vec3 from, Vec3 to, int argb) {
         this.segment(this.glows, from, to, this.width(from.add(to).scale(0.5)), argb);
+    }
+
+    /**
+     * Same as {@link #glowRibbon(Vec3, Vec3, int)}, with the ribbon width capped at {@code maxWidth} so a face frame
+     * stays inside its face.
+     */
+    public void glowRibbon(Vec3 from, Vec3 to, int argb, float maxWidth) {
+        this.segment(this.glows, from, to, Math.min(this.width(from.add(to).scale(0.5)), maxWidth), argb);
+    }
+
+    /**
+     * Flat frame quad lying in the face plane, with its outer edge on {@code outerA..outerB} and its inner edge on
+     * {@code innerA..innerB}. UV0.y runs across the frame thickness so the glow shader gives it the same soft
+     * cross-section as a ribbon. Allocation-free for the per-frame warded block frames.
+     */
+    public void glowFrameQuad(double outerAX, double outerAY, double outerAZ,
+                              double outerBX, double outerBY, double outerBZ,
+                              double innerBX, double innerBY, double innerBZ,
+                              double innerAX, double innerAY, double innerAZ, int argb) {
+        double dx = outerBX - outerAX;
+        double dy = outerBY - outerAY;
+        double dz = outerBZ - outerAZ;
+        float uvLength = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (uvLength < 1.0E-6F) {
+            return;
+        }
+        this.vertexRelative(this.glows, outerAX - this.camera.x, outerAY - this.camera.y, outerAZ - this.camera.z, 0.0F, 0.0F, argb);
+        this.vertexRelative(this.glows, outerBX - this.camera.x, outerBY - this.camera.y, outerBZ - this.camera.z, uvLength, 0.0F, argb);
+        this.vertexRelative(this.glows, innerBX - this.camera.x, innerBY - this.camera.y, innerBZ - this.camera.z, uvLength, 1.0F, argb);
+        this.vertexRelative(this.glows, innerAX - this.camera.x, innerAY - this.camera.y, innerAZ - this.camera.z, 0.0F, 1.0F, argb);
+    }
+
+    /**
+     * Allocation-free variant of {@link #glowRibbon(Vec3, Vec3, int, float)} for the per-frame warded block frames.
+     */
+    public void glowRibbon(double fromX, double fromY, double fromZ, double toX, double toY, double toZ, int argb,
+                           float maxWidth) {
+        double dx = toX - fromX;
+        double dy = toY - fromY;
+        double dz = toZ - fromZ;
+        double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (length < 1.0E-6) {
+            return;
+        }
+        double invLength = 1.0 / length;
+        double ux = dx * invLength;
+        double uy = dy * invLength;
+        double uz = dz * invLength;
+        double midX = (fromX + toX) * 0.5;
+        double midY = (fromY + toY) * 0.5;
+        double midZ = (fromZ + toZ) * 0.5;
+        double camX = this.camera.x - midX;
+        double camY = this.camera.y - midY;
+        double camZ = this.camera.z - midZ;
+        double sideX = uy * camZ - uz * camY;
+        double sideY = uz * camX - ux * camZ;
+        double sideZ = ux * camY - uy * camX;
+        double sideLength = Math.sqrt(sideX * sideX + sideY * sideY + sideZ * sideZ);
+        if (sideLength < 1.0E-5) {
+            double fx;
+            double fy;
+            double fz;
+            if (Math.abs(uy) < 0.99) {
+                fx = 0.0;
+                fy = 1.0;
+                fz = 0.0;
+            } else {
+                fx = 1.0;
+                fy = 0.0;
+                fz = 0.0;
+            }
+            sideX = uy * fz - uz * fy;
+            sideY = uz * fx - ux * fz;
+            sideZ = ux * fy - uy * fx;
+            sideLength = Math.sqrt(sideX * sideX + sideY * sideY + sideZ * sideZ);
+            if (sideLength < 1.0E-10) {
+                return;
+            }
+        }
+        double distance = Math.sqrt(camX * camX + camY * camY + camZ * camZ);
+        float width = Math.min(Mth.clamp((float) distance * WIDTH_PER_BLOCK, MIN_WIDTH, MAX_WIDTH), maxWidth);
+        double offsetScale = width * 0.5 / sideLength;
+        double ox = sideX * offsetScale;
+        double oy = sideY * offsetScale;
+        double oz = sideZ * offsetScale;
+        float uvLength = (float) length;
+        this.vertexRelative(this.glows, fromX - ox - this.camera.x, fromY - oy - this.camera.y, fromZ - oz - this.camera.z, 0.0F, 0.0F, argb);
+        this.vertexRelative(this.glows, fromX + ox - this.camera.x, fromY + oy - this.camera.y, fromZ + oz - this.camera.z, 0.0F, 1.0F, argb);
+        this.vertexRelative(this.glows, toX + ox - this.camera.x, toY + oy - this.camera.y, toZ + oz - this.camera.z, uvLength, 1.0F, argb);
+        this.vertexRelative(this.glows, toX - ox - this.camera.x, toY - oy - this.camera.y, toZ - oz - this.camera.z, uvLength, 0.0F, argb);
     }
 
     /**
@@ -226,6 +322,26 @@ public final class WorkplaceGeometry {
      */
     public void decal(BlockPos pos, Direction face, float size, int argb) {
         this.decal(this.decals, pos, face, size, argb);
+    }
+
+    /**
+     * Translucent Seal of Ma'at decal lying flat on a block face. The caller supplies the face's oriented right and up
+     * axes so the texture stays upright and unmirrored, and the half extents that fit the actual shape face.
+     */
+    public void wardSeal(Vec3 centre, Vec3 uAxis, Vec3 vAxis, float halfU, float halfV, int argb) {
+        Vec3 du = uAxis.scale(halfU);
+        Vec3 dv = vAxis.scale(halfV);
+        this.vertex(this.wardSeals, centre.subtract(du).subtract(dv), 0.0F, 1.0F, argb);
+        this.vertex(this.wardSeals, centre.add(du).subtract(dv), 1.0F, 1.0F, argb);
+        this.vertex(this.wardSeals, centre.add(du).add(dv), 1.0F, 0.0F, argb);
+        this.vertex(this.wardSeals, centre.subtract(du).add(dv), 0.0F, 0.0F, argb);
+    }
+
+    /**
+     * Camera-facing Seal of Ma'at decal, used for the transient seal mark around a freshly sealed block.
+     */
+    public void wardSealBillboard(Vec3 centre, float size, int argb) {
+        this.billboardIcon(this.wardSeals, centre, size, argb);
     }
 
     /**
@@ -309,12 +425,27 @@ public final class WorkplaceGeometry {
      * Horizontal ring (in the XZ plane) of ribbon segments around the centre.
      */
     public void ring(Vec3 centre, double radius, double rotation, int segments, int argb) {
+        this.ring(centre, radius, rotation, segments, argb, false);
+    }
+
+    /**
+     * Horizontal ring drawn with the translucent workshop glow pipeline, so its colour keeps its hue on bright ground.
+     */
+    public void glowRing(Vec3 centre, double radius, double rotation, int segments, int argb) {
+        this.ring(centre, radius, rotation, segments, argb, true);
+    }
+
+    private void ring(Vec3 centre, double radius, double rotation, int segments, int argb, boolean glow) {
         double step = Math.PI * 2.0 / segments;
         Vec3 previous = centre.add(Math.cos(rotation) * radius, 0.0, Math.sin(rotation) * radius);
         for (int i = 1; i <= segments; i++) {
             double angle = rotation + step * i;
             Vec3 next = centre.add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
-            this.ribbon(previous, next, argb);
+            if (glow) {
+                this.glowRibbon(previous, next, argb);
+            } else {
+                this.ribbon(previous, next, argb);
+            }
             previous = next;
         }
     }
@@ -366,6 +497,13 @@ public final class WorkplaceGeometry {
         this.billboardIcon(consumer, centre, size, argb);
     }
 
+    /**
+     * Camera-facing Travel Anchor glyph marker, drawn through blocks with the glyph x-ray pipeline and tinted by argb.
+     */
+    public void travelAnchorGlyph(Vec3 centre, float size, int argb) {
+        this.billboardIcon(this.travelAnchorGlyphs, centre, size, argb);
+    }
+
     private void billboardIcon(VertexConsumer consumer, Vec3 centre, float size, int argb) {
         Vec3 toCamera = this.camera.subtract(centre);
         if (toCamera.lengthSqr() < 1.0E-10) {
@@ -414,6 +552,12 @@ public final class WorkplaceGeometry {
 
     private void vertex(VertexConsumer consumer, Vec3 position, float u, float v, int argb) {
         consumer.addVertex(this.pose, (float) (position.x - this.camera.x), (float) (position.y - this.camera.y), (float) (position.z - this.camera.z))
+                .setUv(u, v)
+                .setColor(argb);
+    }
+
+    private void vertexRelative(VertexConsumer consumer, double x, double y, double z, float u, float v, int argb) {
+        consumer.addVertex(this.pose, (float) x, (float) y, (float) z)
                 .setUv(u, v)
                 .setColor(argb);
     }

@@ -1,0 +1,20 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:glaze"
+    },
+    {
+      "principle": "principiamagica:ash"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 250
+  },
+  "input": "principiamagica:blank_lens",
+  "result": {
+    "id": "principiamagica:lens_of_searing"
+  },
+  "time": 200
+}

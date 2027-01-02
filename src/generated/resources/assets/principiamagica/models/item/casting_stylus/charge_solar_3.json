@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": {
+      "neoforge_data": {
+        "ambient_occlusion": false,
+        "light_emission": 15
+      },
+      "sprite": "principiamagica:item/casting_stylus/charge_solar_3"
+    }
+  }
+}

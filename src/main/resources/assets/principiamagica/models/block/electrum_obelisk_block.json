@@ -1,87 +1,22 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "principiamagica:block/meridian_obelisk_electrum",
-    "stone": "principiamagica:block/meridian_obelisk_brass",
-    "side": "principiamagica:block/meridian_obelisk_electrum",
-    "all": "principiamagica:block/meridian_obelisk_electrum",
-    "end": "principiamagica:block/meridian_obelisk_electrum_end",
-    "top": "principiamagica:block/meridian_obelisk_electrum_end"
+    "particle": "principiamagica:block/meridian_obelisk_electrum_block_top",
+    "stone": "principiamagica:block/meridian_obelisk_electrum_block_top",
+    "side": "principiamagica:block/meridian_obelisk_electrum_block"
   },
   "elements": [
     {
       "name": "block",
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ],
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side",
-          "cullface": "north"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side",
-          "cullface": "east"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side",
-          "cullface": "south"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#side",
-          "cullface": "west"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone",
-          "cullface": "up"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#stone",
-          "cullface": "down"
-        }
+        "north": { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "north" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "east" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "south" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "west" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#stone", "cullface": "up" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#stone", "cullface": "down" }
       }
     }
   ]

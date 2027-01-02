@@ -1,0 +1,36 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "principiamagica:quickened_grip",
+  "result": {
+    "id": "principiamagica:gilded_grip"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:myrrh"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:gold_ingot",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 150
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:unguent"
+        }
+      ],
+      "items": [
+        "minecraft:honeycomb"
+      ],
+      "ka": 150
+    }
+  ]
+}

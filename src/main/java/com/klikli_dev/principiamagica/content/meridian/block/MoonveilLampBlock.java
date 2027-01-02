@@ -4,8 +4,9 @@
 
 package com.klikli_dev.principiamagica.content.meridian.block;
 
+import com.klikli_dev.principiamagica.content.libation.LibationUtils;
 import com.klikli_dev.principiamagica.content.pathing.PathingShapes;
-import net.minecraft.world.level.pathfinder.PathComputationType;
+import com.klikli_dev.principiamagica.registry.BlockEntityTypeRegistry;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -15,12 +16,17 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -28,9 +34,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * The lunar counterpart to the Sunfire Lamp: provides a short-range indoor Lunar ray for a Celestial Collector
- * within 3 blocks, and buffers Dark-polarity Isfet agitation on Libation Prisms within 4 blocks under Sunlight.
+ * within 3 blocks, buffers Dark-polarity Isfet agitation on Libation Prisms within 4 blocks under Sunlight,
+ * and converts libation Ka into a Lunar Light buffer for Casting Styluses.
  */
-public class MoonveilLampBlock extends Block {
+public class MoonveilLampBlock extends BaseEntityBlock {
     public static final MapCodec<MoonveilLampBlock> CODEC = simpleCodec(MoonveilLampBlock::new);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final VoxelShape SHAPE = Shapes.or(
@@ -45,7 +52,7 @@ public class MoonveilLampBlock extends Block {
     }
 
     @Override
-    protected MapCodec<? extends Block> codec() {
+    protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }
 
@@ -67,6 +74,16 @@ public class MoonveilLampBlock extends Block {
             level.playSound(null, pos, next ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 1.0F);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new MoonveilLampBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return LibationUtils.ticker(level, type, BlockEntityTypeRegistry.MOONVEIL_LAMP.get(), MoonveilLampBlockEntity::tick, null);
     }
 
     @Override

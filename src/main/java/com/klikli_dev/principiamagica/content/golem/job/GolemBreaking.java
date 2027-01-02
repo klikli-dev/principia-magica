@@ -5,6 +5,7 @@
 package com.klikli_dev.principiamagica.content.golem.job;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +27,9 @@ public final class GolemBreaking {
      * 0 for instantly breakable blocks, {@link #UNBREAKABLE_TICKS} for blocks that can never be broken.
      */
     public static int breakTicks(ServerLevel level, GolemEntity golem, BlockPos pos, BlockState state) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return UNBREAKABLE_TICKS;
+        }
         float hardness = state.getDestroySpeed(level, pos);
         if (hardness < 0) {
             return UNBREAKABLE_TICKS;

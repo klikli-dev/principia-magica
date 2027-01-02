@@ -1,0 +1,41 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "principiamagica:alabaster_obelisk",
+  "result": {
+    "id": "principiamagica:travel_anchor"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:alabaster"
+        },
+        {
+          "principle": "principiamagica:gleam"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:kohl"
+        },
+        {
+          "principle": "principiamagica:glaze"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli",
+        "principiamagica:brass_ingot"
+      ],
+      "ka": 120
+    }
+  ]
+}

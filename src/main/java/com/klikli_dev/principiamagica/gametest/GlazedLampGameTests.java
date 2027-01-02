@@ -108,6 +108,39 @@ public class GlazedLampGameTests {
      * The midnight of the overworld clock, when vanilla's {@code monsters_burn} attribute is off.
      */
     private static final long MIDNIGHT = 18000L;
+    private static final long MIDDAY = 6000L;
+
+    /**
+     * A test environment that sets the overworld clock to midday for the tests of its batch, and restores the clock afterwards. The batch
+     * runs alone, so tests that need an open daytime sky do not depend on how much time earlier batches used.
+     */
+    public record Midday() implements TestEnvironmentDefinition<Long> {
+
+        public static final MapCodec<Midday> CODEC = MapCodec.unit(new Midday());
+
+        @Override
+        public Long setup(ServerLevel level) {
+            ServerClockManager clocks = level.clockManager();
+            Holder<WorldClock> overworld = overworld(level);
+            long before = clocks.getTotalTicks(overworld);
+            clocks.setTotalTicks(overworld, MIDDAY);
+            return before;
+        }
+
+        @Override
+        public void teardown(ServerLevel level, Long before) {
+            level.clockManager().setTotalTicks(overworld(level), before);
+        }
+
+        @Override
+        public MapCodec<? extends TestEnvironmentDefinition<Long>> codec() {
+            return CODEC;
+        }
+
+        private static Holder<WorldClock> overworld(ServerLevel level) {
+            return level.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(WorldClocks.OVERWORLD);
+        }
+    }
 
     /**
      * A test environment that sets the overworld clock to midnight for the tests of its batch, and restores the clock afterwards. The batch

@@ -9,6 +9,7 @@ import com.klikli_dev.modonomicon.api.datagen.book.BookModel;
 import com.klikli_dev.modonomicon.api.datagen.research.ScholarshipTooltipModel;
 import com.klikli_dev.modonomicon.client.gui.book.theme.NodeConnectionRendererType;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
+import com.klikli_dev.principiamagica.datagen.book.casting.CastingCategoryProvider;
 import com.klikli_dev.principiamagica.datagen.book.firstprinciples.FirstPrinciplesCategoryProvider;
 import com.klikli_dev.principiamagica.datagen.book.golems.GolemsCategoryProvider;
 import com.klikli_dev.principiamagica.datagen.book.khemia.KhemiaCategoryProvider;
@@ -38,6 +39,7 @@ public class PrincipiaBookProvider extends SingleBookSubProvider {
         this.add(new GolemsCategoryProvider(this).generate());
         this.add(new LostKnowledgeCategoryProvider(this).generate());
         this.add(new MeridianCategoryProvider(this).generate());
+        this.add(new CastingCategoryProvider(this).generate());
     }
 
     @Override

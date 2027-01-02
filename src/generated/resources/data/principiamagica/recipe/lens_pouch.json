@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "principiamagica:brass_ingot",
+    "L": "minecraft:leather",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    " S ",
+    "LBL",
+    " L "
+  ],
+  "result": {
+    "id": "principiamagica:lens_pouch"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:unguent"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 200
+  },
+  "input": "principiamagica:pitch_wrapped_grip",
+  "result": {
+    "id": "principiamagica:quickened_grip"
+  },
+  "time": 200
+}

@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:moon_inlaid_brass_shaft"
+  },
+  "id": "recipe_moon",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_moon",
+    "recipe_id_1": "principiamagica:imbuing/moon_inlaid_brass_shaft"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.casting.stylus_shafts.tab.recipe_moon.title"
+  }
+}

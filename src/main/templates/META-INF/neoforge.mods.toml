@@ -10,6 +10,9 @@ credits = """See https://github.com/klikli-dev/principia-magica#licensing"""
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 
+[[mixins]]
+config="principiamagica.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

@@ -20,7 +20,7 @@ public final class ScarabInput {
     }
 
     public static void onMouseScrolling(InputEvent.MouseScrollingEvent event) {
-        if (event.getScrollDeltaY() == 0.0) {
+        if (event.isCanceled() || event.getScrollDeltaY() == 0.0) {
             return;
         }
 

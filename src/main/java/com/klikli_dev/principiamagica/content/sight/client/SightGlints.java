@@ -7,6 +7,7 @@ package com.klikli_dev.principiamagica.content.sight.client;
 import com.klikli_dev.principiamagica.ClientConfig;
 import com.klikli_dev.principiamagica.content.sight.ClientSight;
 import com.klikli_dev.principiamagica.content.sight.SightGlintRule;
+import com.klikli_dev.principiamagica.content.sight.SightPulse;
 import com.klikli_dev.principiamagica.content.sight.SightSparkles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -61,6 +62,12 @@ public final class SightGlints {
     private static final Map<BlockPos, Glint> ORE_GLINTS = new HashMap<>();
 
     /**
+     * The timed glints of a Casting Stylus Revealing Pulse. They live independently of the Sight and expire after the
+     * duration carried by the pulse.
+     */
+    private static final Map<BlockPos, Glint> PULSE_GLINTS = new HashMap<>();
+
+    /**
      * The glints that are fading out: lost, but not yet gone.
      */
     private static final List<Glint> RETIRING = new ArrayList<>();
@@ -90,6 +97,7 @@ public final class SightGlints {
             if (glints) {
                 if (!GLINTS.containsKey(pos)) {
                     BlockPos target = pos.immutable();
+                    PULSE_GLINTS.remove(target);
                     GLINTS.put(target, new Glint(target));
                 }
             } else {
@@ -127,6 +135,7 @@ public final class SightGlints {
     public static void reset() {
         GLINTS.clear();
         ORE_GLINTS.clear();
+        PULSE_GLINTS.clear();
         RETIRING.clear();
         frameCount = 0;
         sweepRadius = 0;
@@ -137,6 +146,12 @@ public final class SightGlints {
      * Retires every glint, so they fade out, and restarts the sweep. Called when the Sight is lost.
      */
     public static void retireAll() {
+        retireSightGlints();
+        sweepRadius = 0;
+        sweepScanner = null;
+    }
+
+    private static void retireSightGlints() {
         for (Glint glint : GLINTS.values()) {
             retire(glint);
         }
@@ -145,8 +160,41 @@ public final class SightGlints {
             retire(glint);
         }
         ORE_GLINTS.clear();
-        sweepRadius = 0;
-        sweepScanner = null;
+    }
+
+    /**
+     * Replaces the pulse glints with a new Revealing Pulse result, keeping the normal Sight glints untouched.
+     */
+    public static void setPulseGlints(List<SightPulse.Hit> hits, int durationTicks) {
+        Minecraft minecraft = Minecraft.getInstance();
+        long expireTick = (minecraft.level == null ? 0L : minecraft.level.getGameTime()) + Math.max(1, durationTicks);
+        Map<BlockPos, SightPulse.Category> wanted = new HashMap<>();
+        for (SightPulse.Hit hit : hits) {
+            wanted.put(hit.pos().immutable(), hit.category());
+        }
+        Iterator<Glint> existing = PULSE_GLINTS.values().iterator();
+        while (existing.hasNext()) {
+            Glint glint = existing.next();
+            SightPulse.Category category = wanted.remove(glint.target);
+            if (category == null || isActiveSightGlint(glint.target)) {
+                existing.remove();
+                if (category == null) {
+                    retire(glint);
+                }
+            } else {
+                glint.category = category;
+                glint.expireTick = expireTick;
+            }
+        }
+        wanted.forEach((pos, category) -> {
+            if (!isActiveSightGlint(pos)) {
+                PULSE_GLINTS.put(pos, new Glint(pos, category, expireTick));
+            }
+        });
+    }
+
+    private static boolean isActiveSightGlint(BlockPos pos) {
+        return GLINTS.containsKey(pos) || ORE_GLINTS.containsKey(pos);
     }
 
     /**
@@ -170,7 +218,8 @@ public final class SightGlints {
         for (BlockPos pos : positions) {
             if (!ORE_GLINTS.containsKey(pos)) {
                 BlockPos target = pos.immutable();
-                ORE_GLINTS.put(target, new Glint(target, true));
+                PULSE_GLINTS.remove(target);
+                ORE_GLINTS.put(target, new Glint(target, SightPulse.Category.ORE));
             }
         }
     }
@@ -200,13 +249,11 @@ public final class SightGlints {
             return;
         }
 
-        if (!ClientSight.isActive()) {
-            retireAndFadeOut(player);
-            return;
-        }
-        int radius = ClientConfig.SIGHT_GLINT_RADIUS.get();
-        if (radius <= 0) {
-            retireAndFadeOut(player);
+        long gameTime = level.getGameTime();
+        boolean senseActive = ClientSight.isActive();
+        int radius = senseActive ? ClientConfig.SIGHT_GLINT_RADIUS.get() : 0;
+        if (!senseActive || radius <= 0) {
+            retireAndFadeOut(player, gameTime);
             return;
         }
 
@@ -227,6 +274,7 @@ public final class SightGlints {
             retireOutsideCube(sweepCentre, sweepRadius);
         }
         sweep(level, playerPos, ClientConfig.SIGHT_GLINT_BUDGET.get());
+        expirePulseGlints(gameTime);
 
         fade();
         selectFrames(playerPos);
@@ -237,22 +285,22 @@ public final class SightGlints {
      * @return true if any glint is live or fading out.
      */
     private static boolean hasAnyGlint() {
-        return !GLINTS.isEmpty() || !ORE_GLINTS.isEmpty() || !RETIRING.isEmpty();
+        return !GLINTS.isEmpty() || !ORE_GLINTS.isEmpty() || !PULSE_GLINTS.isEmpty() || !RETIRING.isEmpty();
     }
 
     /**
-     * The inactive path: retire every live glint once, then advance the fade-out of the retiring ones. When nothing is
-     * stored and nothing is retiring, returns without touching the config, the player position, or any collection, so an
-     * inactive tick allocates nothing and loops over nothing.
+     * The inactive path: retire every live Sight glint once, keep pulse glints alive until they expire, then advance
+     * the fade of the retiring ones. When nothing is stored and nothing is retiring, returns without touching the
+     * config, the player position, or any collection, so an inactive tick allocates nothing and loops over nothing.
      */
-    private static void retireAndFadeOut(LocalPlayer player) {
+    private static void retireAndFadeOut(LocalPlayer player, long gameTime) {
         if (!GLINTS.isEmpty() || !ORE_GLINTS.isEmpty()) {
-            retireAll();
-        } else {
-            sweepRadius = 0;
-            sweepScanner = null;
+            retireSightGlints();
         }
-        if (RETIRING.isEmpty()) {
+        sweepRadius = 0;
+        sweepScanner = null;
+        expirePulseGlints(gameTime);
+        if (RETIRING.isEmpty() && PULSE_GLINTS.isEmpty()) {
             frameCount = 0;
             return;
         }
@@ -260,6 +308,20 @@ public final class SightGlints {
         fade();
         selectFrames(playerPos);
         tickSparkles();
+    }
+
+    private static void expirePulseGlints(long gameTime) {
+        if (PULSE_GLINTS.isEmpty()) {
+            return;
+        }
+        Iterator<Glint> pulse = PULSE_GLINTS.values().iterator();
+        while (pulse.hasNext()) {
+            Glint glint = pulse.next();
+            if (gameTime >= glint.expireTick) {
+                pulse.remove();
+                retire(glint);
+            }
+        }
     }
 
     /**
@@ -302,6 +364,9 @@ public final class SightGlints {
         for (Glint glint : ORE_GLINTS.values()) {
             glint.fade = Math.min(1.0F, glint.fade + step);
         }
+        for (Glint glint : PULSE_GLINTS.values()) {
+            glint.fade = Math.min(1.0F, glint.fade + step);
+        }
         for (int i = RETIRING.size() - 1; i >= 0; i--) {
             Glint glint = RETIRING.get(i);
             glint.fade -= step;
@@ -320,6 +385,9 @@ public final class SightGlints {
             consider(glint, playerPos);
         }
         for (Glint glint : ORE_GLINTS.values()) {
+            consider(glint, playerPos);
+        }
+        for (Glint glint : PULSE_GLINTS.values()) {
             consider(glint, playerPos);
         }
         for (Glint glint : RETIRING) {
@@ -374,9 +442,9 @@ public final class SightGlints {
         final BlockPos target;
 
         /**
-         * True for a sensed ore. The renderer tints ore sparkles warm, so they read apart from the suspicious glints.
+         * The tint category shown by the renderer: suspicious blue-white, warm ore gold, or mint container sparkles.
          */
-        final boolean ore;
+        SightPulse.Category category;
 
         /**
          * The sparkles of the glint, see {@link SightSparkles}. Their pattern is a function of the block, so it is the same each time the glint is found.
@@ -393,13 +461,23 @@ public final class SightGlints {
          */
         boolean retiring;
 
+        /**
+         * The game time at which a pulse glint expires; unused by Sight glints.
+         */
+        long expireTick;
+
         Glint(BlockPos target) {
-            this(target, false);
+            this(target, SightPulse.Category.SUSPICIOUS, Long.MAX_VALUE);
         }
 
-        Glint(BlockPos target, boolean ore) {
+        Glint(BlockPos target, SightPulse.Category category) {
+            this(target, category, Long.MAX_VALUE);
+        }
+
+        Glint(BlockPos target, SightPulse.Category category, long expireTick) {
             this.target = target;
-            this.ore = ore;
+            this.category = category;
+            this.expireTick = expireTick;
             this.sparkles = new SightSparkles(target);
         }
     }

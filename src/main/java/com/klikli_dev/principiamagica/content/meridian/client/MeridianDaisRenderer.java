@@ -4,6 +4,7 @@
 
 package com.klikli_dev.principiamagica.content.meridian.client;
 
+import com.klikli_dev.principiamagica.content.meridian.MeridianApertureAnimation;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticNode;
 import com.klikli_dev.principiamagica.content.meridian.optics.OpticalNetwork;
@@ -13,6 +14,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -48,6 +50,10 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
     private static final int ISFET_COLOR = 0xE05A3A;
     private static final double RAY_BOUNDS_MARGIN = 1.0;
     private static final double OPTICAL_CENTER_EPSILON_SQR = 1.0E-4;
+    private static final float GREAT_WORK_MAX_GLOW_TILT = 0.08F;
+    private static final float GREAT_WORK_ITEM_SCALE = 0.48F;
+    private static final float ITEM_SCALE = 0.55F;
+    private static final float BLADE_HINGE_HEIGHT = 5.5F / 16.0F;
 
     private final ItemModelResolver itemModelResolver;
     private final MeridianRayGeometry.Mesh rayMesh = new MeridianRayGeometry.Mesh();
@@ -101,19 +107,55 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
         state.beams = be.syncedBeams();
         state.status = be.status();
         state.greatWork = be.isGreatWork();
+        be.setAperturePaused(Minecraft.getInstance().isPaused());
+        if (state.greatWork) {
+            MeridianStandaloneModels.populate(state.ring, MeridianStandaloneModels.APERTURE);
+            MeridianStandaloneModels.populate(state.blade, MeridianStandaloneModels.APERTURE_BLADE);
+            state.apertureYaw = be.apertureYawDegrees(partialTicks);
+            state.apertureSwing = be.apertureSwingDegrees(partialTicks);
+        } else {
+            state.ring.clear();
+            state.blade.clear();
+            state.apertureYaw = 0.0F;
+            state.apertureSwing = MeridianApertureAnimation.IDLE_SWING_DEGREES;
+        }
         this.itemModelResolver.updateForTopItem(state.item, be.getItem(), ItemDisplayContext.FIXED, be.getLevel(), null, (int) state.pos.asLong());
     }
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+        float bob = Mth.sin(state.time * (state.running ? 0.14F : 0.06F)) * 0.06F;
+
         // 1. Hovering centerpiece item
         if (!state.item.isEmpty()) {
-            float bob = Mth.sin(state.time * (state.running ? 0.14F : 0.06F)) * 0.06F;
+            float itemScale = state.greatWork ? GREAT_WORK_ITEM_SCALE : ITEM_SCALE;
             poseStack.pushPose();
             poseStack.translate(0.5, 1.38 + bob, 0.5);
             poseStack.mulPose(Axis.YP.rotationDegrees(state.time * (state.running ? 2.8F : 0.9F)));
-            poseStack.scale(0.55F, 0.55F, 0.55F);
+            poseStack.scale(itemScale, itemScale, itemScale);
             state.item.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            poseStack.popPose();
+        }
+
+        // 1b. Floating electrum aperture ring and its seven blades on a Great Work dais
+        if (state.greatWork) {
+            poseStack.pushPose();
+            poseStack.translate(0.5, 1.38 + bob, 0.5);
+            poseStack.mulPose(Axis.YP.rotationDegrees(state.apertureYaw));
+            poseStack.pushPose();
+            poseStack.translate(-0.5F, -0.5F, -0.5F);
+            state.ring.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            poseStack.popPose();
+            for (int i = -3; i <= 3; i++) {
+                poseStack.pushPose();
+                poseStack.mulPose(Axis.ZP.rotationDegrees(45.0F * i));
+                poseStack.translate(0.0F, BLADE_HINGE_HEIGHT, 0.0F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(state.apertureSwing));
+                poseStack.translate(0.0F, -BLADE_HINGE_HEIGHT, 0.0F);
+                poseStack.translate(-0.5F, -0.5F, -0.5F);
+                state.blade.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+                poseStack.popPose();
+            }
             poseStack.popPose();
         }
 
@@ -140,18 +182,29 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
 
         float tiltX = Mth.sin(state.time * (0.04F + isfetRatio * 0.35F)) * (0.05F + isfetRatio * 0.28F);
         float tiltZ = Mth.cos(state.time * (0.035F + isfetRatio * 0.29F)) * (0.05F + isfetRatio * 0.28F);
+        if (state.greatWork) {
+            // Keep the glow rings close to horizontal so they do not slice through the electrum horns.
+            float tiltMagnitude = Mth.sqrt(tiltX * tiltX + tiltZ * tiltZ);
+            if (tiltMagnitude > GREAT_WORK_MAX_GLOW_TILT) {
+                float tiltScale = GREAT_WORK_MAX_GLOW_TILT / tiltMagnitude;
+                tiltX *= tiltScale;
+                tiltZ *= tiltScale;
+            }
+        }
+        float glowTiltX = tiltX;
+        float glowTiltZ = tiltZ;
         float ringAlpha = state.running ? 0.85F : (hasBeams ? 0.55F : 0.25F);
         if (state.greatWork) {
             int outerColor = state.status == MeridianDaisBlockEntity.Status.STALLED_MISALIGNED ? ISFET_COLOR : ELECTRUM_COLOR;
             submitNodeCollector.submitCustomGeometry(poseStack, MeridianRenderTypes.GLOW, (pose, consumer) -> {
-                MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.78F, 0.050F, 32, tiltX, tiltZ,
+                MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.78F, 0.050F, 32, glowTiltX, glowTiltZ,
                         MeridianRenderTypes.argb(outerColor, Math.min(1.0F, ringAlpha + 0.10F)));
-                MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.54F, 0.036F, 24, -tiltX * 1.3F, -tiltZ * 1.3F,
+                MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.54F, 0.036F, 24, -glowTiltX * 1.3F, -glowTiltZ * 1.3F,
                         MeridianRenderTypes.argb(FAIENCE_COLOR, ringAlpha));
             });
         } else {
             submitNodeCollector.submitCustomGeometry(poseStack, MeridianRenderTypes.GLOW, (pose, consumer) ->
-                    MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.62F, 0.045F, 24, tiltX, tiltZ,
+                    MeridianRenderTypes.ringLoop(consumer, pose, 0.5F, 1.38F, 0.5F, 0.62F, 0.045F, 24, glowTiltX, glowTiltZ,
                             MeridianRenderTypes.argb(ringColor, ringAlpha)));
         }
 
@@ -243,6 +296,8 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
 
     public static final class State extends BlockEntityRenderState {
         public final ItemStackRenderState item = new ItemStackRenderState();
+        public final BlockModelRenderState ring = new BlockModelRenderState();
+        public final BlockModelRenderState blade = new BlockModelRenderState();
         public BlockPos pos = BlockPos.ZERO;
         public Vec3 cameraRelative = Vec3.ZERO;
         public float time;
@@ -250,6 +305,8 @@ public class MeridianDaisRenderer implements BlockEntityRenderer<MeridianDaisBlo
         public @Nullable Level level;
         public boolean running;
         public boolean greatWork;
+        public float apertureYaw;
+        public float apertureSwing;
         public float isfet;
         public SkyLightKind sky = SkyLightKind.NONE;
         public List<OpticalNetwork.BeamSegment> beams = List.of();

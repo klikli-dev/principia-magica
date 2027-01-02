@@ -1,0 +1,42 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/star_gold",
+    "width": 26
+  },
+  "category": "principiamagica:casting",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_casting_stylus",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.casting.casting_stylus.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.casting.casting_stylus.description",
+  "icon": {
+    "id": "principiamagica:casting_stylus"
+  },
+  "id": "principiamagica:casting/casting_stylus",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.casting.casting_stylus.name",
+  "parents": [
+    {
+      "entry": "principiamagica:first_principles/the_stylus",
+      "line_enabled": false
+    }
+  ],
+  "research": {
+    "node": "principiamagica:generated/principia/nodes/entry_research/casting_casting_stylus"
+  },
+  "sort_number": 0,
+  "x": 0,
+  "y": 0
+}

@@ -28,7 +28,7 @@ public final class MeridianAimInput {
     }
 
     public static void onMouseScrolling(InputEvent.MouseScrollingEvent event) {
-        if (event.getScrollDeltaY() == 0.0 || WorldPickMode.isActive()) {
+        if (event.isCanceled() || event.getScrollDeltaY() == 0.0 || WorldPickMode.isActive()) {
             return;
         }
 

@@ -6,6 +6,12 @@
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/works_imbuement"
   },
   {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/casting_lenses"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/casting_passage"
+  },
+  {
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/copper_stylus"
   },
   {
@@ -28,6 +34,9 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/axiom_tablet"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/item_crafted/principiamagica/casting_stylus"
   },
   {
     "id": "principiamagica:generated/principia/facts/item_acquired/principiamagica/encrusted_relic"
@@ -118,6 +127,9 @@
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/golems_long_planning"
+  },
+  {
+    "id": "principiamagica:generated/principia/facts/entry_viewed_once/casting_casting_stylus"
   },
   {
     "id": "principiamagica:generated/principia/facts/entry_viewed_once/first_principles_principia"

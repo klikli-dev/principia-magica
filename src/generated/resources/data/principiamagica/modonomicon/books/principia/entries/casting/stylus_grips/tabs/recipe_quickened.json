@@ -1,0 +1,22 @@
+{
+  "anchor": "notebook",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:quickened_grip"
+  },
+  "id": "recipe_quickened",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe_quickened",
+    "recipe_id_1": "principiamagica:imbuing/quickened_grip"
+  },
+  "sort_number": 1,
+  "title": {
+    "translate": "book.principiamagica.principia.casting.stylus_grips.tab.recipe_quickened.title"
+  }
+}

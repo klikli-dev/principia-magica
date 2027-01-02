@@ -31,6 +31,7 @@ import com.klikli_dev.principiamagica.content.libation.spout.SpoutBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.CelestialCollectorBlockEntity;
+import com.klikli_dev.principiamagica.content.meridian.block.CelestialLampBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LensStandBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.LibationPrismBlockEntity;
 import com.klikli_dev.principiamagica.content.meridian.block.MeridianDaisBlockEntity;
@@ -174,6 +175,16 @@ public final class LibationInfo {
             rows.addAll(censerRows(censer, held));
         } else if (blockEntity instanceof GlazedLampBlockEntity lamp) {
             rows.addAll(lampRows(lamp, state));
+        } else if (blockEntity instanceof CelestialLampBlockEntity lamp) {
+            Libation libation = lamp.getLibation();
+            if (!libation.isEmpty()) {
+                rows.add(libationRow(libation, libation.volume() / (float) lamp.libationTank().limits().maxVolume()));
+            }
+            rows.add(InfoRow.withBar(
+                    Component.translatable("hud.principiamagica.stylus.lamp_buffer",
+                            lamp.lightMode().displayName(), lamp.lightBuffer(), CelestialLampBlockEntity.MAX_LIGHT_BUFFER),
+                    lamp.lightBuffer() / (float) CelestialLampBlockEntity.MAX_LIGHT_BUFFER,
+                    lamp.lightMode().color()));
         } else if (blockEntity instanceof MeridianDaisBlockEntity dais) {
             rows.addAll(meridianDaisRows(dais));
         } else if (blockEntity instanceof LibationPrismBlockEntity prism) {

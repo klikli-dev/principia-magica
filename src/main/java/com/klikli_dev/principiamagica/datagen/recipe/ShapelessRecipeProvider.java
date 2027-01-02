@@ -120,6 +120,15 @@ public class ShapelessRecipeProvider implements DataProvider {
                         Ingredient.of(ItemRegistry.BRASS_NUGGET.get())));
         this.shapelessIngredients(consumer, PrincipiaMagica.loc("brass_ingot_from_brass_block"), ItemRegistry.BRASS_INGOT.get(), 9,
                 List.of(Ingredient.of(ItemRegistry.BRASS_BLOCK.get())));
+
+        this.special(consumer, PrincipiaMagica.loc("casting_stylus_craft"), "principiamagica:casting_stylus_craft");
+        this.special(consumer, PrincipiaMagica.loc("casting_stylus_upgrade"), "principiamagica:casting_stylus_upgrade");
+    }
+
+    private void special(BiConsumer<Identifier, JsonObject> consumer, Identifier id, String type) {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", type);
+        consumer.accept(id, json);
     }
 
     private void shapeless(BiConsumer<Identifier, JsonObject> consumer, ItemLike result, int count, List<ItemLike> ingredients) {

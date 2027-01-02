@@ -77,6 +77,7 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         GolemItemModels.register(itemModels);
         ScarabItemModels.register(itemModels);
         OreKernelModels.register(itemModels);
+        CastingStylusModels.register(blockModels, itemModels);
         itemModels.generateFlatItem(ItemRegistry.COPPER_STYLUS.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ItemRegistry.SCRIBES_BRUSH.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(ItemRegistry.ENCRUSTED_RELIC.get(), ModelTemplates.FLAT_ITEM);
@@ -227,6 +228,11 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(ItemRegistry.LIBATION_RISER.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/libation_riser")));
 
         meridianModels(blockModels, itemModels);
+        // The Sun-Mote is drawn by its persistent aura node particle, so its block model is invisible.
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.SUN_MOTE.get(),
+                BlockModelGenerators.plainVariant(Identifier.withDefaultNamespace("block/air"))));
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(BlockRegistry.TRAVEL_ANCHOR.get(), plainVariant("travel_anchor")));
+        itemModels.itemModelOutput.accept(ItemRegistry.TRAVEL_ANCHOR.get(), ItemModelUtils.plainModel(PrincipiaMagica.loc("block/travel_anchor")));
     }
 
     private static void meridianModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
@@ -275,7 +281,6 @@ public class PrincipiaMagicaModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ItemRegistry.ELECTRUM_APERTURE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.ELECTRUM_NIB.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.ELECTRUM_STYLUS.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
-        itemModels.generateFlatItem(ItemRegistry.TABLET_OF_DESTINIES.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ItemRegistry.AEGIS_OF_MAAT.get(), ModelTemplates.FLAT_ITEM);
     }
 

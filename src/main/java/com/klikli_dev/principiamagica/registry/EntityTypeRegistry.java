@@ -8,6 +8,7 @@ import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.archaeology.scarab.SeekingScarabEntity;
 import com.klikli_dev.principiamagica.content.golem.entity.CourierDouble;
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
+import com.klikli_dev.principiamagica.content.stylus.lens.LunarCrescentProjectile;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -39,5 +40,12 @@ public class EntityTypeRegistry {
             .sized(0.4F, 0.3F)
             .clientTrackingRange(8)
             .updateInterval(1)
+    );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<LunarCrescentProjectile>> LUNAR_CRESCENT = ENTITY_TYPES.registerEntityType("lunar_crescent", LunarCrescentProjectile::new, MobCategory.MISC, builder -> builder
+            .sized(1.2F, 0.4F)
+            .clientTrackingRange(6)
+            .updateInterval(1)
+            .noSave()
     );
 }

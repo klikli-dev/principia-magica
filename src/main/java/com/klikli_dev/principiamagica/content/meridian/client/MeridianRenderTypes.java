@@ -106,6 +106,7 @@ public final class MeridianRenderTypes {
         fixed.put(BEAM, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(RIBBON, new ByteBufferBuilder(BUFFER_SIZE));
         fixed.put(GLOW, new ByteBufferBuilder(BUFFER_SIZE));
+        fixed.put(RAY, new ByteBufferBuilder(BUFFER_SIZE));
         return MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(BUFFER_SIZE));
     }
 

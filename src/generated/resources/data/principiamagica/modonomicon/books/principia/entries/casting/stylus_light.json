@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/circle_gold",
+    "width": 26
+  },
+  "category": "principiamagica:casting",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_stylus_light",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.casting.stylus_light.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.casting.stylus_light.description",
+  "icon": {
+    "id": "principiamagica:sunfire_lamp"
+  },
+  "id": "principiamagica:casting/stylus_light",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.casting.stylus_light.name",
+  "parents": [
+    {
+      "entry": "principiamagica:casting/casting_stylus"
+    }
+  ],
+  "sort_number": 1,
+  "x": -3,
+  "y": -2
+}

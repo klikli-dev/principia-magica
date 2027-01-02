@@ -795,23 +795,115 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.workshop.water_clock.no_orrery", "No orrery in range");
         this.add("hud.principiamagica.workshop.water_clock.idle", "Idle");
         this.add("hud.principiamagica.workshop.water_clock.tracking", "Tracking %s: %s%%");
-        this.add("config.principiamagica.block_hud", "Block info in HUD");
-        this.add("config.principiamagica.jade_info", "Block info in Jade");
-        this.add("config.principiamagica.orrery_placement_ghosts", "Orrery placement ghosts");
-        this.add("config.principiamagica.sight_eye_scroll_slot", "Scroll to the Sight eye slot");
-        this.add("config.principiamagica.eye_slot_anchor", "Sight eye slot position");
-        this.add("config.principiamagica.eye_slot_anchor.hotbar_right", "Right of hotbar");
-        this.add("config.principiamagica.eye_slot_anchor.hotbar_left", "Left of hotbar");
-        this.add("config.principiamagica.eye_slot_anchor.custom", "Custom");
-        this.add("config.principiamagica.eye_slot_x", "Sight eye slot X offset");
-        this.add("config.principiamagica.eye_slot_y", "Sight eye slot Y offset");
-        this.add("config.principiamagica.sight_glint_radius", "Sight glint radius");
-        this.add("config.principiamagica.sight_glint_budget", "Sight glint scan budget");
-        this.add("config.principiamagica.scarab_line_of_sight_halo", "Seeking Scarab out-of-sight halo");
-        this.add("config.principiamagica.show_principle_tooltips", "Principles on item tooltips");
+        // Client config: interface
+        this.add("config.principiamagica.interface", "HUD & Tooltips");
+        this.add("config.principiamagica.interface.tooltip", "HUD overlays and item tooltip settings.");
+        this.add("config.principiamagica.interface.button", "Edit");
+        this.add("config.principiamagica.interface.block_info", "Block info");
+        this.add("config.principiamagica.interface.block_info.tooltip", "Block information overlays for libation and golem workshop blocks.");
+        this.add("config.principiamagica.interface.block_info.button", "Edit");
+        this.add("config.principiamagica.interface.block_info.hud", "In HUD");
+        this.add("config.principiamagica.interface.block_info.hud.tooltip", "Show the information of a block under the crosshair in the HUD.");
+        this.add("config.principiamagica.interface.block_info.jade", "In Jade");
+        this.add("config.principiamagica.interface.block_info.jade.tooltip", "Show the information of a block in the Jade tooltip, the same rows as the HUD.");
+        this.add("config.principiamagica.interface.showPrincipleTooltips", "Principles on item tooltips");
+        this.add("config.principiamagica.interface.showPrincipleTooltips.tooltip", "Whether item tooltips list the principles an item dissolves into. Always shows them, When Shift is held shows them only while Shift is held (with a hint line otherwise), and Never hides them entirely.");
         this.add("config.principiamagica.show_principle_tooltips.always", "Always");
         this.add("config.principiamagica.show_principle_tooltips.when_shift_held", "When Shift is held");
         this.add("config.principiamagica.show_principle_tooltips.never", "Never");
+
+        // Client config: eye_of_sight
+        this.add("config.principiamagica.eye_of_sight", "Eye of Sight");
+        this.add("config.principiamagica.eye_of_sight.tooltip", "Eye of Sight slot and glint scanning settings.");
+        this.add("config.principiamagica.eye_of_sight.button", "Edit");
+        this.add("config.principiamagica.eye_of_sight.slot", "Eye slot");
+        this.add("config.principiamagica.eye_of_sight.slot.tooltip", "Behavior and screen placement of the Sight eye slot.");
+        this.add("config.principiamagica.eye_of_sight.slot.button", "Edit");
+        this.add("config.principiamagica.eye_of_sight.slot.scroll", "Scroll to reach slot");
+        this.add("config.principiamagica.eye_of_sight.slot.scroll.tooltip", "Scroll past the last hotbar slot to reach the eye slot of the Sight. Off, the eye is only reached with its key.");
+        this.add("config.principiamagica.eye_of_sight.slot.anchor", "Position");
+        this.add("config.principiamagica.eye_of_sight.slot.anchor.tooltip", "Where the Sight eye slot sits on container screens: beside the hotbar on the right or the left, or at a custom position.");
+        this.add("config.principiamagica.eye_slot_anchor.hotbar_right", "Right of hotbar");
+        this.add("config.principiamagica.eye_slot_anchor.hotbar_left", "Left of hotbar");
+        this.add("config.principiamagica.eye_slot_anchor.custom", "Custom");
+        this.add("config.principiamagica.eye_of_sight.slot.x", "Horizontal offset");
+        this.add("config.principiamagica.eye_of_sight.slot.x.tooltip", "Custom Sight eye slot position: pixels from the left edge of the container screen. Only used with the custom anchor.");
+        this.add("config.principiamagica.eye_of_sight.slot.y", "Vertical offset");
+        this.add("config.principiamagica.eye_of_sight.slot.y.tooltip", "Custom Sight eye slot position: pixels from the top edge of the container screen. Only used with the custom anchor.");
+        this.add("config.principiamagica.eye_of_sight.glint", "Glints");
+        this.add("config.principiamagica.eye_of_sight.glint.tooltip", "Range and per-tick budget for the Sight's glint scan.");
+        this.add("config.principiamagica.eye_of_sight.glint.button", "Edit");
+        this.add("config.principiamagica.eye_of_sight.glint.radius", "Scan radius");
+        this.add("config.principiamagica.eye_of_sight.glint.radius.tooltip", "Blocks around the player that the Sight scans for suspicious blocks to glint through cover. Zero turns the glint off.");
+        this.add("config.principiamagica.eye_of_sight.glint.budget", "Scan budget per tick");
+        this.add("config.principiamagica.eye_of_sight.glint.budget.tooltip", "Blocks the Sight checks each tick when it scans for glints. A higher budget finds them sooner, and costs more each tick.");
+
+        // Client config: stylus
+        this.add("config.principiamagica.stylus", "Stylus");
+        this.add("config.principiamagica.stylus.tooltip", "Stylus HUD and hint settings.");
+        this.add("config.principiamagica.stylus.button", "Edit");
+        this.add("config.principiamagica.stylus.casting_stylus", "Casting Stylus");
+        this.add("config.principiamagica.stylus.casting_stylus.tooltip", "Casting Stylus HUD and usage hint settings.");
+        this.add("config.principiamagica.stylus.casting_stylus.button", "Edit");
+        this.add("config.principiamagica.stylus.casting_stylus.hud", "HUD");
+        this.add("config.principiamagica.stylus.casting_stylus.hud.tooltip", "Position of the main Casting Stylus HUD.");
+        this.add("config.principiamagica.stylus.casting_stylus.hud.button", "Edit");
+        this.add("config.principiamagica.stylus.casting_stylus.hud.anchor", "Anchor");
+        this.add("config.principiamagica.stylus.casting_stylus.hud.anchor.tooltip", "Screen corner or edge where the Casting Stylus HUD is anchored.");
+        this.add("config.principiamagica.stylus.casting_stylus.hud.x", "Horizontal offset");
+        this.add("config.principiamagica.stylus.casting_stylus.hud.x.tooltip", "Horizontal offset in GUI pixels. Positive values move right; negative values move left.");
+        this.add("config.principiamagica.stylus.casting_stylus.hud.y", "Vertical offset");
+        this.add("config.principiamagica.stylus.casting_stylus.hud.y.tooltip", "Vertical offset in GUI pixels. Positive values move down; negative values move up.");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints", "Usage hints");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.tooltip", "Visibility, layout, and position of the Casting Stylus usage hints.");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.button", "Edit");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.enabled", "Show action hints");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.enabled.tooltip", "Show the action hints panel while holding a Casting Stylus.");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.merged", "Merge into HUD");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.merged.tooltip", "Show the action hints inside the main Casting Stylus HUD, below the selected lens. When enabled, anchor, horizontal offset and vertical offset in this section are ignored.");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.anchor", "Anchor");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.anchor.tooltip", "Screen corner or edge where the separate action hints panel is anchored. Ignored when merged into the HUD.");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.x", "Horizontal offset");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.x.tooltip", "Horizontal offset of the separate action hints panel in GUI pixels. Positive values move right; negative values move left. Ignored when merged into the HUD.");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.y", "Vertical offset");
+        this.add("config.principiamagica.stylus.casting_stylus.usage_hints.y.tooltip", "Vertical offset of the separate action hints panel in GUI pixels. Positive values move down; negative values move up. Ignored when merged into the HUD.");
+        this.add("config.principiamagica.stylus_hud_anchor.top_left", "Top left");
+        this.add("config.principiamagica.stylus_hud_anchor.top_center", "Top center");
+        this.add("config.principiamagica.stylus_hud_anchor.top_right", "Top right");
+        this.add("config.principiamagica.stylus_hud_anchor.middle_left", "Middle left");
+        this.add("config.principiamagica.stylus_hud_anchor.middle_right", "Middle right");
+        this.add("config.principiamagica.stylus_hud_anchor.bottom_left", "Bottom left");
+        this.add("config.principiamagica.stylus_hud_anchor.bottom_center", "Bottom center");
+        this.add("config.principiamagica.stylus_hud_anchor.bottom_right", "Bottom right");
+
+        // Client config: world_display
+        this.add("config.principiamagica.world_display", "World display");
+        this.add("config.principiamagica.world_display.tooltip", "In-world visual cues and placement previews.");
+        this.add("config.principiamagica.world_display.button", "Edit");
+        this.add("config.principiamagica.world_display.scarabLineOfSightHalo", "Seeking Scarab out-of-sight halo");
+        this.add("config.principiamagica.world_display.scarabLineOfSightHalo.tooltip", "Show a brief ring of glints around the Seeking Scarab while you cannot see it, for example behind a wall. Only its owner sees it.");
+        this.add("config.principiamagica.world_display.orreryPlacementGhosts", "Orrery placement ghosts");
+        this.add("config.principiamagica.world_display.orreryPlacementGhosts.tooltip", "Show translucent placement ghosts and capacity preview lines while holding a water clock or astrolabe ring.");
+
+        // Client config: other
+        this.add("config.principiamagica.other", "Other");
+        this.add("config.principiamagica.other.tooltip", "Miscellaneous client state and preferences.");
+        this.add("config.principiamagica.other.button", "Edit");
+        this.add("config.principiamagica.other.scribesDeskTutorialSeen", "Scribe's Desk tutorial seen");
+        this.add("config.principiamagica.other.scribesDeskTutorialSeen.tooltip", "Set once the Scribe's Desk tutorial has been shown. It opens automatically the first time a desk is opened.");
+
+        // Common config: golems
+        this.add("config.principiamagica.golems", "Golems");
+        this.add("config.principiamagica.golems.tooltip", "Golem workshop and protection settings.");
+        this.add("config.principiamagica.golems.button", "Edit");
+        this.add("config.principiamagica.golems.workshopPartRange", "Workshop part range");
+        this.add("config.principiamagica.golems.workshopPartRange.tooltip", "The most blocks a workshop part (such as a tablet shelf) may be from its order board to be linked to it.");
+        this.add("config.principiamagica.golems.couriers", "Courier delivery");
+        this.add("config.principiamagica.golems.couriers.tooltip", "Whether a golem carries a complete order to its player. Off: the order waits for pickup at the workshop's pickup chest.");
+        this.add("config.principiamagica.golems.multiStepCrafting", "Multi-step crafting");
+        this.add("config.principiamagica.golems.multiStepCrafting.tooltip", "Whether golems of a workshop with an archive and a work mat craft the missing items of an order in several steps. Off: orders are crafted in one step, and running multi-step orders return their items to storage.");
+        this.add("config.principiamagica.golems.protectGolemsFromWipes", "Protect golems from entity wipes");
+        this.add("config.principiamagica.golems.protectGolemsFromWipes.tooltip", "Whether golems are spared from untargeted entity wipes (such as /kill @e[type=!player] or lag-clearing kill() calls). Golems can still be removed when specifically targeted or by normal damage.");
 
         this.add("key.principiamagica.sight_eye", "Sight Eye");
         this.add("key.category.principiamagica.principia_magica", "Principia Magica");
@@ -1016,7 +1108,6 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("gui.principiamagica.scribes_desk.tutorial.body.10", "A reading is what you have learned about an item's principles. You gain readings with Sight, by sacrificing items here, by dissolving offerings by hand on a Libation Slab, and from teaching ostraca. The Readings column lists your readings that fit this seshta. The bright ones fit the selected gap: click one to fill it in. Each reading can be used only once.");
         this.add("gui.principiamagica.scribes_desk.tutorial.heading.11", "Pouring");
         this.add("gui.principiamagica.scribes_desk.tutorial.body.11", "A filled clay phial or a formula ostracon carries a chain of one or more principles. Put it in the offering slot and press the action button. A single principle fits if it is the gap's answer. A longer chain fits only if the rest of it also matches the principles next to the gap. If it fits, the gap is filled. If not, the gap gets a mark instead, bringing you closer to the solution. Either way, the phial or ostracon is used up.");
-        this.add("config.principiamagica.scribes_desk_tutorial_seen", "Scribe's Desk tutorial seen");
         this.add("message.principiamagica.scribes_desk.sacrificed", "%s sacrificed: the selected gap is probed");
         this.add("message.principiamagica.scribes_desk.sacrificed_read", "%s sacrificed and read: %s. The selected gap is probed");
         this.add("message.principiamagica.scribes_desk.sacrificed_read_kin", "%s sacrificed and read, with its kin: %s. The selected gap is probed");
@@ -1068,6 +1159,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("item.principiamagica.clay_phial_labeled_icon", "Dummy item for rendering.");
 
         this.add("tooltip.principiamagica.clay_phial.hint_use", "%s a slab, trough or vessel to draw or pour (up to 250 mB).");
+        this.add("tooltip.principiamagica.clay_phial.hint_stylus", "Click onto a Casting Stylus in an inventory to recharge it with a pure phial.");
         this.add("tooltip.principiamagica.natron_sponge.hint_pour", "%s a vessel to remove its libation.");
         this.add("tooltip.principiamagica.libation", "Libation: %s (%s mB, %s Ka)");
         this.add("tooltip.principiamagica.offering", "Principles: %s");
@@ -1101,6 +1193,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
 
         this.add("entity.principiamagica.golem", "Golem");
         this.add("entity.principiamagica.courier_double", "Courier Double");
+        this.add("entity.principiamagica.lunar_crescent", "Lunar Crescent");
         this.add("item.principiamagica.golem", "Golem");
         this.add("item.principiamagica.golem.named", "%s Golem");
 
@@ -1262,6 +1355,7 @@ this.add("block.principiamagica.storage_jar", "Storage Jar");
         this.add("hud.principiamagica.stylus.moving_corner", "Moving corner");
         this.add("hud.principiamagica.stylus.corner_locked", "Corner locked (look away to release)");
         this.add("key_combo.principiamagica.right_click", "Right Click");
+        this.add("key_combo.principiamagica.hold_right_click", "Hold Right Click");
         this.add("key_combo.principiamagica.crouch_right_click", "Crouch + Right Click");
         this.add("key_combo.principiamagica.crouch_left_click", "Crouch + Left Click");
         this.add("key_combo.principiamagica.crouch_scroll", "Crouch + Scroll");
@@ -1771,7 +1865,10 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("block.principiamagica.electrum_relay_mirror", "Electrum Relay Mirror");
         this.add("block.principiamagica.electrum_libation_prism", "Electrum Libation Prism");
         this.add("block.principiamagica.sunfire_lamp", "Sunfire Lamp");
+        this.add("block.principiamagica.sun_mote", "Sun-Mote");
+        this.add("block.principiamagica.sun_mote.tooltip", "A permanent mote of sunlight that lights its cell at level 15. It cannot be replaced or washed away; break it with a single left-click.");
         this.add("block.principiamagica.moonveil_lamp", "Moonveil Lamp");
+        this.add("block.principiamagica.travel_anchor", "Travel Anchor");
         this.add("block.principiamagica.lustral_basin", "Lustral Basin");
         this.add("block.principiamagica.abzu_basin", "Abzu Basin");
         this.add("block.principiamagica.fermenting_vat", "Fermenting Vat");
@@ -1783,7 +1880,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("item.principiamagica.electrum_aperture", "Electrum Aperture");
         this.add("item.principiamagica.electrum_nib", "Electrum Nib");
         this.add("item.principiamagica.electrum_stylus", "Electrum Stylus");
-        this.add("item.principiamagica.tablet_of_destinies", "Tablet of Destinies");
         this.add("item.principiamagica.aegis_of_maat", "Aegis of Ma'at");
 
         this.addTooltip(ItemRegistry.MERIDIAN_DAIS, "Focuses converging celestial rays to perform ordered Meridian rituals.");
@@ -1810,7 +1906,6 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.addTooltip(ItemRegistry.ELECTRUM_APERTURE, "Apply to an idle Meridian Dais to upgrade it for T3 Great Work rites.");
         this.addTooltip(ItemRegistry.ELECTRUM_NIB, "A precision electrum nib used to forge the Electrum Stylus.");
         this.addTooltip(ItemRegistry.ELECTRUM_STYLUS, "An upgraded stylus with double golem selection range (128 blocks).");
-        this.addTooltip(ItemRegistry.TABLET_OF_DESTINIES, "Use to gain extended Sight and reveal how many Principle Chains you have read.");
         this.addTooltip(ItemRegistry.AEGIS_OF_MAAT, "Use on a Meridian Dais to calm Isfet and restore slipped optics, or use in air to cleanse and ward yourself.");
 
         this.add("tooltip.principiamagica.electrum_stylus.range", "Range: %s blocks");
@@ -1859,12 +1954,206 @@ this.add("hud.principiamagica.blocked.too_dark", "Too dark, needs light 9 or mor
         this.add("message.principiamagica.meridian.aperture_installed", "Electrum Aperture installed — Great Work rites unlocked");
         this.add("message.principiamagica.meridian.aperture_already_installed", "This Dais already bears an Electrum Aperture");
         this.add("message.principiamagica.meridian.isfet_calmed", "Isfet calmed and slipped optics restored");
-        this.add("message.principiamagica.tablet_of_destinies.used", "Sight awakened (%s chains read)");
 
         this.add("jei.principiamagica.meridian", "Meridian Dais");
         this.add("jei.principiamagica.meridian.meta", "%s · Base Isfet %s");
         this.add("jei.principiamagica.meridian.each_step_own_ray", "Each phase needs its own ray");
         this.add("jei.principiamagica.meridian.great_work_req", "Electrum Aperture · %s Electrum Obelisk pairs");
         this.add("jei.principiamagica.meridian.scales_with_stack", "Scales with centerpiece stack");
+
+        this.addCastingStylusLang();
+    }
+
+    private void addCastingStylusLang() {
+        // Items
+        this.add("item.principiamagica.casting_stylus", "Casting Stylus");
+        this.add("item.principiamagica.brass_collet", "Brass Collet");
+        this.add("item.principiamagica.pitch_wrapped_grip", "Pitch-Wrapped Grip");
+        this.add("item.principiamagica.sun_inlaid_brass_shaft", "Sun-Inlaid Brass Shaft");
+        this.add("item.principiamagica.moon_inlaid_brass_shaft", "Moon-Inlaid Brass Shaft");
+        this.add("item.principiamagica.glazed_collet", "Glazed Collet");
+        this.add("item.principiamagica.quickened_grip", "Quickened Grip");
+        this.add("item.principiamagica.alabaster_shaft", "Alabaster Shaft");
+        this.add("item.principiamagica.lapis_collet", "Lapis Collet");
+        this.add("item.principiamagica.gilded_grip", "Gilded Grip");
+        this.add("item.principiamagica.blank_lens", "Blank Lens");
+        this.add("item.principiamagica.lens_of_cleaving", "Lens of Cleaving");
+        this.add("item.principiamagica.lens_of_searing", "Lens of Searing");
+        this.add("item.principiamagica.lens_of_illumination", "Lens of Illumination");
+        this.add("item.principiamagica.lens_of_verdure", "Lens of Verdure");
+        this.add("item.principiamagica.lens_of_passage", "Lens of Passage");
+        this.add("item.principiamagica.lens_of_warding", "Lens of Warding");
+        this.add("item.principiamagica.lens_of_mending", "Lens of Mending");
+        this.add("item.principiamagica.lens_pouch", "Lens Pouch");
+
+        // Mandatory .tooltip entries for every new item
+        this.addTooltip(ItemRegistry.CASTING_STYLUS, "Upgradeable casting stylus powered by Solar and Lunar light.");
+        this.addTooltip(ItemRegistry.BRASS_COLLET, "Tier 1 lens collet: 100% cost, baseline range and potency.");
+        this.addTooltip(ItemRegistry.PITCH_WRAPPED_GRIP, "Tier 1 stylus handle: baseline cast rate and phial recharge.");
+        this.addTooltip(ItemRegistry.SUN_INLAID_BRASS_SHAFT, "Tier 2 shaft inlaid with Gleam: holds 3,000 Solar and 1,200 Lunar light, and recharges faster in daylight.");
+        this.addTooltip(ItemRegistry.MOON_INLAID_BRASS_SHAFT, "Tier 2 shaft inlaid with Kohl: holds 1,200 Solar and 3,000 Lunar light, and recharges faster at night.");
+        this.addTooltip(ItemRegistry.GLAZED_COLLET, "Tier 2 lens collet: 85% light cost, +25% cast range and potency.");
+        this.addTooltip(ItemRegistry.QUICKENED_GRIP, "Tier 2 stylus handle: faster cast rate and +25% light from pure phials and libation.");
+        this.addTooltip(ItemRegistry.ALABASTER_SHAFT, "Tier 3 shaft: holds 6,000 Solar and 6,000 Lunar light with 3x sky recharge.");
+        this.addTooltip(ItemRegistry.LAPIS_COLLET, "Tier 3 lens collet: 70% light cost, +50% cast range and potency.");
+        this.addTooltip(ItemRegistry.GILDED_GRIP, "Tier 3 stylus handle: faster cast rate and remote-charges from nearby Sunfire/Moonveil Lamps.");
+        this.addTooltip(ItemRegistry.BLANK_LENS, "Unattuned crystal lens ready to be imbued or ritually cut.");
+        this.addTooltip(ItemRegistry.LENS_OF_CLEAVING, "Channels a mining beam that auto-smelts (Solar) or applies Silk Touch directly to inventory (Lunar).");
+        this.addTooltip(ItemRegistry.LENS_OF_SEARING, "Fires an igniting Solar Lance (Solar) or a piercing Lunar Crescent (Lunar).");
+        this.addTooltip(ItemRegistry.LENS_OF_ILLUMINATION, "Places a permanent floating Sun-Mote light that only breaks by hand (Solar) or reveals nearby ores, containers and suspicious blocks (Lunar).");
+        this.addTooltip(ItemRegistry.LENS_OF_VERDURE, "Applies an area bone-meal pulse to crops and saplings (Solar) or harvests and replants mature crops (Lunar).");
+        this.addTooltip(ItemRegistry.LENS_OF_PASSAGE, "Anchor Step teleports to Travel Anchors (Solar): right-click an aimed anchor or Shift+Right-Click to choose one. Moon-Step blinks through thin walls (Lunar).");
+        this.addTooltip(ItemRegistry.TRAVEL_ANCHOR, "Right-click to name it and choose an icon. Stand on it to travel to other anchors by aiming and jumping or right-clicking, or Shift+Right-Click with empty hands to choose one. Name Tags also rename it.");
+        this.addTooltip(ItemRegistry.LENS_OF_WARDING, "Emits a blinding knockback flare (Solar) or seals blocks against breaking, mob griefing and right-click changes for 2 Lunar light per block (Lunar). Only creative mode can force a break, which clears the seal.");
+        this.addTooltip(ItemRegistry.LENS_OF_MENDING, "Channels a healing Vital Ray (Solar) or a draining Withering Ray (Lunar).");
+        this.addTooltip(ItemRegistry.LENS_POUCH, "Stores up to 9 Cut Lenses in one slot. Picked-up lenses slip in automatically while Auto-Slip is on.");
+
+        // Stylus part, mode, and lens names
+        this.add("stylus.principiamagica.shaft.copper", "Copper");
+        this.add("stylus.principiamagica.shaft.sun_brass", "Sun-Inlaid Brass");
+        this.add("stylus.principiamagica.shaft.moon_brass", "Moon-Inlaid Brass");
+        this.add("stylus.principiamagica.shaft.alabaster", "Alabaster");
+        this.add("stylus.principiamagica.collet.brass", "Brass");
+        this.add("stylus.principiamagica.collet.glazed", "Glazed");
+        this.add("stylus.principiamagica.collet.lapis", "Lapis");
+        this.add("stylus.principiamagica.handle.pitch", "Pitch-Wrapped");
+        this.add("stylus.principiamagica.handle.quickened", "Quickened");
+        this.add("stylus.principiamagica.handle.gilded", "Gilded");
+        this.add("stylus.principiamagica.mode.solar", "Solar");
+        this.add("stylus.principiamagica.mode.lunar", "Lunar");
+        this.add("stylus.principiamagica.no_lens", "No Lens");
+
+        this.add("stylus.principiamagica.lens.cleaving.solar", "Smelting Beam");
+        this.add("stylus.principiamagica.lens.cleaving.lunar", "Silk Beam");
+        this.add("stylus.principiamagica.lens.searing.solar", "Solar Lance");
+        this.add("stylus.principiamagica.lens.searing.lunar", "Lunar Crescent");
+        this.add("stylus.principiamagica.lens.illumination.solar", "Sun-Mote");
+        this.add("stylus.principiamagica.lens.illumination.lunar", "Revealing Pulse");
+        this.add("stylus.principiamagica.lens.verdure.solar", "Sun-Bloom");
+        this.add("stylus.principiamagica.lens.verdure.lunar", "Reaping Arc");
+        this.add("stylus.principiamagica.lens.passage.solar", "Anchor Step");
+        this.add("stylus.principiamagica.lens.passage.lunar", "Moon-Step");
+        this.add("stylus.principiamagica.lens.warding.solar", "Blinding Flare");
+        this.add("stylus.principiamagica.lens.warding.lunar", "Seal of Ma'at");
+        this.add("stylus.principiamagica.lens.mending.solar", "Vital Ray");
+        this.add("stylus.principiamagica.lens.mending.lunar", "Withering Ray");
+
+        // Dynamic tooltips
+        this.add("tooltip.principiamagica.stylus_part.slot_shaft", "Combine with a Casting Stylus to upgrade its Shaft.");
+        this.add("tooltip.principiamagica.stylus_part.slot_collet", "Combine with a Casting Stylus to upgrade its Collet.");
+        this.add("tooltip.principiamagica.stylus_part.slot_handle", "Combine with a Casting Stylus to upgrade its Handle.");
+        this.add("tooltip.principiamagica.lens.solar_mode", "Solar: %s");
+        this.add("tooltip.principiamagica.lens.lunar_mode", "Lunar: %s");
+        this.add("tooltip.principiamagica.lens_pouch.count", "Lenses: %s / %s");
+        this.add("tooltip.principiamagica.lens_pouch.auto_slip_on", "Auto-Slip: On");
+        this.add("tooltip.principiamagica.lens_pouch.auto_slip_off", "Auto-Slip: Off");
+        this.add("tooltip.principiamagica.casting_stylus.parts", "%s Shaft - %s Collet - %s Grip");
+        this.add("tooltip.principiamagica.casting_stylus.solar", "Solar: %s / %s");
+        this.add("tooltip.principiamagica.casting_stylus.lunar", "Lunar: %s / %s");
+        this.add("tooltip.principiamagica.casting_stylus.mode", "Active Mode: %s");
+        this.add("tooltip.principiamagica.casting_stylus.lens", "Lens: %s");
+        this.add("tooltip.principiamagica.casting_stylus.phial", "Click a filled Clay Phial onto this in your inventory to recharge it.");
+
+        // Messages & HUD
+        this.add("hud.principiamagica.stylus.lamp_buffer", "%s Light: %s / %s");
+        this.add("hud.principiamagica.casting_stylus.hint.no_lens", "No lens: hold %s to choose one");
+        this.add("hud.principiamagica.casting_stylus.hint.mine_smelt", "%s: mine (smelts)");
+        this.add("hud.principiamagica.casting_stylus.hint.mine_silk", "%s: mine (silk)");
+        this.add("hud.principiamagica.casting_stylus.hint.fire_lance", "%s: fire lance");
+        this.add("hud.principiamagica.casting_stylus.hint.fire_crescents", "%s: fire crescents");
+        this.add("hud.principiamagica.casting_stylus.hint.mend", "%s: mend");
+        this.add("hud.principiamagica.casting_stylus.hint.heal_self", "%s: heal self");
+        this.add("hud.principiamagica.casting_stylus.hint.wither", "%s: drain target");
+        this.add("hud.principiamagica.casting_stylus.hint.grow_plants", "%s: grow plants");
+        this.add("hud.principiamagica.casting_stylus.hint.harvest_crops", "%s: harvest crops");
+        this.add("hud.principiamagica.casting_stylus.hint.place_mote", "%s: place sun mote");
+        this.add("hud.principiamagica.casting_stylus.hint.place_mote_air", "%s: place mid-air");
+        this.add("hud.principiamagica.casting_stylus.hint.reveal_pulse", "%s: reveal pulse");
+        this.add("hud.principiamagica.casting_stylus.hint.anchor_step", "%s: step to anchor");
+        this.add("hud.principiamagica.casting_stylus.hint.anchor_choose", "%s: choose anchor");
+        this.add("hud.principiamagica.casting_stylus.hint.blink", "%s: blink");
+        this.add("hud.principiamagica.casting_stylus.hint.blinding_flare", "%s: blinding flare");
+        this.add("hud.principiamagica.casting_stylus.hint.seal_block", "%s: seal block");
+        this.add("hud.principiamagica.casting_stylus.hint.unseal_block", "%s: unseal block");
+        this.add("hud.principiamagica.casting_stylus.hint.sip_light", "%s: sip light");
+        this.add("hud.principiamagica.casting_stylus.hint.controls", "%1$s: mode | %2$s: lens");
+        this.add("hud.principiamagica.casting_stylus.hint.controls_mode", "%s: mode");
+        this.add("hud.principiamagica.casting_stylus.hint.controls_lens", "%s: lens");
+        this.add("message.principiamagica.stylus.phial_not_pure", "Only pure single-principle libations can recharge a Casting Stylus.");
+        this.add("message.principiamagica.stylus.tank_full", "%s tank is already full.");
+        this.add("message.principiamagica.stylus.recharged", "+%s %s Light");
+        this.add("message.principiamagica.stylus.lamp_empty", "This lamp holds no %s Light.");
+        this.add("message.principiamagica.stylus.mode_switched", "Mode: %s");
+        this.add("message.principiamagica.stylus.not_enough_light", "Not enough %s Light.");
+        this.add("message.principiamagica.stylus.sealed", "Sealed with the Seal of Ma'at.");
+        this.add("message.principiamagica.stylus.unsealed", "Seal of Ma'at removed.");
+        this.add("message.principiamagica.stylus.warded_other", "This block is sealed by another caster.");
+        this.add("message.principiamagica.stylus.nothing_to_grow", "Nothing here can grow.");
+        this.add("message.principiamagica.stylus.nothing_to_reap", "No ripe crops here to reap.");
+        this.add("message.principiamagica.passage.no_target", "No Travel Anchor in sight. Shift+Right-Click to choose one.");
+        this.add("message.principiamagica.passage.out_of_range", "That Travel Anchor is out of range.");
+        this.add("message.principiamagica.passage.stale", "That Travel Anchor no longer exists.");
+        this.add("message.principiamagica.passage.blocked", "That Travel Anchor is blocked above.");
+        this.add("message.principiamagica.passage.border", "That Travel Anchor is outside the world border.");
+
+        this.add("anchor.principiamagica.unnamed", "Anchor (%s, %s, %s)");
+        this.add("hud.principiamagica.passage.aimed_label", "%1$s (%2$sm)");
+        this.add("gui.principiamagica.passage.title", "Travel Anchors");
+        this.add("gui.principiamagica.passage.search", "Search anchors...");
+        this.add("gui.principiamagica.passage.empty", "No other Travel Anchors in this dimension.");
+        this.add("gui.principiamagica.passage.no_matches", "No matching anchors.");
+        this.add("gui.principiamagica.passage.cost", "%s Ka");
+        this.add("gui.principiamagica.passage.tooltip.out_of_range", "Out of range");
+        this.add("gui.principiamagica.passage.tooltip.too_expensive", "Not enough Solar Light (need %s Ka)");
+        this.add("hud.principiamagica.passage.distance", "%sm");
+        this.add("hud.principiamagica.passage.direction.north", "N");
+        this.add("hud.principiamagica.passage.direction.northeast", "NE");
+        this.add("hud.principiamagica.passage.direction.east", "E");
+        this.add("hud.principiamagica.passage.direction.southeast", "SE");
+        this.add("hud.principiamagica.passage.direction.south", "S");
+        this.add("hud.principiamagica.passage.direction.southwest", "SW");
+        this.add("hud.principiamagica.passage.direction.west", "W");
+        this.add("hud.principiamagica.passage.direction.northwest", "NW");
+        this.add("hud.principiamagica.travel_anchor.edit", "Right-Click: name, icon and colour");
+        this.add("tooltip.principiamagica.travel_anchor.icon", "Icon: %s");
+        this.add("tooltip.principiamagica.travel_anchor.color", "Colour: %s");
+
+        // Travel Anchor edit screen
+        this.add("gui.principiamagica.anchor_edit.title", "Edit Travel Anchor");
+        this.add("gui.principiamagica.anchor_edit.name", "Anchor name");
+        this.add("gui.principiamagica.anchor_edit.color", "Hex colour");
+        this.add("gui.principiamagica.anchor_edit.color.invalid", "Enter a 6-digit hex colour (#RRGGBB)");
+        this.add("gui.principiamagica.anchor_edit.color.default", "Default");
+        this.add("gui.principiamagica.anchor_edit.color.default_tooltip", "Reset to the default Solar colour");
+
+        // Travel Anchor icons
+        this.add("anchor_icon.principiamagica.anchor", "Anchor");
+        this.add("anchor_icon.principiamagica.home", "Home");
+        this.add("anchor_icon.principiamagica.bed", "Bed");
+        this.add("anchor_icon.principiamagica.mine", "Mine");
+        this.add("anchor_icon.principiamagica.farm", "Farm");
+        this.add("anchor_icon.principiamagica.forest", "Forest");
+        this.add("anchor_icon.principiamagica.mountain", "Mountain");
+        this.add("anchor_icon.principiamagica.water", "Water");
+        this.add("anchor_icon.principiamagica.cave", "Cave");
+        this.add("anchor_icon.principiamagica.village", "Village");
+        this.add("anchor_icon.principiamagica.castle", "Castle");
+        this.add("anchor_icon.principiamagica.storage", "Storage");
+        this.add("anchor_icon.principiamagica.workshop", "Workshop");
+        this.add("anchor_icon.principiamagica.portal", "Portal");
+        this.add("anchor_icon.principiamagica.nether", "Nether");
+        this.add("anchor_icon.principiamagica.end", "End");
+        this.add("anchor_icon.principiamagica.danger", "Danger");
+        this.add("anchor_icon.principiamagica.combat", "Combat");
+        this.add("anchor_icon.principiamagica.treasure", "Treasure");
+        this.add("anchor_icon.principiamagica.star", "Star");
+        this.add("anchor_icon.principiamagica.heart", "Heart");
+        this.add("anchor_icon.principiamagica.flag", "Flag");
+        this.add("anchor_icon.principiamagica.library", "Library");
+        this.add("anchor_icon.principiamagica.lab", "Lab");
+
+        // Keybinds
+        this.add("key.principiamagica.stylus_lens_key", "Casting Stylus Lens Key");
+        this.add("key.principiamagica.stylus_mode_key", "Casting Stylus Mode Key");
     }
 }

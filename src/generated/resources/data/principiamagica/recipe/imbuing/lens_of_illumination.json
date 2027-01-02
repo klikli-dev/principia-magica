@@ -1,0 +1,20 @@
+{
+  "type": "principiamagica:imbuing",
+  "chain": [
+    {
+      "principle": "principiamagica:gleam"
+    },
+    {
+      "principle": "principiamagica:kohl"
+    }
+  ],
+  "cost": {
+    "type": "per_item",
+    "ka": 250
+  },
+  "input": "principiamagica:blank_lens",
+  "result": {
+    "id": "principiamagica:lens_of_illumination"
+  },
+  "time": 200
+}

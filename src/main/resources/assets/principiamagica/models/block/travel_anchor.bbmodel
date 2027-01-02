@@ -1,0 +1,497 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "java_block",
+		"box_uv": false
+	},
+	"name": "travel_anchor",
+	"model_identifier": "",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 16,
+		"height": 16
+	},
+	"elements": [
+		{
+			"uuid": "267db2a6-83e8-4205-9447-bebd534fb2b0",
+			"name": "foot",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 0,
+			"type": "cube",
+			"from": [
+				1,
+				0,
+				1
+			],
+			"to": [
+				15,
+				2,
+				15
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						14,
+						15,
+						16
+					],
+					"texture": 0
+				},
+				"east": {
+					"uv": [
+						1,
+						14,
+						15,
+						16
+					],
+					"texture": 0
+				},
+				"south": {
+					"uv": [
+						1,
+						14,
+						15,
+						16
+					],
+					"texture": 0
+				},
+				"west": {
+					"uv": [
+						1,
+						14,
+						15,
+						16
+					],
+					"texture": 0
+				},
+				"up": {
+					"uv": [
+						1,
+						1,
+						15,
+						15
+					],
+					"texture": 1
+				},
+				"down": {
+					"uv": [
+						1,
+						1,
+						15,
+						15
+					],
+					"texture": 0,
+					"cullface": "down"
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		},
+		{
+			"uuid": "f7aff890-53bb-4c0a-bf2a-082dc845ef69",
+			"name": "dais",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 1,
+			"type": "cube",
+			"from": [
+				2,
+				2,
+				2
+			],
+			"to": [
+				14,
+				3,
+				14
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						13,
+						14,
+						14
+					],
+					"texture": 0
+				},
+				"east": {
+					"uv": [
+						2,
+						13,
+						14,
+						14
+					],
+					"texture": 0
+				},
+				"south": {
+					"uv": [
+						2,
+						13,
+						14,
+						14
+					],
+					"texture": 0
+				},
+				"west": {
+					"uv": [
+						2,
+						13,
+						14,
+						14
+					],
+					"texture": 0
+				},
+				"up": {
+					"uv": [
+						2,
+						2,
+						14,
+						14
+					],
+					"texture": 1
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": null
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		},
+		{
+			"uuid": "23025ae7-6d90-4eeb-a0ab-b3ae0c343618",
+			"name": "brass_ring",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 2,
+			"type": "cube",
+			"from": [
+				5,
+				3,
+				5
+			],
+			"to": [
+				11,
+				3.5,
+				11
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						5,
+						0,
+						11,
+						0.5
+					],
+					"texture": 0
+				},
+				"east": {
+					"uv": [
+						5,
+						0,
+						11,
+						0.5
+					],
+					"texture": 0
+				},
+				"south": {
+					"uv": [
+						5,
+						0,
+						11,
+						0.5
+					],
+					"texture": 0
+				},
+				"west": {
+					"uv": [
+						5,
+						0,
+						11,
+						0.5
+					],
+					"texture": 0
+				},
+				"up": {
+					"uv": [
+						5,
+						5,
+						11,
+						11
+					],
+					"texture": 1
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": null
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		},
+		{
+			"uuid": "1123513b-1c98-48d7-8d7a-32f80966af3c",
+			"name": "lapis_core",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 3,
+			"type": "cube",
+			"from": [
+				6,
+				3.5,
+				6
+			],
+			"to": [
+				10,
+				4,
+				10
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						1,
+						4,
+						1.5
+					],
+					"texture": 2
+				},
+				"east": {
+					"uv": [
+						0,
+						1,
+						4,
+						1.5
+					],
+					"texture": 2
+				},
+				"south": {
+					"uv": [
+						0,
+						1,
+						4,
+						1.5
+					],
+					"texture": 2
+				},
+				"west": {
+					"uv": [
+						0,
+						1,
+						4,
+						1.5
+					],
+					"texture": 2
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						4,
+						4
+					],
+					"texture": 2
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": null
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0,
+			"light_emission": 12
+		}
+	],
+	"groups": [],
+	"outliner": [
+		"267db2a6-83e8-4205-9447-bebd534fb2b0",
+		"f7aff890-53bb-4c0a-bf2a-082dc845ef69",
+		"23025ae7-6d90-4eeb-a0ab-b3ae0c343618",
+		"1123513b-1c98-48d7-8d7a-32f80966af3c"
+	],
+	"textures": [
+		{
+			"uuid": "18ae2fcd-9f82-4b04-8a56-84dea043d775",
+			"name": "travel_anchor_side.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAATtJREFUOI2Nkz9Lw1AUxX8JHRxURIwhjZGCQ8ExCNlK+lkcXJxc/BbqLrj5PdRFBP9sxQxiaGxiGukQuseh3PrybKpneffed895594Q4/PluBq9DfgYfhH0ewBIvrO7hbu3X6sF/V7t3ni6u64AvE6XJI4Q6HkTzCLPAHh+uPmzWYS9TheAIs8wLdsBwA9CRAwgiaN5owrVlWU7sxGEKGL/QZFnWLaDKUSdrFrViWrcYsHC1CYd8pCcLX0u1cGixepOjfHwsWoSaBIXl34QYjY16PUiz2qj+UFIEkezEZogIss+p7lMoMmNipaor65vMi0n8xhgWk5+1fW4tgMhqhARIajitR2U72e1v4ztQ7xOl/PbDQavKZdHKyRxhLt2/9N3cIpxdXFStd02AOkoRWLLduZbV+tqno5SvgGOkbulOdvTWwAAAABJRU5ErkJggg==",
+			"path": "J:/Projects/Minecraft/principia-magica/src/main/resources/assets/principiamagica/textures/block/travel_anchor_side.png",
+			"width": 16,
+			"height": 16,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "principiamagica",
+			"id": "side",
+			"particle": true,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "dd1a7599-aa7c-421d-85bc-824b57c2d2e8",
+			"name": "travel_anchor_top.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAchJREFUOI19krFrE3EUxz8JGa83XJRS4knAIURCh1JaAqVUiouTlCKOoeC/0Di3EKQUl4JQwZAlIG1wcREyCLccFoLQIfUgxeAlPeM1GcJBnRIH/b3caeJb7t73x/fL933fizWs6tjvedyeX2BW/e89AbD+cCsCBsMBmm5In52CAVyc28TDJAWGvwpX/8FwwMW5jVV/BzARUOpmOsOoX4Efb9h/P+LZ8U+GX19i13YiI6mKNazq2ExnBBj1K8STBQDctiOimm5QLz8mv10WXBxouoHbdoRs13YY9Suk5mxSczbu2a6QlRPlIhEOpXvZxEzC6oN1to7WQi9rFHMlAO7cvRUZQTIw0xlqN68j9qbV3ue9yErjhFbU/PKd7GKe7mVzpoDvdQBERDIIhgOOt98CkLp3/x+i0wrQdINiroTf8yYZqA1oukG9ZpFPFvj00eLoUZPOt2shK6dOK2BzeUEEYg2rOs4u5uVg3LNdzJUDcRWuyosnbD7d/z3Kn/NO8Ne1mSsHsqpy/xW+16GYK+G0AgrPT3DbjpD9njdxoE5TPaia1isHS6sbkzVKyj2Pq+5VpAcECwcIEPtwejhWymY6M/UOZuEAvwAzE+9v7SmLrQAAAABJRU5ErkJggg==",
+			"path": "J:/Projects/Minecraft/principia-magica/src/main/resources/assets/principiamagica/textures/block/travel_anchor_top.png",
+			"width": 16,
+			"height": 16,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "principiamagica",
+			"id": "top",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "0b228bce-0320-4452-a168-d9cc8ac37d36",
+			"name": "travel_anchor_core.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAHJJREFUOI1jtEpa8d/e0YSBgYGB4eD+MwwMDAwMpPBZ7B1NGHK9lRkYGBgYrt14waClIUESn4kBCqbtesmADIjlM1olrfgvKinDwMDAwPD6+RMGBgYGBlL4TAwMDAxaGhIMWhoScNNJ4Y+GwWgYDJMwAACPXrPLcWJx5AAAAABJRU5ErkJggg==",
+			"path": "J:/Projects/Minecraft/principia-magica/src/main/resources/assets/principiamagica/textures/block/travel_anchor_core.png",
+			"width": 16,
+			"height": 16,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "principiamagica",
+			"id": "core",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		}
+	],
+	"parent": "minecraft:block/block",
+	"java_block_version": "26.3",
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {},
+	"display": {
+		"ground": {
+			"translation": [
+				0,
+				3,
+				0
+			],
+			"scale": [
+				0.25,
+				0.25,
+				0.25
+			]
+		},
+		"gui": {
+			"rotation": [
+				30,
+				-135,
+				0
+			],
+			"translation": [
+				0,
+				3,
+				0
+			],
+			"scale": [
+				0.625,
+				0.625,
+				0.625
+			]
+		},
+		"fixed": {
+			"rotation": [
+				-90,
+				0,
+				0
+			],
+			"translation": [
+				0,
+				0,
+				-4
+			],
+			"scale": [
+				0.5,
+				0.5,
+				0.5
+			]
+		}
+	},
+	"ai_used": true,
+	"ai_agents": "opencode"
+}

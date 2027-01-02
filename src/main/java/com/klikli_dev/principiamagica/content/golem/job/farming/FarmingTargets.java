@@ -14,6 +14,7 @@ import com.klikli_dev.principiamagica.content.golem.job.farming.crop.CropHandler
 import com.klikli_dev.principiamagica.content.golem.workplace.ContainerLink;
 import com.klikli_dev.principiamagica.content.golem.workplace.Workplace;
 import com.klikli_dev.principiamagica.content.golem.workplace.WorkZone;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -73,7 +74,9 @@ public final class FarmingTargets {
     }
 
     public static boolean canClear(ServerLevel level, Workplace workplace, BlockPos pos) {
-        return workplace.options().get(CLEAR_OBSTRUCTIONS) && level.getBlockState(pos).is(CLEARABLE);
+        return workplace.options().get(CLEAR_OBSTRUCTIONS)
+                && !WardedBlocksData.isWarded(level, pos)
+                && level.getBlockState(pos).is(CLEARABLE);
     }
 
     /**
@@ -119,6 +122,9 @@ public final class FarmingTargets {
     }
 
     public static boolean isHarvestable(ServerLevel level, BlockPos pos) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return false;
+        }
         BlockState state = level.getBlockState(pos);
         return CropHandlers.find(state).map(handler -> handler.isHarvestable(level, pos, state)).orElse(false);
     }
@@ -132,7 +138,9 @@ public final class FarmingTargets {
             return false;
         }
 
-        return isPlantableSoil(level, soilPos) && seedToPlant(level, golem, workplace.get(), soilPos).isPresent();
+        return !WardedBlocksData.isWarded(level, soilPos)
+                && isPlantableSoil(level, soilPos)
+                && seedToPlant(level, golem, workplace.get(), soilPos).isPresent();
     }
 
     /**
@@ -146,6 +154,9 @@ public final class FarmingTargets {
     private static boolean scanZones(ServerLevel level, Workplace workplace, ItemStack template) {
         if (template.is(Items.BONE_MEAL)) {
             return workplace.options().get(BONEMEAL) && anyInZone(level, workplace, pos -> {
+                if (WardedBlocksData.isWarded(level, pos)) {
+                    return false;
+                }
                 BlockState state = level.getBlockState(pos);
                 return state.getBlock() instanceof BonemealableBlock block
                         && block.isValidBonemealTarget(level, pos, state)
@@ -253,6 +264,9 @@ public final class FarmingTargets {
      * @return whether the position could be tilled if the golem had a hoe. Used to report the missing tool.
      */
     public static boolean isTillable(ServerLevel level, BlockPos pos) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            return false;
+        }
         BlockState state = level.getBlockState(pos);
         return (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || state.is(Blocks.DIRT_PATH))
                 && level.getBlockState(pos.above()).isAir()
@@ -270,7 +284,7 @@ public final class FarmingTargets {
     }
 
     public static boolean canBonemeal(ServerLevel level, GolemEntity golem, Workplace workplace, BlockPos pos) {
-        if (!workplace.options().get(BONEMEAL) || !GolemBonemeal.hasBoneMeal(golem)) {
+        if (!workplace.options().get(BONEMEAL) || !GolemBonemeal.hasBoneMeal(golem) || WardedBlocksData.isWarded(level, pos)) {
             return false;
         }
 

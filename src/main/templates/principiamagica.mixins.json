@@ -1,0 +1,43 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.klikli_dev.principiamagica.mixin",
+  "refmap": "${mod_id}.refmap.json",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BoneMealItemMixin",
+    "BonemealableFeaturePlacerBlockMixin",
+    "BrushableBlockEntityMixin",
+    "DispenserBlockMixin",
+    "DragonEggBlockMixin",
+    "EatBlockGoalMixin",
+    "EnderManTakeBlockGoalMixin",
+    "FireBlockMixin",
+    "ItemStackMixin",
+    "LevelChunkMixin",
+    "LevelDestroyBlockMixin",
+    "PistonBaseBlockMixin",
+    "PistonStructureResolverMixin",
+    "PointedDripstoneBlockMixin",
+    "RabbitRaidGardenGoalMixin",
+    "RemoveBlockGoalMixin",
+    "RootSystemFeatureMixin",
+    "SculkVeinBlockMixin",
+    "ServerPlayerGameModeMixin",
+    "SilverfishMergeWithStoneGoalMixin",
+    "SpongeBlockMixin",
+    "TntBlockMixin",
+    "TurtleEggBlockMixin"
+  ],
+  "client": [
+    "client.ClientLevelMixin",
+    "client.ItemInHandLayerMixin",
+    "client.ItemInHandRendererMixin",
+    "client.ItemStackRenderStateLayerMixin",
+    "client.MultiPlayerGameModeMixin"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

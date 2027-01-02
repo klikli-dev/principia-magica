@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "controls",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.casting.casting_stylus.controls.text",
+  "title": "book.principiamagica.principia.casting.casting_stylus.controls.title"
+}

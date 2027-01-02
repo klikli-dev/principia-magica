@@ -150,7 +150,7 @@ public final class GolemWipeProtectionGameTests {
             Config.PROTECT_GOLEMS_FROM_WIPES.set(true);
         }
 
-        helper.assertTrue(!golem.isAlive() || golem.isRemoved(), "Broad /kill should kill golems when protectGolemsFromWipes is false");
+        helper.assertTrue(!golem.isAlive() || golem.isRemoved(), "Broad /kill should kill golems when golems.protectGolemsFromWipes is false");
         helper.succeed();
     }
 

@@ -6,12 +6,17 @@ package com.klikli_dev.principiamagica.content.golem.job;
 
 import com.klikli_dev.principiamagica.content.golem.entity.GolemEntity;
 import com.klikli_dev.principiamagica.content.golem.spec.AxiomEffects;
+import com.klikli_dev.principiamagica.content.stylus.world.WardedBlocksData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +28,18 @@ public final class GolemDrops {
 
     /**
      * Removes the block without spawning its drops, returning the drops that the block would have produced
-     * for the golem's tool.
+     * for the harvester's tool. A null harvester uses an empty hand.
      */
-    public static List<ItemStack> breakBlock(ServerLevel level, GolemEntity golem, BlockPos pos, BlockState state) {
-        List<ItemStack> drops = Block.getDrops(state, level, pos, null, golem, golem.getMainHandItem());
-        level.destroyBlock(pos, false, golem, 512);
+    public static List<ItemStack> breakBlock(ServerLevel level, @Nullable LivingEntity harvester, BlockPos pos, BlockState state) {
+        if (WardedBlocksData.isWarded(level, pos)) {
+            Direction face = harvester == null ? Direction.UP : WardedBlocksData.faceFromEntity(harvester, pos);
+            WardedBlocksData.onWardStopped(level, pos, face, WardedBlocksData.faceCenter(pos, face));
+            return List.of();
+        }
+        ItemStack tool = harvester == null || harvester instanceof Player
+                ? ItemStack.EMPTY : harvester.getMainHandItem();
+        List<ItemStack> drops = Block.getDrops(state, level, pos, null, harvester, tool);
+        level.destroyBlock(pos, false, harvester, 512);
         return drops;
     }
 

@@ -1,0 +1,22 @@
+{
+  "anchor": "collet",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "icon": {
+    "id": "principiamagica:lens_of_cleaving"
+  },
+  "id": "recipe",
+  "page": {
+    "type": "principiamagica:imbuing_recipe",
+    "condition": {
+      "type": "modonomicon:none"
+    },
+    "id": "recipe",
+    "recipe_id_1": "principiamagica:imbuing/lens_of_cleaving"
+  },
+  "sort_number": 0,
+  "title": {
+    "translate": "book.principiamagica.principia.casting.cleaving.tab.recipe.title"
+  }
+}

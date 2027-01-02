@@ -1,0 +1,38 @@
+{
+  "type": "modonomicon:content",
+  "background": {
+    "height": 26,
+    "sprite": "modonomicon:modonomicon/themes/default/node/entry_backgrounds/square_gold",
+    "width": 26
+  },
+  "category": "principiamagica:casting",
+  "condition": {
+    "type": "modonomicon:research_node_unlocked",
+    "node_id": "principiamagica:generated/principia/nodes/entry_viewed_once/casting_lenses",
+    "tooltip": {
+      "translate": "tooltip.modonomicon.condition.entry_unlocked",
+      "with": [
+        {
+          "translate": "book.principiamagica.principia.casting.lenses.name"
+        }
+      ]
+    }
+  },
+  "description": "book.principiamagica.principia.casting.lenses.description",
+  "icon": {
+    "id": "principiamagica:blank_lens"
+  },
+  "id": "principiamagica:casting/lenses",
+  "marker_condition": {
+    "type": "modonomicon:none"
+  },
+  "name": "book.principiamagica.principia.casting.lenses.name",
+  "parents": [
+    {
+      "entry": "principiamagica:casting/casting_stylus"
+    }
+  ],
+  "sort_number": 5,
+  "x": 0,
+  "y": 2
+}

@@ -1,0 +1,11 @@
+{
+  "type": "modonomicon:text",
+  "condition": {
+    "type": "modonomicon:none"
+  },
+  "id": "sipping",
+  "show_title_separator": true,
+  "sort_number": 3,
+  "text": "book.principiamagica.principia.casting.stylus_light.sipping.text",
+  "title": "book.principiamagica.principia.casting.stylus_light.sipping.title"
+}

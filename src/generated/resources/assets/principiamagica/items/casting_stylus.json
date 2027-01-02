@@ -1,0 +1,234 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/handle_pitch"
+            },
+            "when": "pitch"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/handle_quickened"
+            },
+            "when": "quickened"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/handle_gilded"
+            },
+            "when": "gilded"
+          }
+        ],
+        "component": "principiamagica:stylus_handle",
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "principiamagica:item/casting_stylus/handle_pitch"
+        },
+        "property": "minecraft:component"
+      },
+      {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/shaft_copper"
+            },
+            "when": "copper"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/shaft_sun_brass"
+            },
+            "when": "sun_brass"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/shaft_moon_brass"
+            },
+            "when": "moon_brass"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/shaft_alabaster"
+            },
+            "when": "alabaster"
+          }
+        ],
+        "component": "principiamagica:stylus_shaft",
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "principiamagica:item/casting_stylus/shaft_copper"
+        },
+        "property": "minecraft:component"
+      },
+      {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/charge_solar_1"
+            },
+            "when": "solar_1"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/charge_solar_2"
+            },
+            "when": "solar_2"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/charge_solar_3"
+            },
+            "when": "solar_3"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/charge_solar_4"
+            },
+            "when": "solar_4"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/charge_lunar_1"
+            },
+            "when": "lunar_1"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/charge_lunar_2"
+            },
+            "when": "lunar_2"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/charge_lunar_3"
+            },
+            "when": "lunar_3"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/charge_lunar_4"
+            },
+            "when": "lunar_4"
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        },
+        "property": "principiamagica:stylus_charge"
+      },
+      {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/collet_brass"
+            },
+            "when": "brass"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/collet_glazed"
+            },
+            "when": "glazed"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/collet_lapis"
+            },
+            "when": "lapis"
+          }
+        ],
+        "component": "principiamagica:stylus_collet",
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "principiamagica:item/casting_stylus/collet_brass"
+        },
+        "property": "minecraft:component"
+      },
+      {
+        "type": "minecraft:select",
+        "cases": [
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/lens_cleaving"
+            },
+            "when": "principiamagica:lens_of_cleaving"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/lens_searing"
+            },
+            "when": "principiamagica:lens_of_searing"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/lens_illumination"
+            },
+            "when": "principiamagica:lens_of_illumination"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/lens_verdure"
+            },
+            "when": "principiamagica:lens_of_verdure"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/lens_passage"
+            },
+            "when": "principiamagica:lens_of_passage"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/lens_warding"
+            },
+            "when": "principiamagica:lens_of_warding"
+          },
+          {
+            "model": {
+              "type": "minecraft:model",
+              "model": "principiamagica:item/casting_stylus/lens_mending"
+            },
+            "when": "principiamagica:lens_of_mending"
+          }
+        ],
+        "component": "principiamagica:stylus_active_lens",
+        "fallback": {
+          "type": "minecraft:empty"
+        },
+        "property": "minecraft:component"
+      }
+    ]
+  }
+}

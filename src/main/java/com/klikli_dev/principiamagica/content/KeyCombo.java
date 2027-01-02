@@ -16,6 +16,7 @@ import java.util.Locale;
  */
 public enum KeyCombo {
     RIGHT_CLICK,
+    HOLD_RIGHT_CLICK,
     CROUCH_RIGHT_CLICK,
     CROUCH_LEFT_CLICK,
     CROUCH_SCROLL,

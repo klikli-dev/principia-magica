@@ -1,0 +1,25 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 3,
+  "centerpiece": "principiamagica:blank_lens",
+  "result": {
+    "id": "principiamagica:lens_of_mending"
+  },
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:myrrh"
+        },
+        {
+          "principle": "principiamagica:unguent"
+        }
+      ],
+      "items": [
+        "minecraft:honeycomb",
+        "minecraft:gold_ingot"
+      ],
+      "ka": 150
+    }
+  ]
+}

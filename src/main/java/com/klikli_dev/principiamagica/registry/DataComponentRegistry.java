@@ -29,7 +29,12 @@ import com.klikli_dev.principiamagica.content.libation.vessel.VesselPass;
 import com.klikli_dev.principiamagica.content.research.seshta.SeshtaPapyrusData;
 import com.klikli_dev.principiamagica.content.seal.SealConfig;
 import com.klikli_dev.principiamagica.content.seal.SealKind;
+import com.klikli_dev.principiamagica.content.stylus.item.StylusCollet;
+import com.klikli_dev.principiamagica.content.stylus.item.StylusHandle;
+import com.klikli_dev.principiamagica.content.stylus.item.StylusLightMode;
+import com.klikli_dev.principiamagica.content.stylus.item.StylusShaft;
 import com.mojang.serialization.Codec;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
@@ -307,5 +312,84 @@ public class DataComponentRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<MachineRecipe>> RECIPE_MACHINE = DATA_COMPONENTS.registerComponentType("recipe_machine", builder -> builder
             .persistent(MachineRecipe.CODEC)
             .networkSynchronized(MachineRecipe.STREAM_CODEC)
+    );
+
+    // --- Casting Stylus & Lens Pouch ---
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<StylusShaft>> STYLUS_SHAFT = DATA_COMPONENTS.registerComponentType("stylus_shaft", builder -> builder
+            .persistent(StylusShaft.CODEC)
+            .networkSynchronized(StylusShaft.STREAM_CODEC)
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<StylusCollet>> STYLUS_COLLET = DATA_COMPONENTS.registerComponentType("stylus_collet", builder -> builder
+            .persistent(StylusCollet.CODEC)
+            .networkSynchronized(StylusCollet.STREAM_CODEC)
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<StylusHandle>> STYLUS_HANDLE = DATA_COMPONENTS.registerComponentType("stylus_handle", builder -> builder
+            .persistent(StylusHandle.CODEC)
+            .networkSynchronized(StylusHandle.STREAM_CODEC)
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<StylusLightMode>> STYLUS_MODE = DATA_COMPONENTS.registerComponentType("stylus_mode", builder -> builder
+            .persistent(StylusLightMode.CODEC)
+            .networkSynchronized(StylusLightMode.STREAM_CODEC)
+            .ignoreSwapAnimation()
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STYLUS_SOLAR_LIGHT = DATA_COMPONENTS.registerComponentType("stylus_solar_light", builder -> builder
+            .persistent(Codec.INT)
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .ignoreSwapAnimation()
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STYLUS_LUNAR_LIGHT = DATA_COMPONENTS.registerComponentType("stylus_lunar_light", builder -> builder
+            .persistent(Codec.INT)
+            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            .ignoreSwapAnimation()
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> STYLUS_ACTIVE_LENS = DATA_COMPONENTS.registerComponentType("stylus_active_lens", builder -> builder
+            .persistent(Identifier.CODEC)
+            .networkSynchronized(Identifier.STREAM_CODEC)
+            .ignoreSwapAnimation()
+    );
+
+    static {
+        // Legacy registration kept solely so saved Casting Stylus items written before tap-to-swap was removed
+        // still decode without DFU errors or data loss. Nothing reads or writes this component.
+        DATA_COMPONENTS.<Identifier>registerComponentType("stylus_last_lens", builder -> builder
+                .persistent(Identifier.CODEC)
+                .networkSynchronized(Identifier.STREAM_CODEC)
+                .ignoreSwapAnimation()
+        );
+    }
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> LENS_POUCH_CONTENTS = DATA_COMPONENTS.registerComponentType("lens_pouch_contents", builder -> builder
+            .persistent(ItemContainerContents.CODEC)
+            .networkSynchronized(ItemContainerContents.STREAM_CODEC)
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> LENS_POUCH_AUTO_SLIP = DATA_COMPONENTS.registerComponentType("lens_pouch_auto_slip", builder -> builder
+            .persistent(Codec.BOOL)
+            .networkSynchronized(ByteBufCodecs.BOOL)
+    );
+
+    /**
+     * The non-default icon id of a Travel Anchor item, kept when broken and restored when placed.
+     * Absent for the default {@code "anchor"} icon so plain anchors still stack.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ANCHOR_ICON = DATA_COMPONENTS.registerComponentType("anchor_icon", builder -> builder
+            .persistent(Codec.STRING)
+            .networkSynchronized(ByteBufCodecs.stringUtf8(32))
+    );
+
+    /**
+     * The non-default RGB colour of a Travel Anchor item, kept when broken and restored when placed.
+     * Absent for the default Solar colour so plain anchors still stack.
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ANCHOR_COLOR = DATA_COMPONENTS.registerComponentType("anchor_color", builder -> builder
+            .persistent(Codec.INT)
+            .networkSynchronized(ByteBufCodecs.INT)
     );
 }

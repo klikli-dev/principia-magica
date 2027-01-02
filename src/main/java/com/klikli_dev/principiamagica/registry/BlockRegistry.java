@@ -25,6 +25,7 @@ import com.klikli_dev.principiamagica.content.libation.vessel.LustralBasinBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NemsetJarBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.PapyrusVaseBlock;
 import com.klikli_dev.principiamagica.content.libation.trough.ImbuingTroughBlock;
+import com.klikli_dev.principiamagica.content.stylus.world.PassageAnchorBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.AlembicBlock;
 import com.klikli_dev.principiamagica.content.libation.vessel.NatronBedBlock;
 import com.klikli_dev.principiamagica.content.coffer.CofferBlock;
@@ -59,11 +60,13 @@ import com.klikli_dev.principiamagica.content.meridian.block.MoonveilLampBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.SunfireLampBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.RelayMirrorBlock;
 import com.klikli_dev.principiamagica.content.meridian.block.SplitterPrismBlock;
+import com.klikli_dev.principiamagica.content.stylus.world.SunMoteBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -592,4 +595,30 @@ public class BlockRegistry {
                     .sound(SoundType.GLASS)
                     .noOcclusion()
                     .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 10 : 0));
+
+    /**
+     * The floating light orb placed by the Solar mode of the Lens of Illumination, see {@link SunMoteBlock}.
+     */
+    public static final DeferredBlock<SunMoteBlock> SUN_MOTE = BLOCKS.registerBlock("sun_mote", SunMoteBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .instabreak()
+                    .noCollision()
+                    .noOcclusion()
+                    .lightLevel(state -> 15)
+                    .noLootTable()
+                    .noTerrainParticles()
+                    .sound(SoundType.AMETHYST));
+
+    /**
+     * The Travel Anchor: a low alabaster plinth for the Lens of Passage and standalone anchor travel.
+     */
+    public static final DeferredBlock<PassageAnchorBlock> TRAVEL_ANCHOR = BLOCKS.registerBlock("travel_anchor", PassageAnchorBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(1.8F, 6.0F)
+                    .sound(SoundType.STONE)
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> 7)
+                    .noOcclusion());
 }

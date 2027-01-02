@@ -1,0 +1,35 @@
+{
+  "type": "principiamagica:meridian",
+  "base_isfet": 4,
+  "centerpiece": "principiamagica:blank_lens",
+  "result": {
+    "id": "principiamagica:lens_of_passage"
+  },
+  "sky": "solar_and_lunar",
+  "steps": [
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:glaze"
+        }
+      ],
+      "items": [
+        "minecraft:ender_pearl"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    },
+    {
+      "chain": [
+        {
+          "principle": "principiamagica:kohl"
+        }
+      ],
+      "items": [
+        "minecraft:lapis_lazuli"
+      ],
+      "ka": 150,
+      "min_intensity": 0.4
+    }
+  ]
+}

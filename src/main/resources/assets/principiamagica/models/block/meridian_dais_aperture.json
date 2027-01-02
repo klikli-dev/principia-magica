@@ -1,0 +1,305 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "principiamagica:block/meridian_dais_aperture",
+    "aperture": "principiamagica:block/meridian_dais_aperture"
+  },
+  "elements": [
+    {
+      "name": "electrum_0",
+      "from": [6.785, 13.0, 7.2],
+      "to": [9.215, 14.1, 8.8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": -0.0
+      },
+      "faces": {
+        "north": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "east": { "uv": [2, 0, 4, 2], "texture": "#aperture" },
+        "south": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "west": { "uv": [0, 0, 2, 2], "texture": "#aperture" },
+        "up": { "uv": [11, 3, 14, 5], "texture": "#aperture" },
+        "down": { "uv": [11, 5, 14, 7], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "faience_1",
+      "from": [6.81, 13.15, 7.35],
+      "to": [9.19, 13.95, 8.65],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "east": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "south": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "west": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "up": { "uv": [4, 4, 8, 6], "texture": "#aperture" },
+        "down": { "uv": [4, 2, 8, 4], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "electrum_2",
+      "from": [6.785, 13.0, 7.2],
+      "to": [9.215, 14.1, 8.8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": -45.0
+      },
+      "faces": {
+        "north": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "east": { "uv": [2, 0, 4, 2], "texture": "#aperture" },
+        "south": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "west": { "uv": [0, 0, 2, 2], "texture": "#aperture" },
+        "up": { "uv": [11, 3, 14, 5], "texture": "#aperture" },
+        "down": { "uv": [11, 5, 14, 7], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "faience_3",
+      "from": [6.81, 13.15, 7.35],
+      "to": [9.19, 13.95, 8.65],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": -67.5
+      },
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "east": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "south": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "west": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "up": { "uv": [4, 4, 8, 6], "texture": "#aperture" },
+        "down": { "uv": [4, 2, 8, 4], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "electrum_4",
+      "from": [6.785, 13.0, 7.2],
+      "to": [9.215, 14.1, 8.8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": -90.0
+      },
+      "faces": {
+        "north": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "east": { "uv": [2, 0, 4, 2], "texture": "#aperture" },
+        "south": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "west": { "uv": [0, 0, 2, 2], "texture": "#aperture" },
+        "up": { "uv": [11, 3, 14, 5], "texture": "#aperture" },
+        "down": { "uv": [11, 5, 14, 7], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "faience_5",
+      "from": [6.81, 13.15, 7.35],
+      "to": [9.19, 13.95, 8.65],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": -112.5
+      },
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "east": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "south": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "west": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "up": { "uv": [4, 4, 8, 6], "texture": "#aperture" },
+        "down": { "uv": [4, 2, 8, 4], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "electrum_6",
+      "from": [6.785, 13.0, 7.2],
+      "to": [9.215, 14.1, 8.8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": -135.0
+      },
+      "faces": {
+        "north": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "east": { "uv": [2, 0, 4, 2], "texture": "#aperture" },
+        "south": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "west": { "uv": [0, 0, 2, 2], "texture": "#aperture" },
+        "up": { "uv": [11, 3, 14, 5], "texture": "#aperture" },
+        "down": { "uv": [11, 5, 14, 7], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "faience_7",
+      "from": [6.81, 13.15, 7.35],
+      "to": [9.19, 13.95, 8.65],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": -157.5
+      },
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "east": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "south": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "west": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "up": { "uv": [4, 4, 8, 6], "texture": "#aperture" },
+        "down": { "uv": [4, 2, 8, 4], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "electrum_8",
+      "from": [6.785, 13.0, 7.2],
+      "to": [9.215, 14.1, 8.8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": -180.0
+      },
+      "faces": {
+        "north": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "east": { "uv": [2, 0, 4, 2], "texture": "#aperture" },
+        "south": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "west": { "uv": [0, 0, 2, 2], "texture": "#aperture" },
+        "up": { "uv": [11, 3, 14, 5], "texture": "#aperture" },
+        "down": { "uv": [11, 5, 14, 7], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "faience_9",
+      "from": [6.81, 13.15, 7.35],
+      "to": [9.19, 13.95, 8.65],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": 157.5
+      },
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "east": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "south": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "west": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "up": { "uv": [4, 4, 8, 6], "texture": "#aperture" },
+        "down": { "uv": [4, 2, 8, 4], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "electrum_10",
+      "from": [6.785, 13.0, 7.2],
+      "to": [9.215, 14.1, 8.8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": 135.0
+      },
+      "faces": {
+        "north": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "east": { "uv": [2, 0, 4, 2], "texture": "#aperture" },
+        "south": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "west": { "uv": [0, 0, 2, 2], "texture": "#aperture" },
+        "up": { "uv": [11, 3, 14, 5], "texture": "#aperture" },
+        "down": { "uv": [11, 5, 14, 7], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "faience_11",
+      "from": [6.81, 13.15, 7.35],
+      "to": [9.19, 13.95, 8.65],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": 112.5
+      },
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "east": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "south": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "west": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "up": { "uv": [4, 4, 8, 6], "texture": "#aperture" },
+        "down": { "uv": [4, 2, 8, 4], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "electrum_12",
+      "from": [6.785, 13.0, 7.2],
+      "to": [9.215, 14.1, 8.8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": 90.0
+      },
+      "faces": {
+        "north": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "east": { "uv": [2, 0, 4, 2], "texture": "#aperture" },
+        "south": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "west": { "uv": [0, 0, 2, 2], "texture": "#aperture" },
+        "up": { "uv": [11, 3, 14, 5], "texture": "#aperture" },
+        "down": { "uv": [11, 5, 14, 7], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "faience_13",
+      "from": [6.81, 13.15, 7.35],
+      "to": [9.19, 13.95, 8.65],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": 67.5
+      },
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "east": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "south": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "west": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "up": { "uv": [4, 4, 8, 6], "texture": "#aperture" },
+        "down": { "uv": [4, 2, 8, 4], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "electrum_14",
+      "from": [6.785, 13.0, 7.2],
+      "to": [9.215, 14.1, 8.8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": 45.0
+      },
+      "faces": {
+        "north": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "east": { "uv": [2, 0, 4, 2], "texture": "#aperture" },
+        "south": { "uv": [11, 0, 14, 2], "texture": "#aperture" },
+        "west": { "uv": [0, 0, 2, 2], "texture": "#aperture" },
+        "up": { "uv": [11, 3, 14, 5], "texture": "#aperture" },
+        "down": { "uv": [11, 5, 14, 7], "texture": "#aperture" }
+      }
+    },
+    {
+      "name": "faience_15",
+      "from": [6.81, 13.15, 7.35],
+      "to": [9.19, 13.95, 8.65],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "light_emission": 8,
+      "faces": {
+        "north": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "east": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "south": { "uv": [4, 0, 8, 2], "texture": "#aperture" },
+        "west": { "uv": [6, 2, 8, 4], "texture": "#aperture" },
+        "up": { "uv": [4, 4, 8, 6], "texture": "#aperture" },
+        "down": { "uv": [4, 2, 8, 4], "texture": "#aperture" }
+      }
+    }
+  ]
+}

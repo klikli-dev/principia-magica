@@ -172,6 +172,25 @@ public class LibationTank implements ResourceHandler<FluidResource>, ValueIOSeri
     }
 
     /**
+     * Consumes exactly up to {@code ka} Ka of the contents, never below zero. Leaves the sub-mB remainder intact
+     * unless the whole contents are consumed. Notifies the owner.
+     *
+     * @return the Ka actually consumed.
+     */
+    public int consumeKa(int ka) {
+        if (ka <= 0 || this.isEmpty()) {
+            return 0;
+        }
+        int before = this.contents.ka();
+        this.contents = this.contents.consumeKa(ka);
+        int consumed = before - this.contents.ka();
+        if (consumed > 0) {
+            this.changed();
+        }
+        return consumed;
+    }
+
+    /**
      * Offers a libation to the tank, accepting what {@link #accepting} takes.
      *
      * @param offered  the libation to move in.

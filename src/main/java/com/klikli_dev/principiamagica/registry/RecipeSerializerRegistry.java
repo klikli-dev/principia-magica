@@ -11,6 +11,8 @@ import com.klikli_dev.principiamagica.content.principle.recipe.CrystallisationRe
 import com.klikli_dev.principiamagica.content.principle.recipe.DryingRecipe;
 import com.klikli_dev.principiamagica.content.principle.recipe.ImbuingRecipe;
 import com.klikli_dev.principiamagica.content.meridian.recipe.MeridianRecipe;
+import com.klikli_dev.principiamagica.content.stylus.recipe.CastingStylusCraftRecipe;
+import com.klikli_dev.principiamagica.content.stylus.recipe.CastingStylusUpgradeRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -44,4 +46,10 @@ public class RecipeSerializerRegistry {
      */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BlastingRecipe>> ORE_KERNEL_BLASTING = RECIPE_SERIALIZERS.register("ore_kernel_blasting",
             () -> OreKernelBlastingRecipe.SERIALIZER);
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CastingStylusCraftRecipe>> CASTING_STYLUS_CRAFT = RECIPE_SERIALIZERS.register("casting_stylus_craft",
+            () -> CastingStylusCraftRecipe.SERIALIZER);
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CastingStylusUpgradeRecipe>> CASTING_STYLUS_UPGRADE = RECIPE_SERIALIZERS.register("casting_stylus_upgrade",
+            () -> CastingStylusUpgradeRecipe.SERIALIZER);
 }
