@@ -5,8 +5,6 @@
 package com.klikli_dev.principiamagica.gametest;
 
 import com.google.gson.JsonObject;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
 import com.klikli_dev.principiamagica.PrincipiaMagica;
 import com.klikli_dev.principiamagica.content.chain.Chain;
 import com.klikli_dev.principiamagica.content.chain.Libation;
@@ -73,9 +71,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -283,22 +278,6 @@ public class CastingStylusGameTests {
         ItemStack withHandle = upgradeRecipe.assemble(CraftingInput.of(2, 1, List.of(toAlabaster, new ItemStack(ItemRegistry.GILDED_GRIP.get()))));
         helper.assertValueEqual(StylusHandle.GILDED, CastingStylusData.handle(withHandle), "handle upgraded");
         helper.assertValueEqual(3000, CastingStylusData.lunarLight(withHandle), "handle upgrade keeps light");
-
-        // Verify saved stylus items containing the removed stylus_last_lens component load without error or data loss.
-        DynamicOps<Tag> nbtOps = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        CompoundTag savedTag = (CompoundTag) ItemStack.CODEC.encodeStart(nbtOps, withHandle).getOrThrow();
-        CompoundTag components = savedTag.getCompoundOrEmpty("components");
-        components.putString("principiamagica:stylus_last_lens", "principiamagica:cleaving");
-        savedTag.put("components", components);
-        DataResult<ItemStack> parsed = ItemStack.CODEC.parse(nbtOps, savedTag);
-        helper.assertTrue(parsed.error().isEmpty(),
-                "Legacy stylus_last_lens component must not cause decode error: " + parsed.error().map(DataResult.Error::message).orElse(""));
-        ItemStack reloaded = parsed.result().orElseThrow();
-        helper.assertValueEqual(StylusShaft.ALABASTER, CastingStylusData.shaft(reloaded), "reloaded shaft");
-        helper.assertValueEqual(StylusHandle.GILDED, CastingStylusData.handle(reloaded), "reloaded handle");
-        helper.assertValueEqual(1200, CastingStylusData.solarLight(reloaded), "reloaded solar light");
-        helper.assertValueEqual(3000, CastingStylusData.lunarLight(reloaded), "reloaded lunar light");
-        helper.assertValueEqual(StylusLensKind.SEARING, CastingStylusData.activeLens(reloaded).orElse(null), "reloaded active lens");
 
         // Verify MAP_CODEC decode -> STREAM_CODEC encode/decode round-trip (prevents world-join encoder crashes)
         CastingStylusCraftRecipe decodedCraft = CastingStylusCraftRecipe.MAP_CODEC.codec()

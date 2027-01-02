@@ -355,16 +355,6 @@ public class DataComponentRegistry {
             .ignoreSwapAnimation()
     );
 
-    static {
-        // Legacy registration kept solely so saved Casting Stylus items written before tap-to-swap was removed
-        // still decode without DFU errors or data loss. Nothing reads or writes this component.
-        DATA_COMPONENTS.<Identifier>registerComponentType("stylus_last_lens", builder -> builder
-                .persistent(Identifier.CODEC)
-                .networkSynchronized(Identifier.STREAM_CODEC)
-                .ignoreSwapAnimation()
-        );
-    }
-
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> LENS_POUCH_CONTENTS = DATA_COMPONENTS.registerComponentType("lens_pouch_contents", builder -> builder
             .persistent(ItemContainerContents.CODEC)
             .networkSynchronized(ItemContainerContents.STREAM_CODEC)
